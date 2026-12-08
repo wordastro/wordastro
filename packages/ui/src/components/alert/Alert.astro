@@ -48,7 +48,7 @@ import type { HTMLAttributes } from "astro/types"
  */
 import { cva } from "class-variance-authority"
 
-type AlertVariant = "default" | "destructive"
+type AlertVariant = "default" | "destructive" | "success" | "warning" | "info"
 
 interface Props extends HTMLAttributes<"div"> {
   variant?: AlertVariant
@@ -58,13 +58,20 @@ interface Props extends HTMLAttributes<"div"> {
 const { class: className = "", variant = "default", ...rest } = Astro.props as Props
 
 const alertVariants = cva(
-  "grid gap-0.5 rounded-lg border px-4 py-3 text-left text-sm has-data-[slot=alert-action]:relative has-data-[slot=alert-action]:pr-18 has-[>svg]:grid-cols-[auto_1fr] has-[>svg]:gap-x-2.5 *:[svg]:row-span-2 *:[svg]:translate-y-0.5 *:[svg]:text-current *:[svg:not([class*='size-'])]:size-4 gap-y-0.5 rounded-xl border-border bg-card has-[>svg]:grid-cols-[calc(var(--spacing)*4)_1fr] has-[>svg]:gap-x-3 items-start [&>svg]:size-4 [&>svg]:translate-y-0.5 [&>svg]:text-current group/alert relative w-full",
+  // wa: 13px, 8px 12px, 4px sol şerit, 0 köşe
+  "group/alert relative grid w-full items-start gap-1 border-0 border-s-4 border-border bg-card px-3 py-2 text-left text-admin text-foreground has-data-[slot=alert-action]:relative has-data-[slot=alert-action]:pr-18 has-[>svg]:grid-cols-[auto_1fr] has-[>svg]:gap-x-2.5 [&>svg]:size-4 [&>svg]:translate-y-0.5 [&>svg]:text-current",
   {
     variants: {
       variant: {
-        default: "bg-card text-card-foreground",
-        destructive:
-          "text-destructive bg-card *:data-[slot=alert-description]:text-destructive/90 *:[svg]:text-current",
+        default: "bg-card text-foreground",
+        // wa: zemin fcf0f0, sol şerit cc1818
+        destructive: "border-s-wa-notice-error-border bg-wa-notice-error text-foreground",
+        // wa: zemin eff9f1, sol şerit 4ab866
+        success: "border-s-wa-notice-success-border bg-wa-notice-success text-foreground",
+        // wa: zemin fef8ee, sol şerit f0b849
+        warning: "border-s-wa-notice-warning-border bg-wa-notice-warning text-foreground",
+        // wa: zemin ffffff, sol şerit 3858e9
+        info: "border-s-wa-notice-info-border bg-wa-notice-info text-foreground",
       },
     },
     defaultVariants: {
@@ -77,6 +84,7 @@ const alertVariants = cva(
 <div
   {...rest}
   data-slot="alert"
+  data-variant={variant}
   role="alert"
   class={cn(alertVariants({ variant }), className)}
 >

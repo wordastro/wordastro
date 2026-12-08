@@ -13,7 +13,8 @@ const { class: className = "", ...rest } = Astro.props as Props
   {...rest}
   data-slot="alert-description"
   class={cn(
-    "text-muted-foreground text-sm text-balance md:text-pretty [&_p:not(:last-child)]:mb-4 col-start-2 grid justify-items-start gap-1 [&_p]:leading-relaxed [&_a]:underline [&_a]:underline-offset-3 [&_a]:hover:text-foreground",
+    // wa: 13px/18.2, 3c434a
+    "col-start-2 grid justify-items-start gap-1 text-admin text-foreground [&_p:not(:last-child)]:mb-4 [&_p]:leading-relaxed [&_a]:underline [&_a]:underline-offset-3 [&_a]:hover:text-foreground",
     className,
   )}
 >

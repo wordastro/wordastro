@@ -20,8 +20,8 @@ describe("Button.svelte", () => {
   it("applies variant and size classes", () => {
     render(Button, { props: { variant: "outline", size: "sm", children } })
     const button = screen.getByRole("button")
-    expect(button.classList.contains("border-border")).toBe(true)
-    expect(button.classList.contains("h-8")).toBe(true)
+    expect(button.classList.contains("border-primary")).toBe(true)
+    expect(button.classList.contains("h-6")).toBe(true)
   })
 
   it("renders an anchor when href is set", () => {

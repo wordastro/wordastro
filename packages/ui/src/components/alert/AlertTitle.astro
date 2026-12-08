@@ -13,7 +13,8 @@ const { class: className = "", ...rest } = Astro.props as Props
   {...rest}
   data-slot="alert-title"
   class={cn(
-    "font-medium group-has-[>svg]/alert:col-start-2 col-start-2 line-clamp-1 min-h-4 tracking-tight cn-font-heading [&_a]:underline [&_a]:underline-offset-3 [&_a]:hover:text-foreground",
+    // wa: 13px/18.2, 600, 3c434a
+    "col-start-2 line-clamp-1 min-h-4 font-semibold text-admin text-foreground group-has-[>svg]/alert:col-start-2 [&_a]:underline [&_a]:underline-offset-3 [&_a]:hover:text-foreground",
     className,
   )}
 >

@@ -18,13 +18,19 @@ for (const [name, token] of Object.entries(tokens.typography)) {
   const line = token.lineHeight ? `  --${name}--line-height: ${token.lineHeight};` : ""
   if (name === "font-sans" || name === "font-mono" || name.startsWith("font-weight-")) {
     theme.push(`  --${name}: ${token.value};`)
+  } else if (name.startsWith("leading-")) {
+    theme.push(`  --${name}: ${token.value};`)
   } else if (name.startsWith("text-")) {
     theme.push(`  --${name}: ${token.value};`)
     if (line) theme.push(line.trimEnd())
   }
 }
 
-for (const [name, token] of Object.entries(tokens.radius)) root.push(`  --${name}: ${token.value};`)
+for (const [name, token] of Object.entries(tokens.radius)) {
+  root.push(`  --${name}: ${token.value};`)
+  if (name !== "radius")
+    themeInline.push(`  --radius-${name.replace(/^radius-/, "")}: var(--${name});`)
+}
 for (const [name, token] of Object.entries(tokens.shadows)) {
   root.push(`  --${name}: ${token.value};`)
   themeInline.push(`  --${name}: var(--${name});`)

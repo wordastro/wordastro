@@ -12,7 +12,11 @@ const { class: className = "", ...rest } = Astro.props as Props
 <div
   {...rest}
   data-slot="dialog-title"
-  class={cn("leading-none font-medium cn-font-heading", className)}
+  class={cn(
+    // wa: 14px/19.6, 600, 1d2327
+    "text-admin-lg leading-snug font-semibold text-wa-heading",
+    className,
+  )}
 >
   <slot />
 </div>

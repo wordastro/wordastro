@@ -10,12 +10,14 @@ export const tabsListVariants = cva(
       variant: {
         indicator:
           "rounded-lg bg-muted p-[2px] [--tabs-indicator-radius:calc(var(--radius)_-_2px)]",
-        default: "rounded-lg bg-muted p-[3px]",
+        // wa: sekme çubuğu zemin yok, 32px yükseklik
+        default: "gap-0 rounded-none bg-transparent p-0",
         line: "rounded-none gap-1 bg-transparent p-0",
         "line-animated": "rounded-none gap-1 bg-transparent p-0",
       },
       size: {
-        default: "group-data-horizontal/tabs:h-9",
+        // wa: 32px
+        default: "group-data-horizontal/tabs:h-8",
         sm: "group-data-horizontal/tabs:h-8",
         lg: "group-data-horizontal/tabs:h-10",
       },

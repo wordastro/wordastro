@@ -15,7 +15,12 @@ const contentVariants = cva("")
 <div
   {...rest}
   data-slot="card-content"
-  class={cn("px-6 group-data-[size=sm]/card:px-4", contentVariants(), className)}
+  class={cn(
+    // wa: 24px yatay iç boşluk
+    "px-6 group-data-[size=sm]/card:px-4",
+    contentVariants(),
+    className,
+  )}
 >
   <slot />
 </div>

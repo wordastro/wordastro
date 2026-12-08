@@ -15,7 +15,12 @@ const descriptionVariants = cva("")
 <div
   {...rest}
   data-slot="card-description"
-  class={cn("text-muted-foreground text-sm", descriptionVariants(), className)}
+  class={cn(
+    // wa: 14px/21, 646970
+    "text-admin-lg text-muted-foreground",
+    descriptionVariants(),
+    className,
+  )}
 >
   <slot />
 </div>

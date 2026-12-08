@@ -13,11 +13,11 @@
   --primary: #3858e9;
   --primary-foreground: #ffffff;
   --secondary: #f6f7f7;
-  --secondary-foreground: #3c434a;
+  --secondary-foreground: #3858e9;
   --muted: #f6f7f7;
   --muted-foreground: #646970;
-  --accent: #f6f7f7;
-  --accent-foreground: #3c434a;
+  --accent: rgba(56, 88, 233, 0.04);
+  --accent-foreground: #183ad6;
   --destructive: #d63638;
   --destructive-foreground: #ffffff;
   --border: #c3c4c7;
@@ -27,10 +27,23 @@
   --wa-table-head: #2c3338;
   --wa-table-cell: #50575e;
   --wa-control: #1e1e1e;
+  --wa-primary-hover: #2145e6;
+  --wa-primary-strong: #183ad6;
+  --wa-link-hover: #2041da;
+  --wa-link-delete: #cc1818;
+  --wa-link-delete-hover: #a91414;
+  --wa-disabled: #8a8a8a;
+  --wa-disabled-bg: #e2e2e2;
+  --wa-disabled-border: #d8d8d8;
+  --wa-nav-tab: #dcdcde;
   --wa-notice-error: #fcf0f0;
-  --wa-notice-success: #edfaef;
-  --wa-notice-warning: #fcf9e8;
-  --wa-notice-info: #f0f6fc;
+  --wa-notice-success: #eff9f1;
+  --wa-notice-warning: #fef8ee;
+  --wa-notice-info: #ffffff;
+  --wa-notice-error-border: #cc1818;
+  --wa-notice-success-border: #4ab866;
+  --wa-notice-warning-border: #f0b849;
+  --wa-notice-info-border: #3858e9;
   --sidebar: #1e1e1e;
   --sidebar-foreground: #ffffff;
   --sidebar-primary: #3858e9;
@@ -40,8 +53,14 @@
   --sidebar-border: #1e1e1e;
   --sidebar-ring: #3858e9;
   --radius: 2px;
+  --radius-wa-card: 8px;
+  --radius-wa-badge: 9px;
   --shadow-wa-table: 0 1px 1px rgba(0, 0, 0, 0.04);
   --shadow-wa-flyout: 0 3px 5px rgba(0, 0, 0, 0.2);
+  --shadow-wa-focus: 0 0 0 2px #3858e9;
+  --shadow-wa-focus-checkbox: 0 0 0 2px #ffffff, 0 0 0 4px #3858e9;
+  --shadow-wa-focus-primary: 0 0 0 2px #3858e9, inset 0 0 0 1px #ffffff;
+  --shadow-wa-none: 0 0 0 0 rgba(0, 0, 0, 0);
 }
 
 .dark {
@@ -71,10 +90,23 @@
   --color-wa-table-head: var(--wa-table-head);
   --color-wa-table-cell: var(--wa-table-cell);
   --color-wa-control: var(--wa-control);
+  --color-wa-primary-hover: var(--wa-primary-hover);
+  --color-wa-primary-strong: var(--wa-primary-strong);
+  --color-wa-link-hover: var(--wa-link-hover);
+  --color-wa-link-delete: var(--wa-link-delete);
+  --color-wa-link-delete-hover: var(--wa-link-delete-hover);
+  --color-wa-disabled: var(--wa-disabled);
+  --color-wa-disabled-bg: var(--wa-disabled-bg);
+  --color-wa-disabled-border: var(--wa-disabled-border);
+  --color-wa-nav-tab: var(--wa-nav-tab);
   --color-wa-notice-error: var(--wa-notice-error);
   --color-wa-notice-success: var(--wa-notice-success);
   --color-wa-notice-warning: var(--wa-notice-warning);
   --color-wa-notice-info: var(--wa-notice-info);
+  --color-wa-notice-error-border: var(--wa-notice-error-border);
+  --color-wa-notice-success-border: var(--wa-notice-success-border);
+  --color-wa-notice-warning-border: var(--wa-notice-warning-border);
+  --color-wa-notice-info-border: var(--wa-notice-info-border);
   --color-sidebar: var(--sidebar);
   --color-sidebar-foreground: var(--sidebar-foreground);
   --color-sidebar-primary: var(--sidebar-primary);
@@ -83,8 +115,14 @@
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-ring: var(--sidebar-ring);
+  --radius-wa-card: var(--radius-wa-card);
+  --radius-wa-badge: var(--radius-wa-badge);
   --shadow-wa-table: var(--shadow-wa-table);
   --shadow-wa-flyout: var(--shadow-wa-flyout);
+  --shadow-wa-focus: var(--shadow-wa-focus);
+  --shadow-wa-focus-checkbox: var(--shadow-wa-focus-checkbox);
+  --shadow-wa-focus-primary: var(--shadow-wa-focus-primary);
+  --shadow-wa-none: var(--shadow-wa-none);
 
   --radius-sm: var(--radius);
   --radius-md: var(--radius);
@@ -94,13 +132,22 @@
 
 @theme {
   --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen-Sans, Ubuntu, Cantarell, "Helvetica Neue", sans-serif;
-  --font-mono: monospace;
+  --font-mono: Consolas, Monaco, monospace;
   --text-admin: 13px;
   --text-admin--line-height: 1.4;
+  --text-admin-xs: 11px;
+  --text-admin-xs--line-height: 1.6;
   --text-admin-lg: 14px;
   --text-admin-lg--line-height: 1.4;
   --text-admin-title: 23px;
   --text-admin-title--line-height: 1.3;
+  --leading-wa-normal: normal;
+  --leading-wa-none: 0px;
+  --leading-wa-control-sm: 22px;
+  --leading-wa-control: 30px;
+  --leading-wa-control-lg: 38px;
+  --leading-wa-textarea: 20px;
+  --leading-wa-cell: 19.5px;
   --font-weight-wa-form-th: 600;
   --breakpoint-admin-sm: 783px;
   --breakpoint-admin-md: 961px;

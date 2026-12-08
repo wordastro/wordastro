@@ -93,7 +93,12 @@ const cardVariants = cva(
   {...rest}
   data-slot="card"
   data-variant={variant}
-  class={cn("ring-foreground/10 bg-card border-none text-card-foreground gap-6 overflow-hidden rounded-xl py-6 text-sm shadow-sm ring-1 has-[>img:first-child]:pt-0 data-[size=sm]:gap-4 data-[size=sm]:py-4 *:[img:first-child]:rounded-t-xl *:[img:last-child]:rounded-b-xl border border-border shadow-lg", cardVariants({ variant }), className)}
+  class={cn(
+    // wa: 8px köşe, beyaz zemin, 1px kenar, 16px 24px, 0 1px 1px siyah %4
+    "gap-4 overflow-hidden rounded-wa-card border border-border bg-card py-4 text-admin text-card-foreground shadow-wa-table has-[>img:first-child]:pt-0 data-[size=sm]:gap-4 data-[size=sm]:py-4 *:[img:first-child]:rounded-t-wa-card *:[img:last-child]:rounded-b-wa-card",
+    cardVariants({ variant }),
+    className,
+  )}
 >
   <slot />
 </div>

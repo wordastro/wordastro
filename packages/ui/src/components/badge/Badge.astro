@@ -106,8 +106,9 @@ const badgeVariants = cva(
         pill: "rounded-full",
       },
       size: {
-        default: "text-sm h-6",
-        sm: "text-xs h-5",
+        // wa: 11px/17.6, 18px yükseklik
+        default: "text-admin-xs h-4.5",
+        sm: "text-admin-xs h-4",
       },
     },
     defaultVariants: {
@@ -133,7 +134,11 @@ const classes = cn(badgeVariants({ variant, shape, size, className }))
   data-slot="badge"
   data-variant={variant}
   data-size={size}
-  class={cn("h-5 gap-1 rounded-4xl border border-transparent px-2 py-0.5 text-xs font-medium transition-all has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 [&>svg]:size-3! rounded-full", classes)}
+  class={cn(
+    // wa: 9px köşe, 18px yükseklik, 0 5px, 11px, 400
+    "gap-1 rounded-wa-badge border border-transparent px-1.5 py-0 text-admin-xs font-normal transition-[color,box-shadow] has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 [&>svg]:size-3!",
+    classes,
+  )}
   {...props}
 >
   <slot />

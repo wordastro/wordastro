@@ -9,9 +9,10 @@ interface Props extends HTMLAttributes<"td"> {
 const { class: className = "", ...rest } = Astro.props as Props
 ---
 
+<!-- wa: 13px/19.5, 50575e, 8px 10px -->
 <td
   data-slot="table-cell"
-  class={cn("p-2 align-middle whitespace-nowrap [&:has([role=checkbox])]:pr-0", className)}
+  class={cn("px-2.5 py-2 align-middle text-admin leading-wa-cell whitespace-nowrap text-wa-table-cell [&:has([role=checkbox])]:pr-0", className)}
   {...rest}
 >
   <slot />

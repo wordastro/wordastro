@@ -1,0 +1,34 @@
+---
+import { Badge, Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@wa/ui"
+
+const posts = [
+  { title: "Hello world", author: "admin", date: "2026/12/07" },
+  { title: "Second post", author: "editor", date: "2026/12/06" },
+]
+---
+
+<section class="flex flex-col gap-4">
+  <h2 class="text-admin-lg font-semibold text-wa-heading">Table</h2>
+  <Table>
+    <TableHeader>
+      <TableRow>
+        <TableHead>Title</TableHead>
+        <TableHead>Author</TableHead>
+        <TableHead>Date</TableHead>
+        <TableHead>Status</TableHead>
+      </TableRow>
+    </TableHeader>
+    <TableBody>
+      {posts.map((post) => (
+        <TableRow>
+          <TableCell>
+            <a class="text-admin-lg font-semibold text-primary" href="#">{post.title}</a>
+          </TableCell>
+          <TableCell>{post.author}</TableCell>
+          <TableCell>{post.date}</TableCell>
+          <TableCell><Badge variant="outline" shape="pill">Draft</Badge></TableCell>
+        </TableRow>
+      ))}
+    </TableBody>
+  </Table>
+</section>

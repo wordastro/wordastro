@@ -15,7 +15,12 @@ const titleVariants = cva("text-balance")
 <div
   {...rest}
   data-slot="card-title"
-  class={cn("text-lg md:text-xl leading-normal font-medium group-data-[size=sm]/card:text-sm", titleVariants(), className)}
+  class={cn(
+    // wa: 14px/19.6, 600, 1d2327
+    "text-admin-lg leading-snug font-semibold text-wa-heading",
+    titleVariants(),
+    className,
+  )}
 >
   <slot />
 </div>

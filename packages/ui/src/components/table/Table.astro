@@ -240,9 +240,10 @@ const { class: className = "", ...rest } = Astro.props as Props
 ---
 
 <div data-slot="table-container" class="relative w-full overflow-x-auto">
+  <!-- wa: beyaz zemin, 1px c3c4c7 kenar, 0 1px 1px siyah %4, 13px -->
   <table
     data-slot="table"
-    class={cn("w-full caption-bottom text-sm", "w-full caption-bottom text-sm", className)}
+    class={cn("w-full caption-bottom border border-border bg-card text-admin shadow-wa-table", className)}
     {...rest}
   >
     <slot />
