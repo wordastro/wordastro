@@ -1,0 +1,4 @@
+{"path":"/wa-api/health","expect":{"status":200,"body":{"success":true,"data":{"status":"ok"}}}}
+{"method":"HEAD","path":"/wa-api/health","expect":{"status":200}}
+{"path":"/wa-api/olmayan-kaynak","expect":{"status":404,"body":{"success":false,"error":{"code":"NOT_FOUND"}}}}
+{"method":"POST","path":"/wa-api/health","expect":{"status":405}}

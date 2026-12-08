@@ -1,0 +1,32 @@
+---
+import { Check } from "@wa/icons/astro"
+import { Toggle, ToggleGroup, ToggleGroupItem } from "@wa/ui"
+
+const toggles = ["default", "outline"] as const
+const toggleSizes = ["default", "sm", "lg"] as const
+---
+
+<section class="flex flex-col gap-4">
+  <h2 class="text-admin-lg font-semibold text-wa-heading">Toggle and Toggle Group</h2>
+  <div class="flex flex-wrap items-center gap-2">
+    {toggles.map((variant) =>
+      toggleSizes.map((size) => (
+        <Toggle variant={variant} size={size} aria-label={`${variant} ${size}`}>
+          {size}
+        </Toggle>
+      )),
+    )}
+    <Toggle aria-label="Pressed" defaultPressed><Check /></Toggle>
+  </div>
+  <div class="flex flex-wrap gap-4">
+    {(["default", "outline"] as const).map((variant) =>
+      (["default", "sm", "lg"] as const).map((size) => (
+        <ToggleGroup variant={variant} size={size} defaultValue="left">
+          <ToggleGroupItem value="left">Left</ToggleGroupItem>
+          <ToggleGroupItem value="center">Center</ToggleGroupItem>
+          <ToggleGroupItem value="right">Right</ToggleGroupItem>
+        </ToggleGroup>
+      )),
+    )}
+  </div>
+</section>

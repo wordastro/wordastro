@@ -1,0 +1,5 @@
+* text=auto eol=lf
+*.md linguist-detectable=false
+*.json linguist-detectable=false
+*.png binary
+*.sqlite binary

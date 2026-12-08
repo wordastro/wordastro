@@ -1,0 +1,19 @@
+---
+import { cn } from "@wa/ui/lib/utils"
+import type { HTMLAttributes } from "astro/types"
+
+interface Props extends HTMLAttributes<"div"> {
+  alwaysRender?: boolean
+  class?: string
+}
+
+const { alwaysRender = false, class: className = "", ...rest } = Astro.props as Props
+---
+
+<div
+  {...rest}
+  role="separator"
+  data-slot="command-separator"
+  data-always-render={alwaysRender ? "true" : undefined}
+  class={cn("bg-border -mx-1 h-px w-auto", className)}
+/>

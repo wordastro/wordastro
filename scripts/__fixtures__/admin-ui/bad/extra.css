@@ -1,0 +1,7 @@
+.card {
+  padding: 1rem;
+}
+
+@utility badge {
+  color: red;
+}

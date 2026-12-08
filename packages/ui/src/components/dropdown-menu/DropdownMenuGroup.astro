@@ -1,0 +1,19 @@
+---
+import { cn } from "@wa/ui/lib/utils"
+import type { HTMLAttributes } from "astro/types"
+
+interface Props extends HTMLAttributes<"div"> {
+  class?: string
+}
+
+const { class: className = "", ...rest } = Astro.props as Props
+---
+
+<div
+  {...rest}
+  role="group"
+  data-slot="dropdown-menu-group"
+  class={cn("", "", className)}
+>
+  <slot />
+</div>

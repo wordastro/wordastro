@@ -1,0 +1,23 @@
+---
+import { Plus } from "@wa/icons/astro"
+import { Button } from "@wa/ui"
+
+const buttonVariants = ["default", "secondary", "outline", "ghost", "destructive", "link"] as const
+const buttonSizes = ["default", "sm", "lg", "icon", "icon-sm", "icon-lg"] as const
+---
+
+<section class="flex flex-col gap-4">
+  <h2 class="text-admin-lg font-semibold text-wa-heading">Button</h2>
+  {buttonVariants.map((variant) => (
+    <div class="flex flex-col gap-2">
+      <span class="text-admin text-muted-foreground">variant: {variant}</span>
+      <div class="flex flex-wrap items-center gap-2">
+        {buttonSizes.map((size) => (
+          <Button variant={variant} size={size} aria-label={`${variant} ${size}`}>
+            {size.startsWith("icon") ? <Plus /> : size}
+          </Button>
+        ))}
+      </div>
+    </div>
+  ))}
+</section>

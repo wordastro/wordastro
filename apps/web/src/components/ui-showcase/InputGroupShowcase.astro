@@ -1,0 +1,25 @@
+---
+import { Mail, Plus } from "@wa/icons/astro"
+import {
+  InputGroup,
+  InputGroupAddon,
+  InputGroupButton,
+  InputGroupInput,
+  InputGroupText,
+  InputGroupTextarea,
+} from "@wa/ui"
+---
+
+<section class="flex flex-col gap-4">
+  <h2 class="text-admin-lg font-semibold text-wa-heading">Input Group</h2>
+  <InputGroup class="max-w-md">
+    <InputGroupAddon><Mail /></InputGroupAddon>
+    <InputGroupInput placeholder="you@example.com" />
+    <InputGroupButton size="sm" variant="ghost"><Plus /></InputGroupButton>
+  </InputGroup>
+  <InputGroup class="max-w-md">
+    <InputGroupText>https://</InputGroupText>
+    <InputGroupInput placeholder="example.com" />
+    <InputGroupTextarea placeholder="Notes" />
+  </InputGroup>
+</section>

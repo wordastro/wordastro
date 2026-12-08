@@ -1,0 +1,41 @@
+---
+import { cn } from "@wa/ui/lib/utils"
+import type { HTMLAttributes } from "astro/types"
+
+interface Props extends HTMLAttributes<"div"> {
+  class?: string
+}
+
+const { class: className = "", ...rest } = Astro.props as Props
+---
+
+<div data-slot="drawer-portal">
+  <div
+    data-slot="drawer-backdrop"
+    class="fixed inset-0 z-50 bg-foreground/20"
+    hidden
+  ></div>
+  <div
+    data-slot="drawer-viewport"
+    class="fixed inset-0 z-50 pointer-events-none"
+    hidden
+  >
+    <div
+      {...rest}
+      data-slot="drawer-popup"
+      class={cn(
+        "pointer-events-auto flex flex-col gap-4 overflow-hidden border border-border bg-background p-4 text-foreground shadow-lg outline-none",
+        className,
+      )}
+      hidden
+    >
+      <div
+        data-slot="drawer-handle"
+        class="mx-auto h-1.5 w-[100px] shrink-0 rounded-full bg-muted"
+        aria-hidden="true"
+      ></div>
+      <slot />
+    </div>
+  </div>
+</div>
+

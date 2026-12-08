@@ -1,0 +1,21 @@
+---
+import { Plus } from "@wa/icons/astro"
+import { Button, ButtonGroup, ButtonGroupSeparator, ButtonGroupText, Kbd } from "@wa/ui"
+---
+
+<section class="flex flex-col gap-4">
+  <h2 class="text-admin-lg font-semibold text-wa-heading">Button Group</h2>
+  <div class="flex flex-wrap items-center gap-4">
+    <ButtonGroup>
+      <Button variant="outline"><Plus />New</Button>
+      <ButtonGroupSeparator />
+      <Button variant="outline">Edit</Button>
+      <ButtonGroupText><Kbd>⌘</Kbd>K</ButtonGroupText>
+    </ButtonGroup>
+    <ButtonGroup>
+      <Button variant="outline" size="icon" aria-label="Bold">B</Button>
+      <Button variant="outline" size="icon" aria-label="Italic">I</Button>
+      <Button variant="outline" size="icon" aria-label="Underline">U</Button>
+    </ButtonGroup>
+  </div>
+</section>

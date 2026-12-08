@@ -1,0 +1,49 @@
+---
+import { FileText } from "@wa/icons/astro"
+import {
+  Button,
+  Item,
+  ItemActions,
+  ItemContent,
+  ItemDescription,
+  ItemGroup,
+  ItemMedia,
+  ItemSeparator,
+  ItemTitle,
+  Kbd,
+  KbdGroup,
+  LinkGroup,
+  LinkGroupItem,
+  LinkGroupList,
+  LinkGroupTitle,
+} from "@wa/ui"
+---
+
+<section class="flex flex-col gap-4">
+  <h2 class="text-admin-lg font-semibold text-wa-heading">Item, Kbd and Link Group</h2>
+  <ItemGroup class="max-w-md">
+    <Item variant="outline">
+      <ItemMedia><FileText /></ItemMedia>
+      <ItemContent>
+        <ItemTitle>Draft post</ItemTitle>
+        <ItemDescription>Last edited 2 hours ago.</ItemDescription>
+      </ItemContent>
+      <ItemActions><Button size="sm" variant="outline">Edit</Button></ItemActions>
+    </Item>
+    <ItemSeparator />
+    <Item variant="muted">
+      <ItemTitle>Second item</ItemTitle>
+    </Item>
+  </ItemGroup>
+  <div class="flex items-center gap-2">
+    <KbdGroup><Kbd>⌘</Kbd><Kbd>K</Kbd></KbdGroup>
+    <Kbd>Esc</Kbd>
+  </div>
+  <LinkGroup>
+    <LinkGroupTitle>Help</LinkGroupTitle>
+    <LinkGroupList>
+      <LinkGroupItem><a href="/wa-admin">Documentation</a></LinkGroupItem>
+      <LinkGroupItem><a href="/wa-admin">Support</a></LinkGroupItem>
+    </LinkGroupList>
+  </LinkGroup>
+</section>

@@ -1,0 +1,44 @@
+---
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+  Button,
+  Collapsible,
+  CollapsibleContent,
+  CollapsibleTrigger,
+  Tabs,
+  TabsContent,
+  TabsList,
+  TabsTrigger,
+} from "@wa/ui"
+---
+
+<section class="flex flex-col gap-4">
+  <h2 class="text-admin-lg font-semibold text-wa-heading">Tabs and Accordion</h2>
+  <Tabs defaultValue="one">
+    <TabsList>
+      <TabsTrigger value="one">One</TabsTrigger>
+      <TabsTrigger value="two">Two</TabsTrigger>
+      <TabsTrigger value="three">Three</TabsTrigger>
+    </TabsList>
+    <TabsContent value="one">First panel.</TabsContent>
+    <TabsContent value="two">Second panel.</TabsContent>
+    <TabsContent value="three">Third panel.</TabsContent>
+  </Tabs>
+  <Accordion defaultValue="a" class="max-w-md">
+    <AccordionItem value="a">
+      <AccordionTrigger>First section</AccordionTrigger>
+      <AccordionContent>First section body.</AccordionContent>
+    </AccordionItem>
+    <AccordionItem value="b">
+      <AccordionTrigger>Second section</AccordionTrigger>
+      <AccordionContent>Second section body.</AccordionContent>
+    </AccordionItem>
+  </Accordion>
+  <Collapsible>
+    <CollapsibleTrigger><Button variant="outline" size="sm">Toggle details</Button></CollapsibleTrigger>
+    <CollapsibleContent class="mt-2 text-admin">Collapsible body.</CollapsibleContent>
+  </Collapsible>
+</section>

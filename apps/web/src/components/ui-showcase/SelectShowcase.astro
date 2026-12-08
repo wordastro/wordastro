@@ -1,0 +1,62 @@
+---
+import { FileText, Lock, Settings } from "@wa/icons/astro"
+import {
+  Combobox,
+  ComboboxContent,
+  ComboboxEmpty,
+  ComboboxInput,
+  ComboboxItem,
+  ComboboxList,
+  Command,
+  CommandEmpty,
+  CommandGroup,
+  CommandInput,
+  CommandItem,
+  CommandList,
+  CommandSeparator,
+  CommandShortcut,
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@wa/ui"
+---
+
+<section class="flex flex-col gap-4">
+  <h2 class="text-admin-lg font-semibold text-wa-heading">Select, Combobox and Command</h2>
+  <div class="grid gap-4 md:grid-cols-2">
+    <Select defaultValue="apple" class="w-full">
+      <SelectTrigger><SelectValue placeholder="Pick a fruit" /></SelectTrigger>
+      <SelectContent>
+        <SelectItem value="apple">Apple</SelectItem>
+        <SelectItem value="banana">Banana</SelectItem>
+        <SelectItem value="cherry">Cherry</SelectItem>
+      </SelectContent>
+    </Select>
+    <Combobox class="w-full">
+      <ComboboxInput placeholder="Pick a framework" />
+      <ComboboxContent>
+        <ComboboxList>
+          <ComboboxEmpty>No results.</ComboboxEmpty>
+          <ComboboxItem value="astro">Astro</ComboboxItem>
+          <ComboboxItem value="svelte">Svelte</ComboboxItem>
+        </ComboboxList>
+      </ComboboxContent>
+    </Combobox>
+  </div>
+  <Command class="max-w-md border border-border">
+    <CommandInput placeholder="Search commands" />
+    <CommandList>
+      <CommandEmpty>No commands.</CommandEmpty>
+      <CommandGroup>
+        <CommandItem><FileText /> New post <CommandShortcut>⌘N</CommandShortcut></CommandItem>
+        <CommandItem><Settings /> Settings <CommandShortcut>⌘,</CommandShortcut></CommandItem>
+      </CommandGroup>
+      <CommandSeparator />
+      <CommandGroup>
+        <CommandItem><Lock /> Log out</CommandItem>
+      </CommandGroup>
+    </CommandList>
+  </Command>
+</section>

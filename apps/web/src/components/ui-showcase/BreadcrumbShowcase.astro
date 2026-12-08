@@ -1,0 +1,16 @@
+---
+import { Breadcrumb, BreadcrumbItem, BreadcrumbList, BreadcrumbSeparator } from "@wa/ui"
+---
+
+<section class="flex flex-col gap-4">
+  <h2 class="text-admin-lg font-semibold text-wa-heading">Breadcrumb</h2>
+  <Breadcrumb>
+    <BreadcrumbList>
+      <BreadcrumbItem><a href="/wa-admin">Admin</a></BreadcrumbItem>
+      <BreadcrumbSeparator />
+      <BreadcrumbItem><a href="/wa-admin/posts">Posts</a></BreadcrumbItem>
+      <BreadcrumbSeparator />
+      <BreadcrumbItem>Edit</BreadcrumbItem>
+    </BreadcrumbList>
+  </Breadcrumb>
+</section>

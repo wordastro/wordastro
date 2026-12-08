@@ -1,0 +1,44 @@
+---
+import {
+  CommandDialog,
+  CommandEmpty,
+  CommandInput,
+  CommandList,
+  HamburgerMenu,
+  HamburgerMenuGroup,
+  HamburgerMenuItem,
+  NavigationMenu,
+  NavigationMenuContent,
+  NavigationMenuItem,
+  NavigationMenuLink,
+  NavigationMenuList,
+  NavigationMenuTrigger,
+} from "@wa/ui"
+---
+
+<section class="flex flex-col gap-4">
+  <h2 class="text-admin-lg font-semibold text-wa-heading">Command dialog, Hamburger and Navigation</h2>
+  <CommandDialog>
+    <CommandInput placeholder="Search" />
+    <CommandList><CommandEmpty>No results.</CommandEmpty></CommandList>
+  </CommandDialog>
+  <HamburgerMenu defaultOpen closeOnOutsideClick={false}>
+    <HamburgerMenuGroup label="Site">
+      <HamburgerMenuItem href="/wa-admin">Dashboard</HamburgerMenuItem>
+      <HamburgerMenuItem href="/wa-admin/posts">Posts</HamburgerMenuItem>
+    </HamburgerMenuGroup>
+  </HamburgerMenu>
+  <NavigationMenu>
+    <NavigationMenuList>
+      <NavigationMenuItem value="content">
+        <NavigationMenuTrigger>Content</NavigationMenuTrigger>
+        <NavigationMenuContent>
+          <div class="grid w-[320px] gap-2 p-2">
+            <NavigationMenuLink href="/wa-admin/posts">Posts</NavigationMenuLink>
+            <NavigationMenuLink href="/wa-admin/pages">Pages</NavigationMenuLink>
+          </div>
+        </NavigationMenuContent>
+      </NavigationMenuItem>
+    </NavigationMenuList>
+  </NavigationMenu>
+</section>

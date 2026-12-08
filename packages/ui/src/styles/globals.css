@@ -1,0 +1,7 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "bejamas/tailwind.css";
+@import "@wa/ui-preset/theme.css";
+
+@source "../../../apps/**/*.{ts,tsx,astro,svelte}";
+@source "../**/*.{ts,tsx,astro,svelte}";

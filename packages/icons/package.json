@@ -1,0 +1,14 @@
+{
+  "name": "@wa/icons",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./astro": "./src/astro.ts",
+    "./svelte": "./src/svelte.ts"
+  },
+  "dependencies": {
+    "@lucide/astro": "^1.89.0",
+    "@lucide/svelte": "^1.89.0"
+  }
+}

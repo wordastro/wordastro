@@ -1,0 +1,27 @@
+---
+import {
+  Button,
+  Card,
+  CardAction,
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardMedia,
+  CardTitle,
+} from "@wa/ui"
+---
+
+<section class="flex flex-col gap-4">
+  <h2 class="text-admin-lg font-semibold text-wa-heading">Card</h2>
+  <Card class="max-w-md">
+    <CardMedia class="h-32 bg-muted" />
+    <CardHeader>
+      <CardTitle>Card title</CardTitle>
+      <CardDescription>Card description with a short summary.</CardDescription>
+      <CardAction><Button size="sm" variant="outline">Open</Button></CardAction>
+    </CardHeader>
+    <CardContent class="text-admin">Card body content.</CardContent>
+    <CardFooter><Button size="sm">Save</Button></CardFooter>
+  </Card>
+</section>

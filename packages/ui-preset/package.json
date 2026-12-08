@@ -1,0 +1,13 @@
+{
+  "name": "@wa/ui-preset",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./theme.css": "./src/theme.css",
+    "./tokens.json": "./src/tokens.json"
+  },
+  "scripts": {
+    "build:theme": "node build-theme.mjs"
+  }
+}

@@ -1,0 +1,18 @@
+---
+import { CircleCheck, TriangleExclamationPoint } from "@wa/icons/astro"
+import { Alert, AlertDescription, AlertTitle } from "@wa/ui"
+---
+
+<section class="flex flex-col gap-4">
+  <h2 class="text-admin-lg font-semibold text-wa-heading">Alert</h2>
+  <Alert>
+    <CircleCheck />
+    <AlertTitle>Saved</AlertTitle>
+    <AlertDescription>Your changes were stored.</AlertDescription>
+  </Alert>
+  <Alert variant="destructive">
+    <TriangleExclamationPoint />
+    <AlertTitle>Could not save</AlertTitle>
+    <AlertDescription>Check the connection and try again.</AlertDescription>
+  </Alert>
+</section>

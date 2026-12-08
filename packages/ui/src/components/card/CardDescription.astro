@@ -1,0 +1,21 @@
+---
+import { cn } from "@wa/ui/lib/utils"
+import type { HTMLAttributes } from "astro/types"
+import { cva } from "class-variance-authority"
+
+interface Props extends HTMLAttributes<"div"> {
+  class?: string
+}
+
+const { class: className = "", ...rest } = Astro.props as Props
+
+const descriptionVariants = cva("")
+---
+
+<div
+  {...rest}
+  data-slot="card-description"
+  class={cn("text-muted-foreground text-sm", descriptionVariants(), className)}
+>
+  <slot />
+</div>

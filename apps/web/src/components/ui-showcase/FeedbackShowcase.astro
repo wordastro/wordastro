@@ -1,0 +1,33 @@
+---
+import {
+  Resizable,
+  ResizableHandle,
+  ResizablePanel,
+  Separator,
+  Skeleton,
+  Spinner,
+  StickySurface,
+} from "@wa/ui"
+---
+
+<section class="flex flex-col gap-4">
+  <h2 class="text-admin-lg font-semibold text-wa-heading">Feedback and layout</h2>
+  <div class="flex flex-wrap items-center gap-4">
+    <Spinner />
+    <Skeleton class="h-8 w-40" />
+    <Separator orientation="vertical" class="h-8" />
+    <span class="text-admin text-muted-foreground">Separator</span>
+  </div>
+  <Resizable class="h-32 max-w-md border border-border">
+    <ResizablePanel defaultSize={50} class="p-3 text-admin">Left panel</ResizablePanel>
+    <ResizableHandle />
+    <ResizablePanel defaultSize={50} class="p-3 text-admin">Right panel</ResizablePanel>
+  </Resizable>
+  <div class="h-48 overflow-y-auto rounded-md border border-border">
+    <div class="h-96">
+      <StickySurface effects={["line", "elevate"]} class="bg-background p-3 text-admin">
+        Sticky surface
+      </StickySurface>
+    </div>
+  </div>
+</section>

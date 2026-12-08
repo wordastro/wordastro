@@ -1,0 +1,41 @@
+{
+  "files": {
+    "includes": [
+      "**",
+      "!docs",
+      "!.orkestra",
+      "!ROADMAP.md",
+      "!.claude",
+      "!graphify-out",
+      "!bun.lock",
+      "!**/dist",
+      "!**/build",
+      "!**/.wrangler",
+      "!**/.astro",
+      "!.e2e",
+      "!e2e/parity/reference",
+      "!e2e/parity/reference.local.json",
+      "!e2e/parity/.out",
+      "!scripts/__fixtures__",
+      "!**/*.css",
+      "!apps/web/public/*.svg"
+    ]
+  },
+  "formatter": {
+    "indentStyle": "space",
+    "indentWidth": 2,
+    "lineWidth": 100
+  },
+  "javascript": {
+    "formatter": {
+      "semicolons": "asNeeded",
+      "quoteStyle": "double"
+    }
+  },
+  "linter": {
+    "enabled": true,
+    "rules": {
+      "preset": "recommended"
+    }
+  }
+}

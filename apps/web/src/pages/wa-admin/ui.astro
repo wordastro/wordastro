@@ -1,0 +1,54 @@
+---
+import AlertShowcase from "@/components/ui-showcase/AlertShowcase.astro"
+import AvatarShowcase from "@/components/ui-showcase/AvatarShowcase.astro"
+import BadgeShowcase from "@/components/ui-showcase/BadgeShowcase.astro"
+import BreadcrumbShowcase from "@/components/ui-showcase/BreadcrumbShowcase.astro"
+import ButtonGroupShowcase from "@/components/ui-showcase/ButtonGroupShowcase.astro"
+import ButtonShowcase from "@/components/ui-showcase/ButtonShowcase.astro"
+import CardShowcase from "@/components/ui-showcase/CardShowcase.astro"
+import CommandNavShowcase from "@/components/ui-showcase/CommandNavShowcase.astro"
+import FeedbackShowcase from "@/components/ui-showcase/FeedbackShowcase.astro"
+import FieldShowcase from "@/components/ui-showcase/FieldShowcase.astro"
+import FormControlsShowcase from "@/components/ui-showcase/FormControlsShowcase.astro"
+import IconsShowcase from "@/components/ui-showcase/IconsShowcase.astro"
+import InputGroupShowcase from "@/components/ui-showcase/InputGroupShowcase.astro"
+import ItemShowcase from "@/components/ui-showcase/ItemShowcase.astro"
+import NavigationDataShowcase from "@/components/ui-showcase/NavigationDataShowcase.astro"
+import OverlaysShowcase from "@/components/ui-showcase/OverlaysShowcase.astro"
+import SelectShowcase from "@/components/ui-showcase/SelectShowcase.astro"
+import TabsShowcase from "@/components/ui-showcase/TabsShowcase.astro"
+import ToggleShowcase from "@/components/ui-showcase/ToggleShowcase.astro"
+import Layout from "@/layouts/Layout.astro"
+---
+
+<Layout>
+  <main class="mx-auto flex max-w-6xl flex-col gap-10 px-6 py-10">
+    <header class="flex flex-col gap-2">
+      <h1 class="text-admin-title font-normal text-wa-heading">WA UI components</h1>
+      <p class="text-admin text-muted-foreground">
+        Every installed Bejamas component with its variants and sizes, rendered from @wa/ui and
+        @wa/icons/astro.
+      </p>
+    </header>
+
+    <ButtonShowcase />
+    <ButtonGroupShowcase />
+    <BadgeShowcase />
+    <AlertShowcase />
+    <AvatarShowcase />
+    <BreadcrumbShowcase />
+    <CardShowcase />
+    <FormControlsShowcase />
+    <InputGroupShowcase />
+    <FieldShowcase />
+    <ToggleShowcase />
+    <SelectShowcase />
+    <TabsShowcase />
+    <OverlaysShowcase />
+    <CommandNavShowcase />
+    <NavigationDataShowcase />
+    <ItemShowcase />
+    <FeedbackShowcase />
+    <IconsShowcase />
+  </main>
+</Layout>

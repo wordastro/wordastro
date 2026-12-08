@@ -1,0 +1,64 @@
+---
+import {
+  Date as DateText,
+  Pagination,
+  PaginationContent,
+  PaginationEllipsis,
+  PaginationFirst,
+  PaginationItem,
+  PaginationLast,
+  PaginationLink,
+  PaginationNext,
+  PaginationPrevious,
+  Table,
+  TableBody,
+  TableCaption,
+  TableCell,
+  TableFooter,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@wa/ui"
+---
+
+<section class="flex flex-col gap-4">
+  <h2 class="text-admin-lg font-semibold text-wa-heading">Navigation and data</h2>
+  <Pagination>
+    <PaginationContent>
+      <PaginationItem><PaginationFirst href="#" /></PaginationItem>
+      <PaginationItem><PaginationPrevious href="#" /></PaginationItem>
+      <PaginationItem><PaginationLink href="#" isActive>1</PaginationLink></PaginationItem>
+      <PaginationItem><PaginationLink href="#">2</PaginationLink></PaginationItem>
+      <PaginationItem><PaginationEllipsis /></PaginationItem>
+      <PaginationItem><PaginationNext href="#" /></PaginationItem>
+      <PaginationItem><PaginationLast href="#" /></PaginationItem>
+    </PaginationContent>
+  </Pagination>
+  <Table>
+    <TableCaption>Recent posts</TableCaption>
+    <TableHeader>
+      <TableRow>
+        <TableHead>Title</TableHead>
+        <TableHead>Author</TableHead>
+        <TableHead>Date</TableHead>
+      </TableRow>
+    </TableHeader>
+    <TableBody>
+      <TableRow>
+        <TableCell><a class="text-primary" href="/wa-admin">Hello world</a></TableCell>
+        <TableCell>admin</TableCell>
+        <TableCell><DateText date="2026-12-07T21:50:00Z" /></TableCell>
+      </TableRow>
+      <TableRow>
+        <TableCell>Second post</TableCell>
+        <TableCell>editor</TableCell>
+        <TableCell><DateText date="2026-12-06T10:00:00Z" format="short" /></TableCell>
+      </TableRow>
+    </TableBody>
+    <TableFooter><TableRow><TableCell colspan={3}>2 items</TableCell></TableRow></TableFooter>
+  </Table>
+  <div class="flex flex-col gap-2">
+    <DateText date="2026-12-07T21:50:00Z" format="full" includeTime />
+    <DateText date="2026-12-07T21:50:00Z" format="time" />
+  </div>
+</section>

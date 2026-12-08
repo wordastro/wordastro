@@ -1,0 +1,28 @@
+---
+import {
+  Avatar,
+  AvatarBadge,
+  AvatarFallback,
+  AvatarGroup,
+  AvatarGroupCount,
+  AvatarImage,
+} from "@wa/ui"
+---
+
+<section class="flex flex-col gap-4">
+  <h2 class="text-admin-lg font-semibold text-wa-heading">Avatar</h2>
+  <div class="flex flex-wrap items-center gap-4">
+    <Avatar><AvatarFallback>WA</AvatarFallback></Avatar>
+    <Avatar size="sm"><AvatarFallback>SM</AvatarFallback></Avatar>
+    <Avatar size="lg">
+      <AvatarImage src="https://i.pravatar.cc/80?img=5" alt="Admin" />
+      <AvatarFallback>AD</AvatarFallback>
+      <AvatarBadge />
+    </Avatar>
+    <AvatarGroup>
+      <Avatar><AvatarFallback>A</AvatarFallback></Avatar>
+      <Avatar><AvatarFallback>B</AvatarFallback></Avatar>
+      <AvatarGroupCount>+3</AvatarGroupCount>
+    </AvatarGroup>
+  </div>
+</section>

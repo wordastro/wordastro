@@ -1,0 +1,21 @@
+---
+import { cn } from "@wa/ui/lib/utils"
+import type { HTMLAttributes } from "astro/types"
+
+interface Props extends HTMLAttributes<"ul"> {
+  class?: string
+}
+
+const { class: className = "", ...rest } = Astro.props as Props
+---
+
+<ul
+  {...rest}
+  data-slot="navigation-menu-list"
+  class={cn(
+    "gap-0 group flex flex-1 list-none items-center justify-center relative",
+    className,
+  )}
+>
+  <slot />
+</ul>

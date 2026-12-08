@@ -1,0 +1,26 @@
+node_modules
+dist
+build
+.astro
+.wrangler
+.wa
+*.sqlite
+*.db
+.env*
+!.env.example
+.claude/*
+!.claude/settings.json
+!.claude/skills/
+graphify-out
+.e2e
+# Local reference screenshots, credentials and diff output for visual parity
+e2e/parity/reference/*.png
+e2e/parity/reference.local.json
+e2e/parity/.out
+# Local banned-word list for scripts/check-names.mjs (lives outside version control)
+.names-blocklist
+
+# Design docs are kept local, not published
+docs/
+ROADMAP.md
+.orkestra/

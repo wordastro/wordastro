@@ -1,0 +1,18 @@
+---
+import { Check } from "@wa/icons/astro"
+import { Badge } from "@wa/ui"
+---
+
+<section class="flex flex-col gap-4">
+  <h2 class="text-admin-lg font-semibold text-wa-heading">Badge</h2>
+  <div class="flex flex-wrap items-center gap-2">
+    {(["default", "secondary", "destructive", "outline"] as const).map((variant) => (
+      <>
+        <Badge variant={variant}>{variant}</Badge>
+        <Badge variant={variant} shape="pill">pill</Badge>
+        <Badge variant={variant} size="sm">sm</Badge>
+      </>
+    ))}
+    <Badge variant="outline"><Check /> Draft</Badge>
+  </div>
+</section>

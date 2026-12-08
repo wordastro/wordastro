@@ -1,0 +1,372 @@
+{
+  "viewport": {
+    "width": 1440,
+    "height": 900
+  },
+  "maxDiffRatio": 0.02,
+  "login": {
+    "wa": {
+      "path": "/wa-admin/login",
+      "user": "#wa-user",
+      "pass": "#wa-pass",
+      "submit": "#wa-submit"
+    }
+  },
+  "defaults": {
+    "mask": {
+      "wa": ["[data-parity-mask]"]
+    }
+  },
+  "screens": [
+    {
+      "id": "dashboard",
+      "waPath": "/wa-admin/",
+      "mask": {
+        "wa": []
+      }
+    },
+    {
+      "id": "updates",
+      "waPath": "/wa-admin/updates",
+      "mask": {
+        "wa": []
+      }
+    },
+    {
+      "id": "posts-list",
+      "waPath": "/wa-admin/posts",
+      "mask": {
+        "wa": []
+      }
+    },
+    {
+      "id": "categories",
+      "waPath": "/wa-admin/posts/categories",
+      "mask": {
+        "wa": []
+      }
+    },
+    {
+      "id": "tags",
+      "waPath": "/wa-admin/posts/tags",
+      "mask": {
+        "wa": []
+      }
+    },
+    {
+      "id": "media-library",
+      "waPath": "/wa-admin/media",
+      "mask": {
+        "wa": []
+      }
+    },
+    {
+      "id": "media-new",
+      "waPath": "/wa-admin/media/new",
+      "mask": {
+        "wa": []
+      }
+    },
+    {
+      "id": "media-optimization",
+      "waPath": "/wa-admin/media/optimization",
+      "mask": {
+        "wa": []
+      }
+    },
+    {
+      "id": "pages-list",
+      "waPath": "/wa-admin/pages",
+      "mask": {
+        "wa": []
+      }
+    },
+    {
+      "id": "comments",
+      "waPath": "/wa-admin/comments",
+      "mask": {
+        "wa": []
+      }
+    },
+    {
+      "id": "themes",
+      "waPath": "/wa-admin/appearance/themes",
+      "mask": {
+        "wa": []
+      }
+    },
+    {
+      "id": "widgets",
+      "waPath": "/wa-admin/appearance/widgets",
+      "mask": {
+        "wa": []
+      }
+    },
+    {
+      "id": "menus",
+      "waPath": "/wa-admin/appearance/menus",
+      "mask": {
+        "wa": []
+      }
+    },
+    {
+      "id": "plugins",
+      "waPath": "/wa-admin/plugins",
+      "mask": {
+        "wa": []
+      }
+    },
+    {
+      "id": "plugins-add",
+      "waPath": "/wa-admin/plugins/add",
+      "mask": {
+        "wa": []
+      }
+    },
+    {
+      "id": "plugins-keys",
+      "waPath": "/wa-admin/plugins/keys",
+      "mask": {
+        "wa": []
+      }
+    },
+    {
+      "id": "users",
+      "waPath": "/wa-admin/users",
+      "mask": {
+        "wa": []
+      }
+    },
+    {
+      "id": "users-new",
+      "waPath": "/wa-admin/users/new",
+      "mask": {
+        "wa": []
+      }
+    },
+    {
+      "id": "profile",
+      "waPath": "/wa-admin/profile",
+      "mask": {
+        "wa": []
+      }
+    },
+    {
+      "id": "tools",
+      "waPath": "/wa-admin/tools",
+      "mask": {
+        "wa": []
+      }
+    },
+    {
+      "id": "tools-import",
+      "waPath": "/wa-admin/tools/import",
+      "mask": {
+        "wa": []
+      }
+    },
+    {
+      "id": "tools-export",
+      "waPath": "/wa-admin/tools/export",
+      "mask": {
+        "wa": []
+      }
+    },
+    {
+      "id": "tools-site-health",
+      "waPath": "/wa-admin/tools/site-health",
+      "mask": {
+        "wa": []
+      }
+    },
+    {
+      "id": "tools-scheduled-actions",
+      "waPath": "/wa-admin/tools/scheduled-actions",
+      "mask": {
+        "wa": []
+      }
+    },
+    {
+      "id": "tools-ai-access",
+      "waPath": "/wa-admin/tools/ai-access",
+      "mask": {
+        "wa": []
+      }
+    },
+    {
+      "id": "tools-export-personal-data",
+      "waPath": "/wa-admin/tools/export-personal-data",
+      "mask": {
+        "wa": []
+      }
+    },
+    {
+      "id": "tools-erase-personal-data",
+      "waPath": "/wa-admin/tools/erase-personal-data",
+      "mask": {
+        "wa": []
+      }
+    },
+    {
+      "id": "cache-dashboard",
+      "waPath": "/wa-admin/cache",
+      "mask": {
+        "wa": []
+      }
+    },
+    {
+      "id": "cache-settings",
+      "waPath": "/wa-admin/cache/settings",
+      "mask": {
+        "wa": []
+      }
+    },
+    {
+      "id": "cache-optimize",
+      "waPath": "/wa-admin/cache/optimize",
+      "mask": {
+        "wa": []
+      }
+    },
+    {
+      "id": "cache-toolbox",
+      "waPath": "/wa-admin/cache/toolbox",
+      "mask": {
+        "wa": []
+      }
+    },
+    {
+      "id": "settings-general",
+      "waPath": "/wa-admin/settings/general",
+      "mask": {
+        "wa": []
+      }
+    },
+    {
+      "id": "settings-writing",
+      "waPath": "/wa-admin/settings/writing",
+      "mask": {
+        "wa": []
+      }
+    },
+    {
+      "id": "settings-reading",
+      "waPath": "/wa-admin/settings/reading",
+      "mask": {
+        "wa": []
+      }
+    },
+    {
+      "id": "settings-discussion",
+      "waPath": "/wa-admin/settings/discussion",
+      "mask": {
+        "wa": []
+      }
+    },
+    {
+      "id": "settings-media",
+      "waPath": "/wa-admin/settings/media",
+      "mask": {
+        "wa": []
+      }
+    },
+    {
+      "id": "settings-permalinks",
+      "waPath": "/wa-admin/settings/permalinks",
+      "mask": {
+        "wa": []
+      }
+    },
+    {
+      "id": "settings-privacy",
+      "waPath": "/wa-admin/settings/privacy",
+      "mask": {
+        "wa": []
+      }
+    },
+    {
+      "id": "settings-security",
+      "waPath": "/wa-admin/settings/security",
+      "mask": {
+        "wa": []
+      }
+    },
+    {
+      "id": "custom-fields-field-groups",
+      "waPath": "/wa-admin/custom-fields/field-groups",
+      "mask": {
+        "wa": []
+      }
+    },
+    {
+      "id": "custom-fields-post-types",
+      "waPath": "/wa-admin/custom-fields/post-types",
+      "mask": {
+        "wa": []
+      }
+    },
+    {
+      "id": "custom-fields-taxonomies",
+      "waPath": "/wa-admin/custom-fields/taxonomies",
+      "mask": {
+        "wa": []
+      }
+    },
+    {
+      "id": "custom-fields-options-pages",
+      "waPath": "/wa-admin/custom-fields/options-pages",
+      "mask": {
+        "wa": []
+      }
+    },
+    {
+      "id": "custom-fields-tools",
+      "waPath": "/wa-admin/custom-fields/tools",
+      "mask": {
+        "wa": []
+      }
+    },
+    {
+      "id": "languages",
+      "waPath": "/wa-admin/languages",
+      "mask": {
+        "wa": []
+      }
+    },
+    {
+      "id": "languages-translations",
+      "waPath": "/wa-admin/languages/translations",
+      "mask": {
+        "wa": []
+      }
+    },
+    {
+      "id": "languages-settings",
+      "waPath": "/wa-admin/languages/settings",
+      "mask": {
+        "wa": []
+      }
+    },
+    {
+      "id": "custom-fields-field-group-new",
+      "waPath": "/wa-admin/custom-fields/field-groups/new",
+      "mask": {
+        "wa": []
+      }
+    },
+    {
+      "id": "custom-fields-post-type-new",
+      "waPath": "/wa-admin/custom-fields/post-types/new",
+      "mask": {
+        "wa": []
+      }
+    },
+    {
+      "id": "custom-fields-taxonomy-new",
+      "waPath": "/wa-admin/custom-fields/taxonomies/new",
+      "mask": {
+        "wa": []
+      }
+    }
+  ]
+}

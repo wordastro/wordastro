@@ -1,0 +1,103 @@
+---
+import {
+  Button,
+  Dialog,
+  DialogClose,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+  Drawer,
+  DrawerBody,
+  DrawerClose,
+  DrawerContent,
+  DrawerDescription,
+  DrawerFooter,
+  DrawerHeader,
+  DrawerTitle,
+  DrawerTrigger,
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuGroup,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+  HoverCard,
+  HoverCardContent,
+  HoverCardTrigger,
+  Popover,
+  PopoverContent,
+  PopoverDescription,
+  PopoverHeader,
+  PopoverTitle,
+  PopoverTrigger,
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@wa/ui"
+---
+
+<section class="flex flex-col gap-4">
+  <h2 class="text-admin-lg font-semibold text-wa-heading">Overlays</h2>
+  <div class="flex flex-wrap items-center gap-2">
+    <Dialog>
+      <DialogTrigger><Button variant="outline">Dialog</Button></DialogTrigger>
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>Dialog title</DialogTitle>
+          <DialogDescription>Dialog description.</DialogDescription>
+        </DialogHeader>
+        <DialogFooter>
+          <DialogClose><Button variant="outline">Close</Button></DialogClose>
+          <Button>Save</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+    <Drawer>
+      <DrawerTrigger><Button variant="outline">Drawer</Button></DrawerTrigger>
+      <DrawerContent>
+        <DrawerHeader>
+          <DrawerTitle>Drawer title</DrawerTitle>
+          <DrawerDescription>Drawer description.</DrawerDescription>
+        </DrawerHeader>
+        <DrawerBody>Drawer body.</DrawerBody>
+        <DrawerFooter>
+          <DrawerClose><Button variant="outline">Close</Button></DrawerClose>
+        </DrawerFooter>
+      </DrawerContent>
+    </Drawer>
+    <DropdownMenu defaultValue="edit">
+      <DropdownMenuTrigger><Button variant="outline">Dropdown</Button></DropdownMenuTrigger>
+      <DropdownMenuContent>
+        <DropdownMenuLabel>Actions</DropdownMenuLabel>
+        <DropdownMenuGroup>
+          <DropdownMenuItem value="edit">Edit</DropdownMenuItem>
+          <DropdownMenuItem value="copy">Copy</DropdownMenuItem>
+        </DropdownMenuGroup>
+        <DropdownMenuSeparator />
+        <DropdownMenuItem value="delete" variant="destructive">Delete</DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
+    <Popover>
+      <PopoverTrigger><Button variant="outline">Popover</Button></PopoverTrigger>
+      <PopoverContent>
+        <PopoverHeader>
+          <PopoverTitle>Popover title</PopoverTitle>
+          <PopoverDescription>Popover description.</PopoverDescription>
+        </PopoverHeader>
+        <Button size="sm">Action</Button>
+      </PopoverContent>
+    </Popover>
+    <Tooltip>
+      <TooltipTrigger><Button variant="outline">Tooltip</Button></TooltipTrigger>
+      <TooltipContent>Tooltip text</TooltipContent>
+    </Tooltip>
+    <HoverCard>
+      <HoverCardTrigger><Button variant="outline">Hover card</Button></HoverCardTrigger>
+      <HoverCardContent><p class="text-admin">Hover card body.</p></HoverCardContent>
+    </HoverCard>
+  </div>
+</section>

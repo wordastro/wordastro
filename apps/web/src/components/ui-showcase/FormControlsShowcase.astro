@@ -1,0 +1,57 @@
+---
+import {
+  Checkbox,
+  Input,
+  Label,
+  NativeSelect,
+  NativeSelectOption,
+  RadioGroup,
+  RadioGroupItem,
+  Slider,
+  Switch,
+  Textarea,
+} from "@wa/ui"
+---
+
+<section class="flex flex-col gap-4">
+  <h2 class="text-admin-lg font-semibold text-wa-heading">Form controls</h2>
+  <div class="grid gap-4 md:grid-cols-2">
+    <div class="flex items-center gap-2">
+      <Checkbox id="demo-check" />
+      <Label for="demo-check">Checkbox</Label>
+    </div>
+    <div class="flex items-center gap-2">
+      <Switch id="demo-switch" />
+      <Label for="demo-switch">Switch</Label>
+    </div>
+    <div class="flex flex-col gap-2">
+      <Label for="demo-input">Input</Label>
+      <Input id="demo-input" placeholder="Default input" />
+      <Input size="sm" placeholder="Small input" />
+      <Input size="lg" placeholder="Large input" />
+    </div>
+    <div class="flex flex-col gap-2">
+      <Label for="demo-select">Native select</Label>
+      <NativeSelect id="demo-select">
+        <NativeSelectOption value="a">One</NativeSelectOption>
+        <NativeSelectOption value="b">Two</NativeSelectOption>
+      </NativeSelect>
+      <NativeSelect size="sm"><NativeSelectOption>Small</NativeSelectOption></NativeSelect>
+      <NativeSelect size="lg"><NativeSelectOption>Large</NativeSelectOption></NativeSelect>
+    </div>
+    <div class="flex flex-col gap-2">
+      <Label for="demo-textarea">Textarea</Label>
+      <Textarea id="demo-textarea" placeholder="Write a note" />
+    </div>
+    <div class="flex flex-col gap-4">
+      <RadioGroup name="demo-radio" defaultValue="a">
+        <div class="flex items-center gap-2"><RadioGroupItem value="a" id="radio-a" /><Label for="radio-a">Option A</Label></div>
+        <div class="flex items-center gap-2"><RadioGroupItem value="b" id="radio-b" /><Label for="radio-b">Option B</Label></div>
+      </RadioGroup>
+    </div>
+    <div class="flex flex-col gap-3 md:col-span-2">
+      <Label>Slider</Label>
+      <Slider class="w-full max-w-sm" defaultValue={50} max={100} />
+    </div>
+  </div>
+</section>

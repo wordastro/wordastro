@@ -1,0 +1,21 @@
+{
+  "$schema": "https://ui.bejamas.com/schema.json",
+  "style": "bejamas-juno",
+  "tailwind": {
+    "config": "",
+    "css": "../../packages/ui/src/styles/globals.css",
+    "baseColor": "neutral",
+    "cssVariables": true
+  },
+  "iconLibrary": "lucide",
+  "aliases": {
+    "components": "@wa/ui/components",
+    "hooks": "@wa/ui/hooks",
+    "lib": "@wa/ui/lib",
+    "utils": "@wa/ui/lib/utils",
+    "ui": "@wa/ui/components"
+  },
+  "rtl": false,
+  "menuColor": "default",
+  "menuAccent": "subtle"
+}

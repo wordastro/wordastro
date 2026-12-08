@@ -1,0 +1,36 @@
+---
+import { cn } from "@wa/ui/lib/utils"
+import type { HTMLAttributes } from "astro/types"
+
+interface Props extends HTMLAttributes<"div"> {
+  defaultSize?: number
+  minSize?: number
+  maxSize?: number
+  collapsible?: boolean
+  collapsedSize?: number
+  class?: string
+}
+
+const {
+  defaultSize,
+  minSize,
+  maxSize,
+  collapsible = false,
+  collapsedSize,
+  class: className = "",
+  ...rest
+} = Astro.props as Props
+---
+
+<div
+  {...rest}
+  data-slot="resizable-panel"
+  data-default-size={defaultSize}
+  data-min-size={minSize}
+  data-max-size={maxSize}
+  data-collapsible={collapsible ? "true" : undefined}
+  data-collapsed-size={collapsedSize}
+  class={cn("shrink grow basis-0 overflow-hidden", className)}
+>
+  <slot />
+</div>
