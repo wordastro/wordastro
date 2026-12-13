@@ -1,0 +1,57 @@
+---
+import { Button, Checkbox, Input, Label, Textarea } from "@wa/ui"
+import type { ItemRow } from "@/lib/menus-screen"
+
+interface Props {
+  row: ItemRow
+  type: string
+}
+
+const { row, type } = Astro.props
+const { item } = row
+// Static classes so Tailwind keeps them; six levels at most (docs/06 §6.4).
+const INDENT = ["", "ms-6", "ms-12", "ms-18", "ms-24", "ms-30"]
+const id = (name: string) => `item-${item.id}-${name}`
+const fields = [
+  ...(item.kind === "custom" ? [{ name: "url", label: "URL", value: item.url }] : []),
+  { name: "label", label: "Navigation Label", value: item.label },
+  { name: "title", label: "Title Attribute", value: item.titleAttr },
+  { name: "classes", label: "CSS Classes (optional)", value: item.cssClasses },
+  { name: "rel", label: "Link Relationship (XFN) (optional)", value: item.rel },
+]
+---
+
+<li class={INDENT[Math.min(row.depth, INDENT.length - 1)]} data-menu-item={item.id} data-depth={row.depth}>
+  <details class="w-full max-w-md border border-border bg-card text-admin">
+    <summary class="flex cursor-pointer items-center justify-between gap-2 px-3 py-2">
+      <span class="font-semibold">{item.label}</span>
+      <span class="text-muted-foreground">{type}</span>
+    </summary>
+    <div class="flex flex-col gap-2 border-t border-border p-3">
+      {fields.map((field) => (
+        <div class="flex flex-col gap-1">
+          <Label for={id(field.name)}>{field.label}</Label>
+          <Input id={id(field.name)} name={`${field.name}.${item.id}`} value={field.value ?? ""} size="sm" />
+        </div>
+      ))}
+      <Checkbox id={id("blank")} name={`blank.${item.id}`} value="1" checked={item.target === "_blank"}>
+        <span>Open link in a new tab</span>
+      </Checkbox>
+      <div class="flex flex-col gap-1">
+        <Label for={id("description")}>Description (optional)</Label>
+        <Textarea id={id("description")} name={`description.${item.id}`} value={item.description ?? ""} rows={2} />
+      </div>
+      {row.moves.length > 0 && (
+        <div class="flex flex-wrap items-center gap-1">
+          <span>Move</span>
+          {row.moves.map((move) => (
+            <Button type="submit" variant="link" size="sm" name="move" value={`${item.id}:${move.move}`}>{move.label}</Button>
+          ))}
+        </div>
+      )}
+      <div>
+        <Button type="submit" variant="link" size="sm" name="remove" value={item.id} class="text-wa-link-delete">Remove</Button>
+      </div>
+    </div>
+  </details>
+</li>

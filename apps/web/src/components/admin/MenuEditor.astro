@@ -1,0 +1,95 @@
+---
+import { Button, Checkbox, Input, Label, NativeSelect, NativeSelectOption } from "@wa/ui"
+import MenuAddItems from "@/components/admin/MenuAddItems.astro"
+import MenuItemRow from "@/components/admin/MenuItemRow.astro"
+import { itemRows, itemType, type MenusScreen, NAV_MENUS } from "@/lib/menus-screen"
+
+interface Props {
+  screen: MenusScreen
+}
+
+const { screen } = Astro.props
+const { menu, menus, panels, locations } = screen
+const action = menu ? `${NAV_MENUS}?menu=${encodeURIComponent(menu.id)}` : NAV_MENUS
+const searched = Astro.url.searchParams.get("source") ?? ""
+const open = panels.some((panel) => panel.key === searched) ? searched : (panels[0]?.key ?? "")
+const rows = menu ? itemRows(menu.items) : []
+---
+
+{menus.length > 0 && (
+  <form method="get" action={NAV_MENUS} class="mt-3 flex flex-wrap items-center gap-2 border border-border bg-card px-3 py-2 text-admin">
+    <Label for="select-menu">Select a menu to edit:</Label>
+    <NativeSelect id="select-menu" name="menu" size="sm" class="w-56">
+      {menus.map((row) => (
+        <NativeSelectOption value={row.id} selected={row.id === menu?.id}>{row.label}</NativeSelectOption>
+      ))}
+    </NativeSelect>
+    <Button type="submit" variant="outline">Select</Button>
+    <span>or <a href={`${NAV_MENUS}?menu=new`} class="text-primary">create a new menu</a>.</span>
+  </form>
+)}
+
+{menu ? (
+  <div class="mt-4 flex flex-col gap-6 lg:flex-row lg:items-start">
+    <MenuAddItems panels={panels} menuId={menu.id} open={open} />
+    <form method="post" action={action} class="flex flex-1 flex-col gap-3 border border-border bg-card p-3 text-admin" data-menu-form>
+      <button type="submit" name="do" value="save" class="sr-only" tabindex="-1" aria-hidden="true">Save Menu</button>
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <Label for="menu-name">Menu Name</Label>
+          <Input id="menu-name" name="menu-name" value={menu.label} size="sm" class="w-56" />
+        </div>
+        <Button type="submit" name="do" value="save">Save Menu</Button>
+      </div>
+      <section aria-labelledby="menu-structure" class="flex flex-col gap-2">
+        <h2 id="menu-structure" class="text-admin-lg font-semibold">Menu Structure</h2>
+        {rows.length === 0 ? (
+          <p class="text-muted-foreground">Add menu items from the column on the left.</p>
+        ) : (
+          <ol class="flex flex-col gap-1" aria-label="Menu items">
+            {rows.map((row) => <MenuItemRow row={row} type={itemType(row.item, panels)} />)}
+          </ol>
+        )}
+      </section>
+      <section aria-labelledby="menu-settings" class="flex flex-col gap-2">
+        <h2 id="menu-settings" class="text-admin-lg font-semibold">Menu Settings</h2>
+        <fieldset class="flex flex-col gap-1">
+          <legend class="mb-1 text-muted-foreground">Auto add pages</legend>
+          <Checkbox id="auto-add-pages" name="auto-add-pages" value="1" checked={menu.autoAddPages}>
+            <span>Automatically add new top-level pages to this menu</span>
+          </Checkbox>
+        </fieldset>
+        <fieldset class="flex flex-col gap-1">
+          <legend class="mb-1 text-muted-foreground">Display location</legend>
+          {locations.map((row) => (
+            <Checkbox id={`location-${row.location}`} name="location" value={row.location} checked={row.menuId === menu.id}>
+              <span>{row.label}</span>
+            </Checkbox>
+          ))}
+        </fieldset>
+      </section>
+      <div class="flex items-center justify-between gap-2 border-t border-border pt-3">
+        <Button type="submit" form="delete-menu" variant="link" class="text-wa-link-delete">Delete Menu</Button>
+        <Button type="submit" name="do" value="save">Save Menu</Button>
+      </div>
+    </form>
+    <form id="delete-menu" method="post" action={action} data-confirm="You are about to permanently delete this menu.">
+      <input type="hidden" name="do" value="delete" />
+    </form>
+  </div>
+) : (
+  <form method="post" action={NAV_MENUS} class="mt-4 flex max-w-xl flex-col gap-2 border border-border bg-card p-3 text-admin">
+    <input type="hidden" name="do" value="create" />
+    <Label for="menu-name">Menu Name</Label>
+    <Input id="menu-name" name="menu-name" size="sm" />
+    <Button type="submit" class="self-start">Create Menu</Button>
+  </form>
+)}
+
+<script>
+  // Delete Menu asks first; without JS the form posts directly.
+  const form = document.querySelector<HTMLFormElement>("form[data-confirm]")
+  form?.addEventListener("submit", (event) => {
+    if (!window.confirm(form.dataset.confirm ?? "")) event.preventDefault()
+  })
+</script>

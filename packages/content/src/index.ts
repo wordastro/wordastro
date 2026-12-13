@@ -13,6 +13,7 @@ export {
   type WaLiveLoader,
   waLoader,
 } from "./loader.ts"
+export { resolveMenu, type WaMenu, type WaMenuItem } from "./menu.ts"
 export * from "./permalink.ts"
 export * from "./query.ts"
 export { type Resolved, resolveUrl } from "./resolve.ts"

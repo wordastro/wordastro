@@ -14,6 +14,7 @@ import {
   writeEntryWithRevision,
 } from "./entry-access.ts"
 import { after, beforeDelete, policy } from "./entry-hooks.ts"
+import { autoAddPage } from "./menu-locations.ts"
 
 function policyEvent(ctx: ServiceContext, row: Entry) {
   return {
@@ -39,6 +40,7 @@ export async function publishEntry(ctx: ServiceContext, id: string): Promise<Ent
   }
   const saved = await writeEntryWithRevision(ctx, row, changes, "publish", revisionId)
   await after(ctx, "content:afterPublish", { content: toItem(saved), collection: saved.collection })
+  if (row.publishedAt === null) await autoAddPage(ctx, saved)
   await invalidate(ctx, entryTags(saved))
   return toView(saved)
 }

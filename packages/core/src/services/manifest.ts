@@ -130,7 +130,7 @@ const coreTail: MenuDef[] = [
       {
         id: "menus",
         label: "Menus",
-        href: "/wa-admin/appearance/menus",
+        href: "/wa-admin/nav-menus",
         capability: "menus:manage",
       },
       {

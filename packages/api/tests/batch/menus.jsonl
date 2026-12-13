@@ -1,0 +1,13 @@
+{"path":"/wa-api/menus","headers":{"Authorization":"Basic !"},"expect":{"status":401,"body":{"success":false,"error":{"code":"UNAUTHENTICATED"}}}}
+{"method":"POST","path":"/wa-api/menus","headers":{"Authorization":"Basic !"},"body":{"label":"Main"},"expect":{"status":401,"body":{"success":false,"error":{"code":"UNAUTHENTICATED"}}}}
+{"path":"/wa-api/menus/locations?locale=en","headers":{"Authorization":"Basic !"},"expect":{"status":401,"body":{"success":false,"error":{"code":"UNAUTHENTICATED"}}}}
+{"method":"PUT","path":"/wa-api/menus/locations","headers":{"Authorization":"Basic !"},"body":{"locations":{"primary":null}},"expect":{"status":401,"body":{"success":false,"error":{"code":"UNAUTHENTICATED"}}}}
+{"path":"/wa-api/menus/01ABC","headers":{"Authorization":"Basic !"},"expect":{"status":401,"body":{"success":false,"error":{"code":"UNAUTHENTICATED"}}}}
+{"method":"PATCH","path":"/wa-api/menus/01ABC","headers":{"Authorization":"Basic !"},"body":{"autoAddPages":true},"expect":{"status":401,"body":{"success":false,"error":{"code":"UNAUTHENTICATED"}}}}
+{"method":"DELETE","path":"/wa-api/menus/01ABC","headers":{"Authorization":"Basic !"},"expect":{"status":401,"body":{"success":false,"error":{"code":"UNAUTHENTICATED"}}}}
+{"method":"PUT","path":"/wa-api/menus/01ABC/structure","headers":{"Authorization":"Basic !"},"body":{"items":[]},"expect":{"status":401,"body":{"success":false,"error":{"code":"UNAUTHENTICATED"}}}}
+{"method":"POST","path":"/wa-api/menus/01ABC/items","headers":{"Authorization":"Basic !"},"body":{"kind":"custom","url":"/","label":"Home"},"expect":{"status":401,"body":{"success":false,"error":{"code":"UNAUTHENTICATED"}}}}
+{"method":"PATCH","path":"/wa-api/menus/01ABC/items/01DEF","headers":{"Authorization":"Basic !"},"body":{"label":"Home"},"expect":{"status":401,"body":{"success":false,"error":{"code":"UNAUTHENTICATED"}}}}
+{"method":"DELETE","path":"/wa-api/menus/01ABC/items/01DEF","headers":{"Authorization":"Basic !"},"expect":{"status":401,"body":{"success":false,"error":{"code":"UNAUTHENTICATED"}}}}
+{"method":"PATCH","path":"/wa-api/menus","expect":{"status":405,"body":{"success":false,"error":{"code":"METHOD_NOT_ALLOWED"}}}}
+{"method":"POST","path":"/wa-api/menus/locations","expect":{"status":405,"body":{"success":false,"error":{"code":"METHOD_NOT_ALLOWED"}}}}

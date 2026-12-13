@@ -104,7 +104,7 @@
     },
     {
       "id": "menus",
-      "waPath": "/wa-admin/appearance/menus",
+      "waPath": "/wa-admin/nav-menus",
       "mask": {
         "wa": []
       }

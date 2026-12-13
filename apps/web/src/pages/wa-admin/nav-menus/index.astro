@@ -1,0 +1,40 @@
+---
+import AdminLayout from "@wa/admin/AdminLayout.astro"
+import { Alert, AlertDescription } from "@wa/ui"
+import MenuEditor from "@/components/admin/MenuEditor.astro"
+import MenuLocations from "@/components/admin/MenuLocations.astro"
+import { loadMenusScreen, NAV_MENUS } from "@/lib/menus-screen"
+
+export const prerender = false
+
+const screen = await loadMenusScreen(Astro)
+if (screen instanceof Response) return screen
+const { tab, notice } = screen
+const tabs = [
+  { key: "edit", label: "Edit Menus", href: NAV_MENUS },
+  { key: "locations", label: "Manage Locations", href: `${NAV_MENUS}?action=locations` },
+]
+---
+
+<AdminLayout manifest={screen.admin.manifest} title="Menus" current={NAV_MENUS}>
+  <h1 class="pt-[9px] pb-1 text-admin-title font-normal text-wa-heading">Menus</h1>
+  <nav aria-label="Menu screens" class="mt-2 flex gap-1 border-b border-border text-admin">
+    {tabs.map((item) => (
+      <a
+        href={item.href}
+        aria-current={item.key === tab ? "page" : undefined}
+        class={item.key === tab
+          ? "-mb-px border border-border border-b-background bg-background px-3 py-1.5 font-semibold text-wa-heading"
+          : "border border-transparent px-3 py-1.5 text-primary hover:text-wa-link-hover"}
+      >
+        {item.label}
+      </a>
+    ))}
+  </nav>
+  {notice && (
+    <Alert variant={notice.kind === "success" ? "success" : "destructive"} role="status" class="mt-3">
+      <AlertDescription>{notice.message}</AlertDescription>
+    </Alert>
+  )}
+  {tab === "locations" ? <MenuLocations screen={screen} /> : <MenuEditor screen={screen} />}
+</AdminLayout>
