@@ -26,7 +26,7 @@ async function buildApp(): Promise<ReturnType<typeof createApp>> {
       : (factory.create() as Promise<Platform>)
   const platform = await created
   await migrate(platform.db)
-  return createApp(platform, factory.kind)
+  return createApp(platform, factory.kind, { siteUrl: config.siteUrl })
 }
 
 const getApp = createLazyApp(buildApp)

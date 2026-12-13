@@ -1,11 +1,10 @@
-// shortcut: Better Auth owns the `user`, `session`, `account` and `verification` tables;
-// they arrive with the auth roadmap item. Only the WordAstro-specific tables live here.
 export * from "./ai.ts"
 export * from "./auth.ts"
 export * from "./comments.ts"
 export * from "./content.ts"
 export * from "./core-plugins.ts"
 export * from "./entries.ts"
+export * from "./identity.ts"
 export * from "./media.ts"
 export * from "./navigation.ts"
 export * from "./options.ts"

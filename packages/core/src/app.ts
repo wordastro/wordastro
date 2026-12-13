@@ -1,6 +1,10 @@
-import type { Platform } from "@wa/platform"
+import { type Platform, PlatformFeatureError } from "@wa/platform"
 import { Hono } from "hono"
+import { type AuthEnv, createAuthRuntime } from "./auth/runtime.ts"
 import { fail, ok } from "./responses.ts"
+import { registerApiTokenRoutes } from "./routes/api-tokens.ts"
+import { registerAuthRoutes } from "./routes/auth.ts"
+import { registerMeRoutes } from "./routes/me.ts"
 
 export type ProfileName = "node" | "cloudflare" | "bun" | "docker"
 
@@ -13,6 +17,13 @@ export interface HealthPayload {
 /** Known non-param routes, used to answer 405 instead of 404 for a wrong method. */
 const routeTable: Record<string, ReadonlySet<string>> = {
   "/wa-api/health": new Set(["GET", "HEAD"]),
+  "/wa-api/me": new Set(["GET", "HEAD"]),
+  "/wa-api/api-tokens": new Set(["GET", "HEAD", "POST"]),
+}
+
+export interface AppOptions {
+  /** Public site URL (`siteUrl` in wa.config); the request origin is used when absent. */
+  siteUrl?: string
 }
 
 function resolveProfile(profile: ProfileName | (() => ProfileName) | undefined): ProfileName {
@@ -25,8 +36,18 @@ function resolveProfile(profile: ProfileName | (() => ProfileName) | undefined):
  * Builds the Hono application served at `/wa-api`.
  * The platform is resolved by the caller so the same app runs on every profile.
  */
-export function createApp(platform: Platform, profile?: ProfileName | (() => ProfileName)): Hono {
-  const app = new Hono({ strict: false }).basePath("/wa-api")
+export function createApp(
+  platform: Platform,
+  profile?: ProfileName | (() => ProfileName),
+  options: AppOptions = {},
+): Hono<AuthEnv> {
+  const app = new Hono<AuthEnv>({ strict: false }).basePath("/wa-api")
+  const runtime = createAuthRuntime(platform, options.siteUrl)
+
+  app.use(async (c, next) => {
+    c.set("waAuth", runtime)
+    await next()
+  })
 
   app.get("/health", (c) => {
     const payload: HealthPayload = {
@@ -37,6 +58,10 @@ export function createApp(platform: Platform, profile?: ProfileName | (() => Pro
     return ok(c, payload)
   })
 
+  registerAuthRoutes(app)
+  registerMeRoutes(app)
+  registerApiTokenRoutes(app)
+
   app.notFound((c) => {
     const allowed = routeTable[c.req.path]
     if (allowed && !allowed.has(c.req.method)) {
@@ -46,6 +71,9 @@ export function createApp(platform: Platform, profile?: ProfileName | (() => Pro
   })
 
   app.onError((error, c) => {
+    if (error instanceof PlatformFeatureError) {
+      return fail(c, 503, { code: "FEATURE_DISABLED", message: error.message })
+    }
     const message = error instanceof Error ? error.message : String(error)
     console.error(`wa-api error: ${message}`)
     return fail(c, 500, { code: "INTERNAL_ERROR", message: "Internal server error" })

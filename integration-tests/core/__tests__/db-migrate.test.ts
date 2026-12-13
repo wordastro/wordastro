@@ -3,7 +3,9 @@ import { afterEach, expect, it } from "vitest"
 import { describeEachTarget, type TestDb } from "../../helpers"
 
 const documentedTables = [
+  "account",
   "ai_conversations",
+  "api_tokens",
   "ai_messages",
   "ai_runs",
   "audit_log",
@@ -48,6 +50,7 @@ const documentedTables = [
   "security_findings",
   "security_lockouts",
   "seo_links",
+  "session",
   "smtp_connections",
   "taxonomies",
   "terms",
@@ -56,7 +59,9 @@ const documentedTables = [
   "theme_templates",
   "translations",
   "trusted_keys",
+  "user",
   "user_meta",
+  "verification",
   "widget_areas",
   "widgets",
 ]

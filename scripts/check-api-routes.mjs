@@ -7,13 +7,20 @@ import { readFileSync } from "node:fs"
 import { dirname, join, resolve } from "node:path"
 import { fileURLToPath } from "node:url"
 
+/** A handler is guarded when a middleware named `auth*` sits on the same method and path. */
 export function findUnguarded(routes, publicRoutes) {
   const allowed = new Set(publicRoutes)
+  const guarded = new Set(
+    routes
+      .filter((route) => route.isMiddleware && route.name.toLowerCase().includes("auth"))
+      .map((route) => `${route.method} ${route.path}`),
+  )
   return routes.filter(
     (route) =>
       route.path.startsWith("/wa-api") &&
       !route.isMiddleware &&
       !route.name.includes("auth") &&
+      !guarded.has(`${route.method} ${route.path}`) &&
       !allowed.has(route.path),
   )
 }
