@@ -28,6 +28,10 @@ export async function openNodeDatabase(options: NodeDatabaseOptions): Promise<No
           if (trimmed.length > 0) await sqlite.execute(trimmed)
         }
       },
+      async execBatch(statements: string[]): Promise<void> {
+        // "write" mode wraps the batch in BEGIN IMMEDIATE ... COMMIT, rolling back on error.
+        await sqlite.batch(statements, "write")
+      },
       async close(): Promise<void> {
         sqlite.close()
       },

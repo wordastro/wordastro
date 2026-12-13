@@ -8,6 +8,7 @@ export interface SqlSource {
 /** Raw engine surface before the shared `Database` contract is attached. */
 export interface RawTestDb {
   exec(sql: string): Promise<void>
+  execBatch(statements: string[]): Promise<void>
   all(sql: string, params?: unknown[]): Promise<Record<string, unknown>[]>
   close(): Promise<void>
 }
@@ -24,5 +25,5 @@ export function createTestDatabase(source: RawTestDb): Database {
     if (method === "get") return { rows: rows[0] ? Object.values(rows[0]) : [] }
     return { rows: rows.map((row) => Object.values(row)) }
   }) as unknown as WaDatabaseClient
-  return { client, exec: source.exec, close: source.close }
+  return { client, exec: source.exec, execBatch: source.execBatch, close: source.close }
 }

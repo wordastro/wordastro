@@ -32,6 +32,10 @@ export function openCloudflareDatabase(d1: D1Database): CloudflareDatabase {
       async exec(statement: string): Promise<void> {
         await d1.exec(statement.replace(/\s*\n\s*/g, " "))
       },
+      async execBatch(statements: string[]): Promise<void> {
+        // D1 rejects BEGIN/COMMIT; a batch runs as one implicit transaction instead.
+        await d1.batch(statements.map((statement) => d1.prepare(statement)))
+      },
       async close(): Promise<void> {},
     },
   }

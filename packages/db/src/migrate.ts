@@ -1,6 +1,10 @@
 import type { Database } from "@wa/platform"
+import { eq } from "drizzle-orm"
 import { sqliteTable, text } from "drizzle-orm/sqlite-core"
 import { type Migration, migrations } from "./migrations/index.ts"
+import { splitStatements } from "./split-statements.ts"
+
+export { splitStatements } from "./split-statements.ts"
 
 export const MIGRATIONS_TABLE = "_wa_migrations"
 
@@ -10,61 +14,15 @@ const waMigrations = sqliteTable(MIGRATIONS_TABLE, {
 })
 
 /**
- * Splits a migration file into single statements. SQLite drivers differ in how
- * they accept multi-statement batches, so the runner always sends one at a time.
- */
-export function splitStatements(input: string): string[] {
-  const statements: string[] = []
-  let current = ""
-  let quote: string | null = null
-
-  for (let index = 0; index < input.length; index += 1) {
-    const char = input[index] ?? ""
-    if (quote) {
-      current += char
-      if (char === quote) {
-        if (input[index + 1] === quote) {
-          current += input[index + 1] ?? ""
-          index += 1
-        } else {
-          quote = null
-        }
-      }
-      continue
-    }
-    if (char === "'" || char === '"' || char === "`") {
-      quote = char
-      current += char
-      continue
-    }
-    if (char === ";") {
-      pushStatement(statements, current)
-      current = ""
-      continue
-    }
-    current += char
-  }
-  pushStatement(statements, current)
-  return statements
-}
-
-function pushStatement(target: string[], raw: string): void {
-  const text = raw
-    .split("\n")
-    .filter((line) => !line.trimStart().startsWith("--"))
-    .join("\n")
-    .trim()
-  if (text.length > 0) target.push(text)
-}
-
-/**
  * Applies pending migrations in order and records each one in `_wa_migrations`.
  * Safe to call on every start; already applied files are skipped.
  *
- * Uses only `Database.exec` and the shared Drizzle client, so the same code
- * works on node SQLite, libSQL and D1.
+ * Each file runs as one atomic `execBatch` (a transaction on node SQLite, a
+ * batch on D1) together with its record row, so a failing statement leaves
+ * nothing behind. The record insert comes first: a concurrent runner that
+ * applies the same file hits the primary key, rolls back and moves on.
  */
-export async function migrate(db: Database): Promise<void> {
+export async function migrate(db: Database, list: Migration[] = migrations): Promise<void> {
   await db.exec("PRAGMA foreign_keys = ON")
   await db.exec(
     `CREATE TABLE IF NOT EXISTS ${MIGRATIONS_TABLE} (id TEXT PRIMARY KEY NOT NULL, applied_at TEXT NOT NULL)`,
@@ -72,15 +30,24 @@ export async function migrate(db: Database): Promise<void> {
   const appliedRows = await db.client.select().from(waMigrations)
   const applied = new Set(appliedRows.map((row) => row.id))
 
-  for (const migration of ordered(migrations)) {
+  for (const migration of ordered(list)) {
     if (applied.has(migration.id)) continue
-    for (const statement of splitStatements(migration.sql)) {
-      await db.exec(statement)
+    const record = `INSERT INTO ${MIGRATIONS_TABLE} (id, applied_at) VALUES (${literal(migration.id)}, ${literal(new Date().toISOString())})`
+    try {
+      await db.execBatch([record, ...splitStatements(migration.sql)])
+    } catch (error) {
+      if (!(await isRecorded(db, migration.id))) throw error
     }
-    await db.client
-      .insert(waMigrations)
-      .values({ id: migration.id, appliedAt: new Date().toISOString() })
   }
+}
+
+async function isRecorded(db: Database, id: string): Promise<boolean> {
+  const rows = await db.client.select().from(waMigrations).where(eq(waMigrations.id, id))
+  return rows.length > 0
+}
+
+function literal(value: string): string {
+  return `'${value.replaceAll("'", "''")}'`
 }
 
 function ordered(list: Migration[]): Migration[] {

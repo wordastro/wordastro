@@ -34,6 +34,9 @@ const factories: Record<TargetName, () => Promise<TestDb>> = {
       exec: async (sql) => {
         await d1.exec(sql.replace(/\s*\n\s*/g, " "))
       },
+      execBatch: async (statements) => {
+        await d1.batch(statements.map((statement) => d1.prepare(statement)))
+      },
       all: async (sql, params = []) =>
         (
           await d1

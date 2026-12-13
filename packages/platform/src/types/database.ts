@@ -12,5 +12,7 @@ export interface Database {
   readonly client: WaDatabaseClient
   /** Raw SQL; for migrations and test setup. */
   exec(sql: string): Promise<void>
+  /** Runs single statements as one atomic unit: either all apply or none do. */
+  execBatch(statements: string[]): Promise<void>
   close(): Promise<void>
 }
