@@ -40,3 +40,10 @@ jobs:
 
       - name: Build cloudflare profile
         run: WA_PLATFORM=cloudflare bun --filter @wa/web build
+
+      # Browser e2e covers the node profile in CI; the cloudflare profile runs locally.
+      - name: Install Playwright Chromium
+        run: bunx playwright install --with-deps chromium
+
+      - name: Browser e2e (node profile)
+        run: bun run test:e2e:browser --project node

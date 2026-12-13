@@ -5,7 +5,7 @@ import { defineConfig } from "vitest/config"
 // Strategy: docs/19-test-stratejisi.md. Unit tests sit next to their file (*.test.ts);
 // integration tests live under integration-tests/, each against real SQLite and D1 (Miniflare).
 const svelteDom = [svelte(), svelteTesting()]
-const ignored = ["**/node_modules/**", "**/dist/**"]
+const ignored = ["**/node_modules/**", "**/dist/**", "e2e/**"]
 
 export default defineConfig({
   test: {

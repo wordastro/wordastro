@@ -14,6 +14,9 @@ build
 !.claude/skills/
 graphify-out
 .e2e
+# Playwright output when tests fail locally
+test-results
+playwright-report
 # Local reference screenshots, credentials and diff output for visual parity
 e2e/parity/reference/*.png
 e2e/parity/reference.local.json

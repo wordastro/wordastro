@@ -2,7 +2,6 @@
 import {
   Button,
   Dialog,
-  DialogClose,
   DialogContent,
   DialogDescription,
   DialogFooter,
@@ -44,14 +43,14 @@ import {
   <h2 class="text-admin-lg font-semibold text-wa-heading">Overlays</h2>
   <div class="flex flex-wrap items-center gap-2">
     <Dialog>
-      <DialogTrigger><Button variant="outline">Dialog</Button></DialogTrigger>
+      <DialogTrigger asChild><Button variant="outline">Dialog</Button></DialogTrigger>
       <DialogContent>
         <DialogHeader>
           <DialogTitle>Dialog title</DialogTitle>
           <DialogDescription>Dialog description.</DialogDescription>
         </DialogHeader>
         <DialogFooter>
-          <DialogClose><Button variant="outline">Close</Button></DialogClose>
+          <Button variant="outline" data-slot="dialog-close">Close</Button>
           <Button>Save</Button>
         </DialogFooter>
       </DialogContent>

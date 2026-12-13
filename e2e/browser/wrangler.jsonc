@@ -1,0 +1,24 @@
+{
+  // Dedicated local binding set for the browser e2e run. The cloudflare build
+  // writes to .e2e/cloudflare-dist so the node build in apps/web/dist stays intact.
+  "$schema": "../../node_modules/wrangler/config-schema.json",
+  "name": "wordastro-web-e2e",
+  "compatibility_date": "2025-01-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "main": "../../.e2e/cloudflare-dist/server/entry.mjs",
+  "assets": { "directory": "../../.e2e/cloudflare-dist/client", "binding": "ASSETS" },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "wordastro",
+      "database_id": "00000000-0000-0000-0000-000000000000"
+    }
+  ],
+  "r2_buckets": [{ "binding": "MEDIA", "bucket_name": "wordastro-media" }],
+  "kv_namespaces": [
+    { "binding": "CACHE", "id": "00000000000000000000000000000000" },
+    { "binding": "SESSION", "id": "00000000000000000000000000000001" }
+  ],
+  "images": { "binding": "IMAGES" },
+  "queues": { "producers": [{ "binding": "JOBS", "queue": "wordastro-jobs" }] }
+}
