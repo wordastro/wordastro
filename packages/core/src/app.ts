@@ -3,15 +3,15 @@ import { Hono } from "hono"
 import { type AuthEnv, type AuthRuntime, createAuthRuntime } from "./auth/runtime.ts"
 import { HookEngine } from "./hooks/engine.ts"
 import { fail, ok } from "./responses.ts"
-import { registerApiTokenRoutes } from "./routes/api-tokens.ts"
-import { registerAuthRoutes } from "./routes/auth.ts"
-import { registerCollectionRoutes } from "./routes/collections.ts"
-import { registerEntryRoutes } from "./routes/entries.ts"
+import { apiTokenRoutes } from "./routes/api-tokens.ts"
+import { authRoutes } from "./routes/auth.ts"
+import { collectionRoutes } from "./routes/collections.ts"
+import { entryRoutes } from "./routes/entries.ts"
 import { manifestRoutes } from "./routes/manifest.ts"
-import { registerMeRoutes } from "./routes/me.ts"
+import { meRoutes } from "./routes/me.ts"
 import { optionsRoutes } from "./routes/options.ts"
-import { registerPreviewRoutes } from "./routes/preview.ts"
-import { registerSearchRoutes } from "./routes/search.ts"
+import { previewRoutes } from "./routes/preview.ts"
+import { searchRoutes } from "./routes/search.ts"
 import { ServiceError } from "./services/context.ts"
 
 export type ProfileName = "node" | "cloudflare" | "bun" | "docker"
@@ -43,19 +43,45 @@ export interface AppOptions {
   auth?: AuthRuntime
 }
 
-/** Routes registered by chaining, so their types reach the `hono/client` RPC client. */
-function typedRoutes(hooks: HookEngine) {
-  return new Hono<AuthEnv>().route("/", manifestRoutes(hooks)).route("/", optionsRoutes(hooks))
-}
-
-/** RPC client type (`hc<AppType>("/wa-api")`); paths are relative to `/wa-api`. */
-export type AppType = ReturnType<typeof typedRoutes>
-
 function resolveProfile(profile: ProfileName | (() => ProfileName) | undefined): ProfileName {
   if (typeof profile === "function") return profile()
   if (profile) return profile
   return "node"
 }
+
+/** `GET /wa-api/health`: profile and platform features. */
+function healthRoutes(platform: Platform, profile: ProfileName | (() => ProfileName) | undefined) {
+  return new Hono<AuthEnv>().get("/health", (c) => {
+    const payload: HealthPayload = {
+      status: "ok",
+      profile: resolveProfile(profile),
+      features: platform.features,
+    }
+    return ok(c, payload)
+  })
+}
+
+/** Routes registered by chaining, so their types reach the `hono/client` RPC client. */
+function typedRoutes(
+  platform: Platform,
+  profile: ProfileName | (() => ProfileName) | undefined,
+  hooks: HookEngine,
+) {
+  return new Hono<AuthEnv>()
+    .route("/", healthRoutes(platform, profile))
+    .route("/", authRoutes())
+    .route("/", meRoutes())
+    .route("/", apiTokenRoutes())
+    .route("/", collectionRoutes(hooks))
+    .route("/", entryRoutes(hooks))
+    .route("/", previewRoutes(hooks))
+    .route("/", searchRoutes(hooks))
+    .route("/", manifestRoutes(hooks))
+    .route("/", optionsRoutes(hooks))
+}
+
+/** RPC client type (`hc<AppType>("/wa-api")`); paths are relative to `/wa-api`. */
+export type AppType = ReturnType<typeof typedRoutes>
 
 /**
  * Builds the Hono application served at `/wa-api`.
@@ -75,23 +101,7 @@ export function createApp(
     await next()
   })
 
-  app.get("/health", (c) => {
-    const payload: HealthPayload = {
-      status: "ok",
-      profile: resolveProfile(profile),
-      features: platform.features,
-    }
-    return ok(c, payload)
-  })
-
-  registerAuthRoutes(app)
-  registerMeRoutes(app)
-  registerApiTokenRoutes(app)
-  registerCollectionRoutes(app, hooks)
-  registerEntryRoutes(app, hooks)
-  registerPreviewRoutes(app, hooks)
-  registerSearchRoutes(app, hooks)
-  app.route("/", typedRoutes(hooks))
+  app.route("/", typedRoutes(platform, profile, hooks))
 
   app.notFound((c) => {
     const allowed = routeTable[c.req.path]

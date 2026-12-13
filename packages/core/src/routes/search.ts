@@ -1,5 +1,5 @@
 import { zValidator } from "@hono/zod-validator"
-import type { Context, Hono } from "hono"
+import { type Context, Hono } from "hono"
 import type { AuthEnv } from "../auth/runtime.ts"
 import type { HookEngine } from "../hooks/engine.ts"
 import { fail, ok } from "../responses.ts"
@@ -22,9 +22,13 @@ function invalidSearch(
 }
 
 /** Public `GET /search` (docs/13 §3); no authentication and no draft results. */
-export function registerSearchRoutes(app: Hono<AuthEnv>, hooks: HookEngine): void {
-  app.get("/search", zValidator("query", querySchema, invalidSearch), async (c) => {
-    const ctx: ServiceContext = { platform: c.get("waAuth").platform, user: null, hooks }
-    return ok(c, await searchEntries(ctx, c.req.valid("query")))
-  })
+export function searchRoutes(hooks: HookEngine) {
+  return new Hono<AuthEnv>().get(
+    "/search",
+    zValidator("query", querySchema, invalidSearch),
+    async (c) => {
+      const ctx: ServiceContext = { platform: c.get("waAuth").platform, user: null, hooks }
+      return ok(c, await searchEntries(ctx, c.req.valid("query")))
+    },
+  )
 }
