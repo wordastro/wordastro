@@ -9,6 +9,7 @@ import { registerCollectionRoutes } from "./routes/collections.ts"
 import { registerEntryRoutes } from "./routes/entries.ts"
 import { registerMeRoutes } from "./routes/me.ts"
 import { registerPreviewRoutes } from "./routes/preview.ts"
+import { registerSearchRoutes } from "./routes/search.ts"
 import { ServiceError } from "./services/context.ts"
 
 export type ProfileName = "node" | "cloudflare" | "bun" | "docker"
@@ -26,6 +27,7 @@ const routeTable: Record<string, ReadonlySet<string>> = {
   "/wa-api/api-tokens": new Set(["GET", "HEAD", "POST"]),
   "/wa-api/entries": new Set(["GET", "HEAD", "POST"]),
   "/wa-api/collections": new Set(["GET", "HEAD", "POST"]),
+  "/wa-api/search": new Set(["GET", "HEAD"]),
 }
 
 export interface AppOptions {
@@ -74,6 +76,7 @@ export function createApp(
   registerCollectionRoutes(app, hooks)
   registerEntryRoutes(app, hooks)
   registerPreviewRoutes(app, hooks)
+  registerSearchRoutes(app, hooks)
 
   app.notFound((c) => {
     const allowed = routeTable[c.req.path]

@@ -1,0 +1,52 @@
+---
+import { getWaEntry, search } from "@wa/content"
+import { Button, Input, Label } from "@wa/ui"
+import Layout from "@/layouts/Layout.astro"
+
+export const prerender = false
+
+const query = (Astro.url.searchParams.get("s") ?? "").trim()
+const matches = query ? await search(query, { limit: 20 }) : []
+const rows = await Promise.all(
+  matches.map(async (match) => {
+    const { entry } = await getWaEntry(match.collection, match.slug, { locale: match.locale })
+    return { ...match, url: entry?.data.url ?? null }
+  }),
+)
+---
+
+<Layout title="Search" noindex>
+  <main class="mx-auto max-w-2xl space-y-8 px-6 py-12">
+    <header class="space-y-4">
+      <h1 class="text-3xl font-semibold tracking-tight">Search</h1>
+      <form method="get" action="/search" class="flex flex-wrap items-end gap-3">
+        <div class="flex min-w-48 flex-1 flex-col gap-1.5">
+          <Label for="search-input">Search the site</Label>
+          <Input
+            id="search-input"
+            type="search"
+            name="s"
+            value={query}
+            placeholder="Type a word"
+          />
+        </div>
+        <Button type="submit">Search</Button>
+      </form>
+    </header>
+    {query && rows.length === 0 && <p class="text-muted-foreground">No results</p>}
+    <ul class="space-y-6">
+      {
+        rows.map((row) =>
+          row.url ? (
+            <li class="space-y-1">
+              <a class="text-lg font-medium underline underline-offset-4" href={row.url}>
+                {row.title ?? row.slug}
+              </a>
+              <p class="text-sm text-muted-foreground" set:html={row.snippet} />
+            </li>
+          ) : null,
+        )
+      }
+    </ul>
+  </main>
+</Layout>

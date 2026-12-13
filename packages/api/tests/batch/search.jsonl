@@ -1,0 +1,4 @@
+{"path":"/wa-api/search","expect":{"status":200,"body":{"success":true,"data":[]}}}
+{"path":"/wa-api/search?q=","expect":{"status":200,"body":{"success":true,"data":[]}}}
+{"path":"/wa-api/search?q=hello&limit=0","expect":{"status":400,"body":{"success":false,"error":{"code":"VALIDATION_ERROR"}}}}
+{"path":"/wa-api/search?q=hello&limit=99","expect":{"status":400,"body":{"success":false,"error":{"code":"VALIDATION_ERROR"}}}}
