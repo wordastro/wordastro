@@ -78,6 +78,26 @@ const coreTail: MenuDef[] = [
     href: "/wa-admin/media",
     icon: "Image",
     capability: "media:upload",
+    children: [
+      {
+        id: "media-library",
+        label: "Library",
+        href: "/wa-admin/media",
+        capability: "media:upload",
+      },
+      {
+        id: "media-new",
+        label: "Add Media File",
+        href: "/wa-admin/media/new",
+        capability: "media:upload",
+      },
+      {
+        id: "media-optimization",
+        label: "Optimization",
+        href: "/wa-admin/media/optimization",
+        capability: "settings:manage",
+      },
+    ],
   },
   {
     id: "comments",

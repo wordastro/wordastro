@@ -1,0 +1,110 @@
+---
+import type { MediaView } from "@wa/core"
+import { Archive, AudioLines, FileText, Table as TableIcon, Video } from "@wa/icons/astro"
+import { Checkbox, Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@wa/ui"
+import { cn } from "@wa/ui/lib/utils"
+import { formatBytes, LIBRARY } from "@/lib/media-screen"
+
+interface Props {
+  items: MediaView[]
+  mode: "grid" | "list"
+}
+
+const { items, mode } = Astro.props
+const name = (item: MediaView) => item.title || item.filename
+const isImage = (item: MediaView) => item.mime.startsWith("image/")
+const iconFor = (mime: string) =>
+  mime.startsWith("audio/")
+    ? AudioLines
+    : mime.startsWith("video/")
+      ? Video
+      : mime === "application/zip"
+        ? Archive
+        : /sheet|excel|csv/.test(mime)
+          ? TableIcon
+          : FileText
+---
+
+{items.length === 0 && <p class="py-4 text-admin-lg">No media files found.</p>}
+
+{mode === "grid" && items.length > 0 && (
+  <ul class="grid grid-cols-[repeat(auto-fill,minmax(150px,1fr))] gap-3" aria-label="Media items">
+    {items.map((item) => {
+      const Icon = iconFor(item.mime)
+      return (
+        <li class="relative">
+          <a href={`${LIBRARY}/${item.id}`} aria-label={name(item)} class="flex aspect-square flex-col items-center justify-center gap-2 overflow-hidden rounded-sm border border-border bg-muted p-1 text-center">
+            {isImage(item) ? (
+              <img src={item.url} alt={item.alt ?? ""} loading="lazy" class="size-full object-contain" />
+            ) : (
+              <>
+                <Icon size={40} aria-hidden="true" class="text-muted-foreground" />
+                <span class="w-full truncate text-admin">{item.filename}</span>
+              </>
+            )}
+          </a>
+          <div class="absolute top-1 right-1 rounded-sm bg-background p-0.5">
+            <Checkbox id={`select-${item.id}`} name="ids" value={item.id} data-row-select>
+              <span class="sr-only">Select {name(item)}</span>
+            </Checkbox>
+          </div>
+        </li>
+      )
+    })}
+  </ul>
+)}
+
+{mode === "list" && items.length > 0 && (
+  <Table>
+    <TableHeader>
+      <TableRow>
+        <TableHead class="w-8"><span class="sr-only">Select</span></TableHead>
+        <TableHead>File</TableHead>
+        <TableHead>Type</TableHead>
+        <TableHead>Size</TableHead>
+        <TableHead>Date</TableHead>
+      </TableRow>
+    </TableHeader>
+    <TableBody>
+      {items.map((item, index) => {
+        const Icon = iconFor(item.mime)
+        return (
+          <TableRow data-row-id={item.id} class={cn("group/row", index % 2 === 0 && "bg-muted")}>
+            <TableCell class="align-top">
+              <Checkbox id={`row-${item.id}`} name="ids" value={item.id} data-row-select>
+                <span class="sr-only">Select {name(item)}</span>
+              </Checkbox>
+            </TableCell>
+            <TableCell class="align-top whitespace-normal">
+              <div class="flex items-start gap-2">
+                {isImage(item) ? (
+                  <img src={item.url} alt="" loading="lazy" class="size-15 shrink-0 object-cover" />
+                ) : (
+                  <Icon size={40} aria-hidden="true" class="shrink-0 text-muted-foreground" />
+                )}
+                <div>
+                  <strong class="text-admin-lg font-semibold">
+                    <a href={`${LIBRARY}/${item.id}`} class="text-primary">{name(item)}</a>
+                  </strong>
+                  <p class="text-admin text-muted-foreground">{item.filename}</p>
+                  <div class="flex gap-1 pt-0.5 opacity-0 group-hover/row:opacity-100 focus-within:opacity-100">
+                    <a href={`${LIBRARY}/${item.id}`} class="text-primary hover:text-wa-link-hover">Edit</a>
+                    <span aria-hidden="true">|</span>
+                    <button type="submit" name="row_action" value={`delete:${item.id}`} class="text-wa-link-delete hover:text-wa-link-delete-hover">
+                      Delete Permanently
+                    </button>
+                    <span aria-hidden="true">|</span>
+                    <a href={item.url} class="text-primary hover:text-wa-link-hover">View</a>
+                  </div>
+                </div>
+              </div>
+            </TableCell>
+            <TableCell class="align-top">{item.mime}</TableCell>
+            <TableCell class="align-top">{formatBytes(item.size)}</TableCell>
+            <TableCell class="align-top">{item.createdAt.slice(0, 10)}</TableCell>
+          </TableRow>
+        )
+      })}
+    </TableBody>
+  </Table>
+)}

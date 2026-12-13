@@ -1,0 +1,76 @@
+---
+// Media → Optimization (docs/06 §4.3).
+// shortcut: settings only; nothing reads them until the image optimization job lands.
+import AdminLayout from "@wa/admin/AdminLayout.astro"
+import type { SettingsField, SettingsNotice } from "@wa/admin/form-types"
+import WaSettingsForm from "@wa/admin/WaSettingsForm.astro"
+import { getOptions, setOptions } from "@wa/core"
+import { requireAdmin } from "@/lib/admin"
+
+export const prerender = false
+
+const admin = await requireAdmin(Astro, "settings:manage")
+if (admin instanceof Response) return admin
+
+const KEYS = ["site:media_optimize_enabled", "site:media_keep_original", "site:media_quality"]
+let notice: SettingsNotice | null = null
+let errors: Record<string, string> = {}
+let values: Record<string, unknown> = {
+  "site:media_optimize_enabled": false,
+  "site:media_keep_original": true,
+  "site:media_quality": 82,
+  ...(await getOptions(admin.ctx, KEYS)),
+}
+
+if (Astro.request.method === "POST") {
+  const form = await Astro.request.formData()
+  const rawQuality = String(form.get("quality") ?? "").trim()
+  const quality = Number(rawQuality)
+  const next = {
+    "site:media_optimize_enabled": form.get("enabled") === "1",
+    "site:media_keep_original": form.get("original") !== "optimized",
+    "site:media_quality": quality,
+  }
+  if (!/^\d+$/.test(rawQuality) || quality < 1 || quality > 100) {
+    errors = { quality: "Enter a whole number from 1 to 100." }
+    notice = { kind: "error", message: "Settings were not saved. Check the highlighted fields." }
+    values = { ...next, "site:media_quality": rawQuality }
+    Astro.response.status = 422
+  } else {
+    values = { ...values, ...(await setOptions(admin.ctx, next)) }
+    notice = { kind: "success", message: "Settings saved." }
+  }
+}
+
+const fields: SettingsField[] = [
+  {
+    name: "enabled",
+    label: "Automatic optimization",
+    type: "checkbox",
+    value: values["site:media_optimize_enabled"] === true,
+    description: "Optimize images when they are uploaded.",
+  },
+  {
+    name: "original",
+    label: "Original file",
+    type: "select",
+    value: values["site:media_keep_original"] === false ? "optimized" : "keep",
+    options: [
+      { value: "keep", label: "Keep the original and store the optimized copy next to it" },
+      { value: "optimized", label: "Keep only the optimized file" },
+    ],
+  },
+  {
+    name: "quality",
+    label: "Quality",
+    type: "text",
+    value: values["site:media_quality"],
+    description: "From 1 (smallest file) to 100 (best quality).",
+  },
+]
+---
+
+<AdminLayout manifest={admin.manifest} title="Media Optimization">
+  <h1 class="pt-[9px] pb-1 me-[5px] text-admin-title font-normal text-wa-heading">Optimization</h1>
+  <WaSettingsForm fields={fields} notice={notice} errors={errors} />
+</AdminLayout>

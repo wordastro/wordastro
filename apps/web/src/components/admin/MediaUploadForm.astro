@@ -1,0 +1,48 @@
+---
+import { CloudUpload } from "@wa/icons/astro"
+import { Button, Label } from "@wa/ui"
+import { formatBytes } from "@/lib/media-screen"
+
+interface Props {
+  action: string
+  maxSize: number
+}
+
+const { action, maxSize } = Astro.props
+---
+
+<form
+  method="post"
+  action={action}
+  enctype="multipart/form-data"
+  data-media-drop
+  class="flex flex-col items-center gap-3 rounded-md border-2 border-dashed border-border bg-card px-6 py-10 text-center data-[over=true]:border-primary"
+>
+  <input type="hidden" name="do" value="upload" />
+  <CloudUpload size={32} aria-hidden="true" class="text-muted-foreground" />
+  <p class="text-admin-lg text-wa-heading">Drop files to upload</p>
+  <p class="text-admin text-muted-foreground">or</p>
+  <Label for="media-file" class="text-admin">Select Files</Label>
+  <input id="media-file" name="file" type="file" multiple required class="text-admin" />
+  <Button type="submit" variant="outline">Upload</Button>
+  <p class="text-admin text-muted-foreground">Maximum upload file size: {formatBytes(maxSize)}.</p>
+</form>
+
+<script>
+  // Dropping files onto the zone fills the file input and submits the plain form.
+  for (const zone of document.querySelectorAll<HTMLFormElement>("[data-media-drop]")) {
+    const input = zone.querySelector<HTMLInputElement>("input[type=file]")
+    const over = (on: boolean) => (event: DragEvent) => {
+      event.preventDefault()
+      zone.dataset.over = String(on)
+    }
+    zone.addEventListener("dragover", over(true))
+    zone.addEventListener("dragleave", over(false))
+    zone.addEventListener("drop", (event) => {
+      over(false)(event)
+      if (!input || !event.dataTransfer?.files.length) return
+      input.files = event.dataTransfer.files
+      zone.requestSubmit()
+    })
+  }
+</script>

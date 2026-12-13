@@ -1,7 +1,7 @@
 // Test platform: the target's real database plus the node rate limiter, client IP and
 // secrets adapters. Ports the auth tests never touch throw when used.
 import { randomBytes } from "node:crypto"
-import type { MailMessage, Platform } from "@wa/platform"
+import type { MailMessage, ObjectStorage, Platform } from "@wa/platform"
 import { createNodeClientIp } from "../../packages/platform/src/node/client-ip.ts"
 import { createMemoryRateLimiter } from "../../packages/platform/src/node/rate-limiter-memory.ts"
 import { createNodeSecrets } from "../../packages/platform/src/node/secrets.ts"
@@ -26,13 +26,15 @@ export interface TestPlatformOptions {
   mail?: boolean
   /** Rate limiter clock; pin it so fixed-window tests never straddle a boundary. */
   now?: () => number
+  /** Object storage (for example a local temp dir); unavailable when absent. */
+  storage?: ObjectStorage
 }
 
 export function testPlatform(db: TestDb, options: TestPlatformOptions = {}): TestPlatform {
   const sent: MailMessage[] = []
   const platform: Platform = {
     db: db.database,
-    storage: unavailable("storage"),
+    storage: options.storage ?? unavailable("storage"),
     cache: unavailable("cache"),
     queue: unavailable("queue"),
     scheduler: unavailable("scheduler"),
@@ -50,7 +52,7 @@ export function testPlatform(db: TestDb, options: TestPlatformOptions = {}): Tes
     clientIp: createNodeClientIp({ trustedProxyHeaders: ["x-forwarded-for"] }),
     rateLimiter: createMemoryRateLimiter({ now: options.now }),
     features: {
-      storage: false,
+      storage: Boolean(options.storage),
       cache: false,
       queue: false,
       scheduler: false,

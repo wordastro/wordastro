@@ -1,0 +1,137 @@
+---
+import AdminLayout from "@wa/admin/AdminLayout.astro"
+import { can, deleteMedia, getMedia, type MediaDetail, ServiceError, updateMedia } from "@wa/core"
+import { FileText } from "@wa/icons/astro"
+import { Alert, AlertDescription, Button, Input, Label, Textarea } from "@wa/ui"
+import { requireAdmin } from "@/lib/admin"
+import { formatBytes, LIBRARY } from "@/lib/media-screen"
+
+export const prerender = false
+
+const admin = await requireAdmin(Astro, "media:upload")
+if (admin instanceof Response) return admin
+const id = Astro.params.id ?? ""
+
+let notice: { kind: "success" | "error"; message: string } | null = null
+let item: MediaDetail
+try {
+  item = await getMedia(admin.ctx, id)
+  if (Astro.request.method === "POST") {
+    const form = await Astro.request.formData()
+    if (form.get("do") === "delete") {
+      await deleteMedia(admin.ctx, id)
+      return Astro.redirect(`${LIBRARY}?deleted=1`, 303)
+    }
+    const text = (key: string) => String(form.get(key) ?? "").trim()
+    item = await updateMedia(admin.ctx, id, {
+      alt: text("alt"),
+      title: text("title"),
+      caption: text("caption"),
+      description: text("description"),
+    })
+    notice = { kind: "success", message: "Media file updated." }
+  }
+} catch (error) {
+  if (!(error instanceof ServiceError)) throw error
+  if (error.status === 404) return new Response(null, { status: 404 })
+  notice = { kind: "error", message: error.message }
+  Astro.response.status = error.status
+  item = await getMedia(admin.ctx, id)
+}
+const canEdit = item.authorId === admin.ctx.user?.id || can(admin.ctx.user, "media:edit_others")
+const absoluteUrl = new URL(item.url, Astro.url).href
+const details = [
+  ["Uploaded on", item.createdAt.slice(0, 10)],
+  ["Uploaded by", item.authorName ?? "Unknown"],
+  ["File name", item.filename],
+  ["File type", item.mime],
+  ["File size", formatBytes(item.size)],
+  ...(item.width && item.height ? [["Dimensions", `${item.width} by ${item.height} pixels`]] : []),
+]
+const fields = [
+  { name: "alt", label: "Alternative Text", value: item.alt, rows: 0 },
+  { name: "title", label: "Title", value: item.title, rows: 0 },
+  { name: "caption", label: "Caption", value: item.caption, rows: 3 },
+  { name: "description", label: "Description", value: item.description, rows: 4 },
+]
+---
+
+<AdminLayout manifest={admin.manifest} title="Edit Media" current={LIBRARY}>
+  <h1 class="pt-[9px] pb-1 text-admin-title font-normal text-wa-heading">Attachment details</h1>
+  {notice && (
+    <Alert variant={notice.kind === "success" ? "success" : "destructive"} role="status" class="mt-[13px] mb-[15px] px-3 py-2">
+      <AlertDescription>{notice.message}</AlertDescription>
+    </Alert>
+  )}
+  <div class="mt-3 flex flex-col gap-6 lg:flex-row">
+    <div class="flex min-h-60 flex-1 items-center justify-center border border-border bg-muted p-4">
+      {item.mime.startsWith("image/") ? (
+        <img src={item.url} alt={item.alt ?? ""} class="max-h-[70vh] max-w-full object-contain" />
+      ) : (
+        <FileText size={96} aria-hidden="true" class="text-muted-foreground" />
+      )}
+    </div>
+    <div class="flex w-full flex-col gap-4 text-admin lg:w-96">
+      <dl class="grid grid-cols-[auto_1fr] gap-x-2 gap-y-1">
+        {details.map(([term, value]) => (
+          <>
+            <dt class="font-semibold">{term}:</dt>
+            <dd class="break-all">{value}</dd>
+          </>
+        ))}
+      </dl>
+      <div class="flex flex-col gap-1">
+        <Label for="media-url">File URL</Label>
+        <div class="flex gap-1">
+          <Input id="media-url" value={absoluteUrl} readonly class="flex-1" />
+          <Button type="button" variant="outline" size="sm" data-copy-url>Copy URL to clipboard</Button>
+        </div>
+        <span data-copy-status role="status" class="text-admin text-muted-foreground"></span>
+      </div>
+      {canEdit && (
+        <form method="post" class="flex flex-col gap-3">
+          <input type="hidden" name="do" value="update" />
+          {fields.map((field) => (
+            <div class="flex flex-col gap-1">
+              <Label for={`media-${field.name}`}>{field.label}</Label>
+              {field.rows ? (
+                <Textarea id={`media-${field.name}`} name={field.name} value={field.value ?? ""} rows={field.rows} />
+              ) : (
+                <Input id={`media-${field.name}`} name={field.name} value={field.value ?? ""} />
+              )}
+            </div>
+          ))}
+          <div>
+            <Button type="submit">Update</Button>
+          </div>
+        </form>
+      )}
+      <div class="flex items-center gap-3">
+        <a href={item.url} class="text-primary">View media file</a>
+        {canEdit && (
+          <form method="post">
+            <input type="hidden" name="do" value="delete" />
+            <Button type="submit" variant="destructive" size="sm">Delete permanently</Button>
+          </form>
+        )}
+      </div>
+      <a href={LIBRARY} class="text-primary">Back to Media Library</a>
+    </div>
+  </div>
+</AdminLayout>
+
+<script>
+  const button = document.querySelector<HTMLButtonElement>("[data-copy-url]")
+  const status = document.querySelector<HTMLElement>("[data-copy-status]")
+  button?.addEventListener("click", async () => {
+    const input = document.querySelector<HTMLInputElement>("#media-url")
+    if (!input || !status) return
+    try {
+      await navigator.clipboard.writeText(input.value)
+      status.textContent = "Copied!"
+    } catch {
+      input.select()
+      status.textContent = "Press Ctrl+C to copy."
+    }
+  })
+</script>

@@ -9,6 +9,7 @@ import { collectionRoutes } from "./routes/collections.ts"
 import { entryRoutes } from "./routes/entries.ts"
 import { manifestRoutes } from "./routes/manifest.ts"
 import { meRoutes } from "./routes/me.ts"
+import { mediaRoutes } from "./routes/media.ts"
 import { optionsRoutes } from "./routes/options.ts"
 import { previewRoutes } from "./routes/preview.ts"
 import { searchRoutes } from "./routes/search.ts"
@@ -32,6 +33,7 @@ const routeTable: Record<string, ReadonlySet<string>> = {
   "/wa-api/search": new Set(["GET", "HEAD"]),
   "/wa-api/manifest": new Set(["GET", "HEAD"]),
   "/wa-api/options": new Set(["GET", "HEAD", "PATCH"]),
+  "/wa-api/media": new Set(["GET", "HEAD", "POST"]),
 }
 
 export interface AppOptions {
@@ -78,6 +80,7 @@ function typedRoutes(
     .route("/", searchRoutes(hooks))
     .route("/", manifestRoutes(hooks))
     .route("/", optionsRoutes(hooks))
+    .route("/", mediaRoutes(hooks))
 }
 
 /** RPC client type (`hc<AppType>("/wa-api")`); paths are relative to `/wa-api`. */
