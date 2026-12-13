@@ -50,15 +50,15 @@ const [primary, ...rest] = columns
 <div data-wa-list-table class="flex flex-col gap-1">
   <div class="flex flex-wrap items-end justify-between gap-2">
     <WaViewFilters path={path} state={state} tabs={tabs} />
-    <form method="get" action={path} role="search" class="flex items-center gap-1">
+    <form method="get" action={path} role="search" class="relative top-[11px] flex items-center gap-1.5">
       {state.status && <input type="hidden" name="post_status" value={state.status} />}
       <label for="list-search" class="sr-only">{searchLabel}</label>
-      <Input id="list-search" type="search" name="s" value={state.s} size="sm" class="w-44" />
+      <Input id="list-search" type="search" name="s" value={state.s} size="sm" class="w-[193px]" />
       <Button type="submit" variant="outline">{searchLabel}</Button>
     </form>
   </div>
 
-  <form method="post" action={Astro.url.pathname + Astro.url.search} class="flex flex-col gap-1">
+  <form method="post" action={Astro.url.pathname + Astro.url.search} class="mt-2 flex flex-col gap-1">
     <div class="mt-1.5 mb-1 flex h-8 items-center justify-between gap-2">
       <div class="flex items-center gap-1">
         <label for="bulk-action" class="sr-only">Select bulk action</label>
@@ -129,16 +129,18 @@ const [primary, ...rest] = columns
                   <span class="flex items-center gap-1">
                     {i > 0 && <span aria-hidden="true">|</span>}
                     {action.href ? (
-                      <Button as="a" href={action.href} variant="link">{action.label}</Button>
+                      <a href={action.href} class="font-normal text-primary hover:text-wa-link-hover">{action.label}</a>
                     ) : (
-                      <Button
+                      <button
                         type="submit"
                         name="row_action"
                         value={action.submit}
-                        variant={action.destructive ? "destructive" : "link"}
+                        class={action.destructive
+                          ? "font-normal text-wa-link-delete hover:text-wa-link-delete-hover"
+                          : "font-normal text-primary hover:text-wa-link-hover"}
                       >
                         {action.label}
-                      </Button>
+                      </button>
                     )}
                   </span>
                 ))}

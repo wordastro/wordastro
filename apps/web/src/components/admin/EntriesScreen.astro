@@ -13,8 +13,8 @@ const canCreate = can(screen.admin.ctx.user, "content:create")
 const newHref = `${screen.base}/new`
 ---
 
-<div class="flex items-center gap-2 py-2">
-  <h1 class="text-admin-title font-normal text-wa-heading">{screen.label}</h1>
+<div class="flex items-center gap-2">
+  <h1 class="pt-[9px] pb-1 me-[5px] text-admin-title font-normal text-wa-heading">{screen.label}</h1>
   {canCreate && <Button as="a" href={newHref} variant="outline" size="sm">Add New {screen.singular}</Button>}
   {screen.state.s && <span class="text-admin text-muted-foreground">Search results for: <strong>{screen.state.s}</strong></span>}
 </div>

@@ -30,6 +30,8 @@ const { values: args } = parseArgs({
   options: {
     "reference-only": { type: "boolean", default: false },
     only: { type: "string", multiple: true },
+    width: { type: "string" },
+    height: { type: "string" },
   },
 })
 
@@ -103,6 +105,11 @@ async function shoot(context, target, screen) {
   return file
 }
 
+const viewport = {
+  width: Number(args.width ?? config.viewport.width),
+  height: Number(args.height ?? config.viewport.height),
+}
+
 const browser = await chromium.launch({
   executablePath: env.CHROME_PATH ?? "/usr/bin/google-chrome-stable",
   headless: true,
@@ -111,7 +118,7 @@ const shots = {}
 try {
   for (const target of targets) {
     mkdirSync(target.dir, { recursive: true })
-    const context = await browser.newContext({ viewport: config.viewport, reducedMotion: "reduce" })
+    const context = await browser.newContext({ viewport, reducedMotion: "reduce" })
     await login(context, target)
     for (const screen of target.screens) {
       const file = await shoot(context, target, screen)

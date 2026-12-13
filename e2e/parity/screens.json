@@ -7,9 +7,9 @@
   "login": {
     "wa": {
       "path": "/wa-admin/login",
-      "user": "#wa-user",
-      "pass": "#wa-pass",
-      "submit": "#wa-submit"
+      "user": "#user_login",
+      "pass": "#user_pass",
+      "submit": "button[type=submit]"
     }
   },
   "defaults": {
@@ -36,7 +36,7 @@
       "id": "posts-list",
       "waPath": "/wa-admin/posts",
       "mask": {
-        "wa": []
+        "wa": ["main table tbody tr"]
       }
     },
     {
@@ -239,7 +239,7 @@
       "id": "settings-general",
       "waPath": "/wa-admin/settings/general",
       "mask": {
-        "wa": []
+        "wa": ["main form input", "main form select", "main form textarea"]
       }
     },
     {

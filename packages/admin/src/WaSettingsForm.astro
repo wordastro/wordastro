@@ -43,7 +43,7 @@ const text = (value: unknown) => (value === undefined || value === null ? "" : S
     const describedBy = field.description || error ? `${id}-description` : undefined
     return (
       <div class="flex flex-col sm:flex-row">
-        <div class="w-50 shrink-0 py-5 pe-2.5">
+        <div class="w-[210px] shrink-0 py-5 pe-2.5">
           {field.type === "checkbox" ? (
             <span class="text-admin-lg font-semibold text-wa-heading">{field.label}</span>
           ) : (

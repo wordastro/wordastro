@@ -39,8 +39,12 @@ const icons = {
   Wrench,
 }
 
-const matches = (href: string) =>
-  href === current || (href !== "/wa-admin" && current.startsWith(`${href}/`))
+const norm = (path: string) => (path !== "/" ? path.replace(/\/+$/, "") : path)
+const matches = (href: string) => {
+  const target = norm(href)
+  const path = norm(current)
+  return target === path || (target !== "/wa-admin" && path.startsWith(`${target}/`))
+}
 /** The longest matching href wins, so "All Posts" beats a shorter prefix. */
 function best(items: MenuItem[]): MenuItem | undefined {
   return items.filter((item) => matches(item.href)).sort((a, b) => b.href.length - a.href.length)[0]
@@ -52,7 +56,7 @@ const currentChild = currentTop?.children ? best(currentTop.children) : undefine
 
 <aside
   id="wa-admin-menu"
-  class="w-40 shrink-0 bg-sidebar text-sidebar-foreground group-data-[collapsed=true]/shell:w-9"
+  class="w-40 shrink-0 bg-sidebar pt-3 text-sidebar-foreground group-data-[collapsed=true]/shell:w-9"
 >
   <nav aria-label="Main menu">
     <ul class="flex flex-col">

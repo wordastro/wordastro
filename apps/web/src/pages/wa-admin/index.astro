@@ -37,7 +37,7 @@ if (Astro.url.searchParams.get("drafted") === "1")
 ---
 
 <AdminLayout manifest={manifest} title="Dashboard">
-  <h1 class="py-2 text-admin-title font-normal text-wa-heading">Dashboard</h1>
+  <h1 class="pt-[9px] pb-1 me-[5px] text-admin-title font-normal text-wa-heading">Dashboard</h1>
   <div class="grid gap-5 md:grid-cols-2">
     <AtAGlance ctx={ctx} />
     {canDraft && <QuickDraft notice={notice} />}

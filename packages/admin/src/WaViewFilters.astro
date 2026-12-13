@@ -16,7 +16,7 @@ interface Props {
 const { path, state, tabs } = Astro.props
 ---
 
-<nav aria-label="Filter by status" class="mt-2 text-admin text-muted-foreground">
+<nav aria-label="Filter by status" class="relative -top-1.5 mt-2 text-admin text-muted-foreground">
   <ul class="flex flex-wrap items-center gap-1">
     {tabs.map((tab, index) => {
       const active = tab.key === state.status
