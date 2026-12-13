@@ -1,0 +1,60 @@
+---
+import AdminLayout from "@wa/admin/AdminLayout.astro"
+import { Alert, AlertDescription, Button, FieldDescription, Input, Label } from "@wa/ui"
+import AppPasswords from "@/components/admin/AppPasswords.astro"
+import UserFields from "@/components/admin/UserFields.astro"
+import { loadProfile, PROFILE } from "@/lib/profile-screen"
+
+export const prerender = false
+
+const screen = await loadProfile(Astro)
+if (screen instanceof Response) return screen
+const { user, notice, errors } = screen
+const passwords = [
+  { name: "pass1", label: "New Password", autocomplete: "new-password" },
+  { name: "pass2", label: "Repeat New Password", autocomplete: "new-password" },
+  { name: "current_pass", label: "Current Password", autocomplete: "current-password" },
+] as const
+---
+
+<AdminLayout manifest={screen.admin.manifest} title="Profile" current={PROFILE}>
+  <h1 class="pt-[9px] pb-1 text-admin-title font-normal text-wa-heading">Profile</h1>
+  {notice && (
+    <Alert variant={notice.kind === "success" ? "success" : "destructive"} role="status" class="mt-[13px] mb-[15px] px-3 py-2">
+      <AlertDescription>{notice.message}</AlertDescription>
+    </Alert>
+  )}
+  <form method="post" class="flex flex-col">
+    <input type="hidden" name="do" value="profile" />
+    <UserFields user={user} errors={errors} />
+    <h2 class="pt-5 text-admin-lg font-semibold text-wa-heading">Account Management</h2>
+    {passwords.map((field) => (
+      <div class="flex flex-col sm:flex-row">
+        <div class="w-[210px] shrink-0 py-4 pe-2.5"><Label for={field.name}>{field.label}</Label></div>
+        <div class="flex flex-col gap-1 px-2.5 py-3 text-admin-lg">
+          <Input
+            id={field.name}
+            name={field.name}
+            type="password"
+            autocomplete={field.autocomplete}
+            maxlength={128}
+            aria-invalid={errors[field.name] ? "true" : undefined}
+            class="w-[350px] max-w-full"
+          />
+          {errors[field.name] && <FieldDescription class="text-destructive">{errors[field.name]}</FieldDescription>}
+        </div>
+      </div>
+    ))}
+    <p class="px-2.5 text-admin text-muted-foreground">Leave the password fields empty to keep your current password.</p>
+    <div class="py-2.5">
+      <Button type="submit" size="lg">Update Profile</Button>
+    </div>
+  </form>
+  <form method="post" class="flex flex-col gap-1 text-admin-lg sm:flex-row sm:items-center">
+    <input type="hidden" name="do" value="sessions" />
+    <span class="w-[210px] shrink-0 font-semibold text-wa-heading">Sessions</span>
+    <Button type="submit" variant="outline">Log Out Everywhere Else</Button>
+    <span class="text-muted-foreground sm:ms-2">Did you lose your phone or leave your account logged in at a public computer?</span>
+  </form>
+  <AppPasswords tokens={screen.tokens} created={screen.created} />
+</AdminLayout>

@@ -56,7 +56,7 @@ export function requireCan(
   return ctx.user
 }
 
-const ROLE_LEVELS: Record<string, number> = {
+export const ROLE_LEVELS: Record<string, number> = {
   subscriber: 10,
   contributor: 20,
   author: 30,

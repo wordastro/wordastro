@@ -1,0 +1,14 @@
+{"path":"/wa-api/users","headers":{"Authorization":"Basic !"},"expect":{"status":401,"body":{"success":false,"error":{"code":"UNAUTHENTICATED"}}}}
+{"method":"POST","path":"/wa-api/users","headers":{"Authorization":"Basic !"},"body":{"username":"ayla","email":"ayla@example.com","password":"correct-horse-battery","role":"author"},"expect":{"status":401,"body":{"success":false,"error":{"code":"UNAUTHENTICATED"}}}}
+{"path":"/wa-api/users/roles","headers":{"Authorization":"Basic !"},"expect":{"status":401,"body":{"success":false,"error":{"code":"UNAUTHENTICATED"}}}}
+{"method":"POST","path":"/wa-api/users/role","headers":{"Authorization":"Basic !"},"body":{"ids":["01ABC"],"role":"editor"},"expect":{"status":401,"body":{"success":false,"error":{"code":"UNAUTHENTICATED"}}}}
+{"method":"POST","path":"/wa-api/users/delete","headers":{"Authorization":"Basic !"},"body":{"ids":["01ABC"]},"expect":{"status":401,"body":{"success":false,"error":{"code":"UNAUTHENTICATED"}}}}
+{"path":"/wa-api/users/01ABC","headers":{"Authorization":"Basic !"},"expect":{"status":401,"body":{"success":false,"error":{"code":"UNAUTHENTICATED"}}}}
+{"method":"PATCH","path":"/wa-api/users/01ABC","headers":{"Authorization":"Basic !"},"body":{"firstName":"Ayla"},"expect":{"status":401,"body":{"success":false,"error":{"code":"UNAUTHENTICATED"}}}}
+{"method":"POST","path":"/wa-api/users/01ABC/password-reset","headers":{"Authorization":"Basic !"},"expect":{"status":401,"body":{"success":false,"error":{"code":"UNAUTHENTICATED"}}}}
+{"path":"/wa-api/me/profile","headers":{"Authorization":"Basic !"},"expect":{"status":401,"body":{"success":false,"error":{"code":"UNAUTHENTICATED"}}}}
+{"method":"PATCH","path":"/wa-api/me/profile","headers":{"Authorization":"Basic !"},"body":{"nickname":"ay"},"expect":{"status":401,"body":{"success":false,"error":{"code":"UNAUTHENTICATED"}}}}
+{"method":"POST","path":"/wa-api/me/password","headers":{"Authorization":"Basic !"},"body":{"currentPassword":"a","newPassword":"b"},"expect":{"status":401,"body":{"success":false,"error":{"code":"UNAUTHENTICATED"}}}}
+{"method":"POST","path":"/wa-api/me/sessions/revoke-others","headers":{"Authorization":"Basic !"},"expect":{"status":401,"body":{"success":false,"error":{"code":"UNAUTHENTICATED"}}}}
+{"method":"DELETE","path":"/wa-api/users","expect":{"status":405,"body":{"success":false,"error":{"code":"METHOD_NOT_ALLOWED"}}}}
+{"method":"GET","path":"/wa-api/me/password","expect":{"status":405,"body":{"success":false,"error":{"code":"METHOD_NOT_ALLOWED"}}}}

@@ -19,7 +19,7 @@ export interface AdminContext {
 /** Redirects to login without a session and to the 403 view without `capability`. */
 export async function requireAdmin(
   Astro: AstroGlobal,
-  capability: string = ADMIN_ACCESS_CAPABILITY,
+  capability: string | null = ADMIN_ACCESS_CAPABILITY,
 ): Promise<AdminContext | Response> {
   const { platform, hooks, auth } = await getWa()
   const state = await resolveSession(auth, Astro.request.headers)
@@ -27,7 +27,11 @@ export async function requireAdmin(
     const back = Astro.url.pathname + Astro.url.search
     return Astro.redirect(`/wa-admin/login?redirect_to=${encodeURIComponent(back)}`)
   }
-  if (!state.capabilities.has(ADMIN_ACCESS_CAPABILITY) || !state.capabilities.has(capability)) {
+  // `null`: any signed-in user (Profile), even without admin access.
+  const allowed =
+    capability === null ||
+    (state.capabilities.has(ADMIN_ACCESS_CAPABILITY) && state.capabilities.has(capability))
+  if (!allowed) {
     return Astro.redirect("/wa-admin/forbidden")
   }
   const ctx: ServiceContext = {
@@ -40,21 +44,33 @@ export async function requireAdmin(
 }
 
 /**
- * Calls a `/wa-api/auth/*` endpoint in process with the browser's headers, so the
- * core CSRF, origin and rate-limit rules apply exactly as for a script call.
+ * Calls a `/wa-api` route in process with the browser's headers, so the core
+ * guards, CSRF, origin and rate-limit rules apply exactly as for a script call.
  */
-export async function callAuthApi(
+export async function callApi(
+  request: Request,
+  method: string,
+  path: string,
+  body?: Record<string, unknown>,
+): Promise<Response> {
+  const { app } = await getWa()
+  const headers = new Headers(request.headers)
+  headers.delete("content-type")
+  headers.delete("content-length")
+  if (body) headers.set("content-type", "application/json")
+  headers.set("x-wa-request", "1")
+  const url = new URL(`/wa-api${path}`, request.url)
+  const init = { method, headers, body: body ? JSON.stringify(body) : undefined }
+  return app.fetch(new Request(url, init))
+}
+
+/** POSTs to a `/wa-api/auth/*` endpoint through `callApi`. */
+export function callAuthApi(
   request: Request,
   path: string,
   body: Record<string, unknown>,
 ): Promise<Response> {
-  const { app } = await getWa()
-  const headers = new Headers(request.headers)
-  headers.set("content-type", "application/json")
-  headers.set("x-wa-request", "1")
-  headers.delete("content-length")
-  const url = new URL(`/wa-api/auth${path}`, request.url)
-  return app.fetch(new Request(url, { method: "POST", headers, body: JSON.stringify(body) }))
+  return callApi(request, "POST", `/auth${path}`, body)
 }
 
 /** A 303 redirect that carries the auth API's `Set-Cookie` headers. */

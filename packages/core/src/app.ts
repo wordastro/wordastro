@@ -14,7 +14,9 @@ import { mediaRoutes } from "./routes/media.ts"
 import { menuRoutes } from "./routes/menus.ts"
 import { optionsRoutes } from "./routes/options.ts"
 import { previewRoutes } from "./routes/preview.ts"
+import { profileRoutes } from "./routes/profile.ts"
 import { searchRoutes } from "./routes/search.ts"
+import { userRoutes } from "./routes/users.ts"
 import { ServiceError } from "./services/context.ts"
 
 export type ProfileName = "node" | "cloudflare" | "bun" | "docker"
@@ -40,6 +42,12 @@ const routeTable: Record<string, ReadonlySet<string>> = {
   "/wa-api/comments/bulk": new Set(["POST"]),
   "/wa-api/menus": new Set(["GET", "HEAD", "POST"]),
   "/wa-api/menus/locations": new Set(["GET", "HEAD", "PUT"]),
+  "/wa-api/users": new Set(["GET", "HEAD", "POST"]),
+  "/wa-api/users/role": new Set(["POST"]),
+  "/wa-api/users/delete": new Set(["POST"]),
+  "/wa-api/me/profile": new Set(["GET", "HEAD", "PATCH"]),
+  "/wa-api/me/password": new Set(["POST"]),
+  "/wa-api/me/sessions/revoke-others": new Set(["POST"]),
 }
 
 export interface AppOptions {
@@ -89,6 +97,8 @@ function typedRoutes(
     .route("/", mediaRoutes(hooks))
     .route("/", commentRoutes(hooks))
     .route("/", menuRoutes(hooks))
+    .route("/", userRoutes(hooks))
+    .route("/", profileRoutes(hooks))
 }
 
 /** RPC client type (`hc<AppType>("/wa-api")`); paths are relative to `/wa-api`. */

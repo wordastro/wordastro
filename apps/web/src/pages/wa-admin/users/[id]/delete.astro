@@ -1,0 +1,73 @@
+---
+// Delete Users confirm (docs/06 §9). `id` may list several comma-separated ids (bulk Delete).
+import AdminLayout from "@wa/admin/AdminLayout.astro"
+import { deleteUsers, listUsers, loadUser, ServiceError, type UserView } from "@wa/core"
+import { Alert, AlertDescription, Button, Label, NativeSelect, NativeSelectOption } from "@wa/ui"
+import { requireAdmin } from "@/lib/admin"
+import { USERS } from "@/lib/users-screen"
+
+export const prerender = false
+
+const admin = await requireAdmin(Astro, "users:delete")
+if (admin instanceof Response) return admin
+const ids = [...new Set((Astro.params.id ?? "").split(",").filter(Boolean))].slice(0, 100)
+
+let error: string | null = null
+const targets: UserView[] = []
+try {
+  for (const id of ids) targets.push(await loadUser(admin.ctx, id))
+} catch (failure) {
+  if (failure instanceof ServiceError && failure.status === 404) {
+    return new Response(null, { status: 404 })
+  }
+  throw failure
+}
+if (Astro.request.method === "POST") {
+  const form = await Astro.request.formData()
+  try {
+    const done = await deleteUsers(admin.ctx, {
+      ids,
+      reassignTo: String(form.get("reassign_user") ?? "") || undefined,
+    })
+    return Astro.redirect(`${USERS}?deleted=${done.count}`, 303)
+  } catch (failure) {
+    if (!(failure instanceof ServiceError)) throw failure
+    error = Object.values(failure.fields ?? {})[0] ?? failure.message
+    Astro.response.status = failure.status
+  }
+}
+// shortcut: the heir list shows the newest 100 users; add a search box for larger sites.
+const heirs = (await listUsers(admin.ctx, { perPage: 100 })).items.filter(
+  (user) => !ids.includes(user.id),
+)
+const self = admin.state.user.id
+---
+
+<AdminLayout manifest={admin.manifest} title="Delete Users" current={USERS}>
+  <h1 class="pt-[9px] pb-1 text-admin-title font-normal text-wa-heading">Delete Users</h1>
+  {error && (
+    <Alert variant="destructive" role="status" class="mt-[13px] mb-[15px] px-3 py-2">
+      <AlertDescription>{error}</AlertDescription>
+    </Alert>
+  )}
+  <form method="post" class="flex flex-col gap-3 text-admin-lg">
+    <p>{targets.length === 1 ? "You have specified this user for deletion:" : "You have specified these users for deletion:"}</p>
+    <ul class="flex flex-col gap-1 ps-4">
+      {targets.map((user) => <li>ID #{user.id}: {user.username}</li>)}
+    </ul>
+    <div class="flex flex-col gap-1">
+      <Label for="reassign_user">Attribute all content to:</Label>
+      <NativeSelect id="reassign_user" name="reassign_user" class="w-[350px] max-w-full">
+        {heirs.map((user) => (
+          <NativeSelectOption value={user.id} selected={user.id === self}>
+            {user.displayName} ({user.username})
+          </NativeSelectOption>
+        ))}
+      </NativeSelect>
+    </div>
+    <div class="flex items-center gap-3">
+      <Button type="submit">Confirm Deletion</Button>
+      <a href={USERS} class="text-primary">Cancel</a>
+    </div>
+  </form>
+</AdminLayout>

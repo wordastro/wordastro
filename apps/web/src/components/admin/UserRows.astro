@@ -1,0 +1,93 @@
+---
+// All Users table rows (docs/06 §9): Username, Name, Email, Role, Posts and row actions.
+import type { RoleInfo, UserListItem } from "@wa/core"
+import {
+  Avatar,
+  AvatarFallback,
+  Button,
+  Checkbox,
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@wa/ui"
+import { initials } from "@/lib/comments-screen"
+import { fullName, USERS } from "@/lib/users-screen"
+
+interface Props {
+  items: UserListItem[]
+  roles: RoleInfo[]
+  selfId: string
+}
+
+const { items, roles, selfId } = Astro.props
+const roleLabel = (name: string) => roles.find((role) => role.name === name)?.label ?? name
+const link = "font-normal text-primary hover:text-wa-link-hover"
+const destructive = "font-normal text-wa-link-delete hover:text-wa-link-delete-hover"
+---
+
+<Table>
+  <TableHeader>
+    <TableRow>
+      <TableHead class="w-8">
+        <Checkbox id="select-all" data-select-all>
+          <span class="sr-only">Select all</span>
+        </Checkbox>
+      </TableHead>
+      <TableHead>Username</TableHead>
+      <TableHead>Name</TableHead>
+      <TableHead>Email</TableHead>
+      <TableHead>Role</TableHead>
+      <TableHead class="w-20 text-end">Posts</TableHead>
+    </TableRow>
+  </TableHeader>
+  <TableBody>
+    {items.length === 0 && (
+      <TableRow>
+        <TableCell colspan={6} class="py-4">No users found.</TableCell>
+      </TableRow>
+    )}
+    {items.map((row) => {
+      const self = row.id === selfId
+      const edit = self ? "/wa-admin/profile" : `${USERS}/${row.id}`
+      return (
+        <TableRow data-user={row.username} class="group align-top">
+          <TableCell>
+            {!self && (
+              <Checkbox id={`user-${row.id}`} name="ids" value={row.id} data-row-select>
+                <span class="sr-only">Select {row.username}</span>
+              </Checkbox>
+            )}
+          </TableCell>
+          <TableCell>
+            <div class="flex gap-2">
+              <Avatar class="size-8"><AvatarFallback>{initials(row.displayName)}</AvatarFallback></Avatar>
+              <div class="flex flex-col gap-1">
+                <a href={edit} class="font-semibold text-primary hover:text-wa-link-hover">{row.username}</a>
+                <div class="flex flex-wrap items-center gap-1 text-admin">
+                  <a href={edit} class={link}>Edit</a>
+                  {!self && (
+                    <>
+                      <span aria-hidden="true">|</span>
+                      <a href={`${USERS}/${row.id}/delete`} class={destructive}>Delete</a>
+                      <span aria-hidden="true">|</span>
+                      <Button type="submit" name="row_action" value={`reset:${row.id}`} variant="link" class={`h-auto p-0 text-admin ${link}`}>
+                        Send password reset
+                      </Button>
+                    </>
+                  )}
+                </div>
+              </div>
+            </div>
+          </TableCell>
+          <TableCell>{fullName(row.firstName, row.lastName)}</TableCell>
+          <TableCell><a href={`mailto:${row.email}`} class={link}>{row.email}</a></TableCell>
+          <TableCell data-role={row.role}>{roleLabel(row.role)}</TableCell>
+          <TableCell class="text-end">{row.posts}</TableCell>
+        </TableRow>
+      )
+    })}
+  </TableBody>
+</Table>

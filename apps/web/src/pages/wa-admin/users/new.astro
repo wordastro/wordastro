@@ -1,0 +1,133 @@
+---
+import AdminLayout from "@wa/admin/AdminLayout.astro"
+import { createUser, listRoles, ServiceError } from "@wa/core"
+import {
+  Alert,
+  AlertDescription,
+  Button,
+  FieldDescription,
+  Input,
+  Label,
+  NativeSelect,
+  NativeSelectOption,
+} from "@wa/ui"
+import { requireAdmin } from "@/lib/admin"
+import { formErrors } from "@/lib/profile-screen"
+import { USERS } from "@/lib/users-screen"
+
+export const prerender = false
+
+const admin = await requireAdmin(Astro, "users:create")
+if (admin instanceof Response) return admin
+const catalogue = await listRoles(admin.ctx)
+const own = catalogue.find((role) => role.name === admin.state.user.role)?.level ?? 0
+const roles = catalogue.filter((role) => role.level <= own)
+
+const values: Record<string, string> = { role: "subscriber" }
+let errors: Record<string, string> = {}
+let message: string | null = null
+if (Astro.request.method === "POST") {
+  const form = await Astro.request.formData()
+  for (const key of ["user_login", "email", "first_name", "last_name", "url", "locale", "role"]) {
+    values[key] = String(form.get(key) ?? "").trim()
+  }
+  try {
+    await createUser(admin.ctx, {
+      username: values.user_login ?? "",
+      email: values.email ?? "",
+      firstName: values.first_name,
+      lastName: values.last_name,
+      url: values.url,
+      locale: values.locale,
+      password: String(form.get("pass1") ?? ""),
+      role: values.role ?? "",
+    })
+    return Astro.redirect(`${USERS}?added=1`, 303)
+  } catch (error) {
+    if (!(error instanceof ServiceError)) throw error
+    errors = formErrors(error)
+    if (errors.username) errors.user_login = errors.username
+    if (errors.password) errors.pass1 = errors.password
+    message = Object.values(error.fields ?? {})[0] ?? error.message
+    Astro.response.status = error.status
+  }
+}
+const fields = [
+  { name: "user_login", label: "Username (required)", type: "text", required: true },
+  { name: "email", label: "Email (required)", type: "email", required: true },
+  { name: "first_name", label: "First Name", type: "text", required: false },
+  { name: "last_name", label: "Last Name", type: "text", required: false },
+  { name: "url", label: "Website", type: "url", required: false },
+  { name: "locale", label: "Language", type: "text", required: false },
+] as const
+const row = "flex flex-col sm:flex-row"
+const labelCell = "w-[210px] shrink-0 py-4 pe-2.5"
+const inputCell = "flex flex-col gap-1 px-2.5 py-3 text-admin-lg"
+---
+
+<AdminLayout manifest={admin.manifest} title="Add New User" current={`${USERS}/new`}>
+  <h1 class="pt-[9px] pb-1 text-admin-title font-normal text-wa-heading">Add New User</h1>
+  <p class="text-admin-lg">Create a brand new user and add them to this site.</p>
+  {message && (
+    <Alert variant="destructive" role="status" class="mt-[13px] mb-[15px] px-3 py-2">
+      <AlertDescription>{message}</AlertDescription>
+    </Alert>
+  )}
+  <form method="post" class="flex flex-col">
+    {fields.map((field) => (
+      <div class={row}>
+        <div class={labelCell}><Label for={field.name}>{field.label}</Label></div>
+        <div class={inputCell}>
+          <Input
+            id={field.name}
+            name={field.name}
+            type={field.type}
+            value={values[field.name] ?? ""}
+            required={field.required}
+            aria-invalid={errors[field.name] ? "true" : undefined}
+            class="w-[350px] max-w-full"
+          />
+          {errors[field.name] && <FieldDescription class="text-destructive">{errors[field.name]}</FieldDescription>}
+        </div>
+      </div>
+    ))}
+    <div class={row}>
+      <div class={labelCell}><Label for="pass1">Password</Label></div>
+      <div class={inputCell}>
+        <div class="flex gap-1.5">
+          <Input id="pass1" name="pass1" type="password" required maxlength={128} autocomplete="new-password" aria-invalid={errors.pass1 ? "true" : undefined} class="w-[350px] max-w-full" />
+          <Button type="button" variant="outline" data-generate-password>Generate password</Button>
+        </div>
+        <FieldDescription class={errors.pass1 ? "text-destructive" : undefined}>
+          {errors.pass1 ?? "At least 8 characters; under 16 characters, mix upper case, lower case, digits and symbols."}
+        </FieldDescription>
+      </div>
+    </div>
+    <div class={row}>
+      <div class={labelCell}><Label for="role">Role</Label></div>
+      <div class={inputCell}>
+        <NativeSelect id="role" name="role">
+          {roles.map((role) => (
+            <NativeSelectOption value={role.name} selected={role.name === values.role}>{role.label}</NativeSelectOption>
+          ))}
+        </NativeSelect>
+      </div>
+    </div>
+    <div class="py-2.5">
+      <Button type="submit" size="lg">Add New User</Button>
+    </div>
+  </form>
+</AdminLayout>
+
+<script>
+  // "Generate password" fills a strong random password in the browser and shows it.
+  const button = document.querySelector<HTMLButtonElement>("[data-generate-password]")
+  const input = document.querySelector<HTMLInputElement>("#pass1")
+  button?.addEventListener("click", () => {
+    if (!input) return
+    const alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789!@#$%^&*"
+    const bytes = crypto.getRandomValues(new Uint8Array(24))
+    input.value = Array.from(bytes, (byte) => alphabet[byte % alphabet.length]).join("")
+    input.type = "text"
+  })
+</script>

@@ -253,6 +253,12 @@ export async function getManifest(ctx: ServiceContext, user: ManifestUser): Prom
     icon: "LayoutDashboard",
   }
   const menu = filterMenu([dashboard, ...content, ...coreTail], allowed)
+  // Without the Users menu, Profile is a top-level item (any signed-in role edits their own).
+  if (!allowed("users:list")) {
+    const at = menu.findIndex((item) => item.id === "tools")
+    const profile = { id: "profile", label: "Profile", href: "/wa-admin/profile", icon: "Users" }
+    menu.splice(at < 0 ? menu.length : at, 0, profile)
+  }
   const commentsItem = menu.find((item) => item.id === "comments")
   if (commentsItem) {
     const pending = await pendingCommentCount(ctx)

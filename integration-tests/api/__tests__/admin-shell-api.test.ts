@@ -86,10 +86,10 @@ await describeEachTarget("admin shell API", (open) => {
 
     const forAuthor = await manifest(app, author)
     expect(forAuthor.user.role).toBe("author")
-    expect(ids(forAuthor.menu)).toEqual(["dashboard", "posts", "media"])
+    expect(ids(forAuthor.menu)).toEqual(["dashboard", "posts", "media", "profile"])
 
     const forSubscriber = await manifest(app, subscriber)
-    expect(ids(forSubscriber.menu)).toEqual(["dashboard"])
+    expect(ids(forSubscriber.menu)).toEqual(["dashboard", "profile"])
     expect(forSubscriber.newItems).toEqual([])
   })
 
