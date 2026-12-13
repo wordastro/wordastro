@@ -172,6 +172,12 @@ const coreTail: MenuDef[] = [
     icon: "Wrench",
     children: [
       {
+        id: "tools-available",
+        label: "Available Tools",
+        href: "/wa-admin/tools",
+        capability: "settings:manage",
+      },
+      {
         id: "tools-import",
         label: "Import",
         href: "/wa-admin/tools/import",
@@ -182,6 +188,18 @@ const coreTail: MenuDef[] = [
         label: "Export",
         href: "/wa-admin/tools/export",
         capability: "tools:export",
+      },
+      {
+        id: "tools-site-health",
+        label: "Site Health",
+        href: "/wa-admin/tools/site-health",
+        capability: "settings:manage",
+      },
+      {
+        id: "tools-scheduled-actions",
+        label: "Scheduled Actions",
+        href: "/wa-admin/tools/scheduled-actions",
+        capability: "settings:manage",
       },
     ],
   },

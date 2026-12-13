@@ -1,0 +1,7 @@
+{"path":"/wa-api/site-health","headers":{"Authorization":"Basic !"},"expect":{"status":401,"body":{"success":false,"error":{"code":"UNAUTHENTICATED"}}}}
+{"path":"/wa-api/jobs?status=failed","headers":{"Authorization":"Basic !"},"expect":{"status":401,"body":{"success":false,"error":{"code":"UNAUTHENTICATED"}}}}
+{"method":"POST","path":"/wa-api/jobs/01ABC/run","headers":{"Authorization":"Basic !"},"expect":{"status":401,"body":{"success":false,"error":{"code":"UNAUTHENTICATED"}}}}
+{"method":"POST","path":"/wa-api/jobs/01ABC/retry","headers":{"Authorization":"Basic !"},"expect":{"status":401,"body":{"success":false,"error":{"code":"UNAUTHENTICATED"}}}}
+{"method":"DELETE","path":"/wa-api/jobs/01ABC","headers":{"Authorization":"Basic !"},"expect":{"status":401,"body":{"success":false,"error":{"code":"UNAUTHENTICATED"}}}}
+{"method":"POST","path":"/wa-api/site-health","expect":{"status":405,"body":{"success":false,"error":{"code":"METHOD_NOT_ALLOWED"}}}}
+{"method":"DELETE","path":"/wa-api/jobs","expect":{"status":405,"body":{"success":false,"error":{"code":"METHOD_NOT_ALLOWED"}}}}

@@ -1,0 +1,108 @@
+---
+import AdminLayout from "@wa/admin/AdminLayout.astro"
+import {
+  can,
+  type ExportQuery,
+  exportSite,
+  listCollections,
+  listUsers,
+  ServiceError,
+} from "@wa/core"
+import {
+  Alert,
+  AlertDescription,
+  Button,
+  Input,
+  Label,
+  NativeSelect,
+  NativeSelectOption,
+} from "@wa/ui"
+import { requireAdmin } from "@/lib/admin"
+import { TOOLS } from "@/lib/tools-screen"
+
+export const prerender = false
+
+const admin = await requireAdmin(Astro, "tools:export")
+if (admin instanceof Response) return admin
+const { ctx } = admin
+
+let error: string | null = null
+if (Astro.request.method === "POST") {
+  const form = await Astro.request.formData()
+  const value = (key: string) => String(form.get(key) ?? "").trim() || undefined
+  try {
+    const data = await exportSite(ctx, {
+      content: value("content"),
+      status: value("status") as ExportQuery["status"],
+      author: value("author"),
+      start: value("start_date"),
+      end: value("end_date"),
+    })
+    const name = `wordastro-${new Date().toISOString().slice(0, 10)}.json`
+    return new Response(JSON.stringify(data, null, 2), {
+      headers: {
+        "content-type": "application/json; charset=utf-8",
+        "content-disposition": `attachment; filename="${name}"`,
+      },
+    })
+  } catch (caught) {
+    if (!(caught instanceof ServiceError)) throw caught
+    error = Object.values(caught.fields ?? {})[0] ?? caught.message
+    Astro.response.status = caught.status
+  }
+}
+const collections = (await listCollections(ctx)).filter((row) => row.active)
+const authors = can(ctx.user, "users:list") ? (await listUsers(ctx, { perPage: 100 })).items : []
+const statuses = ["published", "scheduled", "draft", "pending", "private", "archived"]
+---
+
+<AdminLayout manifest={admin.manifest} title="Export" current={`${TOOLS}/export`}>
+  <h1 class="pt-[9px] pb-1 text-admin-title font-normal text-wa-heading">Export</h1>
+  {error && (
+    <Alert variant="destructive" role="status" class="mb-2"><AlertDescription>{error}</AlertDescription></Alert>
+  )}
+  <p class="text-admin">
+    When you click the button below WordAstro creates a seed JSON file for you to save to your computer.
+  </p>
+  <p class="text-admin text-muted-foreground">
+    WXR, site packages with media and Markdown are coming later.
+  </p>
+  <form method="post" class="mt-3 flex max-w-lg flex-col gap-3">
+    <div class="flex flex-col gap-1">
+      <Label for="export-content">Choose what to export</Label>
+      <NativeSelect id="export-content" name="content">
+        <NativeSelectOption value="all">All content</NativeSelectOption>
+        {collections.map((row) => <NativeSelectOption value={row.slug}>{row.label}</NativeSelectOption>)}
+      </NativeSelect>
+    </div>
+    <div class="flex flex-col gap-1">
+      <Label for="export-status">Status</Label>
+      <NativeSelect id="export-status" name="status">
+        <NativeSelectOption value="">All</NativeSelectOption>
+        {statuses.map((status) => (
+          <NativeSelectOption value={status}>{status.charAt(0).toUpperCase() + status.slice(1)}</NativeSelectOption>
+        ))}
+      </NativeSelect>
+    </div>
+    {authors.length > 0 && (
+      <div class="flex flex-col gap-1">
+        <Label for="export-author">Authors</Label>
+        <NativeSelect id="export-author" name="author">
+          <NativeSelectOption value="">All</NativeSelectOption>
+          {authors.map((user) => <NativeSelectOption value={user.id}>{user.displayName}</NativeSelectOption>)}
+        </NativeSelect>
+      </div>
+    )}
+    <div class="flex gap-3">
+      <div class="flex flex-col gap-1">
+        <Label for="export-start">Start date</Label>
+        <Input id="export-start" type="month" name="start_date" />
+      </div>
+      <div class="flex flex-col gap-1">
+        <Label for="export-end">End date</Label>
+        <Input id="export-end" type="month" name="end_date" />
+      </div>
+    </div>
+    <div><Button type="submit" size="lg">Download Export File</Button></div>
+  </form>
+</AdminLayout>

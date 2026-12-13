@@ -16,6 +16,7 @@ import { optionsRoutes } from "./routes/options.ts"
 import { previewRoutes } from "./routes/preview.ts"
 import { profileRoutes } from "./routes/profile.ts"
 import { searchRoutes } from "./routes/search.ts"
+import { toolRoutes } from "./routes/tools.ts"
 import { userRoutes } from "./routes/users.ts"
 import { ServiceError } from "./services/context.ts"
 
@@ -48,6 +49,8 @@ const routeTable: Record<string, ReadonlySet<string>> = {
   "/wa-api/me/profile": new Set(["GET", "HEAD", "PATCH"]),
   "/wa-api/me/password": new Set(["POST"]),
   "/wa-api/me/sessions/revoke-others": new Set(["POST"]),
+  "/wa-api/site-health": new Set(["GET", "HEAD"]),
+  "/wa-api/jobs": new Set(["GET", "HEAD"]),
 }
 
 export interface AppOptions {
@@ -99,6 +102,10 @@ function typedRoutes(
     .route("/", menuRoutes(hooks))
     .route("/", userRoutes(hooks))
     .route("/", profileRoutes(hooks))
+    .route(
+      "/",
+      toolRoutes(hooks, () => resolveProfile(profile)),
+    )
 }
 
 /** RPC client type (`hc<AppType>("/wa-api")`); paths are relative to `/wa-api`. */

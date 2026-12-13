@@ -1,0 +1,99 @@
+---
+import AdminLayout from "@wa/admin/AdminLayout.astro"
+import { siteHealth, siteHealthReport } from "@wa/core"
+import {
+  Badge,
+  Button,
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+  Tabs,
+  TabsContent,
+  TabsList,
+  TabsTrigger,
+} from "@wa/ui"
+import { requireAdmin } from "@/lib/admin"
+import { HEALTH_ENV, TOOLS } from "@/lib/tools-screen"
+
+export const prerender = false
+
+const admin = await requireAdmin(Astro, "settings:manage")
+if (admin instanceof Response) return admin
+const health = await siteHealth(admin.ctx, HEALTH_ENV)
+const report = siteHealthReport(health)
+const order = { critical: 0, recommended: 1, good: 2 }
+const checks = [...health.checks].sort((a, b) => order[a.status] - order[b.status])
+const issues = checks.filter((item) => item.status !== "good").length
+const variant = { critical: "destructive", recommended: "secondary", good: "outline" } as const
+const info: [string, string][] = [
+  ["Platform profile", health.info.profile],
+  ["Runtime", health.info.runtime],
+  ["Database", health.info.database],
+  ["Storage", health.info.storage],
+  ["Cache", health.info.cache],
+  ["Active plugins", String(health.info.activePlugins)],
+  ["WordAstro version", health.info.appVersion],
+]
+---
+
+<AdminLayout manifest={admin.manifest} title="Site Health" current={`${TOOLS}/site-health`}>
+  <h1 class="pt-[9px] pb-1 text-admin-title font-normal text-wa-heading">Site Health</h1>
+  <Tabs defaultValue="status" class="mt-2 max-w-4xl">
+    <TabsList>
+      <TabsTrigger value="status">Status</TabsTrigger>
+      <TabsTrigger value="info">Info</TabsTrigger>
+    </TabsList>
+    <TabsContent value="status" class="flex flex-col gap-2">
+      <p class="text-admin" data-testid="health-summary">
+        {issues === 0 ? "Great job! Everything is running smoothly." : `${issues} items need attention.`}
+      </p>
+      <ul class="flex flex-col gap-2">
+        {checks.map((item) => (
+          <li class="flex flex-col gap-1 border-b border-border py-2" data-check={item.id} data-status={item.status}>
+            <div class="flex items-center justify-between gap-2">
+              <strong class="text-admin-lg font-semibold text-wa-heading">{item.label}</strong>
+              <span class="flex gap-1">
+                <Badge variant="outline">{item.category}</Badge>
+                <Badge variant={variant[item.status]}>{item.status}</Badge>
+              </span>
+            </div>
+            <p class="text-admin text-muted-foreground">{item.description}</p>
+          </li>
+        ))}
+      </ul>
+    </TabsContent>
+    <TabsContent value="info" class="flex flex-col gap-2">
+      <div>
+        <Button type="button" variant="outline" data-copy-report data-report={report}>Copy report</Button>
+        <span class="ms-2 text-admin text-muted-foreground" data-copy-status role="status"></span>
+      </div>
+      <Table>
+        <TableHeader>
+          <TableRow><TableHead>Item</TableHead><TableHead>Value</TableHead></TableRow>
+        </TableHeader>
+        <TableBody>
+          {info.map(([key, value]) => (
+            <TableRow><TableCell>{key}</TableCell><TableCell>{value}</TableCell></TableRow>
+          ))}
+        </TableBody>
+      </Table>
+    </TabsContent>
+  </Tabs>
+</AdminLayout>
+
+<script>
+  // Copies the plain-text report; the clipboard needs a secure context, so report a failure.
+  const button = document.querySelector<HTMLButtonElement>("[data-copy-report]")
+  const status = document.querySelector<HTMLElement>("[data-copy-status]")
+  button?.addEventListener("click", async () => {
+    try {
+      await navigator.clipboard.writeText(button.dataset.report ?? "")
+      if (status) status.textContent = "Copied."
+    } catch {
+      if (status) status.textContent = "Copy failed; select the table text instead."
+    }
+  })
+</script>

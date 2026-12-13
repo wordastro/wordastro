@@ -1,0 +1,41 @@
+---
+import AdminLayout from "@wa/admin/AdminLayout.astro"
+import WaListTable from "@wa/admin/WaListTable.astro"
+import { Alert, AlertDescription } from "@wa/ui"
+import { loadJobs, SCHEDULED } from "@/lib/tools-screen"
+
+export const prerender = false
+
+const screen = await loadJobs(Astro)
+if (screen instanceof Response) return screen
+const columns = [
+  { key: "hook", label: "Hook" },
+  { key: "status", label: "Status" },
+  { key: "run", label: "Next / last run" },
+  { key: "recurrence", label: "Recurrence" },
+  { key: "attempts", label: "Attempts" },
+  { key: "error", label: "Last error" },
+]
+---
+
+<AdminLayout manifest={screen.admin.manifest} title="Scheduled Actions" current={SCHEDULED}>
+  <h1 class="pt-[9px] pb-1 text-admin-title font-normal text-wa-heading">Scheduled Actions</h1>
+  {screen.notice && (
+    <Alert variant={screen.notice.kind === "success" ? "success" : "destructive"} role="status" class="mb-2">
+      <AlertDescription>{screen.notice.message}</AlertDescription>
+    </Alert>
+  )}
+  <WaListTable
+    path={SCHEDULED}
+    state={screen.state}
+    tabs={screen.tabs}
+    columns={columns}
+    rows={screen.rows}
+    bulkActions={[{ value: "delete", label: "Delete" }]}
+    page={screen.page.page}
+    pages={screen.page.pages}
+    total={screen.page.total}
+    searchLabel="Search hook"
+    emptyText="No actions found."
+  />
+</AdminLayout>

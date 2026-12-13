@@ -1,0 +1,130 @@
+import {
+  exportSite,
+  HookEngine,
+  IMPORT_MAX_BYTES,
+  planImport,
+  ROLE_CAPABILITIES,
+  runImport,
+  type ServiceContext,
+} from "@wa/core"
+import { ensureCoreContent, entries, migrate, seed } from "@wa/db"
+import { asc } from "drizzle-orm"
+import { afterEach, expect, it } from "vitest"
+import { describeEachTarget, type TestDb, testPlatform } from "../../helpers"
+
+function ctxFor(db: TestDb, role: "administrator" | "editor"): ServiceContext {
+  const { platform } = testPlatform(db)
+  const capabilities = new Set(ROLE_CAPABILITIES[role])
+  return { platform, hooks: new HookEngine(), user: { id: `${role}-1`, role, capabilities } }
+}
+
+async function prepare(db: TestDb): Promise<void> {
+  await migrate(db.database)
+  await ensureCoreContent(db.database)
+}
+
+const SITE = {
+  collections: [{ slug: "books", label: "Books", labelSingular: "Book" }],
+  terms: [{ taxonomy: "category", slug: "news", label: "News" }],
+  content: {
+    posts: [
+      {
+        slug: "hello",
+        title: "Hello",
+        status: "published",
+        contentMarkdown: "# Hi",
+        publishedAt: "2026-01-02T00:00:00.000Z",
+      },
+      { slug: "child", title: "Child", parentSlug: "hello", data: { a: 1 } },
+    ],
+    pages: [{ slug: "about", title: "About", status: "published", content: [{ type: "p" }] }],
+    books: [{ slug: "dune", title: "Dune", sticky: true, menuOrder: 3 }],
+  },
+}
+
+async function snapshot(db: TestDb) {
+  const rows = await db.database.client
+    .select()
+    .from(entries)
+    .orderBy(asc(entries.collection), asc(entries.slug))
+  return rows.map((row) => ({
+    collection: row.collection,
+    slug: row.slug,
+    title: row.title,
+    status: row.status,
+    content: row.content,
+    contentFormat: row.contentFormat,
+    data: row.data,
+    sticky: row.sticky,
+    menuOrder: row.menuOrder,
+    publishedAt: row.publishedAt,
+    hasParent: row.parentId !== null,
+  }))
+}
+
+await describeEachTarget("site export and import", (open) => {
+  const dbs: TestDb[] = []
+  afterEach(async () => {
+    for (const db of dbs.splice(0)) await db.close()
+  })
+
+  it("round-trips entries into a fresh database", async () => {
+    const source = await open()
+    dbs.push(source)
+    await prepare(source)
+    await seed(source.database, SITE)
+    const file = JSON.stringify(await exportSite(ctxFor(source, "administrator")))
+
+    const target = await open()
+    dbs.push(target)
+    await prepare(target)
+    const ctx = ctxFor(target, "administrator")
+    const plan = await planImport(ctx, file)
+    expect(plan.counts.entries).toBe(4)
+    expect(plan.conflicts.map((item) => item.key)).toContain("posts")
+    expect(plan.conflicts.some((item) => item.kind === "entry")).toBe(false)
+    const result = await runImport(ctx, file)
+    expect(result.imported.entries).toBe(4)
+    expect(await snapshot(target)).toEqual(await snapshot(source))
+
+    // A second run skips every existing slug instead of failing.
+    const again = await runImport(ctx, file)
+    expect(again.imported.entries).toBe(0)
+    expect(
+      (await planImport(ctx, file)).conflicts.filter((item) => item.kind === "entry"),
+    ).toHaveLength(4)
+  })
+
+  it("filters the export by collection and status", async () => {
+    const db = await open()
+    dbs.push(db)
+    await prepare(db)
+    await seed(db.database, SITE)
+    const ctx = ctxFor(db, "administrator")
+    const posts = await exportSite(ctx, { content: "posts", status: "published" })
+    expect(posts.collections.map((item) => item.slug)).toEqual(["posts"])
+    expect(
+      Object.values(posts.content)
+        .flat()
+        .map((item) => item.slug),
+    ).toEqual(["hello"])
+  })
+
+  it("rejects invalid, oversize and unauthorized imports", async () => {
+    const db = await open()
+    dbs.push(db)
+    await prepare(db)
+    const ctx = ctxFor(db, "administrator")
+    await expect(planImport(ctx, "{not json")).rejects.toMatchObject({ status: 422 })
+    await expect(
+      planImport(ctx, JSON.stringify({ collections: [{ slug: 1 }] })),
+    ).rejects.toMatchObject({ status: 422 })
+    await expect(planImport(ctx, " ".repeat(IMPORT_MAX_BYTES + 1))).rejects.toMatchObject({
+      status: 413,
+    })
+    const editor = ctxFor(db, "editor")
+    await expect(planImport(editor, "{}")).rejects.toMatchObject({ status: 403 })
+    await expect(runImport(editor, "{}")).rejects.toMatchObject({ status: 403 })
+    await expect(exportSite(editor)).rejects.toMatchObject({ status: 403 })
+  })
+})
