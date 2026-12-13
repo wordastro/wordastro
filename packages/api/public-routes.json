@@ -1,1 +1,1 @@
-["/wa-api/health", "/wa-api/auth/*", "/wa-api/search"]
+["/wa-api/health", "/wa-api/auth/*", "/wa-api/search", "/wa-api/entries/:id/comments"]

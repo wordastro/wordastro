@@ -1,0 +1,8 @@
+{"path":"/wa-api/comments","headers":{"Authorization":"Basic !"},"expect":{"status":401,"body":{"success":false,"error":{"code":"UNAUTHENTICATED"}}}}
+{"path":"/wa-api/comments?status=pending&comment_type=pings","headers":{"Authorization":"Basic !"},"expect":{"status":401,"body":{"success":false,"error":{"code":"UNAUTHENTICATED"}}}}
+{"path":"/wa-api/comments/01ABC","headers":{"Authorization":"Basic !"},"expect":{"status":401,"body":{"success":false,"error":{"code":"UNAUTHENTICATED"}}}}
+{"method":"PATCH","path":"/wa-api/comments/01ABC","headers":{"Authorization":"Basic !"},"body":{"content":"Blocked"},"expect":{"status":401,"body":{"success":false,"error":{"code":"UNAUTHENTICATED"}}}}
+{"method":"POST","path":"/wa-api/comments/bulk","headers":{"Authorization":"Basic !"},"body":{"action":"approve","ids":["01ABC"]},"expect":{"status":401,"body":{"success":false,"error":{"code":"UNAUTHENTICATED"}}}}
+{"method":"POST","path":"/wa-api/comments/01ABC/reply","headers":{"Authorization":"Basic !"},"body":{"content":"Blocked"},"expect":{"status":401,"body":{"success":false,"error":{"code":"UNAUTHENTICATED"}}}}
+{"method":"POST","path":"/wa-api/entries/01UNKNOWN/comments","body":{"authorEmail":"not-an-email","content":""},"expect":{"status":422,"body":{"success":false,"error":{"code":"VALIDATION_ERROR"}}}}
+{"method":"PUT","path":"/wa-api/comments","expect":{"status":405,"body":{"success":false,"error":{"code":"METHOD_NOT_ALLOWED"}}}}

@@ -1,0 +1,135 @@
+---
+import type { CommentView } from "@wa/core"
+import {
+  Avatar,
+  AvatarFallback,
+  Badge,
+  Button,
+  Checkbox,
+  Collapsible,
+  CollapsibleContent,
+  CollapsibleTrigger,
+  Label,
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+  Textarea,
+} from "@wa/ui"
+import { cn } from "@wa/ui/lib/utils"
+import { COMMENTS, entryEditHref, initials, rowActions, submittedOn } from "@/lib/comments-screen"
+
+interface Props {
+  items: CommentView[]
+}
+
+const { items } = Astro.props
+const link = "font-normal text-primary hover:text-wa-link-hover"
+const destructive = "font-normal text-wa-link-delete hover:text-wa-link-delete-hover"
+---
+
+<Table>
+  <TableHeader>
+    <TableRow>
+      <TableHead class="w-8">
+        <Checkbox id="select-all" data-select-all>
+          <span class="sr-only">Select all</span>
+        </Checkbox>
+      </TableHead>
+      <TableHead class="w-56">Author</TableHead>
+      <TableHead>Comment</TableHead>
+      <TableHead class="w-56">In response to</TableHead>
+      <TableHead class="w-40">Submitted on</TableHead>
+    </TableRow>
+  </TableHeader>
+  <TableBody>
+    {items.length === 0 && (
+      <TableRow>
+        <TableCell colspan={5} class="py-4">No comments found.</TableCell>
+      </TableRow>
+    )}
+    {items.map((row, index) => {
+      const live = row.status === "pending" || row.status === "approved"
+      // Only live comments get the reply form; the collapsible needs both trigger and content.
+      const Actions = live ? Collapsible : "div"
+      return (
+        <TableRow
+          data-row-id={row.id}
+          data-status={row.status}
+          class={cn("group/row", row.status === "pending" ? "bg-wa-notice-warning" : index % 2 === 0 && "bg-muted")}
+        >
+          <TableCell class="align-top">
+            <Checkbox id={`row-${row.id}`} name="ids" value={row.id} data-row-select>
+              <span class="sr-only">Select comment by {row.authorName ?? "Anonymous"}</span>
+            </Checkbox>
+          </TableCell>
+          <TableCell class="align-top whitespace-normal">
+            <div class="flex items-start gap-2">
+              <Avatar size="sm"><AvatarFallback>{initials(row.authorName)}</AvatarFallback></Avatar>
+              <div class="flex min-w-0 flex-col">
+                <strong class="font-semibold">{row.authorName ?? "Anonymous"}</strong>
+                {row.authorUrl && <a href={row.authorUrl} rel="nofollow ugc noopener" class={cn(link, "break-all")}>{row.authorUrl.replace(/^https?:\/\//, "")}</a>}
+                {row.authorEmail && <a href={`mailto:${row.authorEmail}`} class={cn(link, "break-all")}>{row.authorEmail}</a>}
+              </div>
+            </div>
+          </TableCell>
+          <TableCell class="align-top whitespace-normal">
+            {row.parentId && (
+              <p class="mb-1 text-muted-foreground">
+                In reply to <a href={`${COMMENTS}/${row.parentId}`} class={link}>{row.parentAuthor}</a>.
+              </p>
+            )}
+            <p class="whitespace-pre-line break-words">{row.content}</p>
+            <Actions class="pt-1">
+              <div class="flex flex-wrap gap-1 text-muted-foreground opacity-0 group-hover/row:opacity-100 focus-within:opacity-100 group-data-[state=open]/collapsible:opacity-100">
+                {rowActions(row).map((item, i) => (
+                  <span class="flex items-center gap-1">
+                    {i > 0 && <span aria-hidden="true">|</span>}
+                    <button
+                      type="submit"
+                      name="row_action"
+                      value={`${item.action}:${row.id}`}
+                      class={item.action === "delete" || item.action === "trash" || item.action === "spam" ? destructive : link}
+                    >
+                      {item.label}
+                    </button>
+                  </span>
+                ))}
+                {live && (
+                  <>
+                    <span aria-hidden="true">|</span>
+                    <CollapsibleTrigger class={link}>Reply</CollapsibleTrigger>
+                    <span aria-hidden="true">|</span>
+                    <a href={`${COMMENTS}/${row.id}`} class={link}>Edit</a>
+                  </>
+                )}
+              </div>
+              {live && (
+                <CollapsibleContent class="mt-2 flex flex-col gap-1">
+                  <Label for={`reply-${row.id}-content`}>Reply to {row.authorName ?? "Anonymous"}</Label>
+                  <Textarea id={`reply-${row.id}-content`} name="reply_content" form={`reply-${row.id}`} rows={3} />
+                  <div>
+                    <Button type="submit" size="sm" form={`reply-${row.id}`}>Submit Reply</Button>
+                  </div>
+                </CollapsibleContent>
+              )}
+            </Actions>
+          </TableCell>
+          <TableCell class="align-top whitespace-normal">
+            <a href={entryEditHref(row.entryCollection, row.entryId)} class={link}>{row.entryTitle || "(no title)"}</a>
+            <div class="pt-1">
+              <Badge as="a" href={`${COMMENTS}?entry=${row.entryId}`} shape="pill" variant="secondary" aria-label={`${row.entryApproved} approved comments`}>
+                {row.entryApproved}
+              </Badge>
+            </div>
+          </TableCell>
+          <TableCell class="align-top">
+            <a href={`${COMMENTS}/${row.id}`} class={link}>{submittedOn(row.createdAt)}</a>
+          </TableCell>
+        </TableRow>
+      )
+    })}
+  </TableBody>
+</Table>

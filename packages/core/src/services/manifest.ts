@@ -1,6 +1,7 @@
 import { collections, options, type Taxonomy, taxonomies } from "@wa/db"
 import { asc, eq } from "drizzle-orm"
 import { can } from "../auth/capabilities.ts"
+import { pendingCommentCount } from "./comments.ts"
 import { type ServiceContext, ServiceError } from "./context.ts"
 
 /** One admin menu entry; `icon` is an `@wa/icons` export name. */
@@ -9,6 +10,8 @@ export interface MenuItem {
   label: string
   href: string
   icon?: string
+  /** Count bubble next to the label, e.g. pending comments. */
+  badge?: number
   children?: MenuItem[]
 }
 
@@ -250,6 +253,11 @@ export async function getManifest(ctx: ServiceContext, user: ManifestUser): Prom
     icon: "LayoutDashboard",
   }
   const menu = filterMenu([dashboard, ...content, ...coreTail], allowed)
+  const commentsItem = menu.find((item) => item.id === "comments")
+  if (commentsItem) {
+    const pending = await pendingCommentCount(ctx)
+    if (pending > 0) commentsItem.badge = pending
+  }
   const newItems = allowed("content:create")
     ? listed.map((row) => ({
         id: `new-${row.slug}`,

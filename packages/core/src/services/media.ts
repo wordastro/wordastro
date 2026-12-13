@@ -120,7 +120,7 @@ export async function uploadMedia(ctx: ServiceContext, file: File): Promise<Medi
   return getMedia(ctx, id)
 }
 
-function escapeLike(value: string): string {
+export function escapeLike(value: string): string {
   return `%${value.replace(/[\\%_]/g, (char) => `\\${char}`)}%`
 }
 

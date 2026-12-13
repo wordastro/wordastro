@@ -18,6 +18,8 @@ const RULES: Rule[] = [
   { name: "magic-link", match: (p) => p === "/sign-in/magic-link", limit: 3, windowMs: 5 * MINUTE },
   { name: "sign-in", match: (p) => p.startsWith("/sign-in/"), limit: 10, windowMs: MINUTE },
   { name: "sign-up", match: (p) => p.startsWith("/sign-up/"), limit: 3, windowMs: 5 * MINUTE },
+  // Public comment form (`POST /entries/:id/comments`), passed in as "/comments".
+  { name: "comment", match: (p) => p === "/comments", limit: 10, windowMs: MINUTE },
 ]
 
 /**

@@ -18,6 +18,7 @@ import {
   Users,
   Wrench,
 } from "@wa/icons/astro"
+import { Badge } from "@wa/ui"
 import { cn } from "@wa/ui/lib/utils"
 
 interface Props {
@@ -78,6 +79,12 @@ const currentChild = currentTop?.children ? best(currentTop.children) : undefine
             >
               <Icon size={20} aria-hidden="true" class="shrink-0" />
               <span class="group-data-[collapsed=true]/shell:sr-only">{item.label}</span>
+              {item.badge ? (
+                <Badge shape="pill" size="sm" class="min-w-4 px-1 group-data-[collapsed=true]/shell:hidden">
+                  {item.badge}
+                  <span class="sr-only">{item.badge === 1 ? "item" : "items"} pending</span>
+                </Badge>
+              ) : null}
             </a>
             {isCurrent && item.children && item.children.length > 0 && (
               <ul class="bg-sidebar-accent py-1.5 group-data-[collapsed=true]/shell:hidden">

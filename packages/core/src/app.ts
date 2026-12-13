@@ -6,6 +6,7 @@ import { fail, ok } from "./responses.ts"
 import { apiTokenRoutes } from "./routes/api-tokens.ts"
 import { authRoutes } from "./routes/auth.ts"
 import { collectionRoutes } from "./routes/collections.ts"
+import { commentRoutes } from "./routes/comments.ts"
 import { entryRoutes } from "./routes/entries.ts"
 import { manifestRoutes } from "./routes/manifest.ts"
 import { meRoutes } from "./routes/me.ts"
@@ -34,6 +35,8 @@ const routeTable: Record<string, ReadonlySet<string>> = {
   "/wa-api/manifest": new Set(["GET", "HEAD"]),
   "/wa-api/options": new Set(["GET", "HEAD", "PATCH"]),
   "/wa-api/media": new Set(["GET", "HEAD", "POST"]),
+  "/wa-api/comments": new Set(["GET", "HEAD"]),
+  "/wa-api/comments/bulk": new Set(["POST"]),
 }
 
 export interface AppOptions {
@@ -81,6 +84,7 @@ function typedRoutes(
     .route("/", manifestRoutes(hooks))
     .route("/", optionsRoutes(hooks))
     .route("/", mediaRoutes(hooks))
+    .route("/", commentRoutes(hooks))
 }
 
 /** RPC client type (`hc<AppType>("/wa-api")`); paths are relative to `/wa-api`. */
