@@ -1,8 +1,8 @@
 import { type APIRequestContext, expect, test } from "@playwright/test"
 
 // The whole auth journey runs inside one browser context: sign-up, session
-// cookies, API tokens and CSRF. The database is empty per run, so the first
-// sign-up must become the administrator (docs/04 §2).
+// cookies, API tokens and CSRF. The database is empty per run; admin-shell.spec.ts
+// runs first and may have created the first administrator already (docs/04 §2).
 const EMAIL = "first@example.com"
 const PASSWORD = "correct-horse-battery"
 
@@ -35,8 +35,15 @@ test("signs up the first admin, manages an API token and opens the admin UI", as
   const origin = testInfo.project.use.baseURL
   if (typeof origin !== "string") throw new Error("the project needs a baseURL")
 
-  // First user sign-up keeps the session token out of the JSON body.
-  const signUpResponse = await signUp(request, origin)
+  // Sign-up (or sign-in when an earlier spec created the admin) keeps the session token
+  // out of the JSON body.
+  let signUpResponse = await signUp(request, origin)
+  if (!signUpResponse.ok()) {
+    signUpResponse = await request.post("/wa-api/auth/sign-in/email", {
+      headers: csrfHeaders(origin),
+      data: { email: EMAIL, password: PASSWORD },
+    })
+  }
   expect(signUpResponse.status()).toBe(200)
   expect(await signUpResponse.json()).not.toHaveProperty("token")
 

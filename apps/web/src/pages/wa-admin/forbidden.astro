@@ -1,0 +1,16 @@
+---
+import { Button } from "@wa/ui"
+import Layout from "@/layouts/Layout.astro"
+
+Astro.response.status = 403
+---
+
+<Layout title="Access denied" noindex>
+  <main class="mx-auto flex min-h-screen max-w-xl flex-col justify-center gap-4 py-10 text-admin-lg">
+    <h1 class="text-admin-title font-normal text-wa-heading">Sorry, you are not allowed to access this page.</h1>
+    <p class="text-muted-foreground">Your account does not have access to the dashboard.</p>
+    <form method="post" action="/wa-admin/logout">
+      <Button type="submit" variant="outline">Sign out</Button>
+    </form>
+  </main>
+</Layout>

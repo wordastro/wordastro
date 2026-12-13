@@ -77,7 +77,11 @@ async function fromToken(
   }
 }
 
-async function fromSession(runtime: AuthRuntime, headers: Headers): Promise<AuthState | null> {
+/** Cookie session only; Astro pages use it to resolve the signed-in admin without Hono. */
+export async function resolveSession(
+  runtime: AuthRuntime,
+  headers: Headers,
+): Promise<AuthState | null> {
   const auth = await runtime.auth()
   const result = await auth.api.getSession({ headers })
   if (!result || result.user.disabled) return null
@@ -103,7 +107,7 @@ export async function resolveAuth(c: Context<AuthEnv>): Promise<AuthState | null
     ? credentials
       ? await fromToken(runtime, headers, credentials)
       : null
-    : await fromSession(runtime, headers)
+    : await resolveSession(runtime, headers)
   c.set("waAuthState", state)
   return state
 }

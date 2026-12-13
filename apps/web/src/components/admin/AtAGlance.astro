@@ -1,0 +1,49 @@
+---
+import { getSiteSettings } from "@wa/content"
+import { can, countPublishedByCollection, listCollections, type ServiceContext } from "@wa/core"
+import { Alert, AlertDescription, Card, CardContent, CardHeader, CardTitle } from "@wa/ui"
+
+interface Props {
+  ctx: ServiceContext
+}
+
+const { ctx } = Astro.props
+const [collections, counts, settings] = await Promise.all([
+  listCollections(ctx),
+  countPublishedByCollection(ctx),
+  getSiteSettings(),
+])
+const listed = collections.filter((row) => row.active && !row.hidden)
+const hrefOf = (slug: string) =>
+  slug === "posts" || slug === "pages" ? `/wa-admin/${slug}` : `/wa-admin/c/${slug}`
+const blogPublic = settings.blog_public
+const discouraged = blogPublic === 0 || blogPublic === "0" || blogPublic === false
+---
+
+<Card class="gap-2">
+  <CardHeader>
+    <CardTitle class="text-admin-lg">At a Glance</CardTitle>
+  </CardHeader>
+  <CardContent class="flex flex-col gap-3 text-admin">
+    <ul class="grid grid-cols-2 gap-2">
+      {listed.map((row) => {
+        const total = counts[row.slug] ?? 0
+        return (
+          <li>
+            <a href={hrefOf(row.slug)} class="text-primary hover:text-wa-link-hover">
+              {total} {total === 1 ? row.labelSingular : row.label}
+            </a>
+          </li>
+        )
+      })}
+    </ul>
+    {discouraged && (
+      <Alert variant="warning">
+        <AlertDescription>
+          Search engines discouraged.
+          {can(ctx.user, "settings:manage") && <a href="/wa-admin/settings/reading" class="underline">Change this setting</a>}
+        </AlertDescription>
+      </Alert>
+    )}
+  </CardContent>
+</Card>

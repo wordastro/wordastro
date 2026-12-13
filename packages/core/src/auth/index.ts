@@ -10,5 +10,5 @@ export {
   type TokenScope,
 } from "./capabilities.ts"
 export { requireCapability, requireUser } from "./guard.ts"
-export { type AuthState, type AuthUser, resolveAuth } from "./resolve.ts"
-export type { AuthEnv, AuthRuntime } from "./runtime.ts"
+export { type AuthState, type AuthUser, resolveAuth, resolveSession } from "./resolve.ts"
+export { type AuthEnv, type AuthRuntime, createAuthRuntime } from "./runtime.ts"

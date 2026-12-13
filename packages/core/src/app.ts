@@ -1,13 +1,15 @@
 import { type Platform, PlatformFeatureError } from "@wa/platform"
 import { Hono } from "hono"
-import { type AuthEnv, createAuthRuntime } from "./auth/runtime.ts"
+import { type AuthEnv, type AuthRuntime, createAuthRuntime } from "./auth/runtime.ts"
 import { HookEngine } from "./hooks/engine.ts"
 import { fail, ok } from "./responses.ts"
 import { registerApiTokenRoutes } from "./routes/api-tokens.ts"
 import { registerAuthRoutes } from "./routes/auth.ts"
 import { registerCollectionRoutes } from "./routes/collections.ts"
 import { registerEntryRoutes } from "./routes/entries.ts"
+import { manifestRoutes } from "./routes/manifest.ts"
 import { registerMeRoutes } from "./routes/me.ts"
+import { optionsRoutes } from "./routes/options.ts"
 import { registerPreviewRoutes } from "./routes/preview.ts"
 import { registerSearchRoutes } from "./routes/search.ts"
 import { ServiceError } from "./services/context.ts"
@@ -28,6 +30,8 @@ const routeTable: Record<string, ReadonlySet<string>> = {
   "/wa-api/entries": new Set(["GET", "HEAD", "POST"]),
   "/wa-api/collections": new Set(["GET", "HEAD", "POST"]),
   "/wa-api/search": new Set(["GET", "HEAD"]),
+  "/wa-api/manifest": new Set(["GET", "HEAD"]),
+  "/wa-api/options": new Set(["GET", "HEAD", "PATCH"]),
 }
 
 export interface AppOptions {
@@ -35,7 +39,17 @@ export interface AppOptions {
   siteUrl?: string
   /** Hook pipeline shared by every service call; an empty engine when absent. */
   hooks?: HookEngine
+  /** Shared auth runtime, so Astro pages and the API use one Better Auth instance. */
+  auth?: AuthRuntime
 }
+
+/** Routes registered by chaining, so their types reach the `hono/client` RPC client. */
+function typedRoutes(hooks: HookEngine) {
+  return new Hono<AuthEnv>().route("/", manifestRoutes(hooks)).route("/", optionsRoutes(hooks))
+}
+
+/** RPC client type (`hc<AppType>("/wa-api")`); paths are relative to `/wa-api`. */
+export type AppType = ReturnType<typeof typedRoutes>
 
 function resolveProfile(profile: ProfileName | (() => ProfileName) | undefined): ProfileName {
   if (typeof profile === "function") return profile()
@@ -53,7 +67,7 @@ export function createApp(
   options: AppOptions = {},
 ): Hono<AuthEnv> {
   const app = new Hono<AuthEnv>({ strict: false }).basePath("/wa-api")
-  const runtime = createAuthRuntime(platform, options.siteUrl)
+  const runtime = options.auth ?? createAuthRuntime(platform, options.siteUrl)
   const hooks = options.hooks ?? new HookEngine()
 
   app.use(async (c, next) => {
@@ -77,6 +91,7 @@ export function createApp(
   registerEntryRoutes(app, hooks)
   registerPreviewRoutes(app, hooks)
   registerSearchRoutes(app, hooks)
+  app.route("/", typedRoutes(hooks))
 
   app.notFound((c) => {
     const allowed = routeTable[c.req.path]

@@ -1,5 +1,6 @@
 ---
 import "@wa/ui/globals.css"
+import { getSiteSettings } from "@wa/content"
 
 interface Props {
   title?: string
@@ -7,6 +8,8 @@ interface Props {
 }
 
 const { title, noindex = false } = Astro.props
+const { blogname } = await getSiteSettings()
+const siteName = typeof blogname === "string" && blogname ? blogname : "WordAstro"
 ---
 
 <!doctype html>
@@ -17,7 +20,7 @@ const { title, noindex = false } = Astro.props
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="generator" content={Astro.generator} />
     {noindex && <meta name="robots" content="noindex" />}
-    <title>{title ? `${title} | WordAstro` : "WordAstro"}</title>
+    <title>{title ? `${title} | ${siteName}` : siteName}</title>
   </head>
   <body>
     <slot />

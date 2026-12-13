@@ -1,0 +1,53 @@
+---
+/**
+ * @component WaListPagination
+ * @title List pagination
+ * @description Item count and `« ‹ n of N › »` links for a list table (docs/06 §1).
+ */
+import {
+  Pagination,
+  PaginationContent,
+  PaginationFirst,
+  PaginationItem,
+  PaginationLast,
+  PaginationNext,
+  PaginationPrevious,
+} from "@wa/ui"
+import { type ListState, listHref } from "./list-query"
+
+interface Props {
+  path: string
+  state: ListState
+  page: number
+  pages: number
+  total: number
+}
+
+const { path, state, page, pages, total } = Astro.props
+const to = (target: number) => listHref(path, state, { page: target })
+---
+
+<div class="flex items-center justify-end gap-2 text-admin text-muted-foreground">
+  <span>{total === 1 ? "1 item" : `${total} items`}</span>
+  {pages > 1 && (
+    <Pagination class="mx-0 w-auto">
+      <PaginationContent class="flex items-center gap-1">
+        <PaginationItem>
+          <PaginationFirst href={to(1)} disabled={page <= 1} text="" />
+        </PaginationItem>
+        <PaginationItem>
+          <PaginationPrevious href={to(page - 1)} disabled={page <= 1} text="" />
+        </PaginationItem>
+        <PaginationItem>
+          <span aria-current="page" class="px-2">{page} of {pages}</span>
+        </PaginationItem>
+        <PaginationItem>
+          <PaginationNext href={to(page + 1)} disabled={page >= pages} text="" />
+        </PaginationItem>
+        <PaginationItem>
+          <PaginationLast href={to(pages)} disabled={page >= pages} text="" />
+        </PaginationItem>
+      </PaginationContent>
+    </Pagination>
+  )}
+</div>

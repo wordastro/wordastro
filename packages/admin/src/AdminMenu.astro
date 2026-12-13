@@ -1,0 +1,129 @@
+---
+/**
+ * @component AdminMenu
+ * @title Admin menu
+ * @description Left menu from the manifest with current item, open sub-menu and collapse toggle.
+ */
+import type { MenuItem } from "@wa/core"
+import {
+  ArrowDown,
+  FileText,
+  Image,
+  LayoutDashboard,
+  MessageSquare,
+  Palette,
+  Pin,
+  Plug,
+  Settings,
+  Users,
+  Wrench,
+} from "@wa/icons/astro"
+import { cn } from "@wa/ui/lib/utils"
+
+interface Props {
+  menu: MenuItem[]
+  current: string
+}
+
+const { menu, current } = Astro.props
+const icons = {
+  FileText,
+  Image,
+  LayoutDashboard,
+  MessageSquare,
+  Palette,
+  Pin,
+  Plug,
+  Settings,
+  Users,
+  Wrench,
+}
+
+const matches = (href: string) =>
+  href === current || (href !== "/wa-admin" && current.startsWith(`${href}/`))
+/** The longest matching href wins, so "All Posts" beats a shorter prefix. */
+function best(items: MenuItem[]): MenuItem | undefined {
+  return items.filter((item) => matches(item.href)).sort((a, b) => b.href.length - a.href.length)[0]
+}
+const currentTop =
+  menu.find((item) => item.children?.some((child) => matches(child.href))) ?? best(menu)
+const currentChild = currentTop?.children ? best(currentTop.children) : undefined
+---
+
+<aside
+  id="wa-admin-menu"
+  class="w-40 shrink-0 bg-sidebar text-sidebar-foreground group-data-[collapsed=true]/shell:w-9"
+>
+  <nav aria-label="Main menu">
+    <ul class="flex flex-col">
+      {menu.map((item) => {
+        const Icon = icons[item.icon as keyof typeof icons] ?? FileText
+        const isCurrent = item === currentTop
+        return (
+          <li>
+            <a
+              href={item.href}
+              aria-current={isCurrent && !currentChild ? "page" : undefined}
+              data-current={isCurrent ? "true" : undefined}
+              title={item.label}
+              class={cn(
+                "flex min-h-[34px] items-center gap-2 ps-2 pe-2 text-admin-lg text-sidebar-foreground hover:text-sidebar-primary focus-visible:shadow-wa-focus",
+                isCurrent &&
+                  "bg-sidebar-primary text-sidebar-primary-foreground hover:text-sidebar-primary-foreground",
+              )}
+            >
+              <Icon size={20} aria-hidden="true" class="shrink-0" />
+              <span class="group-data-[collapsed=true]/shell:sr-only">{item.label}</span>
+            </a>
+            {isCurrent && item.children && item.children.length > 0 && (
+              <ul class="bg-sidebar-accent py-1.5 group-data-[collapsed=true]/shell:hidden">
+                {item.children.map((child) => (
+                  <li>
+                    <a
+                      href={child.href}
+                      aria-current={child === currentChild ? "page" : undefined}
+                      class={cn(
+                        "block py-[5px] ps-3.5 pe-4 text-admin text-sidebar-accent-foreground hover:text-sidebar-primary focus-visible:shadow-wa-focus",
+                        child === currentChild && "font-semibold text-sidebar-foreground",
+                      )}
+                    >
+                      {child.label}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </li>
+        )
+      })}
+    </ul>
+  </nav>
+  <button
+    type="button"
+    data-wa-collapse
+    aria-controls="wa-admin-menu"
+    aria-expanded="true"
+    class="flex w-full items-center gap-2 px-2 py-2 text-admin text-sidebar-accent-foreground hover:text-sidebar-primary focus-visible:shadow-wa-focus"
+  >
+    <ArrowDown
+      size={20}
+      aria-hidden="true"
+      class="shrink-0 rotate-90 group-data-[collapsed=true]/shell:-rotate-90"
+    />
+    <span class="group-data-[collapsed=true]/shell:sr-only">Collapse Menu</span>
+  </button>
+</aside>
+
+<script>
+  import { $prefs, toggleSidebar } from "./stores"
+
+  // The shell reads `$prefs.sidebarCollapsed`; the button only flips it.
+  const shell = document.querySelector<HTMLElement>("[data-wa-shell]")
+  const button = document.querySelector<HTMLButtonElement>("[data-wa-collapse]")
+  $prefs.subscribe((prefs) => {
+    const collapsed = prefs.sidebarCollapsed === "true"
+    if (shell) shell.dataset.collapsed = String(collapsed)
+    button?.setAttribute("aria-expanded", String(!collapsed))
+  })
+  button?.addEventListener("click", () => toggleSidebar())
+</script>

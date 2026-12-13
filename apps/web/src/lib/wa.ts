@@ -1,7 +1,7 @@
 // The one platform, hook engine and API app per process (or isolate), shared by
 // the Astro pages and the `/wa-api` Hono app so both see the same cache.
 import { configureContent, registerCachePurge } from "@wa/content"
-import { createApp, createLazyApp, HookEngine } from "@wa/core"
+import { createApp, createAuthRuntime, createLazyApp, HookEngine } from "@wa/core"
 import { collections, migrate, type SeedInput, seed } from "@wa/db"
 import example from "@wa/db/seeds/example.json"
 import type { Platform } from "@wa/platform"
@@ -41,8 +41,10 @@ async function build() {
   await seedIfRequested(platform, env)
   const hooks = new HookEngine()
   if (platform.features.cache) registerCachePurge(hooks, platform.cache)
-  const app = createApp(platform, factory.kind, { siteUrl: config.siteUrl, hooks })
-  return { platform, hooks, app }
+  // One auth runtime shared by the API app and the admin pages' session checks.
+  const auth = createAuthRuntime(platform, config.siteUrl)
+  const app = createApp(platform, factory.kind, { siteUrl: config.siteUrl, hooks, auth })
+  return { platform, hooks, app, auth }
 }
 
 export const getWa = createLazyApp(build)

@@ -1,0 +1,39 @@
+---
+import WaListTable from "@wa/admin/WaListTable.astro"
+import { can } from "@wa/core"
+import { Alert, AlertDescription, Button } from "@wa/ui"
+import { ENTRY_COLUMNS, type EntriesScreen } from "@/lib/entries-screen"
+
+interface Props {
+  screen: EntriesScreen
+}
+
+const { screen } = Astro.props
+const canCreate = can(screen.admin.ctx.user, "content:create")
+const newHref = `${screen.base}/new`
+---
+
+<div class="flex items-center gap-2 py-2">
+  <h1 class="text-admin-title font-normal text-wa-heading">{screen.label}</h1>
+  {canCreate && <Button as="a" href={newHref} variant="outline" size="sm">Add New {screen.singular}</Button>}
+  {screen.state.s && <span class="text-admin text-muted-foreground">Search results for: <strong>{screen.state.s}</strong></span>}
+</div>
+{screen.notice && (
+  <Alert variant={screen.notice.kind === "success" ? "success" : "destructive"} role="status" class="mb-2">
+    <AlertDescription>{screen.notice.message}</AlertDescription>
+  </Alert>
+)}
+<WaListTable
+  path={screen.base}
+  state={screen.state}
+  tabs={screen.tabs}
+  columns={ENTRY_COLUMNS}
+  rows={screen.rows}
+  bulkActions={screen.bulkActions}
+  page={screen.table.page}
+  pages={screen.table.pages}
+  total={screen.table.total}
+  searchLabel={`Search ${screen.label}`}
+  emptyText={screen.state.status === "trash" ? `No ${screen.label.toLowerCase()} found in Trash.` : `No ${screen.label.toLowerCase()} found.`}
+  emptyAction={canCreate && screen.state.status !== "trash" ? { label: `Add New ${screen.singular}`, href: newHref } : undefined}
+/>

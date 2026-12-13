@@ -1,0 +1,14 @@
+---
+import AdminLayout from "@wa/admin/AdminLayout.astro"
+import EntriesScreen from "@/components/admin/EntriesScreen.astro"
+import { loadEntriesScreen } from "@/lib/entries-screen"
+
+export const prerender = false
+
+const screen = await loadEntriesScreen(Astro, Astro.params.collection ?? "")
+if (screen instanceof Response) return screen
+---
+
+<AdminLayout manifest={screen.admin.manifest} title={screen.label}>
+  <EntriesScreen screen={screen} />
+</AdminLayout>

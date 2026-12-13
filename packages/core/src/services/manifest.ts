@@ -1,0 +1,223 @@
+import { collections, options } from "@wa/db"
+import { asc, eq } from "drizzle-orm"
+import { can } from "../auth/capabilities.ts"
+import { type ServiceContext, ServiceError } from "./context.ts"
+
+/** One admin menu entry; `icon` is an `@wa/icons` export name. */
+export interface MenuItem {
+  id: string
+  label: string
+  href: string
+  icon?: string
+  children?: MenuItem[]
+}
+
+export interface ManifestUser {
+  id: string
+  name: string
+  email: string
+  role: string
+}
+
+export interface AdminManifest {
+  siteName: string
+  user: ManifestUser
+  menu: MenuItem[]
+  /** Admin bar "+ New" entries. */
+  newItems: MenuItem[]
+}
+
+/** Menu definition before filtering; a parent without `capability` shows when a child does. */
+interface MenuDef extends Omit<MenuItem, "children"> {
+  capability?: string
+  children?: MenuDef[]
+}
+
+/** Signed-in users who may open `/wa-admin` (closest existing capability to `admin:access`). */
+export const ADMIN_ACCESS_CAPABILITY = "content:read_drafts"
+
+const DEFAULT_SITE_NAME = "WordAstro"
+
+function contentMenu(slug: string, label: string, singular: string, icon: string): MenuDef {
+  const base = slug === "posts" || slug === "pages" ? `/wa-admin/${slug}` : `/wa-admin/c/${slug}`
+  return {
+    id: slug,
+    label,
+    href: base,
+    icon,
+    capability: ADMIN_ACCESS_CAPABILITY,
+    children: [
+      { id: `${slug}-all`, label: `All ${label}`, href: base, capability: ADMIN_ACCESS_CAPABILITY },
+      {
+        id: `${slug}-new`,
+        label: `Add New ${singular}`,
+        href: `${base}/new`,
+        capability: "content:create",
+      },
+    ],
+  }
+}
+
+const coreTail: MenuDef[] = [
+  {
+    id: "media",
+    label: "Media",
+    href: "/wa-admin/media",
+    icon: "Image",
+    capability: "media:upload",
+  },
+  {
+    id: "comments",
+    label: "Comments",
+    href: "/wa-admin/comments",
+    icon: "MessageSquare",
+    capability: "comments:moderate",
+  },
+  {
+    id: "appearance",
+    label: "Appearance",
+    href: "/wa-admin/appearance/themes",
+    icon: "Palette",
+    children: [
+      {
+        id: "themes",
+        label: "Themes",
+        href: "/wa-admin/appearance/themes",
+        capability: "themes:manage",
+      },
+      {
+        id: "editor",
+        label: "Editor",
+        href: "/wa-admin/appearance/editor",
+        capability: "theme:edit_styles",
+      },
+      {
+        id: "menus",
+        label: "Menus",
+        href: "/wa-admin/appearance/menus",
+        capability: "menus:manage",
+      },
+      {
+        id: "widgets",
+        label: "Widgets",
+        href: "/wa-admin/appearance/widgets",
+        capability: "widgets:manage",
+      },
+    ],
+  },
+  {
+    id: "plugins",
+    label: "Plugins",
+    href: "/wa-admin/plugins",
+    icon: "Plug",
+    capability: "plugins:manage",
+  },
+  {
+    id: "users",
+    label: "Users",
+    href: "/wa-admin/users",
+    icon: "Users",
+    capability: "users:list",
+    children: [
+      { id: "users-all", label: "All Users", href: "/wa-admin/users", capability: "users:list" },
+      {
+        id: "users-new",
+        label: "Add New User",
+        href: "/wa-admin/users/new",
+        capability: "users:create",
+      },
+      { id: "profile", label: "Profile", href: "/wa-admin/profile" },
+    ],
+  },
+  {
+    id: "tools",
+    label: "Tools",
+    href: "/wa-admin/tools",
+    icon: "Wrench",
+    children: [
+      {
+        id: "tools-import",
+        label: "Import",
+        href: "/wa-admin/tools/import",
+        capability: "tools:import",
+      },
+      {
+        id: "tools-export",
+        label: "Export",
+        href: "/wa-admin/tools/export",
+        capability: "tools:export",
+      },
+    ],
+  },
+  {
+    id: "settings",
+    label: "Settings",
+    href: "/wa-admin/settings/general",
+    icon: "Settings",
+    capability: "settings:manage",
+    children: ["General", "Writing", "Reading", "Discussion", "Media", "Permalinks", "Privacy"].map(
+      (label) => ({
+        id: `settings-${label.toLowerCase()}`,
+        label,
+        href: `/wa-admin/settings/${label.toLowerCase()}`,
+        capability: "settings:manage",
+      }),
+    ),
+  },
+]
+
+const ICONS: Record<string, string> = { posts: "Pin", pages: "FileText" }
+
+/** Drops items the caller cannot use; a parent without its own capability needs a visible child. */
+function filterMenu(defs: MenuDef[], allowed: (capability: string) => boolean): MenuItem[] {
+  const out: MenuItem[] = []
+  for (const { capability, children, ...item } of defs) {
+    if (capability && !allowed(capability)) continue
+    const visible = children ? filterMenu(children, allowed) : undefined
+    if (children && !capability && visible?.length === 0) continue
+    out.push(visible ? { ...item, children: visible } : item)
+  }
+  return out
+}
+
+/** The admin shell manifest (docs/06 §0): menu, "+ New" items, caller and site name. */
+export async function getManifest(ctx: ServiceContext, user: ManifestUser): Promise<AdminManifest> {
+  if (!ctx.user) throw new ServiceError(401, "UNAUTHENTICATED", "Sign in required")
+  const subject = ctx.user
+  const allowed = (capability: string) => can(subject, capability)
+  const db = ctx.platform.db.client
+  const rows = await db
+    .select()
+    .from(collections)
+    .where(eq(collections.active, true))
+    .orderBy(asc(collections.sortOrder), asc(collections.slug))
+  const listed = rows.filter((row) => !row.hidden).sort((a, b) => rank(a.slug) - rank(b.slug))
+  const content = listed.map((row) =>
+    contentMenu(row.slug, row.label, row.labelSingular, ICONS[row.slug] ?? "FileText"),
+  )
+  const dashboard: MenuDef = {
+    id: "dashboard",
+    label: "Dashboard",
+    href: "/wa-admin",
+    icon: "LayoutDashboard",
+  }
+  const menu = filterMenu([dashboard, ...content, ...coreTail], allowed)
+  const newItems = allowed("content:create")
+    ? listed.map((row) => ({
+        id: `new-${row.slug}`,
+        label: row.labelSingular,
+        href: `${contentMenu(row.slug, row.label, row.labelSingular, "").href}/new`,
+      }))
+    : []
+  const [site] = await db.select().from(options).where(eq(options.key, "site:blogname"))
+  const siteName =
+    typeof site?.value === "string" && site.value.trim() ? site.value : DEFAULT_SITE_NAME
+  return { siteName, user, menu, newItems }
+}
+
+/** Posts first, then Pages, then the other collections in their stored order. */
+function rank(slug: string): number {
+  if (slug === "posts") return 0
+  if (slug === "pages") return 1
+  return 2
+}

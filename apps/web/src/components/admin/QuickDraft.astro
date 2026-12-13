@@ -1,0 +1,44 @@
+---
+import {
+  Alert,
+  AlertDescription,
+  Button,
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+  Input,
+  Label,
+  Textarea,
+} from "@wa/ui"
+
+interface Props {
+  notice?: { kind: "success" | "error"; message: string } | null
+}
+
+const { notice } = Astro.props
+---
+
+<Card class="gap-2">
+  <CardHeader>
+    <CardTitle class="text-admin-lg">Quick Draft</CardTitle>
+  </CardHeader>
+  <CardContent class="flex flex-col gap-3 text-admin">
+    {notice && (
+      <Alert variant={notice.kind === "success" ? "success" : "destructive"}>
+        <AlertDescription>{notice.message}</AlertDescription>
+      </Alert>
+    )}
+    <form method="post" class="flex flex-col gap-3">
+      <div class="flex flex-col gap-1">
+        <Label for="quick-draft-title">Title</Label>
+        <Input id="quick-draft-title" name="title" required maxlength={500} />
+      </div>
+      <div class="flex flex-col gap-1">
+        <Label for="quick-draft-content">Content</Label>
+        <Textarea id="quick-draft-content" name="content" rows={3} placeholder="What's on your mind?" />
+      </div>
+      <Button type="submit" class="self-start">Save Draft</Button>
+    </form>
+  </CardContent>
+</Card>

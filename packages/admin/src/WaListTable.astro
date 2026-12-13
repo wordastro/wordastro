@@ -1,0 +1,164 @@
+---
+/**
+ * @component WaListTable
+ * @title List table
+ * @description Config-driven, server-rendered list table (docs/06 §1, docs/17 §5.3): status tabs,
+ * search, sortable columns, select-all, bulk and row actions, pagination and an empty state.
+ */
+import { ArrowDown } from "@wa/icons/astro"
+import {
+  Button,
+  Checkbox,
+  Input,
+  NativeSelect,
+  NativeSelectOption,
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@wa/ui"
+import { cn } from "@wa/ui/lib/utils"
+import { ariaSort, type ListState, sortHref } from "./list-query"
+import type { BulkAction, ListColumn, ListRow, ListTab } from "./list-types"
+import WaListPagination from "./WaListPagination.astro"
+import WaViewFilters from "./WaViewFilters.astro"
+
+interface Props {
+  path: string
+  state: ListState
+  tabs: ListTab[]
+  /** The first column is the primary (title) column. */
+  columns: ListColumn[]
+  rows: ListRow[]
+  bulkActions: BulkAction[]
+  page: number
+  pages: number
+  total: number
+  /** Search button label, e.g. "Search Posts". */
+  searchLabel: string
+  emptyText: string
+  emptyAction?: { label: string; href: string }
+}
+
+const { path, state, tabs, columns, rows, bulkActions, page, pages, total, searchLabel } =
+  Astro.props
+const [primary, ...rest] = columns
+---
+
+<div data-wa-list-table class="flex flex-col gap-1">
+  <div class="flex flex-wrap items-end justify-between gap-2">
+    <WaViewFilters path={path} state={state} tabs={tabs} />
+    <form method="get" action={path} role="search" class="flex items-center gap-1">
+      {state.status && <input type="hidden" name="post_status" value={state.status} />}
+      <label for="list-search" class="sr-only">{searchLabel}</label>
+      <Input id="list-search" type="search" name="s" value={state.s} size="sm" class="w-44" />
+      <Button type="submit" variant="outline">{searchLabel}</Button>
+    </form>
+  </div>
+
+  <form method="post" action={Astro.url.pathname + Astro.url.search} class="flex flex-col gap-1">
+    <div class="mt-1.5 mb-1 flex h-8 items-center justify-between gap-2">
+      <div class="flex items-center gap-1">
+        <label for="bulk-action" class="sr-only">Select bulk action</label>
+        <NativeSelect id="bulk-action" name="action" size="sm" class="w-40">
+          <NativeSelectOption value="">Bulk actions</NativeSelectOption>
+          {bulkActions.map((action) => (
+            <NativeSelectOption value={action.value}>{action.label}</NativeSelectOption>
+          ))}
+        </NativeSelect>
+        <Button type="submit" variant="outline" name="bulk" value="apply">Apply</Button>
+      </div>
+      <WaListPagination path={path} state={state} page={page} pages={pages} total={total} />
+    </div>
+
+    <Table>
+      <TableHeader>
+        <TableRow>
+          <TableHead class="w-8">
+            <Checkbox id="select-all" data-select-all>
+              <span class="sr-only">Select all</span>
+            </Checkbox>
+          </TableHead>
+          {[primary, ...rest].map((column) =>
+            column ? (
+              <TableHead aria-sort={column.sortable ? ariaSort(state, column.key) : undefined}>
+                {column.sortable ? (
+                  <a href={sortHref(path, state, column.key)} class="inline-flex items-center gap-1 text-primary">
+                    {column.label}
+                    {state.orderby === column.key && (
+                      <ArrowDown size={16} aria-hidden="true" class={cn(state.order === "asc" && "rotate-180")} />
+                    )}
+                  </a>
+                ) : (
+                  column.label
+                )}
+              </TableHead>
+            ) : null,
+          )}
+        </TableRow>
+      </TableHeader>
+      <TableBody>
+        {rows.length === 0 && (
+          <TableRow>
+            <TableCell colspan={columns.length + 1} class="py-4">
+              <p>{Astro.props.emptyText}</p>
+              {Astro.props.emptyAction && (
+                <Button as="a" href={Astro.props.emptyAction.href} variant="link" class="mt-1">
+                  {Astro.props.emptyAction.label}
+                </Button>
+              )}
+            </TableCell>
+          </TableRow>
+        )}
+        {rows.map((row, index) => (
+          <TableRow data-row-id={row.id} class={cn("group/row", index % 2 === 0 && "bg-muted")}>
+            <TableCell class="align-top">
+              <Checkbox id={`row-${row.id}`} name="ids" value={row.id} data-row-select>
+                <span class="sr-only">Select {row.title}</span>
+              </Checkbox>
+            </TableCell>
+            <TableCell class="align-top whitespace-normal">
+              <strong class="text-admin-lg font-semibold">
+                {row.href ? <a href={row.href} class="text-primary">{row.title}</a> : row.title}
+                {row.state && <span class="text-wa-table-cell"> — {row.state}</span>}
+              </strong>
+              <div class="flex gap-1 pt-0.5 text-muted-foreground opacity-0 group-hover/row:opacity-100 focus-within:opacity-100">
+                {row.actions.map((action, i) => (
+                  <span class="flex items-center gap-1">
+                    {i > 0 && <span aria-hidden="true">|</span>}
+                    {action.href ? (
+                      <Button as="a" href={action.href} variant="link">{action.label}</Button>
+                    ) : (
+                      <Button
+                        type="submit"
+                        name="row_action"
+                        value={action.submit}
+                        variant={action.destructive ? "destructive" : "link"}
+                      >
+                        {action.label}
+                      </Button>
+                    )}
+                  </span>
+                ))}
+              </div>
+            </TableCell>
+            {rest.map((column) => <TableCell class="align-top">{row.cells[column.key] ?? ""}</TableCell>)}
+          </TableRow>
+        ))}
+      </TableBody>
+    </Table>
+  </form>
+</div>
+
+<script>
+  // Select-all toggles every row checkbox of the same table.
+  for (const root of document.querySelectorAll<HTMLElement>("[data-wa-list-table]")) {
+    const all = root.querySelector<HTMLInputElement>("[data-select-all]")
+    const boxes = () => root.querySelectorAll<HTMLInputElement>("[data-row-select]")
+    all?.addEventListener("change", () => {
+      for (const box of boxes()) box.checked = all.checked
+    })
+  }
+</script>

@@ -1,5 +1,5 @@
 import { options } from "@wa/db"
-import { inArray } from "drizzle-orm"
+import { inArray, like } from "drizzle-orm"
 import { z } from "zod"
 import { invalidate, parseInput, requireCan, type ServiceContext } from "./context.ts"
 
@@ -19,6 +19,16 @@ export async function getOptions(
     .select()
     .from(options)
     .where(inArray(options.key, wanted))
+  return Object.fromEntries(rows.map((row) => [row.key, row.value]))
+}
+
+/** Every `site:*` setting; same capability as `getOptions`. */
+export async function listSiteOptions(ctx: ServiceContext): Promise<Record<string, unknown>> {
+  requireCan(ctx, "settings:manage")
+  const rows = await ctx.platform.db.client
+    .select()
+    .from(options)
+    .where(like(options.key, "site:%"))
   return Object.fromEntries(rows.map((row) => [row.key, row.value]))
 }
 

@@ -1,0 +1,94 @@
+---
+/**
+ * @component WaSettingsForm
+ * @title Settings form
+ * @description Config-driven form-table for Settings screens (docs/17 §5.4); posts to the page
+ * itself and shows a success or error notice.
+ */
+import {
+  Alert,
+  AlertDescription,
+  Button,
+  Checkbox,
+  FieldDescription,
+  Input,
+  Label,
+  NativeSelect,
+  NativeSelectOption,
+  Textarea,
+} from "@wa/ui"
+import type { SettingsField, SettingsNotice } from "./form-types"
+
+interface Props {
+  fields: SettingsField[]
+  notice?: SettingsNotice | null
+  /** Per-field error messages, by field name. */
+  errors?: Record<string, string>
+  submitLabel?: string
+}
+
+const { fields, notice, errors = {}, submitLabel = "Save Changes" } = Astro.props
+const text = (value: unknown) => (value === undefined || value === null ? "" : String(value))
+---
+
+{notice && (
+  <Alert variant={notice.kind === "success" ? "success" : "destructive"} class="mt-[13px] mb-[15px] px-3 py-2">
+    <AlertDescription>{notice.message}</AlertDescription>
+  </Alert>
+)}
+<form method="post" class="flex flex-col">
+  {fields.map((field) => {
+    const id = `field-${field.name}`
+    const error = errors[field.name]
+    const describedBy = field.description || error ? `${id}-description` : undefined
+    return (
+      <div class="flex flex-col sm:flex-row">
+        <div class="w-50 shrink-0 py-5 pe-2.5">
+          {field.type === "checkbox" ? (
+            <span class="text-admin-lg font-semibold text-wa-heading">{field.label}</span>
+          ) : (
+            <Label for={id}>{field.label}</Label>
+          )}
+        </div>
+        <div class="flex flex-col gap-1 px-2.5 py-[15px] text-admin-lg">
+          {(field.type === "text" || field.type === "email") && (
+            <Input
+              id={id}
+              name={field.name}
+              type={field.type}
+              value={text(field.value)}
+              aria-invalid={error ? "true" : undefined}
+              aria-describedby={describedBy}
+              class="w-[350px] max-w-full"
+            />
+          )}
+          {field.type === "textarea" && (
+            <Textarea id={id} name={field.name} value={text(field.value)} aria-describedby={describedBy} class="w-[350px] max-w-full" />
+          )}
+          {field.type === "select" && (
+            <NativeSelect id={id} name={field.name} aria-describedby={describedBy}>
+              {(field.options ?? []).map((option) => (
+                <NativeSelectOption value={option.value} selected={option.value === text(field.value)}>
+                  {option.label}
+                </NativeSelectOption>
+              ))}
+            </NativeSelect>
+          )}
+          {field.type === "checkbox" && (
+            <Checkbox id={id} name={field.name} value="1" checked={field.value === true} aria-describedby={describedBy}>
+              <span>{field.label}</span>
+            </Checkbox>
+          )}
+          {describedBy && (
+            <FieldDescription id={describedBy} class={error ? "text-destructive" : "text-admin-lg"}>
+              {error ?? field.description}
+            </FieldDescription>
+          )}
+        </div>
+      </div>
+    )
+  })}
+  <div class="py-2.5">
+    <Button type="submit" size="lg">{submitLabel}</Button>
+  </div>
+</form>

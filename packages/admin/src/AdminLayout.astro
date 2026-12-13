@@ -1,0 +1,54 @@
+---
+/**
+ * @component AdminLayout
+ * @title Admin shell
+ * @description Admin bar, left menu from the manifest, content `.wrap` and footer (docs/17 §5.1).
+ */
+import "@wa/ui/globals.css"
+import type { AdminManifest } from "@wa/core"
+import AdminBar from "./AdminBar.astro"
+import AdminMenu from "./AdminMenu.astro"
+
+interface Props {
+  manifest: AdminManifest
+  /** Screen title, used for `<title>`. */
+  title: string
+  /** Path used to highlight the current menu item; defaults to the request path. */
+  current?: string
+}
+
+const { manifest, title, current = Astro.url.pathname } = Astro.props
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>{`${title} ‹ ${manifest.siteName} — WordAstro`}</title>
+  </head>
+  <body>
+    <div data-wa-shell data-collapsed="false" class="group/shell flex min-h-screen flex-col">
+      <script is:inline>
+        // Apply the stored collapse state before first paint (key from stores.ts `$prefs`).
+        if (localStorage.getItem("wa:prefs:sidebarCollapsed") === "true") {
+          document.currentScript.parentElement.dataset.collapsed = "true"
+        }
+      </script>
+      <AdminBar manifest={manifest} />
+      <div class="flex flex-1">
+        <AdminMenu menu={manifest.menu} current={current} />
+        <div class="flex min-w-0 flex-1 flex-col ps-5">
+          <main class="wrap mt-2.5 me-5 ms-0.5 flex-1">
+            <slot />
+          </main>
+          <footer class="py-2.5 pe-5 text-admin text-wa-table-cell">
+            Thank you for creating with WordAstro.
+          </footer>
+        </div>
+      </div>
+    </div>
+  </body>
+</html>

@@ -1,0 +1,45 @@
+---
+import AdminLayout from "@wa/admin/AdminLayout.astro"
+import { can, createEntry, ServiceError } from "@wa/core"
+import AtAGlance from "@/components/admin/AtAGlance.astro"
+import QuickDraft from "@/components/admin/QuickDraft.astro"
+import { requireAdmin } from "@/lib/admin"
+
+export const prerender = false
+
+const admin = await requireAdmin(Astro)
+if (admin instanceof Response) return admin
+const { ctx, manifest } = admin
+const canDraft =
+  can(ctx.user, "content:create") && manifest.newItems.some((item) => item.id === "new-posts")
+
+let notice: { kind: "success" | "error"; message: string } | null = null
+if (Astro.request.method === "POST" && canDraft) {
+  const form = await Astro.request.formData()
+  const title = String(form.get("title") ?? "").trim()
+  try {
+    if (!title) throw new ServiceError(422, "VALIDATION_ERROR", "A title is required")
+    await createEntry(ctx, {
+      collection: "posts",
+      title,
+      content: String(form.get("content") ?? ""),
+      contentFormat: "markdown",
+    })
+    return Astro.redirect("/wa-admin?drafted=1", 303)
+  } catch (error) {
+    if (!(error instanceof ServiceError)) throw error
+    notice = { kind: "error", message: error.message }
+    Astro.response.status = error.status
+  }
+}
+if (Astro.url.searchParams.get("drafted") === "1")
+  notice = { kind: "success", message: "Draft saved." }
+---
+
+<AdminLayout manifest={manifest} title="Dashboard">
+  <h1 class="py-2 text-admin-title font-normal text-wa-heading">Dashboard</h1>
+  <div class="grid gap-5 md:grid-cols-2">
+    <AtAGlance ctx={ctx} />
+    {canDraft && <QuickDraft notice={notice} />}
+  </div>
+</AdminLayout>

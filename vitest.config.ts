@@ -5,6 +5,8 @@ import { defineConfig } from "vitest/config"
 // Strategy: docs/19-test-stratejisi.md. Unit tests sit next to their file (*.test.ts);
 // integration tests live under integration-tests/, each against real SQLite and D1 (Miniflare).
 const svelteDom = [svelte(), svelteTesting()]
+// Miniflare D1 runs get slow when the whole suite shares the CPU; 5 s flaked.
+const slowDb = { testTimeout: 20_000 }
 const ignored = ["**/node_modules/**", "**/dist/**", "e2e/**"]
 
 export default defineConfig({
@@ -28,6 +30,7 @@ export default defineConfig({
       {
         test: {
           name: "contract",
+          ...slowDb,
           include: ["integration-tests/contract/__tests__/**/*.test.ts"],
         },
       },
@@ -35,6 +38,7 @@ export default defineConfig({
       {
         test: {
           name: "core",
+          ...slowDb,
           include: ["integration-tests/core/__tests__/**/*.test.ts"],
         },
       },
@@ -42,6 +46,7 @@ export default defineConfig({
       {
         test: {
           name: "api",
+          ...slowDb,
           include: ["integration-tests/api/__tests__/**/*.test.ts"],
         },
       },
@@ -49,6 +54,7 @@ export default defineConfig({
       {
         test: {
           name: "race",
+          ...slowDb,
           include: ["integration-tests/race/__tests__/**/*.test.ts"],
         },
       },

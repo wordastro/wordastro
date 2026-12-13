@@ -13,6 +13,7 @@
   },
   "dependencies": {
     "@tailwindcss/vite": "^4.3.3",
+    "@wa/admin": "workspace:*",
     "@wa/icons": "workspace:*",
     "@wa/ui": "workspace:*",
     "astro": "^7.3.4",

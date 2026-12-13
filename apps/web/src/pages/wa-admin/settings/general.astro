@@ -1,0 +1,46 @@
+---
+import AdminLayout from "@wa/admin/AdminLayout.astro"
+import type { SettingsNotice } from "@wa/admin/form-types"
+import WaSettingsForm from "@wa/admin/WaSettingsForm.astro"
+import { getManifest, getOptions, setOptions } from "@wa/core"
+import { requireAdmin } from "@/lib/admin"
+import { GENERAL_KEYS, generalFields, parseGeneral } from "@/lib/general-settings"
+
+export const prerender = false
+
+const admin = await requireAdmin(Astro, "settings:manage")
+if (admin instanceof Response) return admin
+const { ctx } = admin
+let { manifest } = admin
+
+let notice: SettingsNotice | null = null
+let errors: Record<string, string> = {}
+let values: Record<string, unknown> | null = null
+
+if (Astro.request.method === "POST") {
+  const parsed = parseGeneral(await Astro.request.formData())
+  if (parsed.ok) {
+    await setOptions(ctx, parsed.values)
+    notice = { kind: "success", message: "Settings saved." }
+    // The admin bar shows the site title, so it must reflect the save at once.
+    manifest = await getManifest(ctx, admin.state.user)
+  } else {
+    notice = { kind: "error", message: "Settings were not saved. Check the highlighted fields." }
+    errors = parsed.errors
+    values = parsed.raw
+    Astro.response.status = 422
+  }
+}
+if (!values) {
+  const stored = await getOptions(
+    ctx,
+    GENERAL_KEYS.map((key) => `site:${key}`),
+  )
+  values = Object.fromEntries(Object.entries(stored).map(([key, value]) => [key.slice(5), value]))
+}
+---
+
+<AdminLayout manifest={manifest} title="General Settings">
+  <h1 class="py-2 text-admin-title font-normal text-wa-heading">General Settings</h1>
+  <WaSettingsForm fields={generalFields(values)} notice={notice} errors={errors} />
+</AdminLayout>

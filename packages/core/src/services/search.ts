@@ -1,5 +1,5 @@
 import { entries } from "@wa/db"
-import { and, eq, inArray, isNull, sql } from "drizzle-orm"
+import { and, eq, inArray, isNull, type SQL, sql } from "drizzle-orm"
 import { sqliteTable, text } from "drizzle-orm/sqlite-core"
 import { z } from "zod"
 import { parseInput, type ServiceContext } from "./context.ts"
@@ -45,6 +45,19 @@ function matchExpression(tokens: string[]): string {
   return tokens
     .map((token, index) => (index === tokens.length - 1 ? `"${token}"*` : `"${token}"`))
     .join(" ")
+}
+
+/**
+ * `entries.id IN (FTS matches)` for admin lists, where every status is searchable;
+ * null when the query has no words.
+ */
+export function ftsEntryFilter(query: string): SQL | null {
+  const tokens = tokenizeSearchQuery(query)
+  if (tokens.length === 0) return null
+  return inArray(
+    entries.id,
+    sql`(select ${waFts.entryId} from wa_fts where wa_fts match ${matchExpression(tokens)})`,
+  )
 }
 
 const HTML_ENTITIES: Record<string, string> = {

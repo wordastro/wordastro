@@ -1,0 +1,29 @@
+{
+  "name": "@wa/admin",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./api": "./src/api.ts",
+    "./stores": "./src/stores.ts",
+    "./list-query": "./src/list-query.ts",
+    "./list-types": "./src/list-types.ts",
+    "./form-types": "./src/form-types.ts",
+    "./*.astro": "./src/*.astro"
+  },
+  "scripts": {
+    "check-types": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "@nanostores/persistent": "^1.3.5",
+    "@wa/core": "workspace:*",
+    "@wa/icons": "workspace:*",
+    "@wa/ui": "workspace:*",
+    "astro": "^7.3.4",
+    "hono": "^5.0.0",
+    "nanostores": "^1.5.5"
+  },
+  "devDependencies": {
+    "typescript": "^6.0.3"
+  }
+}
