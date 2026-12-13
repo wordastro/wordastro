@@ -1,0 +1,97 @@
+// Entry input schemas and the helpers that turn input into columns.
+import type { Entry } from "@wa/db"
+import { entries } from "@wa/db"
+import { and, eq, ne } from "drizzle-orm"
+import { z } from "zod"
+import { type ServiceContext, ServiceError } from "./context.ts"
+
+const slug = z
+  .string()
+  .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/)
+  .max(200)
+const editable = {
+  slug: slug.optional(),
+  title: z.string().max(500).nullable().optional(),
+  excerpt: z.string().max(5000).nullable().optional(),
+  content: z.unknown().optional(),
+  data: z.record(z.string(), z.unknown()).optional(),
+  /** Publishing goes through `publishEntry`; plain saves only move between these. */
+  status: z.enum(["draft", "pending"]).optional(),
+}
+
+export const entryCreateSchema = z.object({
+  collection: z.string().min(1).max(64),
+  locale: z.string().min(2).max(35).optional(),
+  contentFormat: z.enum(["blocks", "markdown", "mdx", "html"]).optional(),
+  ...editable,
+})
+export const entryUpdateSchema = z.object({ ...editable, version: z.number().int().optional() })
+export const entryListSchema = z.object({
+  collection: z.string().max(64).optional(),
+  status: z.string().max(20).optional(),
+  limit: z.coerce.number().int().min(1).max(100).default(20),
+  cursor: z.string().max(64).optional(),
+})
+
+export type EntryCreateInput = z.input<typeof entryCreateSchema>
+export type EntryUpdateInput = z.input<typeof entryUpdateSchema>
+export type EntryListInput = z.input<typeof entryListSchema>
+
+export function slugify(text: string): string {
+  return text
+    .normalize("NFKD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .slice(0, 200)
+}
+
+/** `UNIQUE(collection, slug, locale)` as a readable 409 (docs/03 `entries`). */
+export async function assertSlugFree(
+  ctx: ServiceContext,
+  row: Pick<Entry, "collection" | "slug" | "locale">,
+  id?: string,
+) {
+  const clash = await ctx.platform.db.client
+    .select({ id: entries.id })
+    .from(entries)
+    .where(
+      and(
+        eq(entries.collection, row.collection),
+        eq(entries.slug, row.slug),
+        eq(entries.locale, row.locale),
+        id ? ne(entries.id, id) : undefined,
+      ),
+    )
+  if (clash.length > 0) throw slugConflict()
+}
+
+export const slugConflict = () =>
+  new ServiceError(409, "SLUG_CONFLICT", "An entry with this slug already exists")
+
+/** Splits hook content back into the title/excerpt columns and custom field data. */
+export function splitContent(content: Record<string, unknown>) {
+  const { title, excerpt, ...data } = content
+  const text = z.string().nullable().optional()
+  if (!text.safeParse(title).success || !text.safeParse(excerpt).success) {
+    throw new ServiceError(422, "VALIDATION_ERROR", "Title and excerpt must be text")
+  }
+  return {
+    title: title as string | null | undefined,
+    excerpt: excerpt as string | null | undefined,
+    data,
+  }
+}
+
+export function submitted(input: {
+  title?: string | null
+  excerpt?: string | null
+  data?: Record<string, unknown>
+}) {
+  return {
+    ...input.data,
+    ...(input.title !== undefined ? { title: input.title } : {}),
+    ...(input.excerpt !== undefined ? { excerpt: input.excerpt } : {}),
+  }
+}

@@ -1,5 +1,7 @@
 export { type AppOptions, createApp, type HealthPayload, type ProfileName } from "./app.ts"
 export * from "./auth/index.ts"
 export { defineConfig, type WaConfig, type WaConfigInput, waConfigSchema } from "./config.ts"
+export * from "./hooks/index.ts"
 export { type AppFactory, createLazyApp } from "./lazy-app.ts"
 export { fail, ok } from "./responses.ts"
+export * from "./services/index.ts"

@@ -1,0 +1,95 @@
+// Publication state and trash transitions of an entry (docs/13 §3 `entries`).
+import { type Entry, entries, nowIso, revisions } from "@wa/db"
+import { eq } from "drizzle-orm"
+import { actorOf, invalidate, requireCan, type ServiceContext, ServiceError } from "./context.ts"
+import {
+  addRevision,
+  assertCanTrash,
+  type EntryView,
+  entryTags,
+  invalidateIfLive,
+  loadEntry,
+  toItem,
+  toView,
+  writeEntry,
+} from "./entry-access.ts"
+import { after, beforeDelete, policy } from "./entry-hooks.ts"
+
+function policyEvent(ctx: ServiceContext, row: Entry) {
+  return {
+    content: toItem(row),
+    collection: row.collection,
+    origin: ctx.origin ?? { source: "api" as const },
+    actor: actorOf(ctx),
+  }
+}
+
+/** Draft to live: policy hooks may reject; one invalidation for the entry and its collection. */
+export async function publishEntry(ctx: ServiceContext, id: string): Promise<EntryView> {
+  const row = await loadEntry(ctx, id)
+  requireCan(ctx, "content:publish_others", row)
+  if (row.status === "published") return toView(row)
+  await policy(ctx, "content:beforePublish", policyEvent(ctx, row), "PUBLISH_REJECTED")
+  const revisionId = await addRevision(ctx, row, "publish")
+  const saved = await writeEntry(ctx, row, {
+    status: "published",
+    publishedAt: row.publishedAt ?? nowIso(),
+    scheduledAt: null,
+    liveRevisionId: revisionId,
+  })
+  await after(ctx, "content:afterPublish", { content: toItem(saved), collection: saved.collection })
+  await invalidate(ctx, entryTags(saved))
+  return toView(saved)
+}
+
+/** Live to draft. */
+export async function unpublishEntry(ctx: ServiceContext, id: string): Promise<EntryView> {
+  const row = await loadEntry(ctx, id)
+  requireCan(ctx, "content:publish_others", row)
+  if (row.status !== "published") return toView(row)
+  await policy(ctx, "content:beforeUnpublish", policyEvent(ctx, row), "UNPUBLISH_REJECTED")
+  const saved = await writeEntry(ctx, row, { status: "draft" })
+  await after(ctx, "content:afterUnpublish", {
+    content: toItem(saved),
+    collection: saved.collection,
+  })
+  await invalidate(ctx, entryTags(saved))
+  return toView(saved)
+}
+
+/** Moves an entry to the trash; a `content:beforeDelete` handler returning `false` cancels. */
+export async function trashEntry(ctx: ServiceContext, id: string): Promise<EntryView> {
+  const row = await loadEntry(ctx, id)
+  assertCanTrash(ctx, row)
+  const allowed = await beforeDelete(ctx, { id, collection: row.collection, permanent: false })
+  if (!allowed) throw new ServiceError(409, "DELETE_REJECTED", "A plugin kept this entry")
+  const saved = await writeEntry(ctx, row, { deletedAt: nowIso() })
+  await after(ctx, "content:afterDelete", { id, collection: row.collection, permanent: false })
+  await invalidateIfLive(ctx, row)
+  return toView(saved)
+}
+
+export async function restoreEntry(ctx: ServiceContext, id: string): Promise<EntryView> {
+  const row = await loadEntry(ctx, id, true)
+  assertCanTrash(ctx, row)
+  const saved = await writeEntry(ctx, row, { deletedAt: null })
+  await after(ctx, "content:afterRestore", { content: toItem(saved), collection: saved.collection })
+  await invalidateIfLive(ctx, saved)
+  return toView(saved)
+}
+
+/** Permanent delete of a trashed entry; `content:beforeDelete` does not run again (§5.5). */
+export async function deleteEntryPermanently(ctx: ServiceContext, id: string): Promise<void> {
+  const row = await loadEntry(ctx, id, true)
+  requireCan(ctx, "content:delete_permanent")
+  const db = ctx.platform.db.client
+  // Explicit, because foreign keys may be off on some connections.
+  await db
+    .update(entries)
+    .set({ liveRevisionId: null, draftRevisionId: null })
+    .where(eq(entries.id, id))
+  await db.delete(revisions).where(eq(revisions.entryId, id))
+  await db.delete(entries).where(eq(entries.id, id))
+  await after(ctx, "content:afterDelete", { id, collection: row.collection, permanent: true })
+  await invalidateIfLive(ctx, row)
+}

@@ -1,10 +1,14 @@
 import { type Platform, PlatformFeatureError } from "@wa/platform"
 import { Hono } from "hono"
 import { type AuthEnv, createAuthRuntime } from "./auth/runtime.ts"
+import { HookEngine } from "./hooks/engine.ts"
 import { fail, ok } from "./responses.ts"
 import { registerApiTokenRoutes } from "./routes/api-tokens.ts"
 import { registerAuthRoutes } from "./routes/auth.ts"
+import { registerCollectionRoutes } from "./routes/collections.ts"
+import { registerEntryRoutes } from "./routes/entries.ts"
 import { registerMeRoutes } from "./routes/me.ts"
+import { ServiceError } from "./services/context.ts"
 
 export type ProfileName = "node" | "cloudflare" | "bun" | "docker"
 
@@ -19,11 +23,15 @@ const routeTable: Record<string, ReadonlySet<string>> = {
   "/wa-api/health": new Set(["GET", "HEAD"]),
   "/wa-api/me": new Set(["GET", "HEAD"]),
   "/wa-api/api-tokens": new Set(["GET", "HEAD", "POST"]),
+  "/wa-api/entries": new Set(["GET", "HEAD", "POST"]),
+  "/wa-api/collections": new Set(["GET", "HEAD", "POST"]),
 }
 
 export interface AppOptions {
   /** Public site URL (`siteUrl` in wa.config); the request origin is used when absent. */
   siteUrl?: string
+  /** Hook pipeline shared by every service call; an empty engine when absent. */
+  hooks?: HookEngine
 }
 
 function resolveProfile(profile: ProfileName | (() => ProfileName) | undefined): ProfileName {
@@ -43,6 +51,7 @@ export function createApp(
 ): Hono<AuthEnv> {
   const app = new Hono<AuthEnv>({ strict: false }).basePath("/wa-api")
   const runtime = createAuthRuntime(platform, options.siteUrl)
+  const hooks = options.hooks ?? new HookEngine()
 
   app.use(async (c, next) => {
     c.set("waAuth", runtime)
@@ -61,6 +70,8 @@ export function createApp(
   registerAuthRoutes(app)
   registerMeRoutes(app)
   registerApiTokenRoutes(app)
+  registerCollectionRoutes(app, hooks)
+  registerEntryRoutes(app, hooks)
 
   app.notFound((c) => {
     const allowed = routeTable[c.req.path]
@@ -71,6 +82,10 @@ export function createApp(
   })
 
   app.onError((error, c) => {
+    if (error instanceof ServiceError) {
+      const { code, message, fields } = error
+      return fail(c, error.status, { code, message, ...(fields ? { fields } : {}) })
+    }
     if (error instanceof PlatformFeatureError) {
       return fail(c, 503, { code: "FEATURE_DISABLED", message: error.message })
     }

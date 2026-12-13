@@ -8,9 +8,11 @@ export function ok<T>(c: Context, data: T, status = 200): Response {
 export interface ErrorBody {
   code: string
   message: string
+  /** Per-field messages for validation errors (docs/13 §2). */
+  fields?: Record<string, string>
 }
 
-/** Standard error envelope: `{ success: false, error: { code, message } }`. */
+/** Standard error envelope: `{ success: false, error: { code, message, fields? } }`. */
 export function fail(c: Context, status: number, body: ErrorBody): Response {
   return c.json({ success: false, error: body }, status as 400)
 }

@@ -1,0 +1,175 @@
+import { type Entry, entries, nowIso, ulid } from "@wa/db"
+import { and, desc, eq, isNull, lt, or, type SQL } from "drizzle-orm"
+import { can } from "../auth/capabilities.ts"
+import { loadCollection } from "./collections.ts"
+import {
+  actorOf,
+  isUniqueViolation,
+  notFound,
+  parseInput,
+  requireCan,
+  type ServiceContext,
+  ServiceError,
+} from "./context.ts"
+import {
+  addRevision,
+  assertCanEdit,
+  canRead,
+  type EntryView,
+  invalidateIfLive,
+  loadEntry,
+  toItem,
+  toView,
+  writeEntry,
+} from "./entry-access.ts"
+import { after, beforeSave } from "./entry-hooks.ts"
+import {
+  assertSlugFree,
+  type EntryCreateInput,
+  type EntryListInput,
+  type EntryUpdateInput,
+  entryCreateSchema,
+  entryListSchema,
+  entryUpdateSchema,
+  slugConflict,
+  slugify,
+  splitContent,
+  submitted,
+} from "./entry-input.ts"
+import { validateData } from "./validate-data.ts"
+
+export async function listEntries(
+  ctx: ServiceContext,
+  input: EntryListInput = {},
+): Promise<{ items: EntryView[]; nextCursor: string | null }> {
+  const user = requireCan(ctx, "content:read")
+  const query = parseInput(entryListSchema, input)
+  const filters: (SQL | undefined)[] = [isNull(entries.deletedAt)]
+  if (query.collection) filters.push(eq(entries.collection, query.collection))
+  if (query.status) filters.push(eq(entries.status, query.status))
+  if (query.cursor) filters.push(lt(entries.id, query.cursor))
+  if (!can(user, "content:read_drafts")) filters.push(eq(entries.status, "published"))
+  else if (!can(user, "content:edit_others")) {
+    filters.push(or(eq(entries.status, "published"), eq(entries.authorId, user.id)))
+  }
+  const rows = await ctx.platform.db.client
+    .select()
+    .from(entries)
+    .where(and(...filters))
+    .orderBy(desc(entries.id))
+    .limit(query.limit + 1)
+  const page = rows.slice(0, query.limit)
+  const nextCursor = rows.length > query.limit ? (page.at(-1)?.id ?? null) : null
+  return { items: page.map(toView), nextCursor }
+}
+
+export async function getEntry(ctx: ServiceContext, id: string): Promise<EntryView> {
+  requireCan(ctx, "content:read")
+  const row = await loadEntry(ctx, id)
+  if (!canRead(ctx, row)) throw notFound("Entry")
+  return toView(row)
+}
+
+export async function createEntry(
+  ctx: ServiceContext,
+  input: EntryCreateInput,
+): Promise<EntryView> {
+  const user = requireCan(ctx, "content:create")
+  const data = parseInput(entryCreateSchema, input)
+  const collection = await loadCollection(ctx, data.collection)
+  if (!collection?.active) throw notFound("Collection")
+  const id = ulid()
+  const content = await beforeSave(ctx, {
+    content: submitted(data),
+    collection: collection.slug,
+    isNew: true,
+    id: null,
+    actor: actorOf(ctx),
+  })
+  const fields = splitContent(content)
+  validateData(collection.fields, fields.data)
+  const now = nowIso()
+  const row = {
+    id,
+    collection: collection.slug,
+    slug: data.slug ?? (slugify(fields.title ?? "") || id.toLowerCase()),
+    status: data.status ?? "draft",
+    title: fields.title ?? null,
+    excerpt: fields.excerpt ?? null,
+    content: data.content ?? null,
+    contentFormat: data.contentFormat ?? "blocks",
+    data: fields.data,
+    authorId: user.id,
+    locale: data.locale ?? "en",
+    translationGroup: id,
+    createdAt: now,
+    updatedAt: now,
+  }
+  await assertSlugFree(ctx, row)
+  let created: Entry | undefined
+  try {
+    ;[created] = await ctx.platform.db.client.insert(entries).values(row).returning()
+  } catch (error) {
+    if (isUniqueViolation(error)) throw slugConflict()
+    throw error
+  }
+  const saved = created as Entry
+  await after(ctx, "content:afterSave", {
+    content: toItem(saved),
+    collection: saved.collection,
+    isNew: true,
+    actor: actorOf(ctx),
+  })
+  return toView(saved)
+}
+
+/** Saves submitted fields, keeps a revision of the result and purges a live entry's cache. */
+export async function updateEntry(
+  ctx: ServiceContext,
+  id: string,
+  input: EntryUpdateInput,
+): Promise<EntryView> {
+  const data = parseInput(entryUpdateSchema, input)
+  const row = await loadEntry(ctx, id)
+  assertCanEdit(ctx, row)
+  if (data.version !== undefined && data.version !== row.version) {
+    throw new ServiceError(409, "VERSION_CONFLICT", "The entry was changed by someone else")
+  }
+  const collection = await loadCollection(ctx, row.collection)
+  if (!collection) throw notFound("Collection")
+  const content = await beforeSave(ctx, {
+    content: submitted(data),
+    collection: row.collection,
+    isNew: false,
+    id,
+    actor: actorOf(ctx),
+  })
+  const fields = splitContent(content)
+  const merged = { ...row.data, ...fields.data }
+  validateData(collection.fields, fields.data, merged)
+  if (data.slug && data.slug !== row.slug)
+    await assertSlugFree(ctx, { ...row, slug: data.slug }, id)
+  let saved: Entry
+  try {
+    saved = await writeEntry(ctx, row, {
+      ...(data.slug ? { slug: data.slug } : {}),
+      ...(fields.title !== undefined ? { title: fields.title } : {}),
+      ...(fields.excerpt !== undefined ? { excerpt: fields.excerpt } : {}),
+      ...(data.content !== undefined ? { content: data.content } : {}),
+      ...(data.status && row.status !== "published" ? { status: data.status } : {}),
+      data: merged,
+    })
+  } catch (error) {
+    if (isUniqueViolation(error)) throw slugConflict()
+    throw error
+  }
+  await addRevision(ctx, saved, "manual")
+  await after(ctx, "content:afterSave", {
+    content: toItem(saved),
+    collection: saved.collection,
+    isNew: false,
+    actor: actorOf(ctx),
+  })
+  await invalidateIfLive(ctx, row, saved)
+  return toView(saved)
+}

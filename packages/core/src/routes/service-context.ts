@@ -1,0 +1,35 @@
+import type { Context } from "hono"
+import { resolveAuth } from "../auth/resolve.ts"
+import type { AuthEnv } from "../auth/runtime.ts"
+import type { HookEngine } from "../hooks/engine.ts"
+import { fail } from "../responses.ts"
+import type { ServiceContext } from "../services/context.ts"
+
+/** Builds the HTTP-free service context from the request (docs/13 §7). */
+export async function serviceContext(
+  c: Context<AuthEnv>,
+  hooks: HookEngine,
+): Promise<ServiceContext> {
+  const state = await resolveAuth(c)
+  return {
+    platform: c.get("waAuth").platform,
+    user: state
+      ? { id: state.user.id, role: state.user.role, capabilities: state.capabilities }
+      : null,
+    hooks,
+    origin: { source: "api" },
+  }
+}
+
+/** zValidator hook: a 422 envelope with per-field messages. */
+export function invalidInput(
+  result: { success: boolean; error?: { issues: { path: PropertyKey[]; message: string }[] } },
+  c: Context,
+): Response | undefined {
+  if (result.success) return undefined
+  const fields: Record<string, string> = {}
+  for (const issue of result.error?.issues ?? []) {
+    fields[issue.path.map(String).join(".") || "_"] = issue.message
+  }
+  return fail(c, 422, { code: "VALIDATION_ERROR", message: "Invalid request", fields })
+}
