@@ -30,6 +30,23 @@ export function registerAuthRoutes(app: Hono<AuthEnv>): void {
     headers.delete(CLIENT_IP_HEADER)
     if (ip) headers.set(CLIENT_IP_HEADER, ip)
     const auth = await runtime.auth()
-    return auth.handler(new Request(c.req.raw, { headers }))
+    const response = await auth.handler(new Request(c.req.raw, { headers }))
+    return SESSION_ISSUING.test(path) ? withoutBodyToken(response) : response
   })
+}
+
+/** Sign-in and sign-up answers that carry the session token in their JSON body. */
+const SESSION_ISSUING = /^\/(sign-in|sign-up)\//
+
+/**
+ * The session token lives only in the HttpOnly cookie; Better Auth also puts it
+ * in the JSON body, where page scripts could read it, so it is removed there.
+ */
+async function withoutBodyToken(response: Response): Promise<Response> {
+  if (!response.headers.get("content-type")?.includes("application/json")) return response
+  const body: unknown = await response.json()
+  if (body && typeof body === "object" && "token" in body) delete body.token
+  const headers = new Headers(response.headers)
+  headers.delete("content-length")
+  return new Response(JSON.stringify(body), { status: response.status, headers })
 }

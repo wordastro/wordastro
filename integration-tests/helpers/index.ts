@@ -1,6 +1,7 @@
 export {
   type CallOptions,
   call,
+  disableUser,
   json,
   openAuthApp,
   openRegistration,
@@ -13,7 +14,7 @@ export {
 export { createTestDatabase, type RawTestDb } from "./database"
 export { tempSqlite } from "./db"
 export { insertRows } from "./fixtures"
-export { type TestPlatform, testPlatform } from "./platform"
+export { type TestPlatform, type TestPlatformOptions, testPlatform } from "./platform"
 export {
   describeEachTarget,
   type Row,

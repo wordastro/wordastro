@@ -3,7 +3,7 @@
 import { createApp } from "@wa/core"
 import { migrate } from "@wa/db"
 import { insertRows } from "./fixtures"
-import { testPlatform } from "./platform"
+import { type TestPlatformOptions, testPlatform } from "./platform"
 import type { TestDb } from "./targets"
 
 export const SITE = "http://localhost"
@@ -23,7 +23,7 @@ export interface CallOptions {
 export type TestApp = ReturnType<typeof createApp>
 
 /** Migrated database + app; `mail` toggles the platform mail feature. */
-export async function openAuthApp(db: TestDb, options: { mail?: boolean } = {}) {
+export async function openAuthApp(db: TestDb, options: TestPlatformOptions = {}) {
   await migrate(db.database)
   const { platform, sent } = testPlatform(db, options)
   const app = createApp(platform, "node", { siteUrl: SITE })
@@ -70,6 +70,11 @@ export async function openRegistration(db: TestDb, role: string): Promise<void> 
     { key: "site:users_can_register", value: "true", autoload: 1 },
     { key: "site:default_role", value: JSON.stringify(role), autoload: 1 },
   ])
+}
+
+/** Marks an account disabled (docs/03 §10 `user.disabled`). */
+export async function disableUser(db: TestDb, email: string): Promise<void> {
+  await db.all("UPDATE user SET disabled = 1 WHERE email = ?", [email])
 }
 
 export async function json<T = Record<string, unknown>>(response: Response): Promise<T> {

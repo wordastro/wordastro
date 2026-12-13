@@ -22,7 +22,13 @@ function unavailable<T extends object>(name: string): T {
   })
 }
 
-export function testPlatform(db: TestDb, options: { mail?: boolean } = {}): TestPlatform {
+export interface TestPlatformOptions {
+  mail?: boolean
+  /** Rate limiter clock; pin it so fixed-window tests never straddle a boundary. */
+  now?: () => number
+}
+
+export function testPlatform(db: TestDb, options: TestPlatformOptions = {}): TestPlatform {
   const sent: MailMessage[] = []
   const platform: Platform = {
     db: db.database,
@@ -42,7 +48,7 @@ export function testPlatform(db: TestDb, options: { mail?: boolean } = {}): Test
     // A fresh random secret per platform; nothing is hard-coded.
     secrets: createNodeSecrets({ env: { WA_AUTH_SECRET: randomBytes(32).toString("hex") } }),
     clientIp: createNodeClientIp({ trustedProxyHeaders: ["x-forwarded-for"] }),
-    rateLimiter: createMemoryRateLimiter(),
+    rateLimiter: createMemoryRateLimiter({ now: options.now }),
     features: {
       storage: false,
       cache: false,

@@ -3,7 +3,7 @@ import { createMemoryRateLimiter } from "./rate-limiter-memory.ts"
 
 describe("memory rate limiter", () => {
   it("rejects past the limit within the window", async () => {
-    const limiter = createMemoryRateLimiter()
+    const limiter = createMemoryRateLimiter({ now: () => 0 })
     const options = { limit: 2, windowMs: 60_000 }
     const first = await limiter.limit("ip", options)
     const second = await limiter.limit("ip", options)

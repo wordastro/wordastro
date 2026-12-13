@@ -34,6 +34,9 @@ await describeEachTarget("auth sessions", (open) => {
     const raw = response.headers.getSetCookie().find((value) => value.startsWith("wa.session="))
     expect(raw).toMatch(/HttpOnly/i)
     expect(raw).toMatch(/SameSite=Lax/i)
+    const signUpBody = await response.clone().json()
+    expect(signUpBody).not.toHaveProperty("token")
+    expect(signUpBody.user.email).toBe("admin@example.com")
 
     const me = await call(app, "/wa-api/me", { cookie: sessionCookie(response) ?? "" })
     const body = await json<MeBody>(me)
@@ -66,13 +69,16 @@ await describeEachTarget("auth sessions", (open) => {
       body: { email: "admin@example.com", password: PASSWORD },
     })
     expect(right.status).toBe(200)
+    expect(await right.clone().json()).not.toHaveProperty("token")
     const me = await call(app, "/wa-api/me", { cookie: sessionCookie(right) ?? "" })
     expect(me.status).toBe(200)
   })
 
   it("rate limits sign-in attempts per client IP", async () => {
     db = await open()
-    const { app } = await openAuthApp(db)
+    // The limiter uses fixed windows; a pinned clock keeps all attempts inside one window.
+    let clock = 1_000 * 60_000
+    const { app } = await openAuthApp(db, { now: () => clock })
     await signUp(app, "admin@example.com")
     const attempt = (ip: string) =>
       call(app, "/wa-api/auth/sign-in/email", {
@@ -87,6 +93,8 @@ await describeEachTarget("auth sessions", (open) => {
     expect((await json<MeBody>(blocked)).error?.code).toBe("RATE_LIMITED")
     expect(blocked.headers.get("retry-after")).not.toBeNull()
     expect((await attempt("198.51.100.8")).status).toBe(401)
+    clock += 60_000
+    expect((await attempt("198.51.100.7")).status).toBe(401)
   })
 
   it("keeps registration closed after the first user unless the site opens it", async () => {

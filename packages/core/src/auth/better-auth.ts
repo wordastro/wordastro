@@ -1,10 +1,9 @@
-import { account, options, session, user, verification } from "@wa/db/schema"
+import { account, session, user, verification } from "@wa/db/schema"
 import type { Platform } from "@wa/platform"
 import { betterAuth } from "better-auth"
 import { drizzleAdapter } from "better-auth/adapters/drizzle"
-import { APIError } from "better-auth/api"
 import { magicLink } from "better-auth/plugins/magic-link"
-import { count, eq } from "drizzle-orm"
+import { assertUserEnabled, roleBeforeCreate, settleFirstUser } from "./new-users.ts"
 
 /** Header the app sets from the platform `ClientIp`; any client copy is dropped first. */
 export const CLIENT_IP_HEADER = "x-wa-client-ip"
@@ -13,32 +12,6 @@ export interface AuthOptions {
   secret: string
   /** Public site URL; Better Auth infers it from the request when absent. */
   siteUrl?: string
-}
-
-async function readOption(platform: Platform, key: string): Promise<unknown> {
-  const rows = await platform.db.client
-    .select({ value: options.value })
-    .from(options)
-    .where(eq(options.key, key))
-  return rows[0]?.value
-}
-
-/**
- * The first user is always an administrator (docs/04 §2). Later users need
- * `site:users_can_register` and get `site:default_role` (docs/04 §3).
- */
-async function roleForNewUser(platform: Platform): Promise<string> {
-  const [row] = await platform.db.client.select({ total: count() }).from(user)
-  // shortcut: two concurrent first sign-ups can both become administrator; the setup wizard (Phase 2) closes this window.
-  if ((row?.total ?? 0) === 0) return "administrator"
-  if ((await readOption(platform, "site:users_can_register")) !== true) {
-    throw new APIError("FORBIDDEN", {
-      message: "Registration is closed",
-      code: "REGISTRATION_CLOSED",
-    })
-  }
-  const role = await readOption(platform, "site:default_role")
-  return typeof role === "string" && role.length > 0 ? role : "subscriber"
 }
 
 /** Builds the single Better Auth instance (docs/04 §1). */
@@ -63,7 +36,15 @@ export function createAuth(platform: Platform, authOptions: AuthOptions) {
     databaseHooks: {
       user: {
         create: {
-          before: async (data) => ({ data: { ...data, role: await roleForNewUser(platform) } }),
+          before: async (data) => ({ data: { ...data, role: await roleBeforeCreate(platform) } }),
+          after: async (created) => settleFirstUser(platform, created.id, created.role),
+        },
+      },
+      session: {
+        create: {
+          before: async (data) => {
+            await assertUserEnabled(platform, data.userId)
+          },
         },
       },
     },
