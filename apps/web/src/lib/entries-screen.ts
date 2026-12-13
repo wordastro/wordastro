@@ -134,7 +134,6 @@ export async function loadEntriesScreen(
     const actions: ListRow["actions"] = inTrash
       ? [{ label: "Restore", submit: `restore:${row.id}` }]
       : [
-          // shortcut: the edit screen is a later roadmap item; this link is its future address.
           { label: "Edit", href: `${base}/${row.id}` },
           { label: "Trash", submit: `trash:${row.id}`, destructive: true },
         ]

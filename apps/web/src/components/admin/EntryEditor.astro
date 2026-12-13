@@ -1,0 +1,132 @@
+---
+import { POST_FORMATS } from "@wa/core"
+import {
+  Alert,
+  AlertDescription,
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+  Checkbox,
+  Input,
+  Label,
+  NativeSelect,
+  NativeSelectOption,
+  Textarea,
+} from "@wa/ui"
+import type { EntryEditScreen } from "@/lib/entry-edit"
+import EntryPublishBox from "./EntryPublishBox.astro"
+import TermBox from "./TermBox.astro"
+
+interface Props {
+  screen: EntryEditScreen
+}
+
+const { screen } = Astro.props
+const { entry, collection } = screen
+const singular = collection.labelSingular
+const heading = entry ? `Edit ${singular}` : `Add New ${singular}`
+const action = entry ? `${screen.base}/${entry.id}` : `${screen.base}/new`
+// shortcut: the body is a plain textarea stored in `content`; the block editor (docs/07) replaces it.
+const formats = collection.slug === "posts" ? POST_FORMATS : null
+---
+
+<div class="flex items-center gap-2 py-2">
+  <h1 class="text-admin-title font-normal text-wa-heading">{heading}</h1>
+</div>
+{screen.notice && (
+  <Alert variant={screen.notice.kind === "success" ? "success" : "destructive"} role="status" class="mt-[13px] mb-[15px] px-3 py-2">
+    <AlertDescription>{screen.notice.message}</AlertDescription>
+  </Alert>
+)}
+<form method="post" action={action} class="flex flex-col gap-5 lg:flex-row lg:items-start">
+  {entry && <input type="hidden" name="version" value={entry.version} />}
+  <div class="flex min-w-0 flex-1 flex-col gap-4">
+    <div class="flex flex-col gap-1">
+      <Label for="entry-title">Title</Label>
+      <Input id="entry-title" name="title" value={entry?.title ?? ""} maxlength={500} placeholder="Add title" class="h-10" />
+      {screen.permalink && (
+        <p class="text-admin text-muted-foreground">
+          Permalink: <a href={screen.permalink} class="text-primary" data-testid="permalink">{screen.permalink}</a>
+        </p>
+      )}
+    </div>
+    <div class="flex flex-col gap-1">
+      <Label for="entry-content">Content</Label>
+      {screen.body === null ? (
+        <p class="text-admin text-muted-foreground">This entry uses blocks; it opens in the block editor.</p>
+      ) : (
+        <Textarea id="entry-content" name="content" value={screen.body} rows={14} />
+      )}
+    </div>
+    <div class="flex flex-col gap-1">
+      <Label for="entry-excerpt">Excerpt</Label>
+      <Textarea id="entry-excerpt" name="excerpt" value={entry?.excerpt ?? ""} rows={3} placeholder="Add an excerpt…" />
+    </div>
+  </div>
+
+  <aside aria-label={`${singular} settings`} class="flex w-full flex-col gap-4 lg:w-72">
+    <EntryPublishBox screen={screen} />
+    <Card class="gap-2 py-3">
+      <CardHeader class="px-3">
+        <CardTitle class="text-admin-lg">{singular}</CardTitle>
+      </CardHeader>
+      <CardContent class="flex flex-col gap-3 px-3 text-admin">
+        <div class="flex flex-col gap-1">
+          <Label for="entry-slug">Slug</Label>
+          <Input id="entry-slug" name="slug" value={entry?.slug ?? ""} size="sm" placeholder="From the title" />
+        </div>
+        {screen.authors && (
+          <div class="flex flex-col gap-1">
+            <Label for="entry-author">Author</Label>
+            <NativeSelect id="entry-author" name="author_id" size="sm">
+              {screen.authors.map((author) => (
+                <NativeSelectOption value={author.id} selected={author.id === (entry?.authorId ?? screen.admin.state.user.id)}>
+                  {author.name}
+                </NativeSelectOption>
+              ))}
+            </NativeSelect>
+          </div>
+        )}
+        <div class="flex flex-col gap-1">
+          <Label for="entry-template">Template</Label>
+          <NativeSelect id="entry-template" name="template" size="sm">
+            <NativeSelectOption value="">Default template</NativeSelectOption>
+            {entry?.template && <NativeSelectOption value={entry.template} selected>{entry.template}</NativeSelectOption>}
+          </NativeSelect>
+        </div>
+        {formats && (
+          <div class="flex flex-col gap-1">
+            <Label for="entry-format">Format</Label>
+            <NativeSelect id="entry-format" name="post_format" size="sm">
+              {formats.map((format) => (
+                <NativeSelectOption value={format} selected={format === (entry?.postFormat ?? "standard")}>
+                  {format.charAt(0).toUpperCase() + format.slice(1)}
+                </NativeSelectOption>
+              ))}
+            </NativeSelect>
+          </div>
+        )}
+        {screen.parents && (
+          <div class="flex flex-col gap-1">
+            <Label for="entry-parent">Parent</Label>
+            <NativeSelect id="entry-parent" name="parent_id" size="sm">
+              <NativeSelectOption value="">(no parent)</NativeSelectOption>
+              {screen.parents.map((parent) => (
+                <NativeSelectOption value={parent.id} selected={parent.id === entry?.parentId}>
+                  {parent.title || "(no title)"}
+                </NativeSelectOption>
+              ))}
+            </NativeSelect>
+            <Label for="entry-order">Order</Label>
+            <Input id="entry-order" name="menu_order" type="number" value={String(entry?.menuOrder ?? 0)} size="sm" />
+          </div>
+        )}
+        <Checkbox id="entry-comments" name="comment_status" value="open" checked={(entry?.commentStatus ?? "open") === "open"}>
+          <span>Allow comments</span>
+        </Checkbox>
+      </CardContent>
+    </Card>
+    {screen.boxes.map((box) => <TermBox box={box} />)}
+  </aside>
+</form>

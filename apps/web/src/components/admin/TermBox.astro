@@ -1,0 +1,60 @@
+---
+import {
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+  Checkbox,
+  FieldDescription,
+  Input,
+  Label,
+} from "@wa/ui"
+import type { TaxonomyBox } from "@/lib/entry-edit"
+import { termTree } from "@/lib/term-tree"
+
+interface Props {
+  box: TaxonomyBox
+}
+
+const { box } = Astro.props
+const { taxonomy } = box
+const selected = new Set(box.selected.map((term) => term.id))
+// Static classes so Tailwind keeps them; deeper levels share the last indent.
+const INDENT = ["", "ms-4", "ms-8", "ms-12"]
+const inputId = `tags-${taxonomy.name}`
+---
+
+<Card class="gap-2 py-3">
+  <CardHeader class="px-3">
+    <CardTitle class="text-admin-lg">{taxonomy.label}</CardTitle>
+  </CardHeader>
+  <CardContent class="flex flex-col gap-1 px-3 text-admin">
+    <input type="hidden" name="taxonomy" value={taxonomy.name} />
+    {taxonomy.hierarchical ? (
+      <fieldset class="flex max-h-48 flex-col gap-1 overflow-auto">
+        <legend class="sr-only">{taxonomy.label}</legend>
+        {termTree(box.terms).map(({ term, depth }) => (
+          <div class={INDENT[Math.min(depth, INDENT.length - 1)]}>
+            <Checkbox id={`term-${term.id}`} name={`terms:${taxonomy.name}`} value={term.id} checked={selected.has(term.id)}>
+              <span>{term.label}</span>
+            </Checkbox>
+          </div>
+        ))}
+        {box.terms.length === 0 && <p class="text-muted-foreground">No {taxonomy.label.toLowerCase()} yet.</p>}
+      </fieldset>
+    ) : (
+      <>
+        <Label for={inputId}>{taxonomy.label}</Label>
+        <Input
+          id={inputId}
+          name={`tags:${taxonomy.name}`}
+          value={box.selected.map((term) => term.label).join(", ")}
+          aria-describedby={`${inputId}-help`}
+        />
+        <FieldDescription id={`${inputId}-help`} class="text-admin">
+          Separate {taxonomy.label.toLowerCase()} with commas.
+        </FieldDescription>
+      </>
+    )}
+  </CardContent>
+</Card>

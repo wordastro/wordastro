@@ -1,4 +1,5 @@
 import type { Database } from "@wa/platform"
+import { eq } from "drizzle-orm"
 import { entries } from "./schema/entries.ts"
 import { collections, fields, options, taxonomies, terms } from "./schema/index.ts"
 import { type SeedInput, seedSchema } from "./seed-schema.ts"
@@ -34,36 +35,44 @@ export async function seed(db: Database, input: SeedInput): Promise<SeedResult> 
   const collectionIds = new Map<string, string>()
   for (const item of data.collections) {
     const id = item.id ?? ulid()
-    collectionIds.set(item.slug, id)
-    await db.client.insert(collections).values({
-      id,
-      slug: item.slug,
-      label: item.label,
-      labelSingular: item.labelSingular,
-      description: item.description ?? null,
-      icon: item.icon ?? null,
-      supports: item.supports ?? [],
-      hierarchical: item.hierarchical ?? false,
-      routable: item.routable ?? true,
-      urlPattern: item.urlPattern ?? null,
-      hasArchive: item.hasArchive ?? null,
-      hidden: item.hidden ?? false,
-      group: item.group ?? null,
-      sortOrder: item.sortOrder ?? 0,
-      commentsEnabled: item.commentsEnabled ?? false,
-      editLocking: item.editLocking ?? true,
-      titleField: item.titleField ?? null,
-      dateField: item.dateField ?? null,
-      adminConfig: item.adminConfig ?? null,
-      active: item.active ?? true,
-      showInRest: item.showInRest ?? true,
-      restBase: item.restBase ?? null,
-      deleteWithUser: item.deleteWithUser ?? false,
-      labels: item.labels ?? null,
-      source: item.source ?? "seed",
-      createdAt: now,
-      updatedAt: now,
-    })
+    await db.client
+      .insert(collections)
+      .values({
+        id,
+        slug: item.slug,
+        label: item.label,
+        labelSingular: item.labelSingular,
+        description: item.description ?? null,
+        icon: item.icon ?? null,
+        supports: item.supports ?? [],
+        hierarchical: item.hierarchical ?? false,
+        routable: item.routable ?? true,
+        urlPattern: item.urlPattern ?? null,
+        hasArchive: item.hasArchive ?? null,
+        hidden: item.hidden ?? false,
+        group: item.group ?? null,
+        sortOrder: item.sortOrder ?? 0,
+        commentsEnabled: item.commentsEnabled ?? false,
+        editLocking: item.editLocking ?? true,
+        titleField: item.titleField ?? null,
+        dateField: item.dateField ?? null,
+        adminConfig: item.adminConfig ?? null,
+        active: item.active ?? true,
+        showInRest: item.showInRest ?? true,
+        restBase: item.restBase ?? null,
+        deleteWithUser: item.deleteWithUser ?? false,
+        labels: item.labels ?? null,
+        source: item.source ?? "seed",
+        createdAt: now,
+        updatedAt: now,
+      })
+      .onConflictDoNothing()
+    // A core collection (bootstrap) may already exist; fields attach to the stored one.
+    const [stored] = await db.client
+      .select({ id: collections.id })
+      .from(collections)
+      .where(eq(collections.slug, item.slug))
+    collectionIds.set(item.slug, stored?.id ?? id)
     result.collections += 1
   }
 
@@ -99,30 +108,33 @@ export async function seed(db: Database, input: SeedInput): Promise<SeedResult> 
   }
 
   for (const item of data.taxonomies) {
-    await db.client.insert(taxonomies).values({
-      name: item.name,
-      label: item.label,
-      labelSingular: item.labelSingular,
-      description: item.description ?? null,
-      hierarchical: item.hierarchical ?? false,
-      collections: item.collections ?? [],
-      public: item.public ?? true,
-      active: item.active ?? true,
-      showUi: item.showUi ?? true,
-      showInMenu: item.showInMenu ?? true,
-      showInRest: item.showInRest ?? true,
-      restBase: item.restBase ?? null,
-      showTagcloud: item.showTagcloud ?? false,
-      showInQuickEdit: item.showInQuickEdit ?? true,
-      showAdminColumn: item.showAdminColumn ?? false,
-      rewriteSlug: item.rewriteSlug ?? null,
-      labels: item.labels ?? null,
-      locale: item.locale ?? "en",
-      translationGroup: item.translationGroup ?? item.name,
-      source: item.source ?? "seed",
-      createdAt: now,
-      updatedAt: now,
-    })
+    await db.client
+      .insert(taxonomies)
+      .values({
+        name: item.name,
+        label: item.label,
+        labelSingular: item.labelSingular,
+        description: item.description ?? null,
+        hierarchical: item.hierarchical ?? false,
+        collections: item.collections ?? [],
+        public: item.public ?? true,
+        active: item.active ?? true,
+        showUi: item.showUi ?? true,
+        showInMenu: item.showInMenu ?? true,
+        showInRest: item.showInRest ?? true,
+        restBase: item.restBase ?? null,
+        showTagcloud: item.showTagcloud ?? false,
+        showInQuickEdit: item.showInQuickEdit ?? true,
+        showAdminColumn: item.showAdminColumn ?? false,
+        rewriteSlug: item.rewriteSlug ?? null,
+        labels: item.labels ?? null,
+        locale: item.locale ?? "en",
+        translationGroup: item.translationGroup ?? item.name,
+        source: item.source ?? "seed",
+        createdAt: now,
+        updatedAt: now,
+      })
+      .onConflictDoNothing()
     result.taxonomies += 1
   }
 
@@ -136,21 +148,24 @@ export async function seed(db: Database, input: SeedInput): Promise<SeedResult> 
     const parentId = item.parentSlug
       ? (termIds.get(`${item.taxonomy}:${item.parentSlug}`) ?? null)
       : null
-    await db.client.insert(terms).values({
-      id,
-      taxonomy: item.taxonomy,
-      slug: item.slug,
-      label: item.label,
-      description: item.description ?? null,
-      parentId,
-      sortOrder: item.sortOrder ?? 0,
-      locale: item.locale ?? "en",
-      translationGroup: item.translationGroup ?? id,
-      count: item.count ?? 0,
-      data: item.data ?? null,
-      createdAt: now,
-      updatedAt: now,
-    })
+    await db.client
+      .insert(terms)
+      .values({
+        id,
+        taxonomy: item.taxonomy,
+        slug: item.slug,
+        label: item.label,
+        description: item.description ?? null,
+        parentId,
+        sortOrder: item.sortOrder ?? 0,
+        locale: item.locale ?? "en",
+        translationGroup: item.translationGroup ?? id,
+        count: item.count ?? 0,
+        data: item.data ?? null,
+        createdAt: now,
+        updatedAt: now,
+      })
+      .onConflictDoNothing()
     result.terms += 1
   }
 
@@ -198,7 +213,7 @@ export async function seed(db: Database, input: SeedInput): Promise<SeedResult> 
   }
 
   for (const [key, value] of Object.entries(data.options)) {
-    await db.client.insert(options).values({ key, value, autoload: true })
+    await db.client.insert(options).values({ key, value, autoload: true }).onConflictDoNothing()
     result.options += 1
   }
 

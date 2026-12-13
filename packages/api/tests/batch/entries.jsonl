@@ -1,0 +1,2 @@
+{"method":"PATCH","path":"/wa-api/entries/01ENTRY","headers":{"Authorization":"Basic !"},"body":{"commentStatus":"closed","postFormat":"aside","password":"secret","status":"private"},"expect":{"status":401,"body":{"success":false,"error":{"code":"UNAUTHENTICATED"}}}}
+{"method":"POST","path":"/wa-api/entries","headers":{"Authorization":"Basic !"},"body":{"collection":"posts","title":"Blocked","menuOrder":1},"expect":{"status":401,"body":{"success":false,"error":{"code":"UNAUTHENTICATED"}}}}

@@ -1,0 +1,98 @@
+---
+import {
+  Button,
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+  Checkbox,
+  Input,
+  Label,
+  NativeSelect,
+  NativeSelectOption,
+} from "@wa/ui"
+import type { EntryEditScreen } from "@/lib/entry-edit"
+import { toLocalInput } from "@/lib/entry-form"
+
+interface Props {
+  screen: EntryEditScreen
+}
+
+const { screen } = Astro.props
+const { entry, canPublish } = screen
+const status = entry?.status ?? "draft"
+const published = status === "published"
+const statuses = [
+  { value: "draft", label: "Draft" },
+  { value: "pending", label: "Pending" },
+  ...(canPublish || status === "private" ? [{ value: "private", label: "Private" }] : []),
+  ...(published ? [{ value: "published", label: "Published" }] : []),
+]
+// About 200 words a minute.
+const minutes = Math.max(1, Math.ceil(screen.words / 200))
+---
+
+<Card class="gap-2 py-3">
+  <CardHeader class="px-3">
+    <CardTitle class="text-admin-lg">Publish</CardTitle>
+  </CardHeader>
+  <CardContent class="flex flex-col gap-3 px-3 text-admin">
+    <div class="flex items-center justify-between gap-2">
+      {!published && <Button type="submit" name="do" value="save" variant="outline">Save Draft</Button>}
+      {screen.previewUrl && (
+        <Button as="a" href={screen.previewUrl} target="_blank" rel="noopener" variant="outline">Preview</Button>
+      )}
+    </div>
+    <div class="flex flex-col gap-1">
+      <Label for="entry-status">Status</Label>
+      <NativeSelect id="entry-status" name="status" size="sm">
+        {statuses.map((option) => (
+          <NativeSelectOption value={option.value} selected={option.value === status}>{option.label}</NativeSelectOption>
+        ))}
+      </NativeSelect>
+    </div>
+    <div class="flex flex-col gap-1">
+      <Label for="entry-password">Password</Label>
+      <Input
+        id="entry-password"
+        name="password"
+        type="password"
+        autocomplete="new-password"
+        placeholder={entry?.hasPassword ? "Unchanged" : "Not protected"}
+        size="sm"
+      />
+      {entry?.hasPassword && (
+        <Checkbox id="entry-clear-password" name="clear_password" value="1">
+          <span>Remove password</span>
+        </Checkbox>
+      )}
+    </div>
+    <div class="flex flex-col gap-1">
+      <Label for="entry-date">Publish date (UTC)</Label>
+      <Input id="entry-date" name="published_at" type="datetime-local" value={toLocalInput(entry?.publishedAt)} size="sm" />
+      <span class="text-muted-foreground">Leave empty to publish immediately.</span>
+    </div>
+    <dl class="grid grid-cols-2 gap-x-2 gap-y-1 text-muted-foreground">
+      <dt>Words</dt>
+      <dd data-testid="word-count">{screen.words}</dd>
+      <dt>Reading time</dt>
+      <dd>{minutes} min</dd>
+      <dt>Revisions</dt>
+      <dd>{screen.revisions}</dd>
+    </dl>
+    <div class="flex items-center justify-between gap-2 border-t border-border pt-3">
+      {entry ? (
+        <Button type="submit" name="do" value="trash" variant="destructive" formnovalidate>Move to Trash</Button>
+      ) : (
+        <span></span>
+      )}
+      {published ? (
+        <Button type="submit" name="do" value="save">Update</Button>
+      ) : canPublish ? (
+        <Button type="submit" name="do" value="publish">Publish</Button>
+      ) : (
+        <Button type="submit" name="do" value="save">Save</Button>
+      )}
+    </div>
+  </CardContent>
+</Card>

@@ -1,0 +1,35 @@
+---
+import AdminLayout from "@wa/admin/AdminLayout.astro"
+import { Alert, AlertDescription, Button } from "@wa/ui"
+import TermForm from "@/components/admin/TermForm.astro"
+import { loadTermEditScreen } from "@/lib/taxonomy-screen"
+
+export const prerender = false
+
+const screen = await loadTermEditScreen(
+  Astro,
+  Astro.params.taxonomy ?? "",
+  Astro.params.termId ?? "",
+)
+if (screen instanceof Response) return screen
+const { taxonomy, term } = screen
+const action = `${screen.path}/${term.id}`
+---
+
+<AdminLayout manifest={screen.admin.manifest} title={`Edit ${taxonomy.labelSingular}`}>
+  <h1 class="py-2 text-admin-title font-normal text-wa-heading">Edit {taxonomy.labelSingular}</h1>
+  {screen.notice && (
+    <Alert variant={screen.notice.kind === "success" ? "success" : "destructive"} role="status" class="mt-[13px] mb-[15px] px-3 py-2">
+      <AlertDescription>{screen.notice.message}</AlertDescription>
+    </Alert>
+  )}
+  <div class="flex max-w-xl flex-col gap-4">
+    <TermForm taxonomy={taxonomy} terms={screen.terms} term={term} action={action} submitLabel="Update" />
+    {term.id !== screen.defaultId && (
+      <form method="post" action={action}>
+        <Button type="submit" name="do" value="delete" variant="destructive">Delete</Button>
+      </form>
+    )}
+    <a href={screen.path} class="text-admin text-primary">Back to {taxonomy.label}</a>
+  </div>
+</AdminLayout>

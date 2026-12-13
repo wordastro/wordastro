@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test"
 
 // The admin shell end to end: login guard, menu, collapse, list table and settings.
-// This spec runs first, so it may create the first admin; later specs sign in instead.
+// Whichever spec runs first creates the first admin; the others sign in instead.
 const EMAIL = "first@example.com"
 const PASSWORD = "correct-horse-battery"
 const DRAFT = "Quokka field notes"
@@ -86,6 +86,7 @@ test("guards the admin, lists and trashes posts, and saves general settings", as
 
   // Settings → General saves the site title; the admin bar and site <title> use it.
   await page.goto("/wa-admin/settings/general")
+  const originalTitle = await page.getByLabel("Site Title").inputValue()
   await page.getByLabel("Site Title").fill(SITE_NAME)
   await page.getByRole("button", { name: "Save Changes" }).click()
   await expect(page.getByText("Settings saved.")).toBeVisible()
@@ -93,6 +94,12 @@ test("guards the admin, lists and trashes posts, and saves general settings", as
   await expect(page.getByLabel("Site Title")).toHaveValue(SITE_NAME)
   await page.goto("/")
   await expect(page).toHaveTitle(SITE_NAME)
+
+  // Restore the title so later specs see the default site name.
+  await page.goto("/wa-admin/settings/general")
+  await page.getByLabel("Site Title").fill(originalTitle)
+  await page.getByRole("button", { name: "Save Changes" }).click()
+  await expect(page.getByText("Settings saved.")).toBeVisible()
 
   expect(errors).toEqual([])
 })

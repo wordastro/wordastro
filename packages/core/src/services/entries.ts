@@ -21,6 +21,7 @@ import {
   toView,
   writeEntryWithRevision,
 } from "./entry-access.ts"
+import { columnChanges } from "./entry-columns.ts"
 import { after, beforeSave } from "./entry-hooks.ts"
 import {
   assertSlugFree,
@@ -87,8 +88,10 @@ export async function createEntry(
   })
   const fields = splitContent(content)
   validateData(collection.fields, fields.data)
+  const columns = await columnChanges(ctx, data, null, collection.slug)
   const now = nowIso()
   const row = {
+    ...columns,
     id,
     collection: collection.slug,
     slug: data.slug ?? (slugify(fields.title ?? "") || id.toLowerCase()),
@@ -98,7 +101,7 @@ export async function createEntry(
     content: data.content ?? null,
     contentFormat: data.contentFormat ?? "blocks",
     data: fields.data,
-    authorId: user.id,
+    authorId: columns.authorId ?? user.id,
     locale: data.locale ?? "en",
     translationGroup: id,
     createdAt: now,
@@ -148,12 +151,14 @@ export async function updateEntry(
   validateData(collection.fields, fields.data, merged)
   if (data.slug && data.slug !== row.slug)
     await assertSlugFree(ctx, { ...row, slug: data.slug }, id)
+  const columns = await columnChanges(ctx, data, row, row.collection)
   let saved: Entry
   try {
     saved = await writeEntryWithRevision(
       ctx,
       row,
       {
+        ...columns,
         ...(data.slug ? { slug: data.slug } : {}),
         ...(fields.title !== undefined ? { title: fields.title } : {}),
         ...(fields.excerpt !== undefined ? { excerpt: fields.excerpt } : {}),

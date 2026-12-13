@@ -1,4 +1,4 @@
-import { collections, options } from "@wa/db"
+import { collections, options, type Taxonomy, taxonomies } from "@wa/db"
 import { asc, eq } from "drizzle-orm"
 import { can } from "../auth/capabilities.ts"
 import { type ServiceContext, ServiceError } from "./context.ts"
@@ -38,7 +38,13 @@ export const ADMIN_ACCESS_CAPABILITY = "content:read_drafts"
 
 const DEFAULT_SITE_NAME = "WordAstro"
 
-function contentMenu(slug: string, label: string, singular: string, icon: string): MenuDef {
+function contentMenu(
+  slug: string,
+  label: string,
+  singular: string,
+  icon: string,
+  attached: Taxonomy[] = [],
+): MenuDef {
   const base = slug === "posts" || slug === "pages" ? `/wa-admin/${slug}` : `/wa-admin/c/${slug}`
   return {
     id: slug,
@@ -54,6 +60,13 @@ function contentMenu(slug: string, label: string, singular: string, icon: string
         href: `${base}/new`,
         capability: "content:create",
       },
+      // Each attached taxonomy gets its terms screen under the collection (docs/06 §3.3).
+      ...attached.map((taxonomy) => ({
+        id: `${slug}-taxonomy-${taxonomy.name}`,
+        label: taxonomy.label,
+        href: `/wa-admin/taxonomy/${taxonomy.name}`,
+        capability: "taxonomies:manage",
+      })),
     ],
   }
 }
@@ -192,9 +205,24 @@ export async function getManifest(ctx: ServiceContext, user: ManifestUser): Prom
     .where(eq(collections.active, true))
     .orderBy(asc(collections.sortOrder), asc(collections.slug))
   const listed = rows.filter((row) => !row.hidden).sort((a, b) => rank(a.slug) - rank(b.slug))
-  const content = listed.map((row) =>
-    contentMenu(row.slug, row.label, row.labelSingular, ICONS[row.slug] ?? "FileText"),
+  const shown = (await db.select().from(taxonomies).orderBy(asc(taxonomies.name))).filter(
+    (row) => row.active && row.showUi && row.showInMenu,
   )
+  // A taxonomy shared by several collections is listed under the first one only.
+  const placed = new Set<string>()
+  const content = listed.map((row) => {
+    const attached = shown.filter(
+      (taxonomy) => taxonomy.collections.includes(row.slug) && !placed.has(taxonomy.name),
+    )
+    for (const taxonomy of attached) placed.add(taxonomy.name)
+    return contentMenu(
+      row.slug,
+      row.label,
+      row.labelSingular,
+      ICONS[row.slug] ?? "FileText",
+      attached,
+    )
+  })
   const dashboard: MenuDef = {
     id: "dashboard",
     label: "Dashboard",

@@ -2,7 +2,7 @@
 // the Astro pages and the `/wa-api` Hono app so both see the same cache.
 import { configureContent, registerCachePurge } from "@wa/content"
 import { createApp, createAuthRuntime, createLazyApp, HookEngine } from "@wa/core"
-import { collections, migrate, type SeedInput, seed } from "@wa/db"
+import { ensureCoreContent, entries, migrate, type SeedInput, seed } from "@wa/db"
 import example from "@wa/db/seeds/example.json"
 import type { Platform } from "@wa/platform"
 import config from "../../wa.config"
@@ -18,10 +18,8 @@ async function runtimeEnv(): Promise<Record<string, unknown>> {
 /** Dev and e2e only: `WA_SEED=1` loads the example content into an empty database. */
 async function seedIfRequested(platform: Platform, env: Record<string, unknown>): Promise<void> {
   if (env.WA_SEED !== "1") return
-  const [existing] = await platform.db.client
-    .select({ id: collections.id })
-    .from(collections)
-    .limit(1)
+  // Core collections exist after the bootstrap, so "empty" means no entries yet.
+  const [existing] = await platform.db.client.select({ id: entries.id }).from(entries).limit(1)
   if (existing) return
   console.info("WA_SEED=1: loading the example content into the empty database")
   await seed(platform.db, example as SeedInput)
@@ -38,6 +36,7 @@ async function build() {
     factory.kind === "cloudflare" ? env : undefined,
   )) as Platform
   await migrate(platform.db)
+  await ensureCoreContent(platform.db)
   await seedIfRequested(platform, env)
   const hooks = new HookEngine()
   if (platform.features.cache) registerCachePurge(hooks, platform.cache)

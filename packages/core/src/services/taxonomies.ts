@@ -84,10 +84,38 @@ export async function listTerms(ctx: ServiceContext, taxonomy: string): Promise<
     .orderBy(asc(terms.sortOrder), asc(terms.label))
 }
 
-async function loadTerm(ctx: ServiceContext, id: string): Promise<Term> {
+export async function getTaxonomy(ctx: ServiceContext, name: string): Promise<Taxonomy> {
+  requireCan(ctx, "content:read")
+  const [row] = await ctx.platform.db.client
+    .select()
+    .from(taxonomies)
+    .where(eq(taxonomies.name, name))
+  if (!row) throw notFound("Taxonomy")
+  return row
+}
+
+export async function loadTerm(ctx: ServiceContext, id: string): Promise<Term> {
   const [row] = await ctx.platform.db.client.select().from(terms).where(eq(terms.id, id))
   if (!row) throw notFound("Term")
   return row
+}
+
+export async function getTerm(ctx: ServiceContext, id: string): Promise<Term> {
+  requireCan(ctx, "content:read")
+  return loadTerm(ctx, id)
+}
+
+/** A parent must be a term of the same taxonomy and not the term itself or a descendant. */
+async function assertParent(ctx: ServiceContext, taxonomy: string, parentId: string, id?: string) {
+  const rows = await ctx.platform.db.client.select().from(terms).where(eq(terms.taxonomy, taxonomy))
+  const byId = new Map(rows.map((row) => [row.id, row]))
+  const message = "Choose another term of this taxonomy as the parent"
+  let at = byId.get(parentId)
+  for (let steps = 0; at && at.id !== id && steps <= rows.length; steps += 1) {
+    if (!at.parentId) return
+    at = byId.get(at.parentId)
+  }
+  throw new ServiceError(422, "VALIDATION_ERROR", message, { parentId: message })
 }
 
 export async function createTerm(
@@ -100,6 +128,7 @@ export async function createTerm(
   const db = ctx.platform.db.client
   const [owner] = await db.select().from(taxonomies).where(eq(taxonomies.name, taxonomy))
   if (!owner) throw notFound("Taxonomy")
+  if (owner.hierarchical && data.parentId) await assertParent(ctx, taxonomy, data.parentId)
   const id = ulid()
   const now = nowIso()
   try {
@@ -134,8 +163,7 @@ export async function updateTerm(
   requireCan(ctx, "taxonomies:manage")
   const data = parseInput(termUpdateSchema, input)
   const current = await loadTerm(ctx, id)
-  if (data.parentId === id)
-    throw new ServiceError(422, "VALIDATION_ERROR", "A term cannot be its own parent")
+  if (data.parentId) await assertParent(ctx, current.taxonomy, data.parentId, id)
   try {
     const [row] = await ctx.platform.db.client
       .update(terms)
@@ -148,11 +176,4 @@ export async function updateTerm(
     if (isUniqueViolation(error)) throw slugConflict()
     throw error
   }
-}
-
-export async function deleteTerm(ctx: ServiceContext, id: string): Promise<void> {
-  requireCan(ctx, "taxonomies:manage")
-  await loadTerm(ctx, id)
-  await ctx.platform.db.client.delete(terms).where(eq(terms.id, id))
-  await invalidate(ctx, [`wa:term:${id}`])
 }

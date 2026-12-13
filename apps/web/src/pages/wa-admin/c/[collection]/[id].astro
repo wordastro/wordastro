@@ -1,0 +1,15 @@
+---
+import AdminLayout from "@wa/admin/AdminLayout.astro"
+import EntryEditor from "@/components/admin/EntryEditor.astro"
+import { loadEntryEditor } from "@/lib/entry-edit"
+
+export const prerender = false
+
+const screen = await loadEntryEditor(Astro, Astro.params.collection ?? "", Astro.params.id ?? "")
+if (screen instanceof Response) return screen
+const singular = screen.collection.labelSingular
+---
+
+<AdminLayout manifest={screen.admin.manifest} title={screen.entry ? `Edit ${singular}` : `Add New ${singular}`}>
+  <EntryEditor screen={screen} />
+</AdminLayout>

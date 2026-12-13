@@ -5,6 +5,19 @@ import { and, eq, ne } from "drizzle-orm"
 import { z } from "zod"
 import { type ServiceContext, ServiceError } from "./context.ts"
 
+export const POST_FORMATS = [
+  "standard",
+  "aside",
+  "chat",
+  "gallery",
+  "link",
+  "image",
+  "quote",
+  "status",
+  "video",
+  "audio",
+] as const
+
 const slug = z
   .string()
   .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/)
@@ -16,7 +29,16 @@ const editable = {
   content: z.unknown().optional(),
   data: z.record(z.string(), z.unknown()).optional(),
   /** Publishing goes through `publishEntry`; plain saves only move between these. */
-  status: z.enum(["draft", "pending"]).optional(),
+  status: z.enum(["draft", "pending", "private"]).optional(),
+  authorId: z.string().min(1).max(64).optional(),
+  parentId: z.string().max(64).nullable().optional(),
+  menuOrder: z.number().int().min(-100000).max(100000).optional(),
+  template: z.string().max(200).nullable().optional(),
+  postFormat: z.enum(POST_FORMATS).optional(),
+  commentStatus: z.enum(["open", "closed"]).optional(),
+  publishedAt: z.iso.datetime().nullable().optional(),
+  /** Plain text in, stored as a hash; `null` removes the password. */
+  password: z.string().min(1).max(200).nullable().optional(),
 }
 
 export const entryCreateSchema = z.object({
@@ -94,4 +116,23 @@ export function submitted(input: {
     ...(input.title !== undefined ? { title: input.title } : {}),
     ...(input.excerpt !== undefined ? { excerpt: input.excerpt } : {}),
   }
+}
+
+const COLUMN_KEYS = [
+  "authorId",
+  "parentId",
+  "menuOrder",
+  "template",
+  "postFormat",
+  "commentStatus",
+  "publishedAt",
+] as const
+
+/** The submitted plain columns (not title, excerpt, content, status, slug or password). */
+export function plainColumns(input: Partial<Record<(typeof COLUMN_KEYS)[number], unknown>>) {
+  const out: Partial<Pick<Entry, (typeof COLUMN_KEYS)[number]>> = {}
+  for (const key of COLUMN_KEYS) {
+    if (input[key] !== undefined) Object.assign(out, { [key]: input[key] })
+  }
+  return out
 }
