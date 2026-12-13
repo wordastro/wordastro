@@ -4,9 +4,10 @@ import { mkdtempSync, rmSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { DatabaseSync } from "node:sqlite"
-import type { Row, TestDb } from "./targets"
+import type { RawTestDb } from "./database"
+import type { Row } from "./targets"
 
-export function tempSqlite(): TestDb {
+export function tempSqlite(): RawTestDb {
   const dir = mkdtempSync(join(tmpdir(), "wa-it-"))
   const db = new DatabaseSync(join(dir, "test.db"))
   return {

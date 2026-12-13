@@ -1,3 +1,4 @@
+export { createTestDatabase, type RawTestDb } from "./database"
 export { tempSqlite } from "./db"
 export { insertRows } from "./fixtures"
 export {

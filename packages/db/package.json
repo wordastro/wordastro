@@ -1,0 +1,26 @@
+{
+  "name": "@wa/db",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./schema": "./src/schema/index.ts",
+    "./migrations": "./src/migrations/index.ts"
+  },
+  "scripts": {
+    "db:generate": "drizzle-kit generate && bun scripts/build-migrations-index.ts",
+    "db:build-index": "bun scripts/build-migrations-index.ts",
+    "check-types": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "@wa/platform": "workspace:*",
+    "drizzle-orm": "^0.45.4",
+    "zod": "^4.0.0"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "drizzle-kit": "^0.31.11",
+    "typescript": "^6.0.3"
+  }
+}

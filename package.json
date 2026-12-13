@@ -46,6 +46,7 @@
     "@sveltejs/vite-plugin-svelte": "^7.3.3",
     "@testing-library/svelte": "^5.4.2",
     "@testing-library/user-event": "^14.6.14",
+    "@wa/db": "workspace:*",
     "@wa/platform": "workspace:*",
     "ai": "^7.0.170",
     "drizzle-orm": "^0.45.4",

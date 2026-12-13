@@ -1,24 +1,28 @@
 // Target selector: the same test body runs on real SQLite (node:sqlite) and D1 (Miniflare).
 // Selection: WA_TEST_TARGETS=sqlite,d1 (both by default). When a target cannot be set up (for example no miniflare)
-// that target's tests are skipped instead of failing. Once Drizzle lands, `Target` also carries a Drizzle client.
+// that target's tests are skipped instead of failing. Every target also carries the shared `Database` contract.
+
+import type { Database } from "@wa/platform"
 import { describe } from "vitest"
+import { createTestDatabase, type RawTestDb } from "./database"
 import { tempSqlite } from "./db"
 
 export type Row = Record<string, unknown>
 
 /** The smallest surface the two engines share. */
-export interface TestDb {
-  exec(sql: string): Promise<void>
-  all(sql: string, params?: unknown[]): Promise<Row[]>
-  close(): Promise<void>
+export interface TestDb extends RawTestDb {
+  readonly database: Database
 }
 
 export type TargetName = "sqlite" | "d1"
 
+function attach(raw: RawTestDb): TestDb {
+  return { ...raw, database: createTestDatabase(raw) }
+}
+
 const factories: Record<TargetName, () => Promise<TestDb>> = {
-  sqlite: async () => tempSqlite(),
+  sqlite: async () => attach(tempSqlite()),
   d1: async () => {
-    // shortcut: miniflare is not a devDependency yet; the D1 target opens once `bun add -d miniflare` is installed in Phase 0.
     const { Miniflare } = await import(/* @vite-ignore */ "miniflare" as string)
     const mf = new Miniflare({
       modules: true,
@@ -26,7 +30,7 @@ const factories: Record<TargetName, () => Promise<TestDb>> = {
       d1Databases: ["DB"],
     })
     const d1 = await mf.getD1Database("DB")
-    return {
+    return attach({
       exec: async (sql) => {
         await d1.exec(sql.replace(/\s*\n\s*/g, " "))
       },
@@ -38,7 +42,7 @@ const factories: Record<TargetName, () => Promise<TestDb>> = {
             .all()
         ).results as Row[],
       close: () => mf.dispose(),
-    }
+    })
   },
 }
 

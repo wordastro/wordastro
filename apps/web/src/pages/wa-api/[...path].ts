@@ -1,4 +1,5 @@
 import { createApp, createLazyApp } from "@wa/core"
+import { migrate } from "@wa/db"
 import type { Platform } from "@wa/platform"
 import type { APIRoute } from "astro"
 import config from "../../../wa.config"
@@ -24,6 +25,7 @@ async function buildApp(): Promise<ReturnType<typeof createApp>> {
       ? (factory.create(env) as Promise<Platform>)
       : (factory.create() as Promise<Platform>)
   const platform = await created
+  await migrate(platform.db)
   return createApp(platform, factory.kind)
 }
 

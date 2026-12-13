@@ -1,0 +1,27 @@
+{
+  "version": "1",
+  "collections": [
+    {
+      "slug": "posts",
+      "label": "Posts",
+      "labelSingular": "Post",
+      "description": "Articles shown on the blog.",
+      "supports": ["title", "editor", "excerpt", "author", "comments", "revisions"],
+      "source": "seed"
+    }
+  ],
+  "content": {
+    "posts": [
+      {
+        "slug": "hello-world",
+        "title": "Hello world",
+        "status": "published",
+        "publishedAt": "2026-01-01T00:00:00.000Z",
+        "contentMarkdown": "Welcome to WordAstro."
+      }
+    ]
+  },
+  "options": {
+    "site:blogname": "WordAstro"
+  }
+}
