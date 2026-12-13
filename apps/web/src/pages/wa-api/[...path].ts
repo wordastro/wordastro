@@ -1,11 +1,9 @@
-import { createApp } from "@wa/core"
+import { createApp, createLazyApp } from "@wa/core"
 import type { Platform } from "@wa/platform"
 import type { APIRoute } from "astro"
 import config from "../../../wa.config"
 
 export const prerender = false
-
-let appPromise: Promise<ReturnType<typeof createApp>> | null = null
 
 async function cloudflareEnv(): Promise<unknown> {
   const mod = (await import(/* @vite-ignore */ "cloudflare:workers")) as { env?: unknown }
@@ -29,8 +27,6 @@ async function buildApp(): Promise<ReturnType<typeof createApp>> {
   return createApp(platform, factory.kind)
 }
 
-export const ALL: APIRoute = async (ctx) => {
-  appPromise ??= buildApp()
-  const app = await appPromise
-  return app.fetch(ctx.request)
-}
+const getApp = createLazyApp(buildApp)
+
+export const ALL: APIRoute = async (ctx) => (await getApp()).fetch(ctx.request)

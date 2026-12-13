@@ -6,7 +6,9 @@
   "packageManager": "bun@1.4.4",
   "workspaces": [
     "apps/*",
-    "packages/*"
+    "packages/*",
+    "plugins/*",
+    "themes/*"
   ],
   "engines": {
     "node": ">=22.12"
@@ -20,6 +22,7 @@
     "test:e2e:parity": "node scripts/parity/capture.mjs",
     "test:api:batch": "sh scripts/hono-batch.sh",
     "lint": "biome check .",
+    "typecheck": "turbo run check-types",
     "format": "biome check --write .",
     "check:admin-ui": "node scripts/check-admin-ui.selftest.mjs && node scripts/check-admin-ui.mjs",
     "verify": "bun run lint && bun run check:names && bun run check:platform && bun run check:admin-ui && bun run check:hono && bun run check:api-routes && bun run check:english && bun run test",
@@ -52,6 +55,7 @@
     "turbo": "^2.11.3",
     "vitest": "5.1.0",
     "@wa/core": "workspace:*",
-    "wrangler": "^4.83.0"
+    "wrangler": "^4.83.0",
+    "typescript": "^6.0.3"
   }
 }

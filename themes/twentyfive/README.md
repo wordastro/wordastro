@@ -1,4 +1,4 @@
-# packages/theme-twentyfive
+# themes/twentyfive
 
 Starter theme (also published as a create-astro template).
 

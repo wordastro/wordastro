@@ -13,6 +13,8 @@
       "!**/.wrangler",
       "!**/.astro",
       "!.e2e",
+      "!.turbo",
+      "!**/.turbo",
       "!e2e/parity/reference",
       "!e2e/parity/reference.local.json",
       "!e2e/parity/.out",

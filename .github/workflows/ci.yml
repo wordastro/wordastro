@@ -1,0 +1,42 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22.12
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Lint
+        run: bun run lint
+
+      - name: Typecheck
+        run: bun run typecheck
+
+      # Both batch modes run because wrangler is a devDependency and provides local D1, R2 and KV.
+      - name: API batch tests
+        run: sh scripts/hono-batch.sh both
+
+      # `verify` includes check:api-routes, which runs `hono routes --verbose`.
+      - name: Verify
+        run: bun run verify
+
+      - name: Build node profile
+        run: bun --filter @wa/web build
+
+      - name: Build cloudflare profile
+        run: WA_PLATFORM=cloudflare bun --filter @wa/web build

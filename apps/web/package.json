@@ -8,7 +8,8 @@
     "build": "astro build",
     "preview": "astro preview",
     "check": "astro check",
-    "astro": "astro"
+    "astro": "astro",
+    "check-types": "astro check"
   },
   "dependencies": {
     "@tailwindcss/vite": "^4.3.3",

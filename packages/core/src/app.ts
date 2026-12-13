@@ -15,10 +15,7 @@ const routeTable: Record<string, ReadonlySet<string>> = {
   "/wa-api/health": new Set(["GET", "HEAD"]),
 }
 
-function resolveProfile(
-  platform: Platform,
-  profile: ProfileName | (() => ProfileName) | undefined,
-): ProfileName {
+function resolveProfile(profile: ProfileName | (() => ProfileName) | undefined): ProfileName {
   if (typeof profile === "function") return profile()
   if (profile) return profile
   return "node"
@@ -34,7 +31,7 @@ export function createApp(platform: Platform, profile?: ProfileName | (() => Pro
   app.get("/health", (c) => {
     const payload: HealthPayload = {
       status: "ok",
-      profile: resolveProfile(platform, profile),
+      profile: resolveProfile(profile),
       features: platform.features,
     }
     return ok(c, payload)
@@ -49,9 +46,8 @@ export function createApp(platform: Platform, profile?: ProfileName | (() => Pro
   })
 
   app.onError((error, c) => {
-    const cause =
-      error instanceof Error ? error : new Error(String((error as { cause?: unknown }).cause))
-    console.error(`wa-api error: ${cause.message}`)
+    const message = error instanceof Error ? error.message : String(error)
+    console.error(`wa-api error: ${message}`)
     return fail(c, 500, { code: "INTERNAL_ERROR", message: "Internal server error" })
   })
 
