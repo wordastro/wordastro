@@ -62,7 +62,7 @@ if (wanted.has("cloudflare")) {
   webServers.push({
     // A separate output directory keeps the node build in apps/web/dist untouched.
     command:
-      "(cd apps/web && WA_PLATFORM=cloudflare bunx astro build --outDir ../../.e2e/cloudflare-dist) && bunx wrangler dev -c e2e/browser/wrangler.jsonc --port 4411 --ip 127.0.0.1 --persist-to " +
+      "bun run --cwd apps/web astro build --outDir ../../.e2e/cloudflare-dist && bun x wrangler dev -c e2e/browser/wrangler.jsonc --port 4411 --ip 127.0.0.1 --persist-to " +
       wranglerPersistDir,
     url: "http://127.0.0.1:4411/wa-api/health",
     cwd: root,

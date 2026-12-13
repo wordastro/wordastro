@@ -5,13 +5,13 @@
 #   sh scripts/hono-batch.sh                    all files, both modes
 #   sh scripts/hono-batch.sh no-bindings        Cloudflare-free mode only (no wrangler needed)
 #   sh scripts/hono-batch.sh both tests/batch/health.jsonl
-# HONO overrides the CLI command (default: bunx hono; @hono/cli must be installed in packages/api).
+# HONO overrides the CLI command (default: bun x hono; @hono/cli must be installed in packages/api).
 set -eu
 
 API_DIR="$(cd "$(dirname "$0")/../packages/api" && pwd)"
 MODE="${1:-both}"
 [ $# -gt 0 ] && shift
-HONO="${HONO:-bunx hono}"
+HONO="${HONO:-bun x hono}"
 
 case "$MODE" in
   both) FLAGS="bindings no-bindings" ;;

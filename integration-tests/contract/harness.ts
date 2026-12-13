@@ -17,7 +17,10 @@ const notInstalled = (error: unknown): string =>
 
 async function openNode(): Promise<ContractApp> {
   const dir = await mkdtemp(join(tmpdir(), "wa-contract-"))
-  const disposeFiles = (): Promise<void> => rm(dir, { recursive: true, force: true })
+  // shortcut: libsql finalizes statements on GC, so Windows keeps wa.db locked after close and the
+  // temp dir is left behind there; fine for tests, revisit if CI ever runs on Windows long-term.
+  const disposeFiles = (): Promise<void> =>
+    rm(dir, { recursive: true, force: true }).catch(() => undefined)
   try {
     const platform = await node({
       db: { url: `file:${join(dir, "wa.db")}` },

@@ -29,7 +29,7 @@ function main() {
   const root = resolve(dirname(fileURLToPath(import.meta.url)), "..")
   const apiDir = join(root, "packages", "api")
   const publicRoutes = JSON.parse(readFileSync(join(apiDir, "public-routes.json"), "utf8"))
-  const raw = execFileSync("bunx", ["hono", "routes", "--verbose"], {
+  const raw = execFileSync("bun", ["x", "hono", "routes", "--verbose"], {
     cwd: apiDir,
     encoding: "utf8",
   })

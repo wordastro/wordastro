@@ -103,7 +103,7 @@ export function createLocalStorage(options: LocalStorageOptions): ObjectStorage 
       const entries = await readdir(root, { recursive: true, withFileTypes: true })
       const keys = entries
         .filter((entry) => entry.isFile())
-        .map((entry) => relative(root, join(entry.parentPath, entry.name)))
+        .map((entry) => relative(root, join(entry.parentPath, entry.name)).replaceAll("\\", "/"))
       const results: ObjectMeta[] = []
       for (const key of keys) {
         if (!key || key.startsWith(".wa-meta")) continue

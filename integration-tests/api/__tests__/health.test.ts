@@ -14,7 +14,10 @@ async function tempDir(): Promise<string> {
 }
 
 afterEach(async () => {
-  for (const dir of tempDirs.splice(0)) await rm(dir, { recursive: true, force: true })
+  // Windows keeps the libsql file locked until GC; a leftover temp dir is harmless.
+  for (const dir of tempDirs.splice(0)) {
+    await rm(dir, { recursive: true, force: true }).catch(() => undefined)
+  }
 })
 
 describe("GET /wa-api/health", () => {

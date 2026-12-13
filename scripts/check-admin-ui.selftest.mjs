@@ -38,7 +38,11 @@ assert.ok(has("<style> block"), "<style> is caught")
 const { hits, fileCount } = checkDirs([fixtures])
 assert.equal(fileCount, 4, "*.test.ts is skipped; .svelte and .css are counted")
 assert.ok(
-  hits.some((hit) => hit.file.endsWith("bad/extra.css") && hit.reason.startsWith("separate .css")),
+  hits.some(
+    (hit) =>
+      hit.file.replaceAll("\\", "/").endsWith("bad/extra.css") &&
+      hit.reason.startsWith("separate .css"),
+  ),
   "a separate .css file is caught",
 )
 assert.ok(!hits.some((hit) => hit.file.endsWith("global.css")), "global.css serbest")
