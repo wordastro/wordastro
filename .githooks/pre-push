@@ -1,0 +1,13 @@
+#!/bin/sh
+# Pre-push hook: run the local CI suite before pushing.
+# Skip with SKIP_CI=1 git push ...
+if [ "${SKIP_CI:-0}" = "1" ]; then
+  echo "pre-push: SKIP_CI=1, skipping local CI"
+  exit 0
+fi
+
+echo "pre-push: running bun run ci (skip with SKIP_CI=1)"
+if ! bun run ci; then
+  echo "pre-push: local CI failed, push aborted" >&2
+  exit 1
+fi

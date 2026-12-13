@@ -32,15 +32,16 @@ docker run --rm -it wordastro bash   # shell inside the image
 
 ## Scripts
 
-| Command                    | What it does                                     |
-| -------------------------- | ------------------------------------------------ |
-| `bun run verify`           | Lint, admin UI gate, all tests                   |
-| `bun run test:unit`        | Unit and script tests                            |
-| `bun run test:integration` | Contract, core (SQLite/D1), API, race tests      |
-| `bun run test:e2e`         | Agentic browser tests (`e2e`)                    |
-| `bun run test:e2e:parity`  | Screenshot parity against a local reference app  |
-| `bun run test:api:batch`   | Hono CLI batch requests without a running server |
-| `bun run lint` / `format`  | Biome check / fix                                |
+| Command                    | What it does                                         |
+| -------------------------- | ---------------------------------------------------- |
+| `bun run ci`               | Local CI: lint, typecheck, API batch, verify, builds |
+| `bun run verify`           | Lint, admin UI gate, all tests                       |
+| `bun run test:unit`        | Unit and script tests                                |
+| `bun run test:integration` | Contract, core (SQLite/D1), API, race tests          |
+| `bun run test:e2e`         | Agentic browser tests (`e2e`)                        |
+| `bun run test:e2e:parity`  | Screenshot parity against a local reference app      |
+| `bun run test:api:batch`   | Hono CLI batch requests without a running server     |
+| `bun run lint` / `format`  | Biome check / fix                                    |
 
 ## License
 

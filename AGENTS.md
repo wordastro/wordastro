@@ -13,3 +13,4 @@
 - Do not call `c.req.json()`; read bodies and queries through `zValidator`.
 - Never use `pkill` or `killall`.
 - Site and admin (Astro) pages are covered by `e2e` tests (docs/19): `bun run test:e2e`.
+- CI runs locally via `bun run ci`; the `.githooks/pre-push` hook runs it before every push (skip with `SKIP_CI=1`).

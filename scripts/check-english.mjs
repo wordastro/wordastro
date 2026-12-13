@@ -44,6 +44,9 @@ function main() {
     if (EXEMPT_FILES.has(path)) continue
     if (EXEMPT_PREFIXES.some((prefix) => path.startsWith(prefix))) continue
     if (isAllowed(path, allowlist)) continue
+    // A tracked file may be deleted in the working tree before the deletion is
+    // committed; `git ls-files --cached` still lists it, so skip missing paths.
+    if (!existsSync(join(root, path))) continue
     const text = readFileSync(join(root, path), "utf8")
     if (text.includes("\0")) continue
     scanned += 1
