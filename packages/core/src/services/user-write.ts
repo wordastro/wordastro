@@ -69,6 +69,16 @@ export type UserCreateInput = z.input<typeof userCreateSchema>
 const conflict = (field: string, message: string) =>
   new ServiceError(409, `${field.toUpperCase()}_TAKEN`, message, { [field]: message })
 const emailTaken = () => conflict("email", "This email address is already registered.")
+const usernameConflict = () => conflict("username", "This username is already taken.")
+
+/** Every message in the cause chain; the driver nests the SQLite error differently per platform. */
+function uniqueMessage(error: unknown): string {
+  let text = ""
+  for (let current = error; current; current = (current as { cause?: unknown }).cause) {
+    if (current instanceof Error) text += ` ${current.message}`
+  }
+  return text
+}
 
 function metaRows(id: string, values: Partial<Record<MetaField, unknown>>) {
   const now = nowIso()
@@ -101,11 +111,8 @@ export async function createUser(ctx: ServiceContext, input: UserCreateInput): P
   const db = ctx.platform.db.client
   const [sameEmail] = await db.select({ id: user.id }).from(user).where(eq(user.email, address))
   if (sameEmail) throw emailTaken()
-  // shortcut: check-then-insert, so two simultaneous adds of one username can both pass;
-  // move `user_login` to a unique column if accounts are ever created concurrently at scale.
-  if (await usernameTaken(ctx, data.username)) {
-    throw conflict("username", "This username is already taken.")
-  }
+  // Fast path for a clear message; the unique index on `user_login` settles concurrent adds.
+  if (await usernameTaken(ctx, data.username)) throw usernameConflict()
   const id = ulid()
   const now = new Date()
   const name = [data.firstName, data.lastName].filter(Boolean).join(" ") || data.username
@@ -125,7 +132,9 @@ export async function createUser(ctx: ServiceContext, input: UserCreateInput): P
       db.insert(userMeta).values(metaRows(id, data)),
     ])
   } catch (error) {
-    if (isUniqueViolation(error)) throw emailTaken()
+    if (isUniqueViolation(error)) {
+      throw uniqueMessage(error).includes("user_meta.value") ? usernameConflict() : emailTaken()
+    }
     throw error
   }
   return loadUser(ctx, id)

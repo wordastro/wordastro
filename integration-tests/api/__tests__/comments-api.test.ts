@@ -176,6 +176,9 @@ await describeEachTarget("comments API", (openDb) => {
     expect((await list(app, admin, "?status=spam")).items).toHaveLength(1)
     expect((await bulk(app, admin, "delete", [id])).status).toBe(200)
     expect((await call(app, `/wa-api/comments/${id}`, { cookie: admin })).status).toBe(404)
+    // The reply goes with its parent (ON DELETE CASCADE needs foreign keys on).
+    expect(await db.all("SELECT id FROM comments WHERE parent_id = ?", [id])).toEqual([])
+    expect((await call(app, `/wa-api/comments/${replied.id}`, { cookie: admin })).status).toBe(404)
   })
 
   it("filters the list and counts every tab", async () => {

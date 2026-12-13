@@ -153,8 +153,9 @@ await describeEachTarget("menus API", (openDb) => {
     const located = await call(app, "/wa-api/menus/locations", {
       method: "PUT",
       cookie: admin,
-      body: { locations: { primary: menu.id } },
+      body: { locations: { primary: menu.id, footer: null } },
     })
+    expect(located.status).toBe(200)
     const locations = (
       await json<Envelope<{ locations: { location: string; menuId: string }[] }>>(located)
     ).data

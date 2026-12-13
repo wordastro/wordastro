@@ -12,6 +12,9 @@ import {
 } from "@wa/core"
 import type { AstroGlobal } from "astro"
 import { type AdminContext, requireAdmin } from "./admin"
+import { readUploadForm } from "./upload-form"
+
+export { readUploadForm }
 
 export const LIBRARY = "/wa-admin/media"
 
@@ -79,18 +82,6 @@ export function libraryHref(state: LibraryState, change: Partial<LibraryState> =
   if (next.page > 1) params.set("paged", String(next.page))
   const query = params.toString()
   return query ? `${LIBRARY}?${query}` : LIBRARY
-}
-
-/** Largest admin upload request; checked before the body is parsed into memory. */
-const MAX_UPLOAD_REQUEST = 100 * 1024 * 1024
-
-/**
- * Parses the posted form after a Content-Length check.
- * shortcut: chunked bodies without Content-Length are still read whole; add a streaming cap if needed.
- */
-export async function readUploadForm(request: Request): Promise<FormData | null> {
-  const length = Number(request.headers.get("content-length") ?? 0)
-  return length > MAX_UPLOAD_REQUEST ? null : request.formData()
 }
 
 export const TOO_LARGE = "The upload is too large (100 MB per request at most)."

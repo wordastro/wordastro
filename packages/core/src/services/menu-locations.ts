@@ -66,14 +66,18 @@ export async function setMenuLocations(
     }
   }
   const now = nowIso()
-  for (const [location, menuId] of entries) {
-    await db
+  const writes = entries.map(([location, menuId]) =>
+    db
       .insert(menuLocations)
       .values({ location, menuId, locale: data.locale, createdAt: now, updatedAt: now })
       .onConflictDoUpdate({
         target: [menuLocations.location, menuLocations.locale],
         set: { menuId, updatedAt: now },
-      })
+      }),
+  )
+  // All locations save together or not at all; see `deleteMenuItem` for the cast.
+  if (writes.length > 0) {
+    await (db as unknown as { batch(items: readonly unknown[]): Promise<unknown[]> }).batch(writes)
   }
   await touched(ctx)
   return getMenuLocations(ctx, { locale: data.locale })

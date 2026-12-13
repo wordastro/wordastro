@@ -83,6 +83,10 @@ test("manages users and the own profile", async ({ page, request }, testInfo) =>
   // Delete, attributing the post to the admin.
   await row.getByRole("link", { name: "Delete" }).click()
   await expect(page.getByRole("heading", { name: "Delete Users" })).toBeVisible()
+  // The heir list is searchable, so the admin is found on any site size.
+  await page.getByLabel("Search users to attribute the content to").fill(EMAIL)
+  await page.getByRole("button", { name: "Search Users" }).click()
+  await expect(page).toHaveURL(/[?&]q=/)
   await page.getByLabel("Attribute all content to:").selectOption(adminId)
   await page.getByRole("button", { name: "Confirm Deletion" }).click()
   await expect(page.getByText("User deleted.")).toBeVisible()

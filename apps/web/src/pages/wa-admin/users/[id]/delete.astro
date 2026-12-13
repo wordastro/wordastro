@@ -2,7 +2,15 @@
 // Delete Users confirm (docs/06 §9). `id` may list several comma-separated ids (bulk Delete).
 import AdminLayout from "@wa/admin/AdminLayout.astro"
 import { deleteUsers, listUsers, loadUser, ServiceError, type UserView } from "@wa/core"
-import { Alert, AlertDescription, Button, Label, NativeSelect, NativeSelectOption } from "@wa/ui"
+import {
+  Alert,
+  AlertDescription,
+  Button,
+  Input,
+  Label,
+  NativeSelect,
+  NativeSelectOption,
+} from "@wa/ui"
 import { requireAdmin } from "@/lib/admin"
 import { USERS } from "@/lib/users-screen"
 
@@ -36,8 +44,9 @@ if (Astro.request.method === "POST") {
     Astro.response.status = failure.status
   }
 }
-// shortcut: the heir list shows the newest 100 users; add a search box for larger sites.
-const heirs = (await listUsers(admin.ctx, { perPage: 100 })).items.filter(
+// Heirs: the newest 100 users, or the first 100 matching `?q=` (username, name or email).
+const q = (Astro.url.searchParams.get("q") ?? "").trim().slice(0, 200)
+const heirs = (await listUsers(admin.ctx, { s: q || undefined, perPage: 100 })).items.filter(
   (user) => !ids.includes(user.id),
 )
 const self = admin.state.user.id
@@ -56,6 +65,13 @@ const self = admin.state.user.id
       {targets.map((user) => <li>ID #{user.id}: {user.username}</li>)}
     </ul>
     <div class="flex flex-col gap-1">
+      <Label for="heir-search">Search users to attribute the content to</Label>
+      <div class="flex items-center gap-1.5">
+        <Input id="heir-search" type="search" name="q" value={q} size="sm" class="w-[193px]" />
+        <Button type="submit" variant="outline" formmethod="get" formaction={Astro.url.pathname}>
+          Search Users
+        </Button>
+      </div>
       <Label for="reassign_user">Attribute all content to:</Label>
       <NativeSelect id="reassign_user" name="reassign_user" class="w-[350px] max-w-full">
         {heirs.map((user) => (
