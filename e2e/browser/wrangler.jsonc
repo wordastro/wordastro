@@ -5,6 +5,10 @@
   "name": "wordastro-web-e2e",
   "compatibility_date": "2025-01-01",
   "compatibility_flags": ["nodejs_compat"],
+  "vars": {
+    "WA_ENCRYPTION_KEY": "e2e-active,e2e-previous",
+    "WA_SITE_URL": "http://127.0.0.1:4411"
+  },
   "main": "../../.e2e/cloudflare-dist/server/entry.mjs",
   "assets": { "directory": "../../.e2e/cloudflare-dist/client", "binding": "ASSETS" },
   "d1_databases": [

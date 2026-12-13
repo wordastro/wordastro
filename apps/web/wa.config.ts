@@ -7,7 +7,9 @@ export default defineConfig({
     process.env.WA_PLATFORM === "cloudflare"
       ? cloudflare({ db: "DB", storage: "MEDIA", cache: "CACHE" })
       : node({
-          db: { url: "file:./data/wa.db" },
+          // Browser end-to-end runs point this at a throwaway file so the first
+          // sign-up deterministically becomes the administrator.
+          db: { url: process.env.WA_DB_URL ?? "file:./data/wa.db" },
           storage: { kind: "local", dir: "./data/uploads" },
           cache: { kind: "memory" },
           sandbox: false,

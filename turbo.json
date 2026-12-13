@@ -1,7 +1,7 @@
 {
   "$schema": "https://turborepo.com/schema.json",
   "ui": "tui",
-  "globalPassThroughEnv": ["HEADED"],
+  "globalPassThroughEnv": ["HEADED", "SLOW_MO"],
   "tasks": {
     "build": {
       "dependsOn": ["^build"],
