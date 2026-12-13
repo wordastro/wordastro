@@ -50,6 +50,8 @@ if (wanted.has("node")) {
       WA_SITE_URL: "http://127.0.0.1:4410",
       // Deterministic signing secret; the same throwaway value the contract tests use.
       WA_ENCRYPTION_KEY: "e2e-active,e2e-previous",
+      // Loads the example content into the empty database (content.spec.ts).
+      WA_SEED: "1",
     },
     reuseExistingServer: false,
     timeout: 180_000,

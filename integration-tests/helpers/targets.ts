@@ -37,6 +37,10 @@ const factories: Record<TargetName, () => Promise<TestDb>> = {
       execBatch: async (statements) => {
         await d1.batch(statements.map((statement) => d1.prepare(statement)))
       },
+      batch: async (queries) =>
+        (await d1.batch(queries.map(({ sql, params }) => d1.prepare(sql).bind(...params)))).map(
+          (result: { results: Row[] }) => result.results,
+        ),
       all: async (sql, params = []) =>
         (
           await d1

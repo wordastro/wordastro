@@ -12,7 +12,6 @@ import {
   ServiceError,
 } from "./context.ts"
 import {
-  addRevision,
   assertCanEdit,
   canRead,
   type EntryView,
@@ -20,7 +19,7 @@ import {
   loadEntry,
   toItem,
   toView,
-  writeEntry,
+  writeEntryWithRevision,
 } from "./entry-access.ts"
 import { after, beforeSave } from "./entry-hooks.ts"
 import {
@@ -151,19 +150,23 @@ export async function updateEntry(
     await assertSlugFree(ctx, { ...row, slug: data.slug }, id)
   let saved: Entry
   try {
-    saved = await writeEntry(ctx, row, {
-      ...(data.slug ? { slug: data.slug } : {}),
-      ...(fields.title !== undefined ? { title: fields.title } : {}),
-      ...(fields.excerpt !== undefined ? { excerpt: fields.excerpt } : {}),
-      ...(data.content !== undefined ? { content: data.content } : {}),
-      ...(data.status && row.status !== "published" ? { status: data.status } : {}),
-      data: merged,
-    })
+    saved = await writeEntryWithRevision(
+      ctx,
+      row,
+      {
+        ...(data.slug ? { slug: data.slug } : {}),
+        ...(fields.title !== undefined ? { title: fields.title } : {}),
+        ...(fields.excerpt !== undefined ? { excerpt: fields.excerpt } : {}),
+        ...(data.content !== undefined ? { content: data.content } : {}),
+        ...(data.status && row.status !== "published" ? { status: data.status } : {}),
+        data: merged,
+      },
+      "manual",
+    )
   } catch (error) {
     if (isUniqueViolation(error)) throw slugConflict()
     throw error
   }
-  await addRevision(ctx, saved, "manual")
   await after(ctx, "content:afterSave", {
     content: toItem(saved),
     collection: saved.collection,

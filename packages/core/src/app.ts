@@ -8,6 +8,7 @@ import { registerAuthRoutes } from "./routes/auth.ts"
 import { registerCollectionRoutes } from "./routes/collections.ts"
 import { registerEntryRoutes } from "./routes/entries.ts"
 import { registerMeRoutes } from "./routes/me.ts"
+import { registerPreviewRoutes } from "./routes/preview.ts"
 import { ServiceError } from "./services/context.ts"
 
 export type ProfileName = "node" | "cloudflare" | "bun" | "docker"
@@ -72,6 +73,7 @@ export function createApp(
   registerApiTokenRoutes(app)
   registerCollectionRoutes(app, hooks)
   registerEntryRoutes(app, hooks)
+  registerPreviewRoutes(app, hooks)
 
   app.notFound((c) => {
     const allowed = routeTable[c.req.path]

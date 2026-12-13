@@ -24,6 +24,20 @@ export function tempSqlite(): RawTestDb {
         throw error
       }
     },
+    batch: async (queries) => {
+      db.exec("BEGIN IMMEDIATE")
+      try {
+        const results = queries.map(
+          ({ sql, params }) =>
+            db.prepare(sql).all(...(params as (string | number | null)[])) as Row[],
+        )
+        db.exec("COMMIT")
+        return results
+      } catch (error) {
+        db.exec("ROLLBACK")
+        throw error
+      }
+    },
     all: async (sql, params = []) =>
       db.prepare(sql).all(...(params as (string | number | null)[])) as Row[],
     close: async () => {

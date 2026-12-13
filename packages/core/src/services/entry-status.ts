@@ -1,9 +1,8 @@
 // Publication state and trash transitions of an entry (docs/13 §3 `entries`).
-import { type Entry, entries, nowIso, revisions } from "@wa/db"
+import { type Entry, entries, nowIso, revisions, ulid } from "@wa/db"
 import { eq } from "drizzle-orm"
 import { actorOf, invalidate, requireCan, type ServiceContext, ServiceError } from "./context.ts"
 import {
-  addRevision,
   assertCanTrash,
   type EntryView,
   entryTags,
@@ -12,6 +11,7 @@ import {
   toItem,
   toView,
   writeEntry,
+  writeEntryWithRevision,
 } from "./entry-access.ts"
 import { after, beforeDelete, policy } from "./entry-hooks.ts"
 
@@ -30,13 +30,14 @@ export async function publishEntry(ctx: ServiceContext, id: string): Promise<Ent
   requireCan(ctx, "content:publish_others", row)
   if (row.status === "published") return toView(row)
   await policy(ctx, "content:beforePublish", policyEvent(ctx, row), "PUBLISH_REJECTED")
-  const revisionId = await addRevision(ctx, row, "publish")
-  const saved = await writeEntry(ctx, row, {
+  const revisionId = ulid()
+  const changes = {
     status: "published",
     publishedAt: row.publishedAt ?? nowIso(),
     scheduledAt: null,
     liveRevisionId: revisionId,
-  })
+  }
+  const saved = await writeEntryWithRevision(ctx, row, changes, "publish", revisionId)
   await after(ctx, "content:afterPublish", { content: toItem(saved), collection: saved.collection })
   await invalidate(ctx, entryTags(saved))
   return toView(saved)

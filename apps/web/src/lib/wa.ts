@@ -1,0 +1,50 @@
+// The one platform, hook engine and API app per process (or isolate), shared by
+// the Astro pages and the `/wa-api` Hono app so both see the same cache.
+import { configureContent, registerCachePurge } from "@wa/content"
+import { createApp, createLazyApp, HookEngine } from "@wa/core"
+import { collections, migrate, type SeedInput, seed } from "@wa/db"
+import example from "@wa/db/seeds/example.json"
+import type { Platform } from "@wa/platform"
+import config from "../../wa.config"
+
+async function runtimeEnv(): Promise<Record<string, unknown>> {
+  if (config.platform.kind !== "cloudflare") return process.env
+  const mod = (await import(/* @vite-ignore */ "cloudflare:workers")) as {
+    env?: Record<string, unknown>
+  }
+  return mod.env ?? {}
+}
+
+/** Dev and e2e only: `WA_SEED=1` loads the example content into an empty database. */
+async function seedIfRequested(platform: Platform, env: Record<string, unknown>): Promise<void> {
+  if (env.WA_SEED !== "1") return
+  const [existing] = await platform.db.client
+    .select({ id: collections.id })
+    .from(collections)
+    .limit(1)
+  if (existing) return
+  console.info("WA_SEED=1: loading the example content into the empty database")
+  await seed(platform.db, example as SeedInput)
+}
+
+async function build() {
+  const factory = config.platform
+  const env = await runtimeEnv()
+  if (factory.kind !== "cloudflare") {
+    const { mkdir } = await import("node:fs/promises")
+    await mkdir("./data/uploads", { recursive: true })
+  }
+  const platform = (await factory.create(
+    factory.kind === "cloudflare" ? env : undefined,
+  )) as Platform
+  await migrate(platform.db)
+  await seedIfRequested(platform, env)
+  const hooks = new HookEngine()
+  if (platform.features.cache) registerCachePurge(hooks, platform.cache)
+  const app = createApp(platform, factory.kind, { siteUrl: config.siteUrl, hooks })
+  return { platform, hooks, app }
+}
+
+export const getWa = createLazyApp(build)
+
+configureContent(async () => (await getWa()).platform)

@@ -21,6 +21,7 @@
     "tailwind-merge": "^3.7.0",
     "@astrojs/cloudflare": "^14.2.0",
     "@astrojs/node": "^11.2.0",
+    "@wa/content": "workspace:*",
     "@wa/core": "workspace:*",
     "@wa/db": "workspace:*",
     "@wa/platform": "workspace:*",

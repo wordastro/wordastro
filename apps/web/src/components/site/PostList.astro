@@ -1,0 +1,29 @@
+---
+import { getLiveCollection } from "astro:content"
+import { getSiteSettings } from "@wa/content"
+
+const settings = await getSiteSettings()
+const { entries = [], error } = await getLiveCollection("wa", {
+  type: "posts",
+  orderBy: { published_at: "desc" },
+  limit: 10,
+})
+if (error) console.error(`home: ${error.message}`)
+---
+
+<section class="space-y-8">
+  <h1 class="text-3xl font-semibold tracking-tight">{String(settings.blogname ?? "Latest posts")}</h1>
+  {entries.length === 0 && <p class="text-muted-foreground">No posts yet.</p>}
+  <ul class="space-y-6">
+    {entries.map((entry) => (
+      <li>
+        <article class="space-y-1">
+          <h2 class="text-xl font-medium">
+            <a href={entry.data.url} class="hover:underline underline-offset-4">{entry.data.title ?? "Untitled"}</a>
+          </h2>
+          {entry.data.excerpt && <p class="text-muted-foreground">{entry.data.excerpt}</p>}
+        </article>
+      </li>
+    ))}
+  </ul>
+</section>

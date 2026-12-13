@@ -1,5 +1,5 @@
-import { type Entry, entries, nowIso, revisions, ulid } from "@wa/db"
-import { and, eq } from "drizzle-orm"
+import { type Entry, entries, nowIso, redirects, revisions, ulid } from "@wa/db"
+import { and, eq, sql } from "drizzle-orm"
 import { can } from "../auth/capabilities.ts"
 import type { ContentItem } from "../hooks/types.ts"
 import { invalidate, notFound, requireCan, type ServiceContext, ServiceError } from "./context.ts"
@@ -60,23 +60,87 @@ export async function invalidateIfLive(ctx: ServiceContext, ...rows: Entry[]): P
     await invalidate(ctx, entryTags(rows[0] as Entry))
 }
 
-/** Stores a snapshot of the entry as a revision (docs/03 `revisions`). */
-export async function addRevision(ctx: ServiceContext, row: Entry, kind: string): Promise<string> {
-  const id = ulid()
+/** Old-slug redirect key read by the content resolver (docs/05 §7, G15). */
+export const slugRedirectSource = (row: Pick<Entry, "collection" | "locale" | "slug">) =>
+  `slug:${row.collection}:${row.locale}:${row.slug}`
+
+type BatchClient = { batch(items: readonly unknown[]): Promise<unknown[]> }
+const value = (param: unknown, name: string) => sql`${param}`.as(name)
+const json = (value: unknown) =>
+  value === null || value === undefined ? null : JSON.stringify(value)
+
+/**
+ * Applies `changes` and stores a snapshot of the result as a revision in one
+ * batch (one transaction on libSQL and D1). Both statements are guarded by
+ * the read `version`, so a lost race writes nothing and answers 409.
+ * A published entry whose slug changes also gets an old-slug 301.
+ */
+export async function writeEntryWithRevision(
+  ctx: ServiceContext,
+  row: Entry,
+  changes: Partial<Entry>,
+  kind: string,
+  revisionId: string = ulid(),
+): Promise<Entry> {
+  const db = ctx.platform.db.client
+  const next = { ...row, ...changes }
   const now = nowIso()
-  await ctx.platform.db.client.insert(revisions).values({
-    id,
-    entryId: row.id,
-    kind,
-    title: row.title,
-    excerpt: row.excerpt,
-    content: row.content,
-    data: row.data,
-    authorId: ctx.user?.id ?? null,
-    createdAt: now,
-    updatedAt: now,
-  })
-  return id
+  const guard = and(eq(entries.id, row.id), eq(entries.version, row.version))
+  const items: unknown[] = [
+    // Every column, in table order: Drizzle's insert-select requires it.
+    db.insert(revisions).select(
+      db
+        .select({
+          id: value(revisionId, "id"),
+          entryId: entries.id,
+          kind: value(kind, "kind"),
+          title: value(next.title, "title"),
+          excerpt: value(next.excerpt, "excerpt"),
+          content: value(json(next.content), "content"),
+          data: value(json(next.data), "data"),
+          meta: value(null, "meta"),
+          authorId: value(ctx.user?.id ?? null, "author_id"),
+          note: value(null, "note"),
+          createdAt: value(now, "created_at"),
+          updatedAt: value(now, "updated_at"),
+        })
+        .from(entries)
+        .where(guard),
+    ),
+    db
+      .update(entries)
+      .set({ ...changes, version: row.version + 1, updatedAt: now })
+      .where(guard)
+      .returning(),
+  ]
+  if (row.status === "published" && next.slug !== row.slug) {
+    // Written even on a lost race: the old slug did belong to this entry.
+    items.push(
+      db
+        .insert(redirects)
+        .values({
+          id: ulid(),
+          source: slugRedirectSource(row),
+          target: `entry:${row.id}`,
+          match: "slug",
+          code: 301,
+          category: "slug",
+          createdAt: now,
+          updatedAt: now,
+        })
+        .onConflictDoUpdate({
+          target: [redirects.source, redirects.match],
+          set: { target: `entry:${row.id}`, updatedAt: now },
+        }),
+    )
+  }
+  // shortcut: `batch` exists on every driver we use (libSQL, D1, sqlite-proxy) but not on the shared base type.
+  const results = await (db as unknown as BatchClient).batch(items)
+  const updated = (results[1] as Entry[])[0]
+  if (!updated) {
+    throw new ServiceError(409, "VERSION_CONFLICT", "The entry was changed by someone else")
+  }
+  return updated
 }
 
 /**

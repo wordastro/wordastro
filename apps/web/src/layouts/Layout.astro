@@ -1,5 +1,12 @@
 ---
 import "@wa/ui/globals.css"
+
+interface Props {
+  title?: string
+  noindex?: boolean
+}
+
+const { title, noindex = false } = Astro.props
 ---
 
 <!doctype html>
@@ -9,7 +16,8 @@ import "@wa/ui/globals.css"
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="generator" content={Astro.generator} />
-    <title>WordAstro</title>
+    {noindex && <meta name="robots" content="noindex" />}
+    <title>{title ? `${title} | WordAstro` : "WordAstro"}</title>
   </head>
   <body>
     <slot />

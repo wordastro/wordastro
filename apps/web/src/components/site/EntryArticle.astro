@@ -1,0 +1,29 @@
+---
+import type { WaEntry } from "@wa/content"
+
+interface Props {
+  entry: WaEntry
+  preview: boolean
+}
+
+const { entry, preview } = Astro.props
+const { title, content, publishedAt } = entry.data
+// shortcut: text content shows as plain paragraphs; the Markdown and block pipelines (docs/05 §6, 07) replace this.
+const paragraphs =
+  typeof content === "string" ? content.split(/\n\s*\n/).filter((part) => part.trim()) : []
+---
+
+<article class="space-y-6">
+  {preview && (
+    <p class="rounded-md border px-3 py-2 text-sm text-muted-foreground" role="status">Preview</p>
+  )}
+  <header class="space-y-2">
+    <h1 class="text-4xl font-semibold tracking-tight">{title ?? "Untitled"}</h1>
+    {publishedAt && (
+      <time class="text-sm text-muted-foreground" datetime={publishedAt.toISOString()}>
+        {publishedAt.toISOString().slice(0, 10)}
+      </time>
+    )}
+  </header>
+  <div class="space-y-4 leading-7">{paragraphs.map((text) => <p>{text}</p>)}</div>
+</article>
