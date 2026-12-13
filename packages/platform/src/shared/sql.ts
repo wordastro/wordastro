@@ -2,7 +2,7 @@ export interface SqlRunResult {
   changes: number
 }
 
-/** Ham SQL yürütücüsü: node (libSQL) ve cloudflare (D1) aynı SQLite mantığını paylaşır. */
+/** Raw SQL executor: node (libSQL) and cloudflare (D1) share the same SQLite logic. */
 export interface SqlExecutor {
   all<T = Record<string, unknown>>(sql: string, params?: unknown[]): Promise<T[]>
   run(sql: string, params?: unknown[]): Promise<SqlRunResult>

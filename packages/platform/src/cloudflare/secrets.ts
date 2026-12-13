@@ -22,7 +22,7 @@ export function createCloudflareSecrets(env: Record<string, unknown>): Secrets {
     },
     async activeEncryptionKey(): Promise<string> {
       const active = keys()[0]
-      if (!active) throw new Error("WA_ENCRYPTION_KEY tanımlı değil")
+      if (!active) throw new Error("WA_ENCRYPTION_KEY is not set")
       return active
     },
   }

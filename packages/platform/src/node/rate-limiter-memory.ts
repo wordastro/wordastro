@@ -9,7 +9,7 @@ export interface MemoryRateLimiterOptions {
   now?: () => number
 }
 
-/** Bellek içi sabit pencere; pencere sınırında sayaç sıfırlanır. */
+/** In-memory fixed window; the counter resets at the window boundary. */
 export function createMemoryRateLimiter(options: MemoryRateLimiterOptions = {}): RateLimiter {
   const now = options.now ?? Date.now
   const windows = new Map<string, Window>()

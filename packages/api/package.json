@@ -1,0 +1,23 @@
+{
+  "name": "@wa/api",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "check-types": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "@wa/core": "workspace:*",
+    "@wa/platform": "workspace:*",
+    "hono": "^5.0.0",
+    "zod": "^4.0.0",
+    "@hono/zod-openapi": "^1.1.0",
+    "@hono/zod-validator": "^0.7.0"
+  },
+  "devDependencies": {
+    "@hono/cli": "^1.0.0",
+    "@types/node": "^26.6.12",
+    "typescript": "^6.0.3",
+    "wrangler": "^4.0.0"
+  }
+}

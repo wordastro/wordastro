@@ -27,7 +27,7 @@ for (const app of apps) {
       expect(await storage.head("contract/a.txt")).toBeNull()
     })
 
-    it("imzalı yükleme URL'i üretir", async () => {
+    it("produces a signed upload URL", async () => {
       const { storage } = use(app)
       const url = await storage.signedUploadUrl({ key: "contract/b.txt" })
       expect(url).toContain("/wa-api/media/upload/")

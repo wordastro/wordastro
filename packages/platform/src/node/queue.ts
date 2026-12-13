@@ -21,7 +21,7 @@ interface JobRow {
   created_at: number
 }
 
-/** `wa_jobs` tablosu + süreç içi işçi. Aynı `idempotencyKey` ikinci iş üretmez. */
+/** `wa_jobs` table plus an in-process worker. The same `idempotencyKey` does not enqueue twice. */
 export function createNodeQueue(options: NodeQueueOptions): Queue {
   const { sql } = options
   const pollMs = options.pollMs ?? 500

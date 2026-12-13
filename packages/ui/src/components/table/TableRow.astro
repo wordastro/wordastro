@@ -9,7 +9,7 @@ interface Props extends HTMLAttributes<"tr"> {
 const { class: className = "", ...rest } = Astro.props as Props
 ---
 
-<!-- wa: hover/çizgili satır f6f7f7, 1px c3c4c7 -->
+<!-- wa: hover/striped row f6f7f7, 1px c3c4c7 -->
 <tr
   data-slot="table-row"
   class={cn("border-b border-border transition-colors hover:bg-muted data-[state=selected]:bg-muted", className)}

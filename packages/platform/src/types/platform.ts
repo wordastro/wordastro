@@ -34,6 +34,6 @@ export interface Platform {
   clientIp: ClientIp
   rateLimiter: RateLimiter
   features: PlatformFeatures
-  /** Açık kaynakları kapatır (test ve kapanış yolu). */
+  /** Releases open resources (test and shutdown path). */
   dispose?(): Promise<void>
 }

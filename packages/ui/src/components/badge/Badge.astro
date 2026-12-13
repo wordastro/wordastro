@@ -106,7 +106,7 @@ const badgeVariants = cva(
         pill: "rounded-full",
       },
       size: {
-        // wa: 11px/17.6, 18px yükseklik
+        // wa: 11px/17.6, 18px height
         default: "text-admin-xs h-4.5",
         sm: "text-admin-xs h-4",
       },
@@ -135,7 +135,7 @@ const classes = cn(badgeVariants({ variant, shape, size, className }))
   data-variant={variant}
   data-size={size}
   class={cn(
-    // wa: 9px köşe, 18px yükseklik, 0 5px, 11px, 400
+    // wa: 9px radius, 18px height, 0 5px, 11px, 400
     "gap-1 rounded-wa-badge border border-transparent px-1.5 py-0 text-admin-xs font-normal transition-[color,box-shadow] has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 [&>svg]:size-3!",
     classes,
   )}

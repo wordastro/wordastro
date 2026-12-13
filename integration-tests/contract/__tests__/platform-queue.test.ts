@@ -7,7 +7,7 @@ const apps = await loadContractApps()
 async function waitFor(check: () => boolean, timeoutMs = 2000): Promise<void> {
   const started = Date.now()
   while (!check()) {
-    if (Date.now() - started > timeoutMs) throw new Error("zaman aşımı")
+    if (Date.now() - started > timeoutMs) throw new Error("timeout")
     await new Promise((resolve) => setTimeout(resolve, 25))
   }
 }
@@ -17,7 +17,7 @@ for (const app of apps) {
   suite(`Queue [${app.name}]${skipLabel(app)}`, () => {
     afterAll(() => app.dispose())
 
-    it("işi tüketir ve idempotent anahtarı yineler", async () => {
+    it("consumes a job and deduplicates the idempotency key", async () => {
       const { queue } = use(app)
       const seen: QueueJob[] = []
       const stop = queue.consume((job) => {

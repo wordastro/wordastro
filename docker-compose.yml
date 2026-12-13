@@ -1,0 +1,14 @@
+services:
+  web:
+    build: .
+    ports:
+      - "4321:4321"
+    environment:
+      HOST: 0.0.0.0
+      PORT: "4321"
+      WA_DATABASE_URL: file:/app/data/wa.db
+    volumes:
+      - wa-data:/app/data
+
+volumes:
+  wa-data:

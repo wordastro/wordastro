@@ -1,4 +1,4 @@
 export interface ClientIp {
-  /** İstemci IP'si; güvenilir başlık yoksa null. */
+  /** Client IP; null when no trusted header is present. */
   from(headers: Headers): string | null
 }

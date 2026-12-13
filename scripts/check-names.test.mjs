@@ -35,6 +35,6 @@ describe("scanText", () => {
 
   it("reports a forbidden file name", () => {
     const hits = scanText("assets/brand-logo.svg", "svg", ["brand"])
-    expect(hits).toEqual([{ line: 1, word: "brand", field: "dosya adı" }])
+    expect(hits).toEqual([{ line: 1, word: "brand", field: "file name" }])
   })
 })

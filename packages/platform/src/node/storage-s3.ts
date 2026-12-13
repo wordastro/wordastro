@@ -15,9 +15,9 @@ export interface S3StorageOptions {
   region: string
   accessKeyId: string
   secretAccessKey: string
-  /** Genel okuma kökü; verilmezse `<endpoint>/<bucket>` kullanılır. */
+  /** Public read root; defaults to `<endpoint>/<bucket>`. */
   publicBaseUrl?: string
-  /** Path-style adresleme (MinIO varsayılanı). */
+  /** Path-style addressing (the MinIO default). */
   forcePathStyle?: boolean
 }
 

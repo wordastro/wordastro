@@ -8,7 +8,7 @@ for (const app of apps) {
   suite(`ClientIp [${app.name}]${skipLabel(app)}`, () => {
     afterAll(() => app.dispose())
 
-    it("güvenilen başlıktan istemci IP'sini alır", async () => {
+    it("reads the client IP from a trusted header", async () => {
       const { clientIp } = use(app)
       const headers = new Headers({ "cf-connecting-ip": "203.0.113.9" })
       expect(clientIp.from(headers)).toBe("203.0.113.9")

@@ -14,7 +14,7 @@ const mime: Record<Exclude<ImageFormat, "auto">, ImageOutputOptions["format"]> =
 
 export interface CloudflareImagesOptions {
   binding?: ImagesBinding
-  /** `transformUrl` için `cf.image` (varsayılan açık). */
+  /** `cf.image` for `transformUrl` (enabled by default). */
   cfImage?: boolean
 }
 
@@ -30,7 +30,7 @@ export function createCloudflareImages(options: CloudflareImagesOptions = {}): I
         throw new PlatformFeatureError("images", "Images binding yok")
       }
       const stream = new Response(input as unknown as BodyInit).body
-      if (!stream) throw new PlatformFeatureError("images", "girdi okunamadı")
+      if (!stream) throw new PlatformFeatureError("images", "could not read the input")
       const result = await options.binding
         .input(stream)
         .transform({
@@ -44,7 +44,7 @@ export function createCloudflareImages(options: CloudflareImagesOptions = {}): I
 
     async transformUrl(url: string, transform: ImageTransformOptions = {}): Promise<Response> {
       if (options.cfImage === false) {
-        throw new PlatformFeatureError("images", "cf.image kapalı")
+        throw new PlatformFeatureError("images", "cf.image is disabled")
       }
       return fetch(url, {
         cf: {

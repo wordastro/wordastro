@@ -7,7 +7,7 @@ const NAME = /^[a-z0-9][a-z0-9-]*$/
 
 function screensOf(data, file) {
   if (!Array.isArray(data?.screens) || data.screens.length === 0) {
-    throw new Error(`${file}: boş olmayan bir \`screens\` dizisi gerekli`)
+    throw new Error(`${file}: a non-empty \`screens\` array is required`)
   }
   return data.screens
 }
@@ -15,7 +15,7 @@ function screensOf(data, file) {
 function validMask(screen, where, side) {
   const list = screen.mask?.[side] ?? []
   if (!Array.isArray(list) || list.some((sel) => typeof sel !== "string")) {
-    throw new Error(`${where}: mask.${side} seçici dizisi olmalı`)
+    throw new Error(`${where}: mask.${side} must be a selector array`)
   }
 }
 
@@ -25,11 +25,12 @@ export function parseScreens(json) {
   const seen = new Set()
   for (const screen of screensOf(data, "screens.json")) {
     const where = `screens.json: "${screen?.id ?? "?"}"`
-    if (!NAME.test(screen?.id ?? "")) throw new Error(`${where}: id küçük harf, rakam ve - olmalı`)
+    if (!NAME.test(screen?.id ?? ""))
+      throw new Error(`${where}: id must use lowercase letters, digits and -`)
     if (seen.has(screen.id)) throw new Error(`${where}: id tekrar ediyor`)
     seen.add(screen.id)
     if (typeof screen.waPath !== "string" || !screen.waPath.startsWith("/")) {
-      throw new Error(`${where}: waPath "/" ile başlamalı`)
+      throw new Error(`${where}: waPath must start with "/"`)
     }
     validMask(screen, where, "wa")
   }
@@ -42,11 +43,12 @@ export function parseReference(json) {
   const seen = new Set()
   for (const screen of screensOf(data, "reference.local.json")) {
     const where = `reference.local.json: "${screen?.id ?? "?"}"`
-    if (!NAME.test(screen?.id ?? "")) throw new Error(`${where}: id küçük harf, rakam ve - olmalı`)
+    if (!NAME.test(screen?.id ?? ""))
+      throw new Error(`${where}: id must use lowercase letters, digits and -`)
     if (seen.has(screen.id)) throw new Error(`${where}: id tekrar ediyor`)
     seen.add(screen.id)
     if (typeof screen.refPath !== "string" || !screen.refPath.startsWith("/")) {
-      throw new Error(`${where}: refPath "/" ile başlamalı`)
+      throw new Error(`${where}: refPath must start with "/"`)
     }
     validMask(screen, where, "ref")
   }
@@ -58,7 +60,7 @@ export function mergeScreens(config, reference) {
   const byId = new Map(reference.screens.map((screen) => [screen.id, screen]))
   const merged = config.screens.map((screen) => {
     const ref = byId.get(screen.id)
-    if (!ref) throw new Error(`reference.local.json: "${screen.id}" için referans ekranı yok`)
+    if (!ref) throw new Error(`reference.local.json: no reference screen for "${screen.id}"`)
     return { id: screen.id, refPath: ref.refPath, waPath: screen.waPath }
   })
   const known = new Set(config.screens.map((screen) => screen.id))
@@ -81,7 +83,7 @@ export function credentialsFrom(env, prefix) {
   const user = env[`${prefix}_USER`]
   const pass = env[`${prefix}_PASS`]
   const missing = [!user && `${prefix}_USER`, !pass && `${prefix}_PASS`].filter(Boolean)
-  if (missing.length) throw new Error(`ortam değişkeni eksik: ${missing.join(", ")}`)
+  if (missing.length) throw new Error(`missing environment variables: ${missing.join(", ")}`)
   return { user, pass }
 }
 

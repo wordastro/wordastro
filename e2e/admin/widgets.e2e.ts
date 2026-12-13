@@ -1,11 +1,11 @@
 import { describe, test } from "@e2e-dev/web"
 import { expect } from "e2e"
 
-// Appearance > Widgets: her widget alanı bir blok listesi (docs/06 §6.3, docs/07). Faz 2'de skip kaldırılır.
-const PENDING = "Faz 2: /wa-admin/appearance/widgets henüz yok"
+// Appearance > Widgets: every widget area is a block list (docs/06 §6.3, docs/07). The skip is removed in Phase 2.
+const PENDING = "Phase 2: /wa-admin/appearance/widgets does not exist yet"
 
-describe("Widget alanları", { tags: ["admin", "widgets"] }, () => {
-  test("Sidebar alanına Paragraph bloğu eklenir ve kaydedilir", {
+describe("Widget areas", { tags: ["admin", "widgets"] }, () => {
+  test("adds a Paragraph block to the Sidebar area and saves it", {
     session: "admin",
     skip: PENDING,
   }, async ({ app, agent, screen }) => {
@@ -21,7 +21,7 @@ describe("Widget alanları", { tags: ["admin", "widgets"] }, () => {
     await expect(screen.getByText("Parity widget")).toBeVisible()
   })
 
-  test("blok Inactive widgets alanına taşınır", { session: "admin", skip: PENDING }, async ({
+  test("moves the block to Inactive widgets", { session: "admin", skip: PENDING }, async ({
     app,
     agent,
   }) => {

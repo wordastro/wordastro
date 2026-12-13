@@ -8,8 +8,8 @@ interface JobState {
 }
 
 /**
- * Saat dışarıdan verilen (`tick`) cron zamanlayıcı.
- * Host kendi döngüsünde `tick(new Date())` çağırır; testler belirli anı sürer.
+ * Cron scheduler whose clock is supplied from outside (`tick`).
+ * The host calls `tick(new Date())` in its own loop; tests drive a specific instant.
  */
 export function createTickScheduler(): Scheduler {
   const jobs = new Map<string, JobState>()

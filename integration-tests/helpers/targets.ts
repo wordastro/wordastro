@@ -1,12 +1,12 @@
-// Hedef seçici: aynı test gövdesi gerçek SQLite (node:sqlite) ve D1 (Miniflare) üzerinde koşar.
-// Seçim: WA_TEST_TARGETS=sqlite,d1 (varsayılan ikisi). Hedef kurulamazsa (ör. miniflare yok)
-// o hedefin testleri atlanır, kırılmaz. Drizzle gelince `Target` bir Drizzle istemcisi de taşır.
+// Target selector: the same test body runs on real SQLite (node:sqlite) and D1 (Miniflare).
+// Selection: WA_TEST_TARGETS=sqlite,d1 (both by default). When a target cannot be set up (for example no miniflare)
+// that target's tests are skipped instead of failing. Once Drizzle lands, `Target` also carries a Drizzle client.
 import { describe } from "vitest"
 import { tempSqlite } from "./db"
 
 export type Row = Record<string, unknown>
 
-/** İki motorun ortak, en küçük yüzü. */
+/** The smallest surface the two engines share. */
 export interface TestDb {
   exec(sql: string): Promise<void>
   all(sql: string, params?: unknown[]): Promise<Row[]>
@@ -18,7 +18,7 @@ export type TargetName = "sqlite" | "d1"
 const factories: Record<TargetName, () => Promise<TestDb>> = {
   sqlite: async () => tempSqlite(),
   d1: async () => {
-    // shortcut: miniflare devDependency değil; Faz 0'da `bun add -d miniflare` ile kurulunca D1 hedefi açılır.
+    // shortcut: miniflare is not a devDependency yet; the D1 target opens once `bun add -d miniflare` is installed in Phase 0.
     const { Miniflare } = await import(/* @vite-ignore */ "miniflare" as string)
     const mf = new Miniflare({
       modules: true,
@@ -58,7 +58,7 @@ async function probe(name: TargetName): Promise<string | null> {
   }
 }
 
-/** Her seçili hedefte bir `describe`; `open()` her çağrıda taze, boş bir veritabanı verir. */
+/** One `describe` per selected target; `open()` returns a fresh, empty database per call. */
 export async function describeEachTarget(
   title: string,
   body: (open: () => Promise<TestDb>, target: TargetName) => void,

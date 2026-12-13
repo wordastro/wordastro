@@ -1,9 +1,9 @@
 import { test } from "@e2e-dev/web"
 import { expect } from "e2e"
 
-// Uygulama (apps/web) henüz yok: bu test Faz 0'da `bun run dev` çalışana kadar geçemez.
-// Faz 0 çıkışında yeşil olması beklenir (docs/19-test-stratejisi.md §Faz kapıları).
-test("admin giriş sayfası açılır", { tags: ["smoke"] }, async ({ app, screen, browser }) => {
+// The application (apps/web) does not exist yet: this test cannot pass until `bun run dev` works in Phase 0.
+// It is expected to be green at the Phase 0 exit (docs/19-test-stratejisi.md, phase gates).
+test("admin login page opens", { tags: ["smoke"] }, async ({ app, screen, browser }) => {
   await app.open("/wa-admin/login")
   await expect(browser).toHaveURL("/wa-admin/login")
   await expect(screen.getByRole("button", "Log In")).toBeVisible()

@@ -86,7 +86,7 @@ async function openCloudflare(): Promise<ContractApp> {
   }
 }
 
-/** Her çağrıda açık bir node ve cloudflare uygulaması döner; kurulamazsa skip nedeni taşır. */
+/** Returns an open node and cloudflare app per call; carries a skip reason when setup fails. */
 export async function loadContractApps(): Promise<ContractApp[]> {
   return Promise.all([openNode(), openCloudflare()])
 }
@@ -97,5 +97,5 @@ export function use(app: ContractApp): Platform {
 }
 
 export function skipLabel(app: ContractApp): string {
-  return app.skip ? ` (atlandı: ${app.skip})` : ""
+  return app.skip ? ` (skipped: ${app.skip})` : ""
 }

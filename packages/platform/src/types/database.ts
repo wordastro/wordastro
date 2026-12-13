@@ -1,6 +1,6 @@
 import type { BaseSQLiteDatabase } from "drizzle-orm/sqlite-core"
 
-// Drizzle'in SQLite lehçesi: D1 ve libSQL istemcileri bu taban tipte buluşur.
+// Drizzle SQLite dialect: D1 and libSQL clients meet on this base type.
 export type WaDatabaseClient = BaseSQLiteDatabase<
   "async",
   Record<string, unknown>,
@@ -8,9 +8,9 @@ export type WaDatabaseClient = BaseSQLiteDatabase<
 >
 
 export interface Database {
-  /** Drizzle istemcisi; şema `sqlite-core` ile yazılır. */
+  /** Drizzle client; the schema is written with `sqlite-core`. */
   readonly client: WaDatabaseClient
-  /** Ham SQL; migration ve test kurulumu için. */
+  /** Raw SQL; for migrations and test setup. */
   exec(sql: string): Promise<void>
   close(): Promise<void>
 }

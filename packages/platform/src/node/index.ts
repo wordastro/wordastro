@@ -20,7 +20,7 @@ export interface NodeConfig {
   storage: LocalStorageOptions | S3StorageOptions
   cache?: { kind: "memory"; maxEntries?: number } | { kind: "sqlite" }
   rateLimit?: { kind: "memory" } | { kind: "sqlite" }
-  /** `false` mail özelliğini kapatır; SMTP `EMAIL_SMTP_*` değişkenlerinden okunur. */
+  /** `false` disables mail; SMTP settings are read from `EMAIL_SMTP_*` variables. */
   mail?: { kind: "smtp"; from?: string } | false
   images?: boolean
   sandbox?: "workerd" | false

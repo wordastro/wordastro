@@ -714,7 +714,7 @@ async function goto(page, path) {
 async function login(page) {
   const user = readEnv("REF_USER")
   const pass = readEnv("REF_PASS")
-  if (!user || !pass) throw new Error("ortam değişkeni eksik: REF_USER, REF_PASS")
+  if (!user || !pass) throw new Error("missing environment variables: REF_USER, REF_PASS")
   await page.goto(new URL("/wp-login.php", base).href, { waitUntil: "domcontentloaded" })
   await page.fill("#user_login", user)
   await page.fill("#user_pass", pass)
@@ -722,7 +722,7 @@ async function login(page) {
     page.waitForLoadState("networkidle", { timeout: 20000 }).catch(() => {}),
     page.click("#wp-submit"),
   ])
-  if (page.url().includes("wp-login.php")) throw new Error("reference app girişi başarısız")
+  if (page.url().includes("wp-login.php")) throw new Error("reference app sign-in failed")
 }
 
 function toHex(value) {
@@ -793,7 +793,7 @@ const ROWS_31 = [
   ["body: color", ["body.normal.color"]],
   ["table: background", ["listTable.normal.background-color"]],
   ["table: color", ["listTable.normal.color"]],
-  ["açılır menü / popover zemini", ["adminBarSubmenu.hover.background-color"]],
+  ["dropdown / popover background", ["adminBarSubmenu.hover.background-color"]],
   [
     "menuCurrent / btnPrimary / pageTitleAction / rowLink: renk",
     [
@@ -814,7 +814,7 @@ const ROWS_31 = [
       "screenMetaToggle.normal.color",
     ],
   ],
-  ["ikincil düğme zemini", ["button.normal.background-color"]],
+  ["secondary button background", ["button.normal.background-color"]],
   [
     "hover zemini",
     [
@@ -827,7 +827,7 @@ const ROWS_31 = [
   ["table: border", ["listTable.normal.border"]],
   ["input, select: border", ["inputText.normal.border"]],
   [
-    "odak halkası",
+    "focus ring",
     [
       "button.focus-visible.outline",
       "button.focus-visible.box-shadow",
@@ -842,9 +842,9 @@ const ROWS_31 = [
   ["menuCurrent: color", ["menuCurrent.current.color"]],
   ["submenu: background", ["submenu.normal.background-color"]],
   ["submenuItem: color", ["submenuItem.normal.color"]],
-  ["menü ayırıcı", ["menuSeparator.normal.background-color", "menuSeparator.normal.border"]],
+  ["menu separator", ["menuSeparator.normal.background-color", "menuSeparator.normal.border"]],
   [
-    "menü odak",
+    "menu focus",
     [
       "menuItem.focus.outline-color",
       "menuItem.focus-visible.outline-color",
@@ -861,7 +861,7 @@ const ROWS_31 = [
   ],
   ["notice (hata): background", ["noticeError.normal.background-color"]],
   [
-    "başarı / uyarı / bilgi notice",
+    "success / warning / info notice",
     [
       "noticeSuccess.normal.background-color",
       "noticeWarning.normal.background-color",
@@ -871,9 +871,9 @@ const ROWS_31 = [
 ]
 
 const ROWS_32 = [
-  ["Tüm öğeler: font-family", ["body.normal.font-family"]],
+  ["All elements: font-family", ["body.normal.font-family"]],
   ["Kod girdileri (monospace)", ["code.normal.font-family"]],
-  ["body, td, düğme, adminbar: 13px / 1.4", ["body.normal.font-size", "body.normal.line-height"]],
+  ["body, td, button, adminbar: 13px / 1.4", ["body.normal.font-size", "body.normal.line-height"]],
   [
     "menuItem, input, select, liste th, form-table: 14px",
     [
@@ -887,16 +887,16 @@ const ROWS_32 = [
     "h1: 23px / 1.3 / 400",
     ["h1.normal.font-size", "h1.normal.line-height", "h1.normal.font-weight"],
   ],
-  ["Düğme yazısı: 500", ["button.normal.font-weight"]],
+  ["Button label: 500", ["button.normal.font-weight"]],
   ["rowLink: 14px / 600", ["rowTitleLink.normal.font-size", "rowTitleLink.normal.font-weight"]],
-  ["form-table th ağırlığı", ["formTableTh.normal.font-weight"]],
+  ["form-table th weight", ["formTableTh.normal.font-weight"]],
   [
-    "Düğme/input/select/checkbox: radius 2px",
+    "Button/input/select/checkbox: radius 2px",
     ["button.normal.border-radius", "inputText.normal.border-radius"],
   ],
   ["Screen Options sekmesi: 0 0 4px 4px", ["screenMetaToggle.normal.border-radius"]],
-  ["Tablo gölgesi", ["listTable.normal.box-shadow"]],
-  ["Alt menü (flyout) gölgesi", ["submenuFlyout.flyout.box-shadow"]],
+  ["Table shadow", ["listTable.normal.box-shadow"]],
+  ["Submenu (flyout) shadow", ["submenuFlyout.flyout.box-shadow"]],
 ]
 
 const TOKENS = [
@@ -907,23 +907,27 @@ const TOKENS = [
   [
     "--popover",
     "adminBarSubmenu.hover.background-color",
-    "adminbar alt menüsü; içerik popover'ı açılmadan ölçülemedi",
+    "adminbar submenu; the content popover could not be measured without opening it",
   ],
   [
     "--popover-foreground",
     "adminBarSubmenuItem.hover.color",
-    "içerik popover metni; ölçüm adminbar alt menüsü",
+    "content popover text; measured on the adminbar submenu",
   ],
   ["--primary", "menuCurrent.current.background-color", "bg-primary"],
   ["--primary-foreground", "menuCurrent.current.color", "text-primary-foreground"],
-  ["--secondary", "button.normal.background-color", "ölçüm şeffaf; öneri muted #f6f7f7"],
+  [
+    "--secondary",
+    "button.normal.background-color",
+    "measured transparent; suggested muted #f6f7f7",
+  ],
   ["--secondary-foreground", "button.normal.color", "text-secondary-foreground"],
   ["--muted", "tableRowAlt.normal.background-color", "bg-muted"],
   ["--muted-foreground", "description.normal.color", "text-muted-foreground"],
-  ["--accent", "button.hover.background-color", "düğme hover tonu; adminbar hover #0c0c0c"],
+  ["--accent", "button.hover.background-color", "button hover tone; adminbar hover #0c0c0c"],
   ["--accent-foreground", "button.hover.color", "text-accent-foreground"],
   ["--destructive", "healthError.normal.color", "text-destructive"],
-  ["--destructive-foreground", "buttonPrimary.normal.color", "on-primary beyaz varsayımı"],
+  ["--destructive-foreground", "buttonPrimary.normal.color", "assumed on-primary white"],
   ["--border", "listTable.normal.border", "border-border"],
   ["--input", "inputText.normal.border", "border-input"],
   ["--ring", "ring.normal.color", "focus box-shadow rengi"],
@@ -937,9 +941,9 @@ const TOKENS = [
   [
     "--sidebar-border",
     "menuSeparator.normal.background-color",
-    "ayırıcı şeffaf (5px boşluk); öneri sidebar #1e1e1e",
+    "separator transparent (5px gap); suggested sidebar #1e1e1e",
   ],
-  ["--sidebar-ring", "sidebarRing.normal.color", "menü odağı box-shadow rengi"],
+  ["--sidebar-ring", "sidebarRing.normal.color", "menu focus box-shadow color"],
   ["--wa-heading", "h1.normal.color", "text-wa-heading"],
   ["--wa-table-head", "tableHeadTh.normal.color", "text-wa-table-head"],
   ["--wa-table-cell", "tableTd.normal.color", "text-wa-table-cell"],
@@ -969,24 +973,26 @@ function resolveRow(paths) {
 function buildMarkdown(meta) {
   const lines = []
   lines.push("# Reference app admin computed style measurement", "")
-  lines.push(`- Üretim: ${meta.generatedAt}`)
+  lines.push(`- Generated: ${meta.generatedAt}`)
   lines.push(`- Kaynak: ${meta.baseUrl} (viewport ${meta.viewport.width}×${meta.viewport.height})`)
-  lines.push(`- Ölçülen öğe: **${meta.measuredCount}**; ölçülemeyen: **${meta.missing.length}**`)
-  lines.push(`- Admin renk şeması (body class): \`${meta.bodyClass}\``)
+  lines.push(
+    `- Measured elements: **${meta.measuredCount}**; not measurable: **${meta.missing.length}**`,
+  )
+  lines.push(`- Admin color scheme (body class): \`${meta.bodyClass}\``)
   lines.push("- Makine okunur: `.orkestra/reference-measure.json`", "")
-  lines.push("## 1. docs/17 §3.1 — renk eşlemesi", "")
+  lines.push("## 1. docs/17 §3.1 — color mapping", "")
   lines.push("| Reference measurement | Value | Source |", "| --- | --- | --- |")
   for (const [label, paths] of ROWS_31) {
     const row = resolveRow(paths)
     lines.push(`| ${label} | ${fmt(row.value)} | ${fmt(row.source)} |`)
   }
-  lines.push("", "## 2. docs/17 §3.2 — yazı, köşe, gölge", "")
+  lines.push("", "## 2. docs/17 §3.2 — type, radius, shadow", "")
   lines.push("| Reference measurement | Value | Source |", "| --- | --- | --- |")
   for (const [label, paths] of ROWS_32) {
     const row = resolveRow(paths)
     lines.push(`| ${label} | ${fmt(row.value)} | ${fmt(row.source)} |`)
   }
-  lines.push("", "## 3. Token önerisi (shadcn / Bejamas)", "")
+  lines.push("", "## 3. Token proposal (shadcn / Bejamas)", "")
   lines.push("| Token | Reference value | Measurement | Note |", "| --- | --- | --- | --- |")
   for (const [token, path, note] of TOKENS) {
     const value = get(path) ?? ""
@@ -1002,39 +1008,39 @@ function buildMarkdown(meta) {
   }
   lines.push("", "### Ek notlar", "")
   lines.push(
-    `- Site Health hata rengi: ${fmt(get("healthError.normal.color"))}; notice sol şeridi: ${fmt(leftBorderColor(get("noticeError.normal.border")))}.`,
+    `- Site Health error color: ${fmt(get("healthError.normal.color"))}; notice left border: ${fmt(leftBorderColor(get("noticeError.normal.border")))}.`,
   )
   lines.push(
-    `- Odak halkası (düğme): ${fmt(get("button.focus-visible.outline"))}; box-shadow: ${fmt(get("button.focus-visible.box-shadow"))}.`,
+    `- Focus ring (button): ${fmt(get("button.focus-visible.outline"))}; box-shadow: ${fmt(get("button.focus-visible.box-shadow"))}.`,
   )
   lines.push(
     `- \`--radius\`: ${fmt(firstToken(get("button.normal.border-radius")))}; Screen Options: ${fmt(get("screenMetaToggle.normal.border-radius"))}.`,
   )
   lines.push(
-    `- Tablo gölgesi: ${fmt(get("listTable.normal.box-shadow"))}; flyout gölgesi: ${fmt(get("submenuFlyout.flyout.box-shadow"))}.`,
+    `- Table shadow: ${fmt(get("listTable.normal.box-shadow"))}; flyout shadow: ${fmt(get("submenuFlyout.flyout.box-shadow"))}.`,
   )
   lines.push(
-    `- Grafik renkleri ölçülemedi: Dashboard'da grafik yok. Site Health durum: good ${fmt(get("healthGood.normal.color"))}, warning ${fmt(get("healthWarning.normal.color"))}, error ${fmt(get("healthError.normal.color"))}.`,
+    `- Chart colors could not be measured: the dashboard has no chart. Site Health status: good ${fmt(get("healthGood.normal.color"))}, warning ${fmt(get("healthWarning.normal.color"))}, error ${fmt(get("healthError.normal.color"))}.`,
   )
   lines.push(
-    `- Yorum sayısı balonu (menü): display ${fmt(get("menuCount.normal.display"))} (bekleyen yorum yok); ${fmt(get("menuCount.normal.height"))} yükseklik, ${fmt(get("menuCount.normal.border-radius"))} köşe, ${fmt(get("menuCount.normal.background-color"))}.`,
+    `- Comment count bubble (menu): display ${fmt(get("menuCount.normal.display"))} (no pending comments); ${fmt(get("menuCount.normal.height"))} height, ${fmt(get("menuCount.normal.border-radius"))} radius, ${fmt(get("menuCount.normal.background-color"))}.`,
   )
   lines.push("", "## 4. Kontrast (WCAG)", "")
-  lines.push("| Çift | Oran |", "| --- | --- |")
+  lines.push("| Pair | Ratio |", "| --- | --- |")
   for (const row of meta.contrast) {
     lines.push(`| ${row.pair} | ${row.ratio ?? "—"} |`)
   }
-  lines.push("", "## 5. Ölçülemeyenler", "")
+  lines.push("", "## 5. Not measurable", "")
   if (meta.missing.length === 0) {
     lines.push("Yok.")
   } else {
-    lines.push("| Öğe | Aranan ekran(lar) | Not |", "| --- | --- | --- |")
+    lines.push("| Element | Searched screen(s) | Note |", "| --- | --- | --- |")
     for (const item of meta.missing) {
       lines.push(`| ${item.key} | ${item.screens.join(", ")} | ${fmt(item.note ?? "")} |`)
     }
   }
   lines.push("", "## 6. Ekranlar", "")
-  lines.push("| Ekran | Yol | HTTP | Başlık |", "| --- | --- | --- | --- |")
+  lines.push("| Screen | Path | HTTP | Title |", "| --- | --- | --- | --- |")
   for (const screen of meta.screens) {
     lines.push(
       `| ${screen.id} | \`${screen.path}\` | ${screen.status ?? "—"} | ${fmt(screen.title)} |`,
@@ -1042,19 +1048,19 @@ function buildMarkdown(meta) {
   }
   lines.push("")
   lines.push(
-    `Enjekte edilen öğeler (ekranda yoktu, aynı yüklü CSS ile ölçüldü): ${
+    `Injected elements (not on screen; measured with the same loaded CSS): ${
       meta.injected.length > 0 ? meta.injected.map((key) => `\`${key}\``).join(", ") : "yok"
     }.`,
   )
   if (meta.errors.length > 0) {
-    lines.push("", "Ölçüm hataları:", "")
+    lines.push("", "Measurement errors:", "")
     for (const error of meta.errors) {
       lines.push(`- \`${error.item}\` (${error.screen}): ${error.message}`)
     }
   }
-  lines.push("", "## 7. Tüm ölçümler (özet)", "")
+  lines.push("", "## 7. All measurements (summary)", "")
   lines.push(
-    "| Öğe | Durum | color | background | border | radius | font | shadow / outline |",
+    "| Element | Status | color | background | border | radius | font | shadow / outline |",
     "| --- | --- | --- | --- | --- | --- | --- | --- |",
   )
   for (const key of Object.keys(entries)) {
@@ -1111,7 +1117,7 @@ async function measureResponsive(page) {
   })
   await page.evaluate(() => document.body.classList.remove("folded"))
   result.menuFolded = {
-    kaynak: "dashboard (body.folded simülasyonu)",
+    source: "dashboard (body.folded simulation)",
     states: { normal: { "adminmenu-width": folded.width, "adminmenu-display": folded.display } },
   }
   return result
@@ -1133,7 +1139,8 @@ try {
       const response = await goto(page, path)
       status = response?.status() ?? null
       title = await page.title()
-      if (page.url().includes("wp-login.php")) throw new Error("oturum düştü, girişe yönlendi")
+      if (page.url().includes("wp-login.php"))
+        throw new Error("session dropped; redirected to sign-in")
     } catch (err) {
       screenLog.push({ id, path, status, title: "" })
       noteError({ key: `screen:${id}` }, id, err)
@@ -1150,21 +1157,21 @@ try {
           missing.push({
             key: item.key,
             screens: [id],
-            note: item.optional ? "opsiyonel; ekranda yok" : "seçici bulunamadı",
+            note: item.optional ? "optional; not on screen" : "selector not found",
           })
         }
       } catch (err) {
         noteError(item, id, err)
-        missing.push({ key: item.key, screens: [id], note: "ölçüm hatası" })
+        missing.push({ key: item.key, screens: [id], note: "measurement error" })
       }
     }
     await resetInteraction(page)
-    console.log(`${id}: ${items.length} öğe denendi`)
+    console.log(`${id}: ${items.length} elements tried`)
   }
   missing.push({
     key: "chartRenkleri",
     screens: ["dashboard", "siteHealth"],
-    note: "Dashboard'da grafik yok; Site Health durum renkleri health* anahtarlarında",
+    note: "no chart on the dashboard; Site Health status colors are under the health* keys",
   })
 
   await goto(page, SCREENS.dashboard)
@@ -1186,13 +1193,13 @@ try {
   const sidebarRing =
     solid(get("menuItem.focus-visible.box-shadow"), get("menuItem.focus.box-shadow")) || ring
   entries.sidebarRing = {
-    kaynak: "hesap (menü odak stilleri)",
+    source: "account (menu focus styles)",
     states: { normal: { color: sidebarRing } },
   }
   missing.push({
     key: "icerikPopover",
     screens: ["postNew", "siteHealth"],
-    note: "içerik popover'ı açmak tıklama gerektirir; adminbar alt menüsü ölçüldü",
+    note: "opening the content popover needs a click; the adminbar submenu was measured",
   })
 
   const meta = {
@@ -1240,7 +1247,7 @@ try {
   )
   writeFileSync(join(outDir, "reference-measure.md"), buildMarkdown(meta))
   console.log(
-    `ok: ${meta.measuredCount} öğe; ${meta.missing.length} ölçülemeyen; ${meta.errors.length} hata`,
+    `ok: ${meta.measuredCount} elements; ${meta.missing.length} not measurable; ${meta.errors.length} errors`,
   )
 } finally {
   await context.close()

@@ -12,7 +12,7 @@ export interface CloudflareMailerOptions {
   from?: string
 }
 
-/** `send_email` binding'i üzerinden gönderim. */
+/** Sends through the `send_email` binding. */
 export function createCloudflareMailer(options: CloudflareMailerOptions): Mailer {
   return {
     async send(message: MailMessage): Promise<MailSendResult> {

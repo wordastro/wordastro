@@ -1,10 +1,10 @@
 import { test } from "@e2e-dev/web"
 import { credentials, expect } from "e2e"
 
-// Admin testlerinin paylaştığı oturum. Hesap e2e.config.ts `credentials.admin`'den (WA_USER, WA_PASS).
-// Uygulama gelene kadar bu oturuma bağlı testler `skip` ile işaretli (Faz 2).
+// Session shared by the admin tests. The account comes from e2e.config.ts `credentials.admin` (WA_USER, WA_PASS).
+// Tests that depend on this session stay `skip`ped until the application exists (Phase 2).
 test.setup(
-  "admin olarak oturum aç",
+  "sign in as admin",
   { sessions: ["admin"] },
   async ({ app, screen, session, browser }) => {
     const admin = credentials.user("admin")

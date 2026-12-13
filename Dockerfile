@@ -1,14 +1,28 @@
 # syntax=docker/dockerfile:1
-# Reproducible dev/CI environment: same Bun + Node versions on every machine.
+# Multi-stage build: Bun installs and builds the Astro app; Node runs it.
 #   docker build -t wordastro .
-#   docker run --rm wordastro                # bun run verify (lint + admin UI gate + tests)
-#   docker run --rm -it wordastro bash       # shell
-# shortcut: no app server yet; add a production stage when apps/ exists.
-FROM oven/bun:1.4.4
-# Scripts (parity, admin UI gate) and vitest run on Node >= 22.12.
-COPY --from=node:22-slim /usr/local/bin/node /usr/local/bin/node
-WORKDIR /repo
+#   docker run -p 4321:4321 -v wordastro-data:/app/data wordastro
+FROM oven/bun:1.4.4 AS build
+WORKDIR /app
 COPY package.json bun.lock ./
+COPY apps/web/package.json apps/web/package.json
+COPY packages ./packages
+COPY apps ./apps
+COPY tsconfig.base.json turbo.json biome.json ./
 RUN bun install --frozen-lockfile
-COPY . .
-CMD ["bun", "run", "verify"]
+RUN bun --filter @wa/web build
+
+FROM node:24-slim AS runtime
+WORKDIR /app
+ENV NODE_ENV=production
+ENV HOST=0.0.0.0
+ENV PORT=4321
+COPY --from=build /app/package.json /app/bun.lock ./
+COPY --from=build /app/node_modules ./node_modules
+COPY --from=build /app/apps/web/package.json ./apps/web/package.json
+COPY --from=build /app/apps/web/node_modules ./apps/web/node_modules
+COPY --from=build /app/apps/web/dist ./apps/web/dist
+RUN mkdir -p /app/data
+VOLUME ["/app/data"]
+EXPOSE 4321
+CMD ["node", "apps/web/dist/server/entry.mjs"]

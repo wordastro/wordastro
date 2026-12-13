@@ -77,7 +77,7 @@ describe("mergeScreens", () => {
   })
 
   it("requires both sides to cover the same ids", () => {
-    expect(() => mergeScreens({ screens: [screen()] }, { screens: [] })).toThrow("referans ekranı")
+    expect(() => mergeScreens({ screens: [screen()] }, { screens: [] })).toThrow("reference screen")
     expect(() => mergeScreens({ screens: [] }, { screens: [refScreen()] })).toThrow("fazladan")
   })
 })

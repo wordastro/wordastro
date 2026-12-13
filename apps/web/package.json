@@ -17,7 +17,13 @@
     "astro": "^7.3.4",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
-    "tailwind-merge": "^3.7.0"
+    "tailwind-merge": "^3.7.0",
+    "@astrojs/cloudflare": "^14.2.0",
+    "@astrojs/node": "^11.2.0",
+    "@wa/core": "workspace:*",
+    "@wa/platform": "workspace:*",
+    "hono": "^5.0.0",
+    "@libsql/client": "^0.18.0"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.10",

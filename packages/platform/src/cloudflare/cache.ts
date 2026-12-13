@@ -17,11 +17,11 @@ const cacheRequest = (key: string): Request =>
 
 export interface CloudflareCacheOptions {
   kv?: KVNamespace
-  /** Cache API varsa ikinci katman olarak kullanılır. */
+  /** The Cache API is used as a second layer when available. */
   useCacheApi?: boolean
 }
 
-/** KV tabanlı önbellek; etiket → anahtar listesi KV'de tutulur. */
+/** KV-backed cache; the tag-to-key list is stored in KV. */
 export function createCloudflareCache(options: CloudflareCacheOptions): Cache {
   const requireKv = (): KVNamespace => {
     if (!options.kv) throw new Error("KV binding yok")

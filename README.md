@@ -4,7 +4,7 @@ An open-source CMS built with Hono and Astro on a modern TypeScript stack: Hono 
 
 > Status: early. This repository currently holds the test infrastructure and tooling; the application packages are next.
 
-[Türkçe](README.tr.md)
+[Turkish](README.tr.md)
 
 ## Requirements
 

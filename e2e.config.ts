@@ -2,9 +2,9 @@ import { web } from "@e2e-dev/web"
 import type { E2EConfig } from "e2e"
 import { opencodeConsole } from "e2e/oauth/opencode-console"
 
-// Web hedefi: apps/web (Astro + /wa-admin). Referans uygulama görsel eşliği ayrı: scripts/parity/capture.mjs.
-// Model: `bunx e2e login opencode-console` ile giriş; CI'da OPENCODE_API_KEY.
-// Admin hesabı yalnız ortamdan: WA_USER, WA_PASS (şifre dosyaya yazılmaz, fill anında okunur).
+// Web target: apps/web (Astro + /wa-admin). Visual parity against the reference app is separate: scripts/parity/capture.mjs.
+// Model: sign in with `bunx e2e login opencode-console`; OPENCODE_API_KEY in CI.
+// Admin account comes from the environment only: WA_USER, WA_PASS (the password is never written to disk; it is read when filled).
 export default {
   tests: "e2e/**/*.e2e.ts",
   targets: [

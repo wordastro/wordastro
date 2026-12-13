@@ -4,7 +4,7 @@ export interface NodeClientIpOptions {
   trustedProxyHeaders?: string[]
 }
 
-/** Yalnız güvenilen proxy başlıkları okunur; ilk değer (soldaki istemci) alınır. */
+/** Only trusted proxy headers are read; the first value (leftmost client) wins. */
 export function createNodeClientIp(options: NodeClientIpOptions = {}): ClientIp {
   const trusted = (options.trustedProxyHeaders ?? []).map((name) => name.toLowerCase())
   return {

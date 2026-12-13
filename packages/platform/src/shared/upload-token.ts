@@ -23,7 +23,7 @@ async function importKey(secret: string): Promise<CryptoKey> {
   )
 }
 
-/** `payload.signature` biçiminde HMAC-SHA256 imzalı yükleme anahtarı. */
+/** Upload token signed with HMAC-SHA256 in `payload.signature` form. */
 export async function signUploadToken(
   payload: UploadTokenPayload,
   secret: string,

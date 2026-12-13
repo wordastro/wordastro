@@ -2,7 +2,7 @@ import { afterAll, describe, expect, it } from "vitest"
 import { loadContractApps, skipLabel, use } from "../harness.ts"
 
 const apps = await loadContractApps()
-const message = { to: "test@example.test", subject: "contract", text: "gövde" }
+const message = { to: "test@example.test", subject: "contract", text: "body" }
 
 for (const app of apps) {
   const suite = app.platform ? describe : describe.skip
@@ -10,13 +10,13 @@ for (const app of apps) {
     afterAll(() => app.dispose())
 
     if (app.platform?.features.mail) {
-      it("SMTP yapılandırıldığında gönderim yüzeyi hazırdır", () => {
+      it("exposes a send surface when SMTP is configured", () => {
         expect(typeof use(app).mailer.send).toBe("function")
       })
       return
     }
 
-    it("mail kapalıyken PlatformFeatureError fırlatır", async () => {
+    it("throws PlatformFeatureError when mail is disabled", async () => {
       await expect(use(app).mailer.send(message)).rejects.toMatchObject({
         name: "PlatformFeatureError",
         feature: "mail",

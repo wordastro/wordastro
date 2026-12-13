@@ -1,4 +1,4 @@
-/** Virgülle ayrılmış anahtar listesini soldan sağa (aktif ilk) çözer. */
+/** Resolves a comma-separated key list left to right (active first). */
 export function parseKeyList(value: string | undefined | null): string[] {
   if (!value) return []
   return value

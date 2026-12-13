@@ -9,8 +9,8 @@ export interface ImageTransformOptions {
 }
 
 export interface ImageTransformer {
-  /** Görsel baytlarını dönüştürür; özellik kapalıysa `PlatformFeatureError` fırlatır. */
+  /** Transforms image bytes; throws `PlatformFeatureError` when the feature is disabled. */
   transform(input: Uint8Array, options?: ImageTransformOptions): Promise<Uint8Array>
-  /** URL tabanlı dönüşüm (Cloudflare `cf.image`); desteklenmiyorsa tanımsız. */
+  /** URL-based transform (Cloudflare `cf.image`); undefined when unsupported. */
   transformUrl?(url: string, options?: ImageTransformOptions): Promise<Response>
 }

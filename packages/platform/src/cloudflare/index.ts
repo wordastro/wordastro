@@ -13,13 +13,13 @@ import { createCloudflareSecrets } from "./secrets.ts"
 import { createCloudflareStorage } from "./storage.ts"
 
 export interface CloudflareConfig {
-  /** `wrangler.jsonc` binding adları. */
+  /** `wrangler.jsonc` binding names. */
   db?: string
   storage?: string
   cache?: string
   queue?: string
   loader?: string
-  /** `false` mail özelliğini kapatır. */
+  /** `false` disables the mail feature. */
   email?: string | false
   images?: boolean
   rateLimit?: string

@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest"
 import { createMemoryCache } from "./cache-memory.ts"
 
-describe("bellek önbelleği (LRU)", () => {
-  it("en az kullanılanı kapasite dolunca düşürür", async () => {
+describe("memory cache (LRU)", () => {
+  it("evicts the least recently used entry at capacity", async () => {
     const cache = createMemoryCache({ maxEntries: 2 })
     await cache.put("a", 1)
     await cache.put("b", 2)
@@ -13,7 +13,7 @@ describe("bellek önbelleği (LRU)", () => {
     expect(await cache.get("c")).toBe(3)
   })
 
-  it("TTL sonunda değeri siler", async () => {
+  it("deletes the value after its TTL", async () => {
     let current = 1000
     const cache = createMemoryCache({ now: () => current })
     await cache.put("a", 1, { ttlMs: 50 })
@@ -22,7 +22,7 @@ describe("bellek önbelleği (LRU)", () => {
     expect(await cache.get("a")).toBeNull()
   })
 
-  it("etikete bağlı anahtarları temizler", async () => {
+  it("purges keys bound to a tag", async () => {
     const cache = createMemoryCache()
     await cache.put("a", 1, { tags: ["posts"] })
     await cache.put("b", 2, { tags: ["posts", "media"] })

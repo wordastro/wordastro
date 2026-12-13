@@ -1,6 +1,6 @@
 export interface ScheduledJob {
   name: string
-  /** Standart 5 alanlı cron ifadesi. */
+  /** Standard five-field cron expression. */
   cron: string
   handler: () => Promise<void> | void
   timezone?: string
@@ -9,7 +9,7 @@ export interface ScheduledJob {
 export interface Scheduler {
   add(job: ScheduledJob): void
   remove(name: string): void
-  /** `now` anına kadar vadesi gelen işleri çalıştırır; çalışan adları döner. */
+  /** Runs jobs due by `now`; returns the executed names. */
   tick(now: Date): Promise<string[]>
   stop(): void
 }

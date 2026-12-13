@@ -15,9 +15,9 @@ import type {
 export interface LocalStorageOptions {
   kind: "local"
   dir: string
-  /** İmzalı yükleme URL'lerinin kökü (örn. `https://site.example`). */
+  /** Root of signed upload URLs (for example `https://site.example`). */
   baseUrl?: string
-  /** `publicUrl` kökü; varsayılan `/media`. */
+  /** `publicUrl` root; defaults to `/media`. */
   publicBaseUrl?: string
   uploadSecret?: string
   uploadTtlSeconds?: number

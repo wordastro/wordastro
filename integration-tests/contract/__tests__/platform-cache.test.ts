@@ -16,7 +16,7 @@ for (const app of apps) {
       expect(await cache.get("contract:key")).toBeNull()
     })
 
-    it("TTL sonunda değeri düşürür", async () => {
+    it("drops the value after its TTL", async () => {
       const { cache } = use(app)
       await cache.put("contract:ttl", "short", { ttlMs: 1000 })
       expect(await cache.get("contract:ttl")).toBe("short")
@@ -24,7 +24,7 @@ for (const app of apps) {
       expect(await cache.get("contract:ttl")).toBeNull()
     })
 
-    it("etikete bağlı anahtarları temizler", async () => {
+    it("purges keys bound to a tag", async () => {
       const { cache } = use(app)
       await cache.put("contract:t1", 1, { tags: ["contract"] })
       await cache.put("contract:t2", 2, { tags: ["contract"] })

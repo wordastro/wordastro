@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest"
 import { createMemoryRateLimiter } from "./rate-limiter-memory.ts"
 
-describe("bellek hız sınırı", () => {
-  it("pencere içinde limit sonrası reddeder", async () => {
+describe("memory rate limiter", () => {
+  it("rejects past the limit within the window", async () => {
     const limiter = createMemoryRateLimiter()
     const options = { limit: 2, windowMs: 60_000 }
     const first = await limiter.limit("ip", options)
@@ -13,7 +13,7 @@ describe("bellek hız sınırı", () => {
     expect(third.success).toBe(false)
   })
 
-  it("pencere sınırında sayacı sıfırlar", async () => {
+  it("resets the counter at the window boundary", async () => {
     let current = 0
     const limiter = createMemoryRateLimiter({ now: () => current })
     const options = { limit: 1, windowMs: 1000 }

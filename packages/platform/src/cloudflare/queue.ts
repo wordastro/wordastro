@@ -15,7 +15,7 @@ interface JobEnvelope {
 }
 
 export interface CloudflareQueue extends WaQueue {
-  /** Worker `queue()` handler'ı için: gelen batch'i yerel tüketicilere dağıtır. */
+  /** For the Worker `queue()` handler: fans the incoming batch out to local consumers. */
   dispatch(messages: JobEnvelope[]): Promise<void>
 }
 

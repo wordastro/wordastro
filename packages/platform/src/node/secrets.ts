@@ -15,7 +15,7 @@ export function createNodeSecrets(options: NodeSecretsOptions = {}): Secrets {
     },
     async require(name: string): Promise<string> {
       const value = env[name]
-      if (!value) throw new Error(`eksik ortam değişkeni: ${name}`)
+      if (!value) throw new Error(`missing environment variable: ${name}`)
       return value
     },
     async encryptionKeys(): Promise<readonly string[]> {
@@ -23,7 +23,7 @@ export function createNodeSecrets(options: NodeSecretsOptions = {}): Secrets {
     },
     async activeEncryptionKey(): Promise<string> {
       const active = keys()[0]
-      if (!active) throw new Error("WA_ENCRYPTION_KEY tanımlı değil")
+      if (!active) throw new Error("WA_ENCRYPTION_KEY is not set")
       return active
     },
   }

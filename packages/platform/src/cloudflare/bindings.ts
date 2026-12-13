@@ -1,4 +1,4 @@
-/** `wrangler.jsonc` binding adları; env anahtarlarıyla çözülür. */
+/** `wrangler.jsonc` binding names; resolved from env keys. */
 export interface CloudflareBindings {
   DB?: D1Database
   MEDIA?: R2Bucket

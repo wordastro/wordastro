@@ -1,18 +1,18 @@
 import { describe, test } from "@e2e-dev/web"
 import { expect } from "e2e"
 
-// Custom Fields eklentisi: alan grubu oluşturma (docs/11-core-eklentiler/custom-fields.md §2).
-// Faz 4 (Custom Fields) bitince skip kaldırılır.
-const PENDING = "Faz 4: Custom Fields eklentisi henüz yok"
+// Custom Fields plugin: creating a field group (docs/11-core-eklentiler/custom-fields.md §2).
+// The skip is removed when Phase 4 (Custom Fields) lands.
+const PENDING = "Phase 4: the Custom Fields plugin does not exist yet"
 
-describe("Alan grupları", { tags: ["admin", "custom-fields"] }, () => {
-  test("yazılara bağlı yeni alan grubu oluşturulur", { session: "admin", skip: PENDING }, async ({
+describe("Field groups", { tags: ["admin", "custom-fields"] }, () => {
+  test("creates a new field group attached to posts", { session: "admin", skip: PENDING }, async ({
     app,
     agent,
     screen,
   }) => {
     await app.open("/wa-admin/custom-fields/field-groups/new")
-    await screen.getByLabel("Title").fill("Ürün bilgisi")
+    await screen.getByLabel("Title").fill("Product info")
     await agent.act("add a {type} field labelled {label}", {
       params: { type: "Text", label: "SKU" },
     })
@@ -23,12 +23,12 @@ describe("Alan grupları", { tags: ["admin", "custom-fields"] }, () => {
     await expect(screen.getByRole("status")).toContainText("saved")
   })
 
-  test("yeni grup listede görünür", { session: "admin", skip: PENDING }, async ({
+  test("the new group appears in the list", { session: "admin", skip: PENDING }, async ({
     app,
     screen,
   }) => {
     await app.open("/wa-admin/custom-fields/field-groups")
-    const row = screen.getByRole("row", /Ürün bilgisi/)
+    const row = screen.getByRole("row", /Product info/)
     await expect(row).toBeVisible()
     await expect(row).toContainText("group_")
     await expect(row).toContainText("Post")

@@ -2,8 +2,8 @@ import { svelte } from "@sveltejs/vite-plugin-svelte"
 import { svelteTesting } from "@testing-library/svelte/vite"
 import { defineConfig } from "vitest/config"
 
-// Strateji: docs/19-test-stratejisi.md. Birim testleri dosyanın yanında (*.test.ts);
-// entegrasyon testleri integration-tests/ altında, her biri gerçek SQLite ve D1 (Miniflare) hedefinde.
+// Strategy: docs/19-test-stratejisi.md. Unit tests sit next to their file (*.test.ts);
+// integration tests live under integration-tests/, each against real SQLite and D1 (Miniflare).
 const svelteDom = [svelte(), svelteTesting()]
 const ignored = ["**/node_modules/**", "**/dist/**"]
 
@@ -17,42 +17,42 @@ export default defineConfig({
           exclude: [...ignored, "packages/ui/**", "packages/admin/**", "packages/editor/**"],
         },
       },
-      // Depo betikleri (parity, admin-ui kapısı) için düz Node testleri.
+      // Plain Node tests for repository scripts (parity, admin UI gate).
       {
         test: {
           name: "scripts",
           include: ["scripts/**/*.test.mjs"],
         },
       },
-      // Strateji, port ve hook sözleşmeleri: her uygulama aynı ortak paketi geçer.
+      // Strategy, port and hook contracts: every implementation passes the same shared suite.
       {
         test: {
           name: "contract",
           include: ["integration-tests/contract/__tests__/**/*.test.ts"],
         },
       },
-      // HTTP'siz servis testleri; aynı gövde SQLite ve D1 hedefinde (integration-tests/helpers/targets.ts).
+      // Service tests without HTTP; the same body runs on SQLite and D1 (integration-tests/helpers/targets.ts).
       {
         test: {
           name: "core",
           include: ["integration-tests/core/__tests__/**/*.test.ts"],
         },
       },
-      // Hono uygulaması sunucusuz, `app.request()` ile.
+      // Hono app without a server, through `app.request()`.
       {
         test: {
           name: "api",
           include: ["integration-tests/api/__tests__/**/*.test.ts"],
         },
       },
-      // Eşzamanlı çağrılar (`Promise.all`): tam olarak bir kazanan.
+      // Concurrent calls (`Promise.all`): exactly one winner.
       {
         test: {
           name: "race",
           include: ["integration-tests/race/__tests__/**/*.test.ts"],
         },
       },
-      // Bejamas UI sarmalayıcıları: jsdom + @testing-library/svelte (Svelte 5).
+      // Bejamas UI wrappers: jsdom + @testing-library/svelte (Svelte 5).
       {
         plugins: svelteDom,
         test: {
@@ -62,7 +62,7 @@ export default defineConfig({
           exclude: ignored,
         },
       },
-      // Admin SPA ve editör: jsdom, fetch HTTP sınırında taklit edilir (API ve DB yok).
+      // Admin SPA and editor: jsdom, fetch mocked at the HTTP boundary (no API or DB).
       {
         plugins: svelteDom,
         test: {

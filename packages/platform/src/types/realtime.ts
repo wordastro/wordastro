@@ -4,6 +4,6 @@ export interface RealtimeRoom {
 }
 
 export interface Realtime {
-  /** Odaya katılır; özellik kapalıysa `PlatformFeatureError` fırlatır. */
+  /** Joins a room; throws `PlatformFeatureError` when the feature is disabled. */
   join(room: string, clientId: string): Promise<RealtimeRoom>
 }

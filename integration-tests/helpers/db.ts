@@ -1,5 +1,5 @@
-// Geçici SQLite: her çağrıda tmp altında yeni dosya, close() ile silinir.
-// node:sqlite Node 22.5+ içinde gelir; ek bağımlılık yok.
+// Temporary SQLite: a new file under tmp per call, removed by close().
+// node:sqlite ships with Node 22.5+; no extra dependency.
 import { mkdtempSync, rmSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join } from "node:path"

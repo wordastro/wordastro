@@ -27,7 +27,7 @@ export interface ObjectStorage {
   head(key: string): Promise<ObjectMeta | null>
   delete(key: string): Promise<void>
   list(prefix?: string): Promise<ObjectMeta[]>
-  /** Yükleme akışı için imzalı URL; disk profilinde `/wa-api/media/upload/<token>`. */
+  /** Signed URL for the upload flow; `/wa-api/media/upload/<token>` on the disk profile. */
   signedUploadUrl(options: SignedUploadOptions): Promise<string>
   publicUrl(key: string): string
 }

@@ -4,7 +4,7 @@ import { signUploadToken, verifyUploadToken } from "./upload-token.ts"
 const secret = "test-secret"
 
 describe("upload token", () => {
-  it("imzalanan anahtarı çözer", async () => {
+  it("decodes a signed token", async () => {
     const token = await signUploadToken(
       { key: "media/a.png", contentType: "image/png", expiresAt: Date.now() + 60_000 },
       secret,
@@ -14,19 +14,19 @@ describe("upload token", () => {
     expect(payload?.contentType).toBe("image/png")
   })
 
-  it("bozulmuş imzayı reddeder", async () => {
+  it("rejects a tampered signature", async () => {
     const token = await signUploadToken({ key: "a", expiresAt: Date.now() + 60_000 }, secret)
     const [body, signature] = token.split(".")
     const tampered = `${body}.${signature?.slice(0, -2)}xx`
     expect(await verifyUploadToken(tampered, secret)).toBeNull()
   })
 
-  it("yanlış sır ile doğrulanmaz", async () => {
+  it("does not verify with the wrong secret", async () => {
     const token = await signUploadToken({ key: "a", expiresAt: Date.now() + 60_000 }, secret)
-    expect(await verifyUploadToken(token, "başka")).toBeNull()
+    expect(await verifyUploadToken(token, "another")).toBeNull()
   })
 
-  it("süresi geçmiş anahtarı reddeder", async () => {
+  it("rejects an expired token", async () => {
     const token = await signUploadToken({ key: "a", expiresAt: Date.now() - 1 }, secret)
     expect(await verifyUploadToken(token, secret)).toBeNull()
   })

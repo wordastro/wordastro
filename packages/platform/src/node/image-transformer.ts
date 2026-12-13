@@ -11,7 +11,7 @@ type SharpFactory = (input: Uint8Array) => SharpPipeline
 
 let sharpFactory: SharpFactory | null | undefined
 
-/** `sharp` opsiyonel: kurulu değilse özellik kapanır, süreç çökmez. */
+/** `sharp` is optional: when missing the feature turns off instead of crashing. */
 export async function loadSharp(): Promise<SharpFactory | null> {
   if (sharpFactory !== undefined) return sharpFactory
   try {
@@ -28,7 +28,7 @@ export async function loadSharp(): Promise<SharpFactory | null> {
 export function createNodeImageTransformer(sharp: SharpFactory | null): ImageTransformer {
   return {
     async transform(input: Uint8Array, options: ImageTransformOptions = {}): Promise<Uint8Array> {
-      if (!sharp) throw new PlatformFeatureError("images", "sharp kurulu değil")
+      if (!sharp) throw new PlatformFeatureError("images", "sharp is not installed")
       let pipeline = sharp(input)
       if (options.width || options.height) {
         pipeline = pipeline.resize({

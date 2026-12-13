@@ -4,7 +4,7 @@ import type { ScheduledEventLike } from "./bindings.ts"
 
 export interface CloudflareScheduler {
   scheduler: Scheduler
-  /** Cron Trigger `scheduled(event, env, ctx)` girişinden çağrılır. */
+  /** Called from the Cron Trigger `scheduled(event, env, ctx)` entrypoint. */
   runScheduled(event: ScheduledEventLike): Promise<string[]>
 }
 

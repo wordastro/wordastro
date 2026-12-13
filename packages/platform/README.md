@@ -1,54 +1,42 @@
-# packages/platform
+# @wa/platform
 
-Platform adaptör arayüzleri ve iki uygulama: `node` ve `cloudflare`.
-Çekirdek kod bu paketin arayüzlerini kullanır; platforma özel import yapmaz (`docs/02`).
+Platform adapter interfaces and two implementations: `node` and `cloudflare`.
+Core code uses this package's interfaces and never imports platform-specific modules (`docs/02`).
 
-## Girişler
+## Entry points
 
 ```ts
-import type { Platform } from "@wa/platform"
 import { node } from "@wa/platform/node"
 import { cloudflare } from "@wa/platform/cloudflare"
 ```
 
-Her iki fabrika da bir `PlatformFactory` döner; uygulama `create()` ile açılır:
+Both factories return a `PlatformFactory`; open the application with `create()`:
 
 ```ts
-// node: libSQL + yerel disk/S3 + SQLite önbellek/kuyruk
-const platform = await node({
+// node: libSQL + local disk/S3 + SQLite cache/queue
+const factory = node({
   db: { url: "file:./data/wa.db" },
   storage: { kind: "local", dir: "./data/uploads" },
   cache: { kind: "sqlite" },
-  rateLimit: { kind: "sqlite" },
-  mail: { kind: "smtp" }, // EMAIL_SMTP_* ortam değişkenleri
-  trustedProxyHeaders: ["x-forwarded-for"],
-}).create()
+  mail: { kind: "smtp" }, // EMAIL_SMTP_* environment variables
+  sandbox: "workerd",
+})
 
-// cloudflare: binding adları env'den çözülür
-const cf = await cloudflare({
-  db: "DB",
-  storage: "MEDIA",
-  cache: "CACHE",
-  queue: "JOBS",
-  email: "EMAIL",
-  loader: "LOADER",
-  images: true,
-}).create(env)
+// cloudflare: binding names resolve from env
+const cf = cloudflare({ db: "DB", storage: "MEDIA", cache: "CACHE" })
 ```
 
-## Arayüzler
+## Interfaces
 
-`src/types/` altında her arayüz ayrı dosyadır: `Database`, `ObjectStorage`, `Cache`,
-`Queue`, `Scheduler`, `Mailer`, `ImageTransformer`, `Realtime`, `Secrets`, `ClientIp`,
-`RateLimiter` ve hepsini toplayan `Platform` (+ `features`).
+Each interface lives in its own file under `src/types/`: `Database`, `ObjectStorage`, `Cache`,
+`Queue`, `Scheduler`, `Mailer`, `ImageTransformer`, `Realtime`, `Secrets`, `ClientIp`, `RateLimiter`.
 
-Özellik bu profilde yoksa sistem çökmez: ilgili arayüz `PlatformFeatureError` fırlatır,
-`features` bayrağı `false` olur (`images`, `realtime`, `mail`, `sandbox` gibi).
+When a feature is absent on a profile the system does not crash: the interface throws
+`PlatformFeatureError`, and the matching `features` flag is `false` (`images`, `realtime`, `mail`, `sandbox`).
 
-## Notlar
+Notes:
 
-- `sharp` opsiyoneldir; kurulu değilse `features.images = false`.
-- `Realtime` her iki profilde de yer tutucudur (`features.realtime = false`).
-- `signedUploadUrl` disk profillerinde HMAC imzalı `/wa-api/media/upload/<token>` döner.
-- Cron zamanlayıcıyı host sürer: `scheduler.tick(new Date())`; Cloudflare'de
-  `runScheduled(event)` bunu sarar.
+- `sharp` is optional; without it `features.images = false`.
+- `signedUploadUrl` returns an HMAC-signed `/wa-api/media/upload/<token>` on disk profiles.
+- The host drives the cron scheduler with `scheduler.tick(new Date())`; on Cloudflare the
+  `scheduled()` handler calls it.

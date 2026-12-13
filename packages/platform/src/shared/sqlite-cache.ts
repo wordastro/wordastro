@@ -11,7 +11,7 @@ const schema = [
   "CREATE TABLE IF NOT EXISTS wa_cache_tags (tag TEXT NOT NULL, key TEXT NOT NULL, PRIMARY KEY (tag, key))",
 ]
 
-/** SQLite tabanlı önbellek; etiketler ayrı tabloda tutulur. */
+/** SQLite-backed cache; tags live in a separate table. */
 export function createSqliteCache(executor: SqlExecutor): Cache {
   let ready: Promise<void> | null = null
 

@@ -9,7 +9,7 @@ export interface QueueJob<T = unknown> {
 export interface QueueSendOptions<T = unknown> {
   type: string
   payload?: T
-  /** Aynı anahtar ikinci kez iş üretmez. */
+  /** The same key does not enqueue a second job. */
   idempotencyKey?: string
   runAt?: Date
 }
@@ -23,6 +23,6 @@ export type QueueHandler = (job: QueueJob) => Promise<void> | void
 
 export interface Queue {
   send<T>(options: QueueSendOptions<T>): Promise<QueueSendResult>
-  /** Tüketici kaydı; dönen fonksiyon kaydı kaldırır. */
+  /** Registers a consumer; the returned function unregisters it. */
   consume(handler: QueueHandler): () => void
 }

@@ -11,7 +11,7 @@ export interface MemoryCacheOptions {
   now?: () => number
 }
 
-/** LRU + TTL: en uzun süredir kullanılmayan girdi kapasite dolunca düşer. */
+/** LRU + TTL: the least recently used entry is evicted when capacity is full. */
 export function createMemoryCache(options: MemoryCacheOptions = {}): Cache {
   const maxEntries = options.maxEntries ?? 500
   const now = options.now ?? Date.now

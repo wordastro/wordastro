@@ -1,6 +1,6 @@
 #!/usr/bin/env node
-// Çekirdek paketler platforma özel import etmemeli (docs/02 §1).
-// `packages/platform` dışındaki packages/*/src içinde `cloudflare:` import'u ya da `env.DB` yasak.
+// Core packages must not import platform-specific modules (docs/02 §1).
+// Inside packages/*/src other than `packages/platform`, a `cloudflare:` import or `env.DB` is forbidden.
 import { readdirSync, readFileSync } from "node:fs"
 import { dirname, extname, join, resolve } from "node:path"
 import { fileURLToPath } from "node:url"
@@ -13,7 +13,7 @@ const PATTERNS = [
   { id: "env-db", regex: /\benv\s*\.\s*DB\b/g },
 ]
 
-/** Satır bazında yasak desen eşleşmelerini döndürür. */
+/** Returns forbidden pattern matches per line. */
 export function scanSource(text) {
   const hits = []
   text.split(/\r?\n/).forEach((line, index) => {
@@ -58,14 +58,14 @@ function main() {
       scanned += 1
       for (const hit of scanSource(readFileSync(file, "utf8"))) {
         console.error(
-          `${file.slice(root.length + 1)}:${hit.line}: yasak platform bağımlılığı (${hit.rule})`,
+          `${file.slice(root.length + 1)}:${hit.line}: forbidden platform dependency (${hit.rule})`,
         )
         failures += 1
       }
     }
   }
   if (failures > 0) process.exit(1)
-  console.log(`check:platform ok (${scanned} dosya)`)
+  console.log(`check:platform ok (${scanned} files)`)
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) main()

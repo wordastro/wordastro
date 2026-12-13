@@ -32,7 +32,7 @@ export function scanText(path, text, words) {
   const hits = []
   const lowerPath = path.toLowerCase()
   for (const word of words) {
-    if (lowerPath.includes(word)) hits.push({ line: 1, word, field: "dosya adı" })
+    if (lowerPath.includes(word)) hits.push({ line: 1, word, field: "file name" })
   }
   text.split(/\r?\n/).forEach((line, index) => {
     const lower = line.toLowerCase()
@@ -85,7 +85,7 @@ function main() {
     }
   }
   if (failures > 0) process.exit(1)
-  console.log(`check:names ok (${scanned} dosya)`)
+  console.log(`check:names ok (${scanned} files)`)
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) main()

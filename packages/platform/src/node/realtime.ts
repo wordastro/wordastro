@@ -1,11 +1,14 @@
 import { PlatformFeatureError } from "../shared/errors.ts"
 import type { Realtime, RealtimeRoom } from "../types/realtime.ts"
 
-/** Yer tutucu: WebSocket odaları sonraki fazda (`ws`). */
+/** Placeholder: WebSocket rooms arrive in a later phase (`ws`). */
 export function createNodeRealtime(): Realtime {
   return {
     async join(): Promise<RealtimeRoom> {
-      throw new PlatformFeatureError("realtime", "node profilinde WebSocket odaları henüz yok")
+      throw new PlatformFeatureError(
+        "realtime",
+        "WebSocket rooms are not available on the node profile yet",
+      )
     },
   }
 }

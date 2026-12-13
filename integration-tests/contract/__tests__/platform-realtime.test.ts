@@ -8,7 +8,7 @@ for (const app of apps) {
   suite(`Realtime [${app.name}]${skipLabel(app)}`, () => {
     afterAll(() => app.dispose())
 
-    it("şimdilik kapalı: PlatformFeatureError fırlatır", async () => {
+    it("is disabled for now: throws PlatformFeatureError", async () => {
       const { realtime } = use(app)
       await expect(realtime.join("doc", "client")).rejects.toMatchObject({
         name: "PlatformFeatureError",

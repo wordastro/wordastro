@@ -14,14 +14,14 @@ for (const app of apps) {
     afterAll(() => app.dispose())
 
     if (app.platform?.features.images) {
-      it("görseli dönüştürür", async () => {
+      it("transforms an image", async () => {
         const output = await use(app).images.transform(png, { width: 1, format: "webp" })
         expect(output.byteLength).toBeGreaterThan(0)
       })
       return
     }
 
-    it("kapalıyken PlatformFeatureError fırlatır", async () => {
+    it("throws PlatformFeatureError when disabled", async () => {
       await expect(use(app).images.transform(png)).rejects.toMatchObject({
         name: "PlatformFeatureError",
         feature: "images",

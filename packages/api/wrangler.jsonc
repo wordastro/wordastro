@@ -1,0 +1,18 @@
+{
+  // Local-only bindings for Hono CLI (`bunx hono ...`) and `wrangler dev`.
+  // The production configuration lives in apps/web/wrangler.jsonc.
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "wordastro-api-dev",
+  "main": "src/index.ts",
+  "compatibility_date": "2025-01-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "wordastro-dev",
+      "database_id": "00000000-0000-0000-0000-000000000000"
+    }
+  ],
+  "r2_buckets": [{ "binding": "MEDIA", "bucket_name": "wordastro-media-dev" }],
+  "kv_namespaces": [{ "binding": "CACHE", "id": "00000000000000000000000000000000" }]
+}

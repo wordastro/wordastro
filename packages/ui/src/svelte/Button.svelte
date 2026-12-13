@@ -59,7 +59,7 @@ let {
 }: Props = $props()
 
 const tag = $derived(href ? "a" : "button")
-// wa: link/link-delete 16px yüksek, padding 0, 400; odak 2px primary
+// wa: link/link-delete 16px high, padding 0, 400; focus 2px primary
 const bare = $derived(variant === "link" || variant === "destructive")
 </script>
 

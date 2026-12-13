@@ -5,7 +5,7 @@ import type { Realtime, RealtimeRoom } from "../types/realtime.ts"
 export function createCloudflareRealtime(): Realtime {
   return {
     async join(): Promise<RealtimeRoom> {
-      throw new PlatformFeatureError("realtime", "Durable Objects odaları henüz yok")
+      throw new PlatformFeatureError("realtime", "Durable Objects rooms are not available yet")
     },
   }
 }

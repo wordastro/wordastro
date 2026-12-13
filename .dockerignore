@@ -1,5 +1,6 @@
 node_modules
 .git
+data
 docs
 ROADMAP.md
 .orkestra
@@ -7,6 +8,7 @@ graphify-out
 **/dist
 .astro
 .wrangler
+.wa
 .e2e
 e2e/parity/.out
 *.sqlite

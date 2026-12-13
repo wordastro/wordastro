@@ -8,7 +8,7 @@ for (const app of apps) {
   suite(`Scheduler [${app.name}]${skipLabel(app)}`, () => {
     afterAll(() => app.dispose())
 
-    it("vadesi gelen cron işini tick ile çalıştırır", async () => {
+    it("runs a due cron job on tick", async () => {
       const { scheduler } = use(app)
       let runs = 0
       const handler = (): void => {

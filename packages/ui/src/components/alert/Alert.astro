@@ -58,19 +58,19 @@ interface Props extends HTMLAttributes<"div"> {
 const { class: className = "", variant = "default", ...rest } = Astro.props as Props
 
 const alertVariants = cva(
-  // wa: 13px, 8px 12px, 4px sol şerit, 0 köşe
+  // wa: 13px, 8px 12px, 4px left border, 0 radius
   "group/alert relative grid w-full items-start gap-1 border-0 border-s-4 border-border bg-card px-3 py-2 text-left text-admin text-foreground has-data-[slot=alert-action]:relative has-data-[slot=alert-action]:pr-18 has-[>svg]:grid-cols-[auto_1fr] has-[>svg]:gap-x-2.5 [&>svg]:size-4 [&>svg]:translate-y-0.5 [&>svg]:text-current",
   {
     variants: {
       variant: {
         default: "bg-card text-foreground",
-        // wa: zemin fcf0f0, sol şerit cc1818
+        // wa: background fcf0f0, left border cc1818
         destructive: "border-s-wa-notice-error-border bg-wa-notice-error text-foreground",
-        // wa: zemin eff9f1, sol şerit 4ab866
+        // wa: background eff9f1, left border 4ab866
         success: "border-s-wa-notice-success-border bg-wa-notice-success text-foreground",
-        // wa: zemin fef8ee, sol şerit f0b849
+        // wa: background fef8ee, left border f0b849
         warning: "border-s-wa-notice-warning-border bg-wa-notice-warning text-foreground",
-        // wa: zemin ffffff, sol şerit 3858e9
+        // wa: background ffffff, left border 3858e9
         info: "border-s-wa-notice-info-border bg-wa-notice-info text-foreground",
       },
     },

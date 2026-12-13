@@ -24,3 +24,6 @@ e2e/parity/.out
 docs/
 ROADMAP.md
 .orkestra/
+
+# Local runtime data (node profile SQLite + uploads)
+data/

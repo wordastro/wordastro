@@ -36,8 +36,8 @@ const { values: args } = parseArgs({
 function readReference() {
   if (!existsSync(referencePath)) {
     throw new Error(
-      `referans yapılandırması yok: ${relative(root, referencePath)}. ` +
-        "Referans giriş bilgilerini, yollarını ve maskelerini bu dosyaya koy.",
+      `no reference configuration: ${relative(root, referencePath)}. ` +
+        "Put the reference credentials, paths and masks in this file.",
     )
   }
   return parseReference(readFileSync(referencePath, "utf8"))
@@ -47,7 +47,7 @@ const config = parseScreens(readFileSync(join(parityDir, "screens.json"), "utf8"
 const reference = readReference()
 const merged = mergeScreens(config, reference)
 const selected = args.only ? merged.filter((s) => args.only.includes(s.id)) : merged
-if (selected.length === 0) throw new Error(`--only eşleşmedi: ${args.only.join(", ")}`)
+if (selected.length === 0) throw new Error(`--only matched nothing: ${args.only.join(", ")}`)
 
 const refScreens = selected.map((s) => reference.screens.find((r) => r.id === s.id))
 const waScreens = selected.map((s) => config.screens.find((w) => w.id === s.id))
@@ -85,7 +85,7 @@ async function login(context, target) {
   await page.fill(form.pass, target.creds.pass)
   await Promise.all([page.waitForLoadState("networkidle"), page.click(form.submit)])
   if (page.url().includes(form.path)) {
-    throw new Error(`${target.side}: giriş başarısız (hâlâ ${form.path})`)
+    throw new Error(`${target.side}: sign-in failed (still at ${form.path})`)
   }
   await page.close()
 }
@@ -125,7 +125,7 @@ try {
 }
 
 if (args["reference-only"]) {
-  console.log(`parity: ${selected.length} referans görüntü alındı`)
+  console.log(`parity: captured ${selected.length} reference screenshots`)
   process.exit(0)
 }
 
@@ -144,7 +144,7 @@ const report = selected.map((screen) => {
 writeFileSync(join(parityDir, ".out/report.json"), `${JSON.stringify(report, null, 2)}\n`)
 for (const row of report) {
   console.log(
-    `${row.pass ? "ok  " : "FARK"} ${row.id} ${(row.ratio * 100).toFixed(2)}% (sınır ${(row.limit * 100).toFixed(2)}%)`,
+    `${row.pass ? "ok  " : "DIFF"} ${row.id} ${(row.ratio * 100).toFixed(2)}% (limit ${(row.limit * 100).toFixed(2)}%)`,
   )
 }
 process.exit(report.every((row) => row.pass) ? 0 : 1)

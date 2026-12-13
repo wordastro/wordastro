@@ -20,13 +20,13 @@ function address(value: MailAddress): string {
       : value.email
 }
 
-/** SMTP taşıyıcısı; `EMAIL_SMTP_*` ortam değişkenlerinden yapılandırılır. */
+/** SMTP transport; configured from `EMAIL_SMTP_*` environment variables. */
 export function createSmtpMailer(options: SmtpMailerOptions): Mailer {
   const enabled = Boolean(options.host)
   let transporter: Transporter | null = null
 
   const getTransporter = (): Transporter => {
-    if (!enabled) throw new PlatformFeatureError("mail", "SMTP yapılandırılmadı")
+    if (!enabled) throw new PlatformFeatureError("mail", "SMTP is not configured")
     transporter ??= createTransport({
       host: options.host,
       port: options.port ?? 587,

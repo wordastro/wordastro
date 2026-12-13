@@ -8,14 +8,14 @@ for (const app of apps) {
   suite(`Secrets [${app.name}]${skipLabel(app)}`, () => {
     afterAll(() => app.dispose())
 
-    it("anahtar listesini ve aktif anahtarı verir", async () => {
+    it("returns the key list and the active key", async () => {
       const { secrets } = use(app)
       const keys = await secrets.encryptionKeys()
       expect(keys.length).toBeGreaterThanOrEqual(2)
       expect(await secrets.activeEncryptionKey()).toBe(keys[0])
     })
 
-    it("ortam değerini okur, eksikte hata verir", async () => {
+    it("reads an environment value and errors when missing", async () => {
       const { secrets } = use(app)
       expect(await secrets.get("WA_TEST_SECRET")).toBe(
         app.name === "node" ? "node-secret" : "cf-secret",

@@ -22,19 +22,26 @@
     "lint": "biome check .",
     "format": "biome check --write .",
     "check:admin-ui": "node scripts/check-admin-ui.selftest.mjs && node scripts/check-admin-ui.mjs",
-    "verify": "bun run lint && bun run check:names && bun run check:platform && bun run check:admin-ui && bun run test",
+    "verify": "bun run lint && bun run check:names && bun run check:platform && bun run check:admin-ui && bun run check:hono && bun run check:api-routes && bun run check:english && bun run test",
     "check:names": "node scripts/check-names.mjs",
-    "check:platform": "node scripts/check-platform-isolation.mjs"
+    "check:platform": "node scripts/check-platform-isolation.mjs",
+    "start": "bun --filter @wa/web build && node apps/web/dist/server/entry.mjs",
+    "dev:cf": "WA_PLATFORM=cloudflare bun --filter @wa/web build && cd apps/web && bunx wrangler dev",
+    "check:hono": "node scripts/check-hono-rules.mjs",
+    "check:api-routes": "node scripts/check-api-routes.mjs",
+    "check:english": "node scripts/check-english.mjs"
   },
   "devDependencies": {
     "@ai-sdk/openai-compatible": "3.0.90",
     "@biomejs/biome": "2.6.7",
     "@e2e-dev/web": "^0.15.5",
+    "@hono/cli": "1.0.0",
     "@sveltejs/vite-plugin-svelte": "^7.3.3",
     "@testing-library/svelte": "^5.4.2",
     "@testing-library/user-event": "^14.6.14",
     "@wa/platform": "workspace:*",
     "ai": "^7.0.170",
+    "drizzle-orm": "^0.45.4",
     "e2e": "^0.23.0",
     "jsdom": "^31.0.0",
     "miniflare": "^3.20250718.3",
@@ -44,6 +51,7 @@
     "svelte": "^5.57.3",
     "turbo": "^2.11.3",
     "vitest": "5.1.0",
-    "drizzle-orm": "^0.45.4"
+    "@wa/core": "workspace:*",
+    "wrangler": "^4.83.0"
   }
 }

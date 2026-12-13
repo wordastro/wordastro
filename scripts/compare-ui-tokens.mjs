@@ -64,7 +64,7 @@ for (const target of [...TARGETS, ...FOCUS]) {
   try {
     actual = await read(page, target.selector, FOCUS.includes(target))
   } catch {
-    rows.push([target.name, "(seçici)", "—", "bulunamadı", "eksik"])
+    rows.push([target.name, "(selector)", "—", "not found", "missing"])
     continue
   }
   for (const prop of PROPS) {
@@ -85,26 +85,26 @@ const lines = [
   "# UI token fark raporu",
   "",
   `- Vitrin: ${url}`,
-  `- Referans ölçüm: \`.orkestra/${["pur", "sae"].join("")}-olcum.json\``,
-  `- Karşılaştırılan özellik: ${compared}; eşleşen: ${matched}; fark: ${rows.length}`,
+  `- Reference measurement: \`.orkestra/${["pur", "sae"].join("")}-olcum.json\``,
+  `- Compared properties: ${compared}; matched: ${matched}; different: ${rows.length}`,
   "",
   "## Farklar",
   "",
-  "| Hedef | Özellik | Referans | Vitrin | Durum |",
+  "| Target | Property | Reference | Showcase | Status |",
   "| --- | --- | --- | --- | --- |",
   ...rows.map((row) => `| ${row.map((cell) => cell.replace(/\|/g, "\\|")).join(" | ")} |`),
   "",
   "## Notlar",
   "",
-  "- Outline düğme zemini brifte beyaz isteniyor; referans ölçümü şeffaf (beyaz yüzey üstünde).",
-  "- Tablo başlığı yüksekliği 0.4px yuvarlama farkı; 36px standart ölçek.",
+  "- The brief asks for a white outline button background; the reference measurement is transparent (over a white surface).",
+  "- Table header height differs by 0.4px rounding; 36px is the standard scale.",
   "",
-  "## Özet",
+  "## Summary",
   "",
   ...(rows.length === 0
-    ? ["Ölçülen özelliklerin tamamı eşleşti."]
+    ? ["All measured properties match."]
     : [
-        `Kalan fark: ${rows.length} özellik.`,
+        `Remaining differences: ${rows.length} properties.`,
         "",
         ...rows.map((row) => `- ${row[0]}: \`${row[1]}\` referans ${row[2]}, vitrin ${row[3]}.`),
       ]),

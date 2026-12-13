@@ -1,6 +1,6 @@
 import type { ClientIp } from "../types/client-ip.ts"
 
-/** Cloudflare `cf-connecting-ip` başlığı. */
+/** Cloudflare `cf-connecting-ip` header. */
 export function createCloudflareClientIp(): ClientIp {
   return {
     from(headers: Headers): string | null {

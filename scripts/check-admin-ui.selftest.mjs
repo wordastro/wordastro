@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// check-admin-ui.mjs için öz-test: temiz ve bilerek bozulmuş fixture'lara karşı.
+// Self-test for check-admin-ui.mjs: against clean and deliberately broken fixtures.
 import assert from "node:assert/strict"
 import { readFileSync } from "node:fs"
 import { dirname, join } from "node:path"
@@ -9,42 +9,42 @@ import { checkDirs, scanCss, scanText } from "./check-admin-ui.mjs"
 const fixtures = join(dirname(fileURLToPath(import.meta.url)), "__fixtures__/admin-ui")
 const file = (name) => readFileSync(join(fixtures, name), "utf8")
 
-assert.deepEqual(scanText(file("good/Page.svelte")), [], "temiz dosyada ihlal yok")
-assert.deepEqual(scanCss(file("good/global.css")), [], "değişken ve direktifler serbest")
+assert.deepEqual(scanText(file("good/Page.svelte")), [], "no violations in a clean file")
+assert.deepEqual(scanCss(file("good/global.css")), [], "variables and directives are allowed")
 
 const badCss = scanCss(file("bad/extra.css"))
 const hasCss = (text) => badCss.some((hit) => hit.reason.includes(text))
-assert.ok(hasCss('ham CSS bildirimi "padding: 1rem"'), "ham özellik bildirimi yakalanır")
-assert.ok(hasCss('ham CSS bildirimi "color: red"'), "@utility içindeki ham bildirim yakalanır")
-assert.ok(hasCss("@utility kullanılmaz"), "@utility yakalanır")
+assert.ok(hasCss('raw CSS declaration "padding: 1rem"'), "a raw property declaration is caught")
+assert.ok(hasCss('raw CSS declaration "color: red"'), "a raw declaration inside @utility is caught")
+assert.ok(hasCss("@utility is not allowed"), "@utility is caught")
 
 const bad = scanText(file("bad/Page.svelte"))
 const has = (text) => bad.some((hit) => hit.reason.includes(text))
-assert.ok(has('yasak UI import\'u "bits-ui"'), "bits-ui yakalanır")
-assert.ok(has('yasak UI import\'u "flowbite-svelte"'), "flowbite-svelte yakalanır")
-assert.ok(has('yasak UI import\'u "@skeletonlabs/skeleton"'), "dinamik import yakalanır")
-assert.ok(has('ham renk değeri "#ff0055"'), "ham hex yakalanır")
-assert.ok(has('ham renk değeri "rgba("'), "ham rgb yakalanır")
-assert.ok(has('arbitrary renk sınıfı "bg-[#1e293b]"'), "bg-[#...] yakalanır")
-assert.ok(has('arbitrary renk sınıfı "text-[rgb(10,20,30)]"'), "text-[rgb(...)] yakalanır")
+assert.ok(has('forbidden UI import "bits-ui"'), "bits-ui is caught")
+assert.ok(has('forbidden UI import "flowbite-svelte"'), "flowbite-svelte is caught")
+assert.ok(has('forbidden UI import "@skeletonlabs/skeleton"'), "a dynamic import is caught")
+assert.ok(has('raw color value "#ff0055"'), "a raw hex value is caught")
+assert.ok(has('raw color value "rgba("'), "a raw rgb value is caught")
+assert.ok(has('arbitrary color class "bg-[#1e293b]"'), "bg-[#...] is caught")
+assert.ok(has('arbitrary color class "text-[rgb(10,20,30)]"'), "text-[rgb(...)] is caught")
 assert.ok(
-  has('arbitrary renk sınıfı "border-[color:var(--x)]"'),
-  "color: türlü arbitrary yakalanır",
+  has('arbitrary color class "border-[color:var(--x)]"'),
+  "a color: arbitrary value is caught",
 )
-assert.ok(!has('ham renk değeri "#1e293b"'), "arbitrary sınıf içindeki hex iki kez sayılmaz")
-assert.ok(has("style= özniteliği"), "style= yakalanır")
-assert.ok(has("<style> bloğu"), "<style> yakalanır")
+assert.ok(!has('raw color value "#1e293b"'), "a hex inside an arbitrary class is not counted twice")
+assert.ok(has("style= attribute"), "style= is caught")
+assert.ok(has("<style> block"), "<style> is caught")
 
 const { hits, fileCount } = checkDirs([fixtures])
-assert.equal(fileCount, 4, "*.test.ts atlanır; .svelte ve .css sayılır")
+assert.equal(fileCount, 4, "*.test.ts is skipped; .svelte and .css are counted")
 assert.ok(
-  hits.some((hit) => hit.file.endsWith("bad/extra.css") && hit.reason.startsWith("ayrı .css")),
-  "ayrı .css dosyası yakalanır",
+  hits.some((hit) => hit.file.endsWith("bad/extra.css") && hit.reason.startsWith("separate .css")),
+  "a separate .css file is caught",
 )
 assert.ok(!hits.some((hit) => hit.file.endsWith("global.css")), "global.css serbest")
 assert.ok(
   !hits.some((hit) => hit.file.endsWith("Page.test.ts")),
-  "test dosyası ihlalleri raporlanmaz",
+  "test-file violations are not reported",
 )
 assert.ok(!hits.some((hit) => hit.file.includes("/good/")), "good/ temiz")
 

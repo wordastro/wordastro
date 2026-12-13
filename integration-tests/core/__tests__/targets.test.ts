@@ -1,12 +1,12 @@
-// Çift hedef düzeneğinin kendisini sınar: aynı gövde her hedefte aynı sonucu verir.
+// Tests the dual-target harness itself: the same body yields the same result on every target.
 import { afterEach, expect, it } from "vitest"
 import { describeEachTarget, insertRows, selectedTargets, type TestDb } from "../../helpers"
 
-await describeEachTarget("test veritabanı", (open) => {
+await describeEachTarget("test database", (open) => {
   let db: TestDb
   afterEach(() => db?.close())
 
-  it("şema kurar, tohum ekler ve geri okur", async () => {
+  it("creates a schema, inserts a seed row and reads it back", async () => {
     db = await open()
     await db.exec(`CREATE TABLE options (name TEXT PRIMARY KEY, value TEXT NOT NULL)`)
     await insertRows(db, "options", [
@@ -18,13 +18,13 @@ await describeEachTarget("test veritabanı", (open) => {
     ])
   })
 
-  it("her açılışta boş veritabanı verir", async () => {
+  it("gives an empty database on every open", async () => {
     db = await open()
     expect(await db.all("SELECT name FROM sqlite_master WHERE type = 'table'")).toEqual([])
   })
 })
 
-it("bilinmeyen hedef adını reddeder", () => {
+it("rejects an unknown target name", () => {
   expect(selectedTargets("sqlite, d1")).toEqual(["sqlite", "d1"])
   expect(() => selectedTargets("postgres")).toThrow("bilinmeyen hedef postgres")
 })
