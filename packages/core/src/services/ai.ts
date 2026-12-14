@@ -95,7 +95,7 @@ export function parseCompletion(raw: string): CompletionResponse | null {
 function languageRule(locale: string | undefined): string {
   const code = locale?.toLowerCase() ?? "en"
   const preferred = code.startsWith("tr") ? "Turkish" : code.startsWith("en") ? "English" : code
-  return `Reply in the same language as the user's latest message. If that message is a short UI label or unclear, reply in ${preferred}. Use plain text only: no Markdown, no asterisks and no headings.`
+  return `Write the entire reply in ${preferred} when the user's latest message is in ${preferred} or is a short UI label such as "What else can you do?" or "Change page layout". If the user clearly writes in another language, reply in that language. Never switch to an unrelated language. Use plain text only: no Markdown, no asterisks and no headings.`
 }
 
 function systemPrompt(

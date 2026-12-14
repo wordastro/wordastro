@@ -1,6 +1,7 @@
 // Messages between the site editor screen and its canvas iframe (same origin, docs/09 §2.4).
 import type { BlockNode } from "@wa/blocks"
-import type { PaletteColors } from "./palette.ts"
+import type { ColorRole, PaletteColors } from "./palette.ts"
+import type { SectionPlacement, SectionTemplateId } from "./sections.ts"
 
 /** The selected block as the AI panel's context chip shows it ("Cover ×"). */
 export interface CanvasSelection {
@@ -27,6 +28,15 @@ export type ToCanvas =
   | { wa: "insert"; type: string; attrs?: Record<string, unknown> }
   /** Applies a palette to one block (`key`) or the whole design (`key: null`). */
   | { wa: "palette"; key: string | null; colors: PaletteColors }
+  /** Applies one custom color role to one block (`key`) or the whole design (`key: null`). */
+  | { wa: "color"; key: string | null; role: ColorRole; color: string }
+  /** Inserts a section before/after a top-level target or at the top/end of the design. */
+  | {
+      wa: "section"
+      template: SectionTemplateId
+      targetKey: string | null
+      placement: SectionPlacement
+    }
 
 /** Drag data of an inserter item (`{ type, attrs }` JSON), dropped on the canvas iframe. */
 export const DRAG_TYPE = "application/x-wa-block"

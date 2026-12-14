@@ -17,6 +17,7 @@ export interface Palette {
 }
 
 export type PaletteScope = "selected" | "site"
+export type ColorRole = "text" | "background" | "accent"
 
 const TEXT_BLOCKS = new Set([
   "core/heading",
@@ -154,4 +155,52 @@ export function applyPalette(
 ): BlockNode[] | null {
   if (key) return findAndColor(blocks, key, colors)
   return blocks.map((node) => colorNode(node, colors))
+}
+
+function findAndSet(
+  list: readonly BlockNode[],
+  key: string,
+  role: ColorRole,
+  color: string,
+): BlockNode[] | null {
+  let found = false
+  const update = (nodes: readonly BlockNode[]): BlockNode[] =>
+    nodes.map((node) => {
+      if (node._key === key) {
+        found = true
+        if (role === "accent")
+          return node._type === "core/cover"
+            ? { ...node, attrs: { ...node.attrs, overlayColor: color } }
+            : node
+        return role === "text" ? withColors(node, color) : withColors(node, undefined, color)
+      }
+      if (!node.children) return node
+      return { ...node, children: update(node.children) }
+    })
+  const out = update(list)
+  return found ? out : null
+}
+
+/** Applies one custom color role to the selected block (`key`) or the top-level site blocks. */
+export function applyColor(
+  blocks: readonly BlockNode[],
+  key: string | null,
+  role: ColorRole,
+  color: string,
+): BlockNode[] | null {
+  if (key) return findAndSet(blocks, key, role, color)
+  return blocks.map((node) => {
+    if (role === "accent")
+      return node._type === "core/cover"
+        ? { ...node, attrs: { ...node.attrs, overlayColor: color } }
+        : node
+    if (role === "text")
+      return TEXT_BLOCKS.has(node._type) ||
+        node._type === "core/group" ||
+        node._type === "core/cover"
+        ? withColors(node, color)
+        : node
+    if (node._type === "core/cover" || node._type === "core/image") return node
+    return withColors(node, undefined, color)
+  })
 }

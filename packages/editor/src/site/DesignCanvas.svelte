@@ -18,8 +18,9 @@ import { EditorPrefs } from "../state/prefs.svelte.ts"
 import CanvasToolbar from "./CanvasToolbar.svelte"
 import { blockAt, boxOf, DESIGN, elementOf, rerender } from "./canvas-dom.ts"
 import { type DropTarget, dragged, dropPlace, dropTarget, isInserterDrag } from "./canvas-drop.ts"
-import { applyPalette } from "./palette.ts"
+import { applyColor, applyPalette } from "./palette.ts"
 import { type FromCanvas, received, send, TEXT_BLOCKS, type ToCanvas } from "./protocol.ts"
+import { insertSection } from "./sections.ts"
 
 interface Props {
   content: unknown
@@ -113,6 +114,22 @@ function onmessage(event: MessageEvent) {
   if (message?.wa === "palette") {
     const next = applyPalette(store.blocks, message.key, message.colors)
     if (next) store.commit(next)
+    return
+  }
+  if (message?.wa === "color") {
+    const next = applyColor(store.blocks, message.key, message.role, message.color)
+    if (next) store.commit(next)
+    return
+  }
+  if (message?.wa === "section") {
+    const result = insertSection(
+      store.blocks,
+      message.template,
+      message.targetKey,
+      message.placement,
+    )
+    store.commit(result.blocks)
+    if (result.insertedKey) store.select(result.insertedKey)
     return
   }
   if (message?.wa === "insert")

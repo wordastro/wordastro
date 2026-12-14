@@ -1,7 +1,7 @@
 import type { BlockNode } from "@wa/blocks"
 import { describe, expect, it } from "vitest"
 import { assistantContext } from "./assistant-context.ts"
-import { applyPalette, designAccent, mixColor, suggestPalettes } from "./palette.ts"
+import { applyColor, applyPalette, designAccent, mixColor, suggestPalettes } from "./palette.ts"
 
 const block = (
   type: string,
@@ -52,6 +52,17 @@ describe("color palettes", () => {
       color: { text: colors.text, background: colors.background },
     })
     expect(applyPalette(design, "missing", colors)).toBeNull()
+  })
+
+  it("applies one custom color role to the selection or whole site", () => {
+    const textColor = applyColor(design, "services-title", "text", "#123456")
+    expect(textColor?.[1]?.children?.[0]?.style).toEqual({ color: { text: "#123456" } })
+    const background = applyColor(design, "home-services", "background", "#abcdef")
+    expect(background?.[1]?.style).toEqual({ color: { background: "#abcdef" } })
+    const site = applyColor(design, null, "accent", "#00aa88")
+    expect(site?.[0]?.attrs.overlayColor).toBe("#00aa88")
+    expect(site?.[0]?.style).toBeUndefined()
+    expect(applyColor(design, "missing", "text", "#123456")).toBeNull()
   })
 })
 

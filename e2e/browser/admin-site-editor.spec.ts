@@ -127,3 +127,48 @@ test("applies a palette from the assistant chat and auto-scrolls new messages", 
   await expect(heading).toHaveClass(/text-\[#38261f\]/)
   await expect(heading).toHaveCSS("color", "rgb(56, 38, 31)")
 })
+
+test("applies a custom color and adds a section before the selected section", async ({ page }) => {
+  test.setTimeout(120_000)
+  await page.setViewportSize({ width: 1440, height: 760 })
+  await page.goto("/wa-admin/appearance/editor")
+  const canvas = page.frameLocator("iframe[title='Editor canvas']")
+  const heading = canvas
+    .locator("[data-wa-type='core/heading'] h2", { hasText: "Services" })
+    .first()
+  await heading.waitFor({ timeout: 15_000 })
+  await heading.click()
+
+  const panel = page.locator('aside[aria-label="AI assistant"]')
+  await panel.getByRole("button", { name: "Customize colors" }).click()
+  const custom = panel.locator("[data-custom-color]")
+  await expect(custom).toBeVisible()
+  await custom.getByLabel("Hex color").fill("#1177aa")
+  await custom.getByRole("button", { name: "Apply color" }).click()
+  await expect(
+    panel.getByText("Changed the selected Services text color to #1177aa."),
+  ).toBeVisible()
+  await expect(heading).toHaveClass(/text-\[#1177aa\]/)
+  await expect(heading).toHaveCSS("color", "rgb(17, 119, 170)")
+
+  await panel.getByRole("button", { name: "Add new section" }).click()
+  const picker = panel.locator("[data-section-picker]")
+  await expect(picker).toBeVisible()
+  await expect(picker.getByRole("button", { name: "Before Services" })).toBeVisible()
+  await expect(picker.getByRole("button", { name: "After Services" })).toBeVisible()
+  await picker.getByRole("button", { name: "Before Services" }).click()
+  await expect(picker.getByText("Will add before the Services section.")).toBeVisible()
+  await picker.getByRole("button", { name: "Add section" }).click()
+  await expect(
+    panel.getByText("Added a new Text section before the Services section."),
+  ).toBeVisible()
+  await expect(canvas.locator("[data-wa-design] > [data-wa-block]")).toHaveCount(3)
+  await expect(
+    canvas.locator("[data-wa-type='core/group']", { hasText: "New section" }),
+  ).toBeVisible()
+
+  const replies = await panel.locator("p.whitespace-pre-wrap").count()
+  await panel.getByRole("button", { name: "What else can you do?" }).click()
+  await expect(panel.locator("p.whitespace-pre-wrap")).toHaveCount(replies + 1)
+  await expect(panel.getByText(/Here is what this editor can do:/)).toBeVisible()
+})

@@ -221,6 +221,10 @@ msgstr "Sitede gezinmeyi sağlayan bağlantılar."
 msgid "A collection with this slug already exists"
 msgstr "Bu kısa ada sahip bir koleksiyon zaten var"
 
+#: ../editor/src/site/sections.ts
+msgid "A heading and a paragraph in a padded section."
+msgstr "Boşluklu bir bölümde başlık ve paragraf."
+
 #: ../core/src/services/menus.ts
 msgid "A menu with this name already exists"
 msgstr "Bu ada sahip bir menü zaten var"
@@ -244,6 +248,10 @@ msgstr "Bir eklenti bu işlemi durdurdu ({plugin})."
 #: ../core/src/services/privacy.ts
 msgid "A request for this email address already exists."
 msgstr "Bu e-posta adresi için zaten bir istek var."
+
+#: ../editor/src/site/sections.ts
+msgid "A short heading and supporting paragraph."
+msgstr "Kısa bir başlık ve destekleyici paragraf."
 
 #: ../../apps/web/src/lib/reading-settings.ts
 msgid "A static page"
@@ -372,12 +380,24 @@ msgstr "Yeni sayfa ekle"
 msgid "Add New Post"
 msgstr "Yeni yazı ekle"
 
+#: ../editor/src/ai/texts.ts
+msgid "Add new section"
+msgstr "Yeni bölüm ekle"
+
 #: ../../apps/web/src/pages/wa-admin/users/[id].astro
 #: ../../apps/web/src/pages/wa-admin/users/index.astro
 #: ../../apps/web/src/pages/wa-admin/users/new.astro
 #: src/labels.ts
 msgid "Add New User"
 msgstr "Yeni kullanıcı ekle"
+
+#: ../editor/src/ai/SectionPicker.svelte
+msgid "Add section"
+msgstr "Bölüm ekle"
+
+#: ../editor/src/ai/AiPanel.svelte
+msgid "Add section: choose before/after the selected section."
+msgstr "Bölüm ekle: seçili bölümün öncesini veya sonrasını seç."
 
 #: ../editor/src/BlockEditor.svelte
 #: ../editor/src/MarkdownEditor.svelte
@@ -387,6 +407,22 @@ msgstr "Başlık ekleyin"
 #: ../../apps/web/src/components/admin/MenuAddItems.astro
 msgid "Add to Menu"
 msgstr "Menüye ekle"
+
+#: ../editor/src/ai/AiPanel.svelte
+msgid "Added a new {template} after the {anchor} section."
+msgstr "{anchor} bölümünden sonra yeni {template} eklendi."
+
+#: ../editor/src/ai/AiPanel.svelte
+msgid "Added a new {template} at the end of the page."
+msgstr "Sayfanın sonuna yeni {template} eklendi."
+
+#: ../editor/src/ai/AiPanel.svelte
+msgid "Added a new {template} at the top of the page."
+msgstr "Sayfanın başına yeni {template} eklendi."
+
+#: ../editor/src/ai/AiPanel.svelte
+msgid "Added a new {template} before the {anchor} section."
+msgstr "{anchor} bölümünden önce yeni {template} eklendi."
 
 #: ../editor/src/inspector/Inspector.svelte
 msgid "Additional CSS class(es)"
@@ -407,6 +443,10 @@ msgstr "Yönetici"
 #: ../editor/src/inspector/Inspector.svelte
 msgid "Advanced"
 msgstr "Gelişmiş"
+
+#: ../editor/src/ai/SectionPicker.svelte
+msgid "After {name}"
+msgstr "{name} sonrası"
 
 #: ../editor/src/ai/AiPanel.svelte
 #: ../editor/src/site/SiteTopBar.svelte
@@ -608,6 +648,10 @@ msgid "Apply"
 msgstr "Uygula"
 
 #: ../editor/src/ai/PalettePicker.svelte
+msgid "Apply color"
+msgstr "Rengi uygula"
+
+#: ../editor/src/ai/PalettePicker.svelte
 msgid "Apply palette"
 msgstr "Paleti uygula"
 
@@ -656,6 +700,14 @@ msgstr "Atanan menü"
 #: ../../apps/web/src/components/admin/AtAGlance.astro
 msgid "At a Glance"
 msgstr "Bir bakışta"
+
+#: ../editor/src/ai/SectionPicker.svelte
+msgid "At the end"
+msgstr "Sonuna"
+
+#: ../editor/src/ai/SectionPicker.svelte
+msgid "At the top"
+msgstr "Başına"
 
 #: ../../apps/web/src/pages/wa-admin/media/[id].astro
 msgid "Attachment details"
@@ -756,6 +808,10 @@ msgstr "Kötü yanıt"
 msgid "Be sure to save this in a safe location. You will not be able to retrieve it."
 msgstr "Bunu güvenli bir yere kaydettiğinizden emin olun. Daha sonra yeniden göremeyeceksiniz."
 
+#: ../editor/src/ai/SectionPicker.svelte
+msgid "Before {name}"
+msgstr "{name} öncesi"
+
 #: ../../apps/web/src/components/admin/UserFields.astro
 msgid "Biographical Info"
 msgstr "Biyografik bilgi"
@@ -789,6 +845,10 @@ msgstr "Blok araçları"
 #: ../editor/src/panels/Inserter.svelte
 msgid "Blocks"
 msgstr "Bloklar"
+
+#: ../editor/src/ai/AiPanel.svelte
+msgid "Blocks: Move up/down, Delete."
+msgstr "Bloklar: Yukarı/aşağı taşı, Sil."
 
 #: ../../apps/web/src/lib/reading-settings.ts
 msgid "Blog pages show at most"
@@ -841,6 +901,10 @@ msgstr "Madde işaretli liste"
 msgid "Cache"
 msgstr "Önbellek"
 
+#: ../editor/src/site/sections.ts
+msgid "Callout"
+msgstr "Vurgu kutusu"
+
 #: ../../apps/web/src/pages/wa-admin/tools/import.astro
 #: ../../apps/web/src/pages/wa-admin/users/[id]/delete.astro
 #: ../editor/src/canvas/LinkField.svelte
@@ -886,6 +950,30 @@ msgstr "Gizlilik politikası sayfanızı değiştirin"
 #: ../../apps/web/src/lib/users-screen.ts
 msgid "Changed roles."
 msgstr "Roller değiştirildi."
+
+#: ../editor/src/ai/AiPanel.svelte
+msgid "Changed the selected {block} background to {color}."
+msgstr "Seçili {block} arka planı {color} olarak değiştirildi."
+
+#: ../editor/src/ai/AiPanel.svelte
+msgid "Changed the selected {block} cover overlay to {color}."
+msgstr "Seçili {block} kapak kaplaması {color} olarak değiştirildi."
+
+#: ../editor/src/ai/AiPanel.svelte
+msgid "Changed the selected {block} text color to {color}."
+msgstr "Seçili {block} metin rengi {color} olarak değiştirildi."
+
+#: ../editor/src/ai/AiPanel.svelte
+msgid "Changed the whole site's background to {color}."
+msgstr "Tüm sitenin arka planı {color} olarak değiştirildi."
+
+#: ../editor/src/ai/AiPanel.svelte
+msgid "Changed the whole site's cover overlay to {color}."
+msgstr "Tüm sitenin kapak kaplaması {color} olarak değiştirildi."
+
+#: ../editor/src/ai/AiPanel.svelte
+msgid "Changed the whole site's text color to {color}."
+msgstr "Tüm sitenin metin rengi {color} olarak değiştirildi."
 
 #: ../../apps/web/src/lib/entry-edit.ts
 #: ../../apps/web/src/lib/writing-settings.ts
@@ -936,6 +1024,10 @@ msgstr "Bir dil seçin."
 #: ../core/src/services/users.ts
 msgid "Choose a role."
 msgstr "Bir rol seçin."
+
+#: ../editor/src/ai/AiPanel.svelte
+msgid "Choose a section type and whether it goes before or after the selected section. The chat will confirm exactly where it was added."
+msgstr "Bir bölüm türü ve seçili bölümün öncesine mi sonrasına mı ekleneceğini seç. Sohbet tam olarak nereye eklendiğini onaylayacak."
 
 #: ../../apps/web/src/lib/general-settings.ts
 msgid "Choose a time format."
@@ -1064,6 +1156,14 @@ msgstr "Koleksiyon"
 msgid "Color"
 msgstr "Renk"
 
+#: ../editor/src/ai/PalettePicker.svelte
+msgid "Color target"
+msgstr "Renk hedefi"
+
+#: ../editor/src/ai/AiPanel.svelte
+msgid "Colors: palette card or custom color picker for the selected block or the whole site."
+msgstr "Renkler: seçili blok veya tüm site için palet kartı ya da özel renk seçici."
+
 #: ../editor/src/site/CommandDialog.svelte
 #: ../editor/src/site/SiteTopBar.svelte
 msgid "Command palette"
@@ -1189,6 +1289,10 @@ msgstr "Sayı"
 msgid "Cover"
 msgstr "Kapak"
 
+#: ../editor/src/ai/PalettePicker.svelte
+msgid "Cover overlay"
+msgstr "Kapak kaplaması"
+
 #: ../editor/src/ai/texts.ts
 msgid "Create a bakery site"
 msgstr "Bir fırın sitesi oluştur"
@@ -1212,6 +1316,10 @@ msgstr "Menü oluştur"
 #: ../editor/src/ai/BuilderChat.svelte
 msgid "Create my site"
 msgstr "Sitemi oluştur"
+
+#: ../editor/src/ai/AiPanel.svelte
+msgid "Create pages from Posts > Pages in the admin. This editor changes the homepage; you can add a new section here instead."
+msgstr "Sayfaları yönetimden Yazılar > Sayfalar bölümünde oluştur. Bu düzenleyici ana sayfayı değiştirir; bunun yerine buraya yeni bir bölüm ekleyebilirsin."
 
 #: ../../apps/web/src/components/admin/AppPasswords.astro
 msgid "Created"
@@ -1253,6 +1361,10 @@ msgstr "Mevcut parola"
 msgid "Custom {name}"
 msgstr "Özel: {name}"
 
+#: ../editor/src/ai/PalettePicker.svelte
+msgid "Custom color"
+msgstr "Özel renk"
+
 #: ../../apps/web/src/lib/general-settings.ts
 msgid "Custom Date Format"
 msgstr "Özel tarih biçimi"
@@ -1277,7 +1389,6 @@ msgstr "Özel yapı"
 msgid "Custom Time Format"
 msgstr "Özel saat biçimi"
 
-#: ../editor/src/ai/AiPanel.svelte
 #: ../editor/src/ai/texts.ts
 msgid "Customize colors"
 msgstr "Renkleri özelleştir"
@@ -1568,6 +1679,10 @@ msgstr "Ortamı düzenle"
 msgid "Edit Menus"
 msgstr "Menüleri düzenle"
 
+#: ../editor/src/ai/AiPanel.svelte
+msgid "Edit text: click text on the canvas."
+msgstr "Metni düzenle: tuvalde metne tıkla."
+
 #: ../../apps/web/src/pages/wa-admin/users/[id].astro
 msgid "Edit User {name}"
 msgstr "Kullanıcıyı düzenle: {name}"
@@ -1833,6 +1948,10 @@ msgstr "İlk sayfa"
 msgid "Focus on one block at a time"
 msgstr "Bir seferde tek bloğa odaklanın"
 
+#: ../editor/src/ai/AiPanel.svelte
+msgid "Font settings are not available in this editor yet. You can choose a color palette, add a section, or edit text on the canvas."
+msgstr "Yazı tipi ayarları bu düzenleyicide henüz yok. Renk paleti seçebilir, bölüm ekleyebilir veya tuvalde metni düzenleyebilirsin."
+
 #: ../editor/src/inspector/StylePanel.svelte
 msgid "Font size"
 msgstr "Yazı boyutu"
@@ -2004,6 +2123,14 @@ msgstr "Yükseklik"
 msgid "Help"
 msgstr "Yardım"
 
+#: ../editor/src/ai/AiPanel.svelte
+msgid "Here is what this editor can do:"
+msgstr "Bu düzenleyicinin yapabildikleri:"
+
+#: ../editor/src/ai/PalettePicker.svelte
+msgid "Hex color"
+msgstr "Hex rengi"
+
 #: ../../apps/web/src/lib/general-settings.ts
 msgid "Hindi"
 msgstr "Hintçe"
@@ -2081,6 +2208,10 @@ msgstr "Görsel adresi"
 #: ../../apps/web/src/lib/media-screen.ts
 msgid "Images"
 msgstr "Görseller"
+
+#: ../editor/src/ai/AiPanel.svelte
+msgid "Images: Replace, Edit with AI."
+msgstr "Görseller: Değiştir, AI ile düzenle."
 
 #: ../../apps/web/src/components/admin/EditorPostPanel.astro
 msgid "Immediately"
@@ -3223,6 +3354,10 @@ msgstr "Lehçe"
 msgid "Portuguese"
 msgstr "Portekizce"
 
+#: ../editor/src/ai/SectionPicker.svelte
+msgid "Position"
+msgstr "Konum"
+
 #: src/labels.ts
 msgid "Post"
 msgstr "Yazı"
@@ -3253,6 +3388,10 @@ msgstr "Önizle"
 #: ../editor/src/markdown/MarkdownTopBar.svelte
 msgid "Preview in new tab"
 msgstr "Yeni sekmede önizle"
+
+#: ../editor/src/ai/AiPanel.svelte
+msgid "Preview: Desktop/Tablet/Mobile."
+msgstr "Önizleme: Masaüstü/Tablet/Mobil."
 
 #: ../../apps/web/src/pages/wa-admin/comments/index.astro
 #: ../../apps/web/src/pages/wa-admin/media/index.astro
@@ -3684,6 +3823,10 @@ msgstr "Kullanıcılarda ara"
 msgid "Search users to attribute the content to"
 msgstr "İçeriğin aktarılacağı kullanıcıları arayın"
 
+#: ../editor/src/ai/SectionPicker.svelte
+msgid "Section type"
+msgstr "Bölüm türü"
+
 #: ../../apps/web/src/pages/wa-admin/tools/site-health.astro
 #: src/labels.ts
 msgid "Security"
@@ -4114,6 +4257,14 @@ msgstr "Metin yönü"
 msgid "Text formatting"
 msgstr "Metin biçimlendirme"
 
+#: ../editor/src/site/sections.ts
+msgid "Text section"
+msgstr "Metin bölümü"
+
+#: ../editor/src/ai/AiPanel.svelte
+msgid "Text style: Bold, Italic, Link in the block toolbar."
+msgstr "Metin stili: Blok araç çubuğunda Kalın, İtalik, Bağlantı."
+
 #: ../admin/src/AdminLayout.astro
 msgid "Thank you for creating with WordAstro."
 msgstr "WordAstro ile ürettiğiniz için teşekkürler."
@@ -4277,6 +4428,10 @@ msgid "Themes"
 msgstr "Temalar"
 
 #: ../editor/src/ai/AiPanel.svelte
+msgid "There is no Styles, Layout or Fonts panel yet."
+msgstr "Henüz Stiller, Düzen veya Yazı Tipleri paneli yok."
+
+#: ../editor/src/ai/AiPanel.svelte
 #: ../editor/src/ai/BuilderChat.svelte
 msgid "Thinking…"
 msgstr "Düşünüyor…"
@@ -4296,6 +4451,10 @@ msgstr "Bu blok bu sitede kullanılamıyor."
 #: ../core/src/services/privacy.ts
 msgid "This confirmation link is invalid or has expired."
 msgstr "Bu onay bağlantısı geçersiz ya da süresi dolmuş."
+
+#: ../editor/src/ai/AiPanel.svelte
+msgid "This editor has no layout panel yet. You can move sections up or down, delete them, or add a new section. Which section do you want to change?"
+msgstr "Bu düzenleyicide henüz düzen paneli yok. Bölümleri yukarı/aşağı taşıyabilir, silebilir veya yeni bölüm ekleyebilirsin. Hangi bölümü değiştirmek istiyorsun?"
 
 #: ../core/src/services/user-write.ts
 msgid "This email address is already registered."
@@ -4438,6 +4597,14 @@ msgstr "Salı"
 msgid "Turkish"
 msgstr "Türkçe"
 
+#: ../editor/src/site/sections.ts
+msgid "Two columns"
+msgstr "İki sütun"
+
+#: ../editor/src/site/sections.ts
+msgid "Two side-by-side text columns on tablet and desktop."
+msgstr "Tablet ve masaüstünde yan yana iki metin sütunu."
+
 #: ../../apps/web/src/components/admin/MediaItems.astro
 msgid "Type"
 msgstr "Tür"
@@ -4490,6 +4657,10 @@ msgstr "Geri al"
 #: ../editor/src/panels/ShortcutsDialog.svelte
 msgid "Undo your last changes."
 msgstr "Son değişikliklerinizi geri alın."
+
+#: ../editor/src/ai/AiPanel.svelte
+msgid "Undo/Redo, Save and Publish."
+msgstr "Geri al/Yinele, Kaydet ve Yayımla."
 
 #: ../../apps/web/src/pages/wa-admin/media/[id].astro
 msgid "Unknown"
@@ -4761,6 +4932,22 @@ msgstr "Bileşenler"
 msgid "Width"
 msgstr "Genişlik"
 
+#: ../editor/src/ai/SectionPicker.svelte
+msgid "Will add after the {name} section."
+msgstr "{name} bölümünden sonra eklenecek."
+
+#: ../editor/src/ai/SectionPicker.svelte
+msgid "Will add at the end of the page."
+msgstr "Sayfanın sonuna eklenecek."
+
+#: ../editor/src/ai/SectionPicker.svelte
+msgid "Will add at the top of the page."
+msgstr "Sayfanın başına eklenecek."
+
+#: ../editor/src/ai/SectionPicker.svelte
+msgid "Will add before the {name} section."
+msgstr "{name} bölümünden önce eklenecek."
+
 #: ../editor/src/ai/PalettePicker.svelte
 msgid "Will change: background and text colors of the selected block."
 msgstr "Değişecek: seçili bloğun arka planı ve metin renkleri."
@@ -4776,6 +4963,14 @@ msgstr "Değişecek: kapak kaplaması, sayfa arka planı ve metin renkleri."
 #: ../editor/src/ai/PalettePicker.svelte
 msgid "Will change: text color of the selected block."
 msgstr "Değişecek: seçili bloğun metin rengi."
+
+#: ../editor/src/ai/PalettePicker.svelte
+msgid "Will set {role} of the selected {name} to the chosen color."
+msgstr "Seçili {name} öğesinin {role} seçilen renk olarak ayarlanacak."
+
+#: ../editor/src/ai/PalettePicker.svelte
+msgid "Will set {role} of the whole site to the chosen color."
+msgstr "Tüm sitenin {role} seçilen renk olarak ayarlanacak."
 
 #: ../../apps/web/src/pages/wa-admin/tools/import.astro
 msgid "WordAstro site package (.zip): coming later"

@@ -1,9 +1,10 @@
 <script lang="ts">
-// The editor's AI panel (docs/09 AIB4–AIB8): build steps, "Your site is ready!" with next-step
-// suggestions and feedback, the chat, and the prompt box with the selected block as context.
-// "Customize colors" opens a palette picker that applies real block styles; other prompts go to
-// the configured provider with the current selection as context.
+// The editor's AI panel (docs/09 AIB4–AIB8): build steps, quick actions, chat and the prompt box
+// with the selected block as context. Quick actions are deterministic and work without a provider
+// ("Customize colors" palette + custom picker, "Add new section" with before/after placement,
+// "What else can you do?"); other prompts go to the configured AI provider with design context.
 
+import type { BlockNode } from "@wa/blocks"
 import type { WaI18n } from "@wa/i18n"
 import {
   Copy,
@@ -16,16 +17,25 @@ import {
   X,
 } from "@wa/icons/svelte"
 import {
+  type ColorRole,
   type Palette,
   type PaletteColors,
   type PaletteScope,
   suggestPalettes,
 } from "../site/palette.ts"
 import type { CanvasSelection } from "../site/protocol.ts"
+import {
+  SECTION_TEMPLATES,
+  type SectionAnchor,
+  type SectionPlacement,
+  type SectionTemplateId,
+  sectionAnchor,
+} from "../site/sections.ts"
 import BuildSteps from "./BuildSteps.svelte"
 import { chatErrorText, requestChat } from "./chat.ts"
 import PalettePicker from "./PalettePicker.svelte"
 import PromptBox from "./PromptBox.svelte"
+import SectionPicker from "./SectionPicker.svelte"
 import { type ChatMessage, NEXT_STEPS } from "./texts.ts"
 
 interface Props {
@@ -36,16 +46,24 @@ interface Props {
   locale?: string
   /** Concise design/selection state for the server prompt. */
   context?: string
+  blocks?: BlockNode[]
   /** Palettes derived from the current design's cover accent. */
   palettes?: Palette[]
   onclose?: () => void
   onclearcontext?: () => void
   /** Applies a palette to the selected block (`key`) or the whole site (`key: null`). */
   onpalette?: (colors: PaletteColors, key: string | null) => void
+  oncolor?: (color: string, role: ColorRole, key: string | null) => void
+  oninsert?: (
+    template: SectionTemplateId,
+    targetKey: string | null,
+    placement: SectionPlacement,
+  ) => void
 }
 
 interface PanelMessage extends ChatMessage {
   palettes?: Palette[]
+  section?: { anchor: SectionAnchor | null }
 }
 
 let {
@@ -54,10 +72,13 @@ let {
   progress = null,
   locale = "en",
   context,
+  blocks = [],
   palettes = [],
   onclose,
   onclearcontext,
   onpalette,
+  oncolor,
+  oninsert,
 }: Props = $props()
 let prompt = $state("")
 let chat = $state<PanelMessage[]>([])
@@ -72,9 +93,32 @@ $effect(() => {
   if (scroller) scroller.scrollTo({ top: scroller.scrollHeight })
 })
 
-function isCustomizeColors(text: string): boolean {
-  const value = text.trim()
-  return /^customize colou?rs?$/i.test(value) || value === t("Customize colors")
+const same = (text: string, label: string) =>
+  text.trim().toLowerCase() === label.toLowerCase() || text.trim() === t(label)
+const isCustomizeColors = (text: string) =>
+  /^customize colou?rs?$/i.test(text.trim()) || same(text, "Customize colors")
+const isAddSection = (text: string) =>
+  /^(add|insert) (a |an )?(new )?section$/i.test(text.trim()) || same(text, "Add new section")
+const isWhatElse = (text: string) =>
+  /^(what else can you do\??|help)$/i.test(text.trim()) || same(text, "What else can you do?")
+
+function respond(text: string, reply: string) {
+  chat = [...chat, { from: "user", text }, { from: "assistant", text: reply }]
+}
+
+function capabilities(): string {
+  return [
+    t("Here is what this editor can do:"),
+    `- ${t("Edit text: click text on the canvas.")}`,
+    `- ${t("Text style: Bold, Italic, Link in the block toolbar.")}`,
+    `- ${t("Images: Replace, Edit with AI.")}`,
+    `- ${t("Blocks: Move up/down, Delete.")}`,
+    `- ${t("Add section: choose before/after the selected section.")}`,
+    `- ${t("Colors: palette card or custom color picker for the selected block or the whole site.")}`,
+    `- ${t("Preview: Desktop/Tablet/Mobile.")}`,
+    `- ${t("Undo/Redo, Save and Publish.")}`,
+    t("There is no Styles, Layout or Fonts panel yet."),
+  ].join("\n")
 }
 
 function showPalettes(text: string) {
@@ -89,6 +133,21 @@ function showPalettes(text: string) {
         { color: accent },
       ),
       palettes: options,
+    },
+  ]
+}
+
+function showSections(text: string) {
+  const anchor = sectionAnchor(blocks, selected?.key ?? null)
+  chat = [
+    ...chat,
+    { from: "user", text },
+    {
+      from: "assistant",
+      text: t(
+        "Choose a section type and whether it goes before or after the selected section. The chat will confirm exactly where it was added.",
+      ),
+      section: { anchor },
     },
   ]
 }
@@ -127,14 +186,85 @@ function applyColors(index: number, palette: Palette, scope: PaletteScope) {
   ]
 }
 
+function applyCustomColor(index: number, color: string, role: ColorRole, scope: PaletteScope) {
+  const key = scope === "selected" ? (selected?.key ?? null) : null
+  if (scope === "selected" && !key) return
+  oncolor?.(color, role, key)
+  const values = { color, block: selected?.text || selected?.title || "" }
+  let summary: string
+  if (scope === "site") {
+    summary =
+      role === "accent"
+        ? t("Changed the whole site's cover overlay to {color}.", values)
+        : role === "background"
+          ? t("Changed the whole site's background to {color}.", values)
+          : t("Changed the whole site's text color to {color}.", values)
+  } else {
+    summary =
+      role === "accent"
+        ? t("Changed the selected {block} cover overlay to {color}.", values)
+        : role === "background"
+          ? t("Changed the selected {block} background to {color}.", values)
+          : t("Changed the selected {block} text color to {color}.", values)
+  }
+  chat = [
+    ...chat.map((message, at) => (at === index ? { ...message, palettes: undefined } : message)),
+    { from: "assistant", text: summary },
+  ]
+}
+
+function applySection(index: number, template: SectionTemplateId, placement: SectionPlacement) {
+  const anchor = chat[index]?.section?.anchor ?? null
+  const targetKey = anchor && (placement === "before" || placement === "after") ? anchor.key : null
+  oninsert?.(template, targetKey, placement)
+  const label = t(SECTION_TEMPLATES.find((item) => item.id === template)?.name ?? template)
+  const values = { template: label, anchor: anchor?.label ?? "" }
+  const summary =
+    placement === "before"
+      ? t("Added a new {template} before the {anchor} section.", values)
+      : placement === "after"
+        ? t("Added a new {template} after the {anchor} section.", values)
+        : placement === "top"
+          ? t("Added a new {template} at the top of the page.", values)
+          : t("Added a new {template} at the end of the page.", values)
+  chat = [
+    ...chat.map((message, at) => (at === index ? { ...message, section: undefined } : message)),
+    { from: "assistant", text: summary },
+  ]
+}
+
 async function ask(text: string) {
   if (loading) return
+  const value = text.trim()
   prompt = ""
-  if (isCustomizeColors(text)) {
-    showPalettes(text)
-    return
+  if (isCustomizeColors(value)) return showPalettes(value)
+  if (isAddSection(value)) return showSections(value)
+  if (isWhatElse(value)) return respond(value, capabilities())
+  if (same(value, "Change page layout")) {
+    return respond(
+      value,
+      t(
+        "This editor has no layout panel yet. You can move sections up or down, delete them, or add a new section. Which section do you want to change?",
+      ),
+    )
   }
-  const next = [...chat, { from: "user" as const, text }]
+  if (same(value, "Choose new fonts")) {
+    return respond(
+      value,
+      t(
+        "Font settings are not available in this editor yet. You can choose a color palette, add a section, or edit text on the canvas.",
+      ),
+    )
+  }
+  if (same(value, "Add new page")) {
+    return respond(
+      value,
+      t(
+        "Create pages from Posts > Pages in the admin. This editor changes the homepage; you can add a new section here instead.",
+      ),
+    )
+  }
+  const next = [...chat, { from: "user" as const, text: value }]
   chat = next
   loading = true
   try {
@@ -190,7 +320,15 @@ const feedback =
         {:else}
           <p class="whitespace-pre-wrap text-[15px] text-white/80">{message.text}</p>
           {#if message.palettes}
-            <PalettePicker {t} palettes={message.palettes} {selected} onapply={(palette, scope) => applyColors(index, palette, scope)} />
+            <PalettePicker
+              {t}
+              palettes={message.palettes}
+              {selected}
+              onapply={(palette, scope) => applyColors(index, palette, scope)}
+              oncolor={(color, role, scope) => applyCustomColor(index, color, role, scope)}
+            />
+          {:else if message.section !== undefined}
+            <SectionPicker {t} anchor={message.section.anchor} oninsert={(template, placement) => applySection(index, template, placement)} />
           {/if}
         {/if}
       {/each}

@@ -13,9 +13,10 @@ import { EditorState } from "../state/editor.svelte.ts"
 import { EditorPrefs } from "../state/prefs.svelte.ts"
 import { assistantContext } from "./assistant-context.ts"
 import CommandDialog from "./CommandDialog.svelte"
-import { type PaletteColors, suggestPalettes } from "./palette.ts"
+import { type ColorRole, type PaletteColors, suggestPalettes } from "./palette.ts"
 import { type CanvasSelection, type Device, type FromCanvas, received, send } from "./protocol.ts"
 import SiteTopBar from "./SiteTopBar.svelte"
+import type { SectionPlacement, SectionTemplateId } from "./sections.ts"
 
 interface Props {
   content: BlockNode[]
@@ -73,15 +74,28 @@ function applyPalette(colors: PaletteColors, key: string | null) {
   send(frame?.contentWindow ?? null, { wa: "palette", key, colors: plain })
 }
 
+function applyColor(color: string, role: ColorRole, key: string | null) {
+  send(frame?.contentWindow ?? null, { wa: "color", key, role, color })
+}
+
+function insertSection(
+  template: SectionTemplateId,
+  targetKey: string | null,
+  placement: SectionPlacement,
+) {
+  send(frame?.contentWindow ?? null, { wa: "section", template, targetKey, placement })
+}
+
 const assistantState = $derived(assistantContext(content, selected))
-const paletteOptions = $derived.by(() => {
+const designBlocks = $derived.by<BlockNode[]>(() => {
   try {
     const parsed: unknown = JSON.parse(content)
-    return suggestPalettes(Array.isArray(parsed) ? (parsed as BlockNode[]) : [])
+    return Array.isArray(parsed) ? (parsed as BlockNode[]) : []
   } catch {
-    return suggestPalettes([])
+    return []
   }
 })
+const paletteOptions = $derived(suggestPalettes(designBlocks))
 
 function onmessage(event: MessageEvent) {
   if (event.source !== frame?.contentWindow) return
@@ -147,7 +161,7 @@ const WIDTHS: Record<Device, string> = {
     </div>
   </div>
   {#if ai}
-    <AiPanel {t} {selected} {locale} context={assistantState} palettes={paletteOptions} onpalette={applyPalette} onclose={() => (ai = false)} onclearcontext={() => canvas("deselect")} />
+    <AiPanel {t} {selected} {locale} context={assistantState} blocks={designBlocks} palettes={paletteOptions} onpalette={applyPalette} oncolor={applyColor} oninsert={insertSection} onclose={() => (ai = false)} onclearcontext={() => canvas("deselect")} />
   {/if}
 </div>
 {#if image}

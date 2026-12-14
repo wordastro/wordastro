@@ -221,6 +221,10 @@ msgstr "A collection of links to navigate the site."
 msgid "A collection with this slug already exists"
 msgstr "A collection with this slug already exists"
 
+#: ../editor/src/site/sections.ts
+msgid "A heading and a paragraph in a padded section."
+msgstr "A heading and a paragraph in a padded section."
+
 #: ../core/src/services/menus.ts
 msgid "A menu with this name already exists"
 msgstr "A menu with this name already exists"
@@ -244,6 +248,10 @@ msgstr "A plugin stopped this action ({plugin})."
 #: ../core/src/services/privacy.ts
 msgid "A request for this email address already exists."
 msgstr "A request for this email address already exists."
+
+#: ../editor/src/site/sections.ts
+msgid "A short heading and supporting paragraph."
+msgstr "A short heading and supporting paragraph."
 
 #: ../../apps/web/src/lib/reading-settings.ts
 msgid "A static page"
@@ -372,12 +380,24 @@ msgstr "Add New Page"
 msgid "Add New Post"
 msgstr "Add New Post"
 
+#: ../editor/src/ai/texts.ts
+msgid "Add new section"
+msgstr "Add new section"
+
 #: ../../apps/web/src/pages/wa-admin/users/[id].astro
 #: ../../apps/web/src/pages/wa-admin/users/index.astro
 #: ../../apps/web/src/pages/wa-admin/users/new.astro
 #: src/labels.ts
 msgid "Add New User"
 msgstr "Add New User"
+
+#: ../editor/src/ai/SectionPicker.svelte
+msgid "Add section"
+msgstr "Add section"
+
+#: ../editor/src/ai/AiPanel.svelte
+msgid "Add section: choose before/after the selected section."
+msgstr "Add section: choose before/after the selected section."
 
 #: ../editor/src/BlockEditor.svelte
 #: ../editor/src/MarkdownEditor.svelte
@@ -387,6 +407,22 @@ msgstr "Add title"
 #: ../../apps/web/src/components/admin/MenuAddItems.astro
 msgid "Add to Menu"
 msgstr "Add to Menu"
+
+#: ../editor/src/ai/AiPanel.svelte
+msgid "Added a new {template} after the {anchor} section."
+msgstr "Added a new {template} after the {anchor} section."
+
+#: ../editor/src/ai/AiPanel.svelte
+msgid "Added a new {template} at the end of the page."
+msgstr "Added a new {template} at the end of the page."
+
+#: ../editor/src/ai/AiPanel.svelte
+msgid "Added a new {template} at the top of the page."
+msgstr "Added a new {template} at the top of the page."
+
+#: ../editor/src/ai/AiPanel.svelte
+msgid "Added a new {template} before the {anchor} section."
+msgstr "Added a new {template} before the {anchor} section."
 
 #: ../editor/src/inspector/Inspector.svelte
 msgid "Additional CSS class(es)"
@@ -407,6 +443,10 @@ msgstr "Administrator"
 #: ../editor/src/inspector/Inspector.svelte
 msgid "Advanced"
 msgstr "Advanced"
+
+#: ../editor/src/ai/SectionPicker.svelte
+msgid "After {name}"
+msgstr "After {name}"
 
 #: ../editor/src/ai/AiPanel.svelte
 #: ../editor/src/site/SiteTopBar.svelte
@@ -608,6 +648,10 @@ msgid "Apply"
 msgstr "Apply"
 
 #: ../editor/src/ai/PalettePicker.svelte
+msgid "Apply color"
+msgstr "Apply color"
+
+#: ../editor/src/ai/PalettePicker.svelte
 msgid "Apply palette"
 msgstr "Apply palette"
 
@@ -656,6 +700,14 @@ msgstr "Assigned Menu"
 #: ../../apps/web/src/components/admin/AtAGlance.astro
 msgid "At a Glance"
 msgstr "At a Glance"
+
+#: ../editor/src/ai/SectionPicker.svelte
+msgid "At the end"
+msgstr "At the end"
+
+#: ../editor/src/ai/SectionPicker.svelte
+msgid "At the top"
+msgstr "At the top"
 
 #: ../../apps/web/src/pages/wa-admin/media/[id].astro
 msgid "Attachment details"
@@ -756,6 +808,10 @@ msgstr "Bad response"
 msgid "Be sure to save this in a safe location. You will not be able to retrieve it."
 msgstr "Be sure to save this in a safe location. You will not be able to retrieve it."
 
+#: ../editor/src/ai/SectionPicker.svelte
+msgid "Before {name}"
+msgstr "Before {name}"
+
 #: ../../apps/web/src/components/admin/UserFields.astro
 msgid "Biographical Info"
 msgstr "Biographical Info"
@@ -789,6 +845,10 @@ msgstr "Block tools"
 #: ../editor/src/panels/Inserter.svelte
 msgid "Blocks"
 msgstr "Blocks"
+
+#: ../editor/src/ai/AiPanel.svelte
+msgid "Blocks: Move up/down, Delete."
+msgstr "Blocks: Move up/down, Delete."
 
 #: ../../apps/web/src/lib/reading-settings.ts
 msgid "Blog pages show at most"
@@ -841,6 +901,10 @@ msgstr "Bulleted list"
 msgid "Cache"
 msgstr "Cache"
 
+#: ../editor/src/site/sections.ts
+msgid "Callout"
+msgstr "Callout"
+
 #: ../../apps/web/src/pages/wa-admin/tools/import.astro
 #: ../../apps/web/src/pages/wa-admin/users/[id]/delete.astro
 #: ../editor/src/canvas/LinkField.svelte
@@ -886,6 +950,30 @@ msgstr "Change your Privacy Policy page"
 #: ../../apps/web/src/lib/users-screen.ts
 msgid "Changed roles."
 msgstr "Changed roles."
+
+#: ../editor/src/ai/AiPanel.svelte
+msgid "Changed the selected {block} background to {color}."
+msgstr "Changed the selected {block} background to {color}."
+
+#: ../editor/src/ai/AiPanel.svelte
+msgid "Changed the selected {block} cover overlay to {color}."
+msgstr "Changed the selected {block} cover overlay to {color}."
+
+#: ../editor/src/ai/AiPanel.svelte
+msgid "Changed the selected {block} text color to {color}."
+msgstr "Changed the selected {block} text color to {color}."
+
+#: ../editor/src/ai/AiPanel.svelte
+msgid "Changed the whole site's background to {color}."
+msgstr "Changed the whole site's background to {color}."
+
+#: ../editor/src/ai/AiPanel.svelte
+msgid "Changed the whole site's cover overlay to {color}."
+msgstr "Changed the whole site's cover overlay to {color}."
+
+#: ../editor/src/ai/AiPanel.svelte
+msgid "Changed the whole site's text color to {color}."
+msgstr "Changed the whole site's text color to {color}."
 
 #: ../../apps/web/src/lib/entry-edit.ts
 #: ../../apps/web/src/lib/writing-settings.ts
@@ -936,6 +1024,10 @@ msgstr "Choose a language."
 #: ../core/src/services/users.ts
 msgid "Choose a role."
 msgstr "Choose a role."
+
+#: ../editor/src/ai/AiPanel.svelte
+msgid "Choose a section type and whether it goes before or after the selected section. The chat will confirm exactly where it was added."
+msgstr "Choose a section type and whether it goes before or after the selected section. The chat will confirm exactly where it was added."
 
 #: ../../apps/web/src/lib/general-settings.ts
 msgid "Choose a time format."
@@ -1064,6 +1156,14 @@ msgstr "Collection"
 msgid "Color"
 msgstr "Color"
 
+#: ../editor/src/ai/PalettePicker.svelte
+msgid "Color target"
+msgstr "Color target"
+
+#: ../editor/src/ai/AiPanel.svelte
+msgid "Colors: palette card or custom color picker for the selected block or the whole site."
+msgstr "Colors: palette card or custom color picker for the selected block or the whole site."
+
 #: ../editor/src/site/CommandDialog.svelte
 #: ../editor/src/site/SiteTopBar.svelte
 msgid "Command palette"
@@ -1189,6 +1289,10 @@ msgstr "Count"
 msgid "Cover"
 msgstr "Cover"
 
+#: ../editor/src/ai/PalettePicker.svelte
+msgid "Cover overlay"
+msgstr "Cover overlay"
+
 #: ../editor/src/ai/texts.ts
 msgid "Create a bakery site"
 msgstr "Create a bakery site"
@@ -1212,6 +1316,10 @@ msgstr "Create Menu"
 #: ../editor/src/ai/BuilderChat.svelte
 msgid "Create my site"
 msgstr "Create my site"
+
+#: ../editor/src/ai/AiPanel.svelte
+msgid "Create pages from Posts > Pages in the admin. This editor changes the homepage; you can add a new section here instead."
+msgstr "Create pages from Posts > Pages in the admin. This editor changes the homepage; you can add a new section here instead."
 
 #: ../../apps/web/src/components/admin/AppPasswords.astro
 msgid "Created"
@@ -1253,6 +1361,10 @@ msgstr "Current Password"
 msgid "Custom {name}"
 msgstr "Custom {name}"
 
+#: ../editor/src/ai/PalettePicker.svelte
+msgid "Custom color"
+msgstr "Custom color"
+
 #: ../../apps/web/src/lib/general-settings.ts
 msgid "Custom Date Format"
 msgstr "Custom Date Format"
@@ -1277,7 +1389,6 @@ msgstr "Custom Structure"
 msgid "Custom Time Format"
 msgstr "Custom Time Format"
 
-#: ../editor/src/ai/AiPanel.svelte
 #: ../editor/src/ai/texts.ts
 msgid "Customize colors"
 msgstr "Customize colors"
@@ -1568,6 +1679,10 @@ msgstr "Edit Media"
 msgid "Edit Menus"
 msgstr "Edit Menus"
 
+#: ../editor/src/ai/AiPanel.svelte
+msgid "Edit text: click text on the canvas."
+msgstr "Edit text: click text on the canvas."
+
 #: ../../apps/web/src/pages/wa-admin/users/[id].astro
 msgid "Edit User {name}"
 msgstr "Edit User {name}"
@@ -1833,6 +1948,10 @@ msgstr "First page"
 msgid "Focus on one block at a time"
 msgstr "Focus on one block at a time"
 
+#: ../editor/src/ai/AiPanel.svelte
+msgid "Font settings are not available in this editor yet. You can choose a color palette, add a section, or edit text on the canvas."
+msgstr "Font settings are not available in this editor yet. You can choose a color palette, add a section, or edit text on the canvas."
+
 #: ../editor/src/inspector/StylePanel.svelte
 msgid "Font size"
 msgstr "Font size"
@@ -2004,6 +2123,14 @@ msgstr "Height"
 msgid "Help"
 msgstr "Help"
 
+#: ../editor/src/ai/AiPanel.svelte
+msgid "Here is what this editor can do:"
+msgstr "Here is what this editor can do:"
+
+#: ../editor/src/ai/PalettePicker.svelte
+msgid "Hex color"
+msgstr "Hex color"
+
 #: ../../apps/web/src/lib/general-settings.ts
 msgid "Hindi"
 msgstr "Hindi"
@@ -2081,6 +2208,10 @@ msgstr "Image URL"
 #: ../../apps/web/src/lib/media-screen.ts
 msgid "Images"
 msgstr "Images"
+
+#: ../editor/src/ai/AiPanel.svelte
+msgid "Images: Replace, Edit with AI."
+msgstr "Images: Replace, Edit with AI."
 
 #: ../../apps/web/src/components/admin/EditorPostPanel.astro
 msgid "Immediately"
@@ -3223,6 +3354,10 @@ msgstr "Polish"
 msgid "Portuguese"
 msgstr "Portuguese"
 
+#: ../editor/src/ai/SectionPicker.svelte
+msgid "Position"
+msgstr "Position"
+
 #: src/labels.ts
 msgid "Post"
 msgstr "Post"
@@ -3253,6 +3388,10 @@ msgstr "Preview"
 #: ../editor/src/markdown/MarkdownTopBar.svelte
 msgid "Preview in new tab"
 msgstr "Preview in new tab"
+
+#: ../editor/src/ai/AiPanel.svelte
+msgid "Preview: Desktop/Tablet/Mobile."
+msgstr "Preview: Desktop/Tablet/Mobile."
 
 #: ../../apps/web/src/pages/wa-admin/comments/index.astro
 #: ../../apps/web/src/pages/wa-admin/media/index.astro
@@ -3684,6 +3823,10 @@ msgstr "Search Users"
 msgid "Search users to attribute the content to"
 msgstr "Search users to attribute the content to"
 
+#: ../editor/src/ai/SectionPicker.svelte
+msgid "Section type"
+msgstr "Section type"
+
 #: ../../apps/web/src/pages/wa-admin/tools/site-health.astro
 #: src/labels.ts
 msgid "Security"
@@ -4114,6 +4257,14 @@ msgstr "Text direction"
 msgid "Text formatting"
 msgstr "Text formatting"
 
+#: ../editor/src/site/sections.ts
+msgid "Text section"
+msgstr "Text section"
+
+#: ../editor/src/ai/AiPanel.svelte
+msgid "Text style: Bold, Italic, Link in the block toolbar."
+msgstr "Text style: Bold, Italic, Link in the block toolbar."
+
 #: ../admin/src/AdminLayout.astro
 msgid "Thank you for creating with WordAstro."
 msgstr "Thank you for creating with WordAstro."
@@ -4277,6 +4428,10 @@ msgid "Themes"
 msgstr "Themes"
 
 #: ../editor/src/ai/AiPanel.svelte
+msgid "There is no Styles, Layout or Fonts panel yet."
+msgstr "There is no Styles, Layout or Fonts panel yet."
+
+#: ../editor/src/ai/AiPanel.svelte
 #: ../editor/src/ai/BuilderChat.svelte
 msgid "Thinking…"
 msgstr "Thinking…"
@@ -4296,6 +4451,10 @@ msgstr "This block is not available on this site."
 #: ../core/src/services/privacy.ts
 msgid "This confirmation link is invalid or has expired."
 msgstr "This confirmation link is invalid or has expired."
+
+#: ../editor/src/ai/AiPanel.svelte
+msgid "This editor has no layout panel yet. You can move sections up or down, delete them, or add a new section. Which section do you want to change?"
+msgstr "This editor has no layout panel yet. You can move sections up or down, delete them, or add a new section. Which section do you want to change?"
 
 #: ../core/src/services/user-write.ts
 msgid "This email address is already registered."
@@ -4438,6 +4597,14 @@ msgstr "Tuesday"
 msgid "Turkish"
 msgstr "Turkish"
 
+#: ../editor/src/site/sections.ts
+msgid "Two columns"
+msgstr "Two columns"
+
+#: ../editor/src/site/sections.ts
+msgid "Two side-by-side text columns on tablet and desktop."
+msgstr "Two side-by-side text columns on tablet and desktop."
+
 #: ../../apps/web/src/components/admin/MediaItems.astro
 msgid "Type"
 msgstr "Type"
@@ -4490,6 +4657,10 @@ msgstr "Undo"
 #: ../editor/src/panels/ShortcutsDialog.svelte
 msgid "Undo your last changes."
 msgstr "Undo your last changes."
+
+#: ../editor/src/ai/AiPanel.svelte
+msgid "Undo/Redo, Save and Publish."
+msgstr "Undo/Redo, Save and Publish."
 
 #: ../../apps/web/src/pages/wa-admin/media/[id].astro
 msgid "Unknown"
@@ -4761,6 +4932,22 @@ msgstr "Widgets"
 msgid "Width"
 msgstr "Width"
 
+#: ../editor/src/ai/SectionPicker.svelte
+msgid "Will add after the {name} section."
+msgstr "Will add after the {name} section."
+
+#: ../editor/src/ai/SectionPicker.svelte
+msgid "Will add at the end of the page."
+msgstr "Will add at the end of the page."
+
+#: ../editor/src/ai/SectionPicker.svelte
+msgid "Will add at the top of the page."
+msgstr "Will add at the top of the page."
+
+#: ../editor/src/ai/SectionPicker.svelte
+msgid "Will add before the {name} section."
+msgstr "Will add before the {name} section."
+
 #: ../editor/src/ai/PalettePicker.svelte
 msgid "Will change: background and text colors of the selected block."
 msgstr "Will change: background and text colors of the selected block."
@@ -4776,6 +4963,14 @@ msgstr "Will change: cover overlay, page background and text colors."
 #: ../editor/src/ai/PalettePicker.svelte
 msgid "Will change: text color of the selected block."
 msgstr "Will change: text color of the selected block."
+
+#: ../editor/src/ai/PalettePicker.svelte
+msgid "Will set {role} of the selected {name} to the chosen color."
+msgstr "Will set {role} of the selected {name} to the chosen color."
+
+#: ../editor/src/ai/PalettePicker.svelte
+msgid "Will set {role} of the whole site to the chosen color."
+msgstr "Will set {role} of the whole site to the chosen color."
 
 #: ../../apps/web/src/pages/wa-admin/tools/import.astro
 msgid "WordAstro site package (.zip): coming later"
