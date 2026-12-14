@@ -7,6 +7,7 @@ import {
   listCollections,
   type ServiceContext,
 } from "@wa/core"
+import { i18nOf, msg } from "@wa/i18n"
 import { Alert, AlertDescription, Card, CardContent, CardHeader, CardTitle } from "@wa/ui"
 
 interface Props {
@@ -25,11 +26,21 @@ const hrefOf = (slug: string) =>
   slug === "posts" || slug === "pages" ? `/wa-admin/${slug}` : `/wa-admin/c/${slug}`
 const blogPublic = settings.blog_public
 const discouraged = blogPublic === 0 || blogPublic === "0" || blogPublic === false
+const { t } = i18nOf(Astro.locals)
+// Core collections get plural-aware text; other collections show their own labels.
+const COUNTS: Record<string, string> = {
+  posts: msg("{count, plural, one {# Post} other {# Posts}}"),
+  pages: msg("{count, plural, one {# Page} other {# Pages}}"),
+}
+const countText = (row: { slug: string; label: string; labelSingular: string }, count: number) => {
+  const known = COUNTS[row.slug]
+  return known ? t(known, { count }) : `${count} ${t(count === 1 ? row.labelSingular : row.label)}`
+}
 ---
 
 <Card class="gap-2">
   <CardHeader>
-    <CardTitle class="text-admin-lg">At a Glance</CardTitle>
+    <CardTitle class="text-admin-lg">{t("At a Glance")}</CardTitle>
   </CardHeader>
   <CardContent class="flex flex-col gap-3 text-admin">
     <ul class="grid grid-cols-2 gap-2">
@@ -38,7 +49,7 @@ const discouraged = blogPublic === 0 || blogPublic === "0" || blogPublic === fal
         return (
           <li>
             <a href={hrefOf(row.slug)} class="text-primary hover:text-wa-link-hover">
-              {total} {total === 1 ? row.labelSingular : row.label}
+              {countText(row, total)}
             </a>
           </li>
         )
@@ -46,14 +57,14 @@ const discouraged = blogPublic === 0 || blogPublic === "0" || blogPublic === fal
       {comments && (
         <li>
           <a href="/wa-admin/comments?comment_status=approved" class="text-primary hover:text-wa-link-hover">
-            {comments.approved} {comments.approved === 1 ? "Comment" : "Comments"}
+            {t("{count, plural, one {# Comment} other {# Comments}}", { count: comments.approved })}
           </a>
         </li>
       )}
       {comments && comments.pending > 0 && (
         <li>
           <a href="/wa-admin/comments?comment_status=pending" class="text-primary hover:text-wa-link-hover">
-            {comments.pending} in moderation
+            {t("{count} in moderation", { count: comments.pending })}
           </a>
         </li>
       )}
@@ -61,8 +72,8 @@ const discouraged = blogPublic === 0 || blogPublic === "0" || blogPublic === fal
     {discouraged && (
       <Alert variant="warning">
         <AlertDescription>
-          Search engines discouraged.
-          {can(ctx.user, "settings:manage") && <a href="/wa-admin/settings/reading" class="underline">Change this setting</a>}
+          {t("Search engines discouraged.")}
+          {can(ctx.user, "settings:manage") && <a href="/wa-admin/settings/reading" class="underline">{t("Change this setting")}</a>}
         </AlertDescription>
       </Alert>
     )}

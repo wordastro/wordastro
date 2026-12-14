@@ -35,7 +35,10 @@
     "dev:cf": "WA_PLATFORM=cloudflare bun --filter @wa/web build && cd apps/web && bunx wrangler dev",
     "check:hono": "node scripts/check-hono-rules.mjs",
     "check:api-routes": "node scripts/check-api-routes.mjs",
-    "check:english": "node scripts/check-english.mjs"
+    "check:english": "node scripts/check-english.mjs",
+    "locale:extract": "bun run --cwd packages/i18n extract",
+    "locale:compile": "bun run --cwd packages/i18n compile",
+    "lunaria": "bun run --cwd packages/i18n lunaria"
   },
   "devDependencies": {
     "@ai-sdk/openai-compatible": "3.0.90",

@@ -8,8 +8,9 @@ import {
   type UserView,
   updateProfile,
 } from "@wa/core"
+import { msg } from "@wa/i18n"
 import type { AstroGlobal } from "astro"
-import { type AdminContext, callApi, requireAdmin } from "./admin"
+import { type AdminContext, adminI18n, callApi, requireAdmin } from "./admin"
 
 export const PROFILE = "/wa-admin/profile"
 
@@ -85,32 +86,32 @@ async function applyPost(Astro: AstroGlobal, admin: AdminContext, form: FormData
   const op = String(form.get("do") ?? "")
   if (op === "sessions") {
     await api(Astro, "POST", "/me/sessions/revoke-others")
-    return { message: "You are now logged out everywhere else." }
+    return { message: msg("You are now logged out everywhere else.") }
   }
   if (op === "token-revoke") {
     await api(Astro, "DELETE", `/api-tokens/${encodeURIComponent(String(form.get("id") ?? ""))}`)
-    return { message: "Application password revoked." }
+    return { message: msg("Application password revoked.") }
   }
   if (op === "token-create") {
     const name = String(form.get("token_name") ?? "").trim()
     const scopes = form.get("full_access") === "1" ? ["full"] : form.getAll("scopes").map(String)
-    if (!name) throw new ServiceError(422, "VALIDATION_ERROR", "Enter an application name.")
+    if (!name) throw new ServiceError(422, "VALIDATION_ERROR", msg("Enter an application name."))
     if (scopes.length === 0)
-      throw new ServiceError(422, "VALIDATION_ERROR", "Choose at least one scope.")
+      throw new ServiceError(422, "VALIDATION_ERROR", msg("Choose at least one scope."))
     const made = await api<{ token: string }>(Astro, "POST", "/api-tokens", { name, scopes })
-    return { message: "Application password created.", created: { name, token: made.token } }
+    return { message: msg("Application password created."), created: { name, token: made.token } }
   }
   const pass1 = String(form.get("pass1") ?? "")
   if (pass1) {
     if (pass1 !== String(form.get("pass2") ?? "")) {
-      const message = "The passwords do not match."
+      const message = msg("The passwords do not match.")
       throw new ServiceError(422, "VALIDATION_ERROR", message, { pass2: message })
     }
     const currentPassword = String(form.get("current_pass") ?? "")
     await api(Astro, "POST", "/me/password", { currentPassword, newPassword: pass1 })
   }
   await updateProfile(admin.ctx, readProfileForm(form))
-  return { message: "Profile updated." }
+  return { message: msg("Profile updated.") }
 }
 
 export async function loadProfile(Astro: AstroGlobal): Promise<ProfileScreen | Response> {
@@ -124,6 +125,8 @@ export async function loadProfile(Astro: AstroGlobal): Promise<ProfileScreen | R
       const done = await applyPost(Astro, admin, await Astro.request.formData())
       notice = { kind: "success", message: done.message }
       created = done.created ?? null
+      // A changed language applies to this response already.
+      admin.i18n = await adminI18n(Astro, admin.state.user.id)
     } catch (error) {
       if (!(error instanceof ServiceError)) throw error
       errors = formErrors(error)

@@ -15,20 +15,21 @@ export const prerender = false
 const screen = await loadComments(Astro)
 if (screen instanceof Response) return screen
 const { state, result, notice } = screen
+const { t } = screen.admin.i18n
 const action = commentsHref(state, { page: state.page })
 const live = result.items.filter((row) => row.status === "pending" || row.status === "approved")
 ---
 
 <AdminLayout manifest={screen.admin.manifest} title="Comments">
-  <h1 class="pt-[9px] pb-1 text-admin-title font-normal text-wa-heading">Comments</h1>
+  <h1 class="pt-[9px] pb-1 text-admin-title font-normal text-wa-heading">{t("Comments")}</h1>
   {notice && (
     <Alert variant={notice.kind === "success" ? "success" : "destructive"} role="status" class="mb-2">
-      <AlertDescription>{notice.message}</AlertDescription>
+      <AlertDescription>{t(notice.message)}</AlertDescription>
     </Alert>
   )}
 
   <div class="flex flex-wrap items-end justify-between gap-2">
-    <nav aria-label="Filter by status" class="mt-2 text-admin text-muted-foreground">
+    <nav aria-label={t("Filter by status")} class="mt-2 text-admin text-muted-foreground">
       <ul class="flex flex-wrap items-center gap-1">
         {STATUS_TABS.map((tab, index) => (
           <li class="flex items-center gap-1">
@@ -38,7 +39,7 @@ const live = result.items.filter((row) => row.status === "pending" || row.status
               aria-current={tab.key === state.status ? "page" : undefined}
               class={tab.key === state.status ? "font-semibold text-wa-heading" : "text-primary hover:text-wa-link-hover"}
             >
-              {tab.label} <span class="font-normal text-muted-foreground">({result.counts[tab.key]})</span>
+              {t(tab.label)} <span class="font-normal text-muted-foreground">({result.counts[tab.key]})</span>
             </a>
           </li>
         ))}
@@ -48,34 +49,34 @@ const live = result.items.filter((row) => row.status === "pending" || row.status
       {state.status !== "all" && <input type="hidden" name="comment_status" value={state.status} />}
       {state.type !== "all" && <input type="hidden" name="comment_type" value={state.type} />}
       {state.entry && <input type="hidden" name="entry" value={state.entry} />}
-      <label for="comment-search" class="sr-only">Search Comments</label>
+      <label for="comment-search" class="sr-only">{t("Search Comments")}</label>
       <Input id="comment-search" type="search" name="s" value={state.s} size="sm" class="w-[193px]" />
-      <Button type="submit" variant="outline">Search Comments</Button>
+      <Button type="submit" variant="outline">{t("Search Comments")}</Button>
     </form>
   </div>
 
   <form method="post" action={action} data-wa-list-table class="mt-2 flex flex-col gap-1">
     <div class="mt-1.5 mb-1 flex h-8 items-center justify-between gap-2">
       <div class="flex items-center gap-1">
-        <label for="bulk-action" class="sr-only">Select bulk action</label>
+        <label for="bulk-action" class="sr-only">{t("Select bulk action")}</label>
         <NativeSelect id="bulk-action" name="action" size="sm" class="w-40">
-          <NativeSelectOption value="">Bulk actions</NativeSelectOption>
-          {screen.bulkActions.map((item) => <NativeSelectOption value={item.value}>{item.label}</NativeSelectOption>)}
+          <NativeSelectOption value="">{t("Bulk actions")}</NativeSelectOption>
+          {screen.bulkActions.map((item) => <NativeSelectOption value={item.value}>{t(item.label)}</NativeSelectOption>)}
         </NativeSelect>
-        <Button type="submit" variant="outline" name="bulk" value="apply">Apply</Button>
-        <label for="comment-type" class="sr-only">Filter by comment type</label>
+        <Button type="submit" variant="outline" name="bulk" value="apply">{t("Apply")}</Button>
+        <label for="comment-type" class="sr-only">{t("Filter by comment type")}</label>
         <NativeSelect id="comment-type" name="comment_type" form="comment-filter" size="sm" class="ms-2 w-44">
           {TYPE_FILTERS.map((option) => (
-            <NativeSelectOption value={option.value} selected={option.value === state.type}>{option.label}</NativeSelectOption>
+            <NativeSelectOption value={option.value} selected={option.value === state.type}>{t(option.label)}</NativeSelectOption>
           ))}
         </NativeSelect>
-        <Button type="submit" variant="outline" form="comment-filter">Filter</Button>
+        <Button type="submit" variant="outline" form="comment-filter">{t("Filter")}</Button>
       </div>
       <div class="flex items-center gap-2 text-admin text-muted-foreground">
-        <span>{result.total === 1 ? "1 item" : `${result.total} items`}</span>
-        {result.page > 1 && <a href={commentsHref(state, { page: result.page - 1 })} class="text-primary">Previous page</a>}
-        {result.pages > 1 && <span>{result.page} of {result.pages}</span>}
-        {result.page < result.pages && <a href={commentsHref(state, { page: result.page + 1 })} class="text-primary">Next page</a>}
+        <span>{t("{count, plural, one {# item} other {# items}}", { count: result.total })}</span>
+        {result.page > 1 && <a href={commentsHref(state, { page: result.page - 1 })} class="text-primary">{t("Previous page")}</a>}
+        {result.pages > 1 && <span>{t("{page} of {pages}", { page: result.page, pages: result.pages })}</span>}
+        {result.page < result.pages && <a href={commentsHref(state, { page: result.page + 1 })} class="text-primary">{t("Next page")}</a>}
       </div>
     </div>
     <CommentRows items={result.items} />

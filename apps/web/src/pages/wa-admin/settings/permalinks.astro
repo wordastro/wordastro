@@ -20,6 +20,6 @@ const { fields } = permalinkFieldDefs(collections, state.values)
 ---
 
 <AdminLayout manifest={manifest} title="Permalink Settings">
-  <h1 class="pt-[9px] pb-1 me-[5px] text-admin-title font-normal text-wa-heading">Permalink Settings</h1>
+  <h1 class="pt-[9px] pb-1 me-[5px] text-admin-title font-normal text-wa-heading">{admin.i18n.t("Permalink Settings")}</h1>
   <WaSettingsForm fields={fields} notice={state.notice} errors={state.errors} />
 </AdminLayout>

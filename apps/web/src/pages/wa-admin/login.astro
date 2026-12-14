@@ -2,12 +2,13 @@
 import { resolveSession } from "@wa/core"
 import { Alert, AlertDescription, Button, Card, CardContent, Input, Label } from "@wa/ui"
 import Layout from "@/layouts/Layout.astro"
-import { callAuthApi, redirectWithCookies, safeRedirect } from "@/lib/admin"
+import { adminI18n, callAuthApi, redirectWithCookies, safeRedirect } from "@/lib/admin"
 import { getWa } from "@/lib/wa"
 
 const redirectTo = safeRedirect(Astro.url.searchParams.get("redirect_to"))
 let error: string | null = null
 let email = ""
+const { t } = await adminI18n(Astro)
 
 if (Astro.request.method === "POST") {
   const form = await Astro.request.formData()
@@ -17,8 +18,8 @@ if (Astro.request.method === "POST") {
   if (response.ok) return redirectWithCookies(response, redirectTo)
   error =
     response.status === 429
-      ? "Too many sign-in attempts. Try again in a minute."
-      : "The email address or password is incorrect."
+      ? t("Too many sign-in attempts. Try again in a minute.")
+      : t("The email address or password is incorrect.")
   Astro.response.status = response.status === 429 ? 429 : 401
 } else {
   const { auth } = await getWa()
@@ -26,9 +27,9 @@ if (Astro.request.method === "POST") {
 }
 ---
 
-<Layout title="Log In" noindex>
+<Layout title={t("Log In")} noindex>
   <main class="mx-auto flex min-h-screen w-80 flex-col justify-center gap-4 py-10 text-admin">
-    <h1 class="text-center text-admin-title font-normal text-wa-heading">Log In</h1>
+    <h1 class="text-center text-admin-title font-normal text-wa-heading">{t("Log In")}</h1>
     {error && (
       <Alert variant="destructive" role="alert">
         <AlertDescription>{error}</AlertDescription>
@@ -38,17 +39,17 @@ if (Astro.request.method === "POST") {
       <CardContent>
         <form method="post" class="flex flex-col gap-4">
           <div class="flex flex-col gap-1">
-            <Label for="user_login">Email Address</Label>
+            <Label for="user_login">{t("Email Address")}</Label>
             <Input id="user_login" type="email" name="email" value={email} autocomplete="username" required size="lg" />
           </div>
           <div class="flex flex-col gap-1">
-            <Label for="user_pass">Password</Label>
+            <Label for="user_pass">{t("Password")}</Label>
             <Input id="user_pass" type="password" name="password" autocomplete="current-password" required size="lg" />
           </div>
-          <Button type="submit" class="self-end">Log In</Button>
+          <Button type="submit" class="self-end">{t("Log In")}</Button>
         </form>
       </CardContent>
     </Card>
-    <a href="/" class="text-center text-primary hover:text-wa-link-hover">Go to site</a>
+    <a href="/" class="text-center text-primary hover:text-wa-link-hover">{t("Go to site")}</a>
   </main>
 </Layout>

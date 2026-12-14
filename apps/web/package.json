@@ -27,7 +27,8 @@
     "@wa/db": "workspace:*",
     "@wa/platform": "workspace:*",
     "hono": "^5.0.0",
-    "@libsql/client": "^0.18.0"
+    "@libsql/client": "^0.18.0",
+    "@wa/i18n": "workspace:*"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.10",

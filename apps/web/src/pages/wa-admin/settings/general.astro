@@ -41,6 +41,6 @@ if (!values) {
 ---
 
 <AdminLayout manifest={manifest} title="General Settings">
-  <h1 class="pt-[9px] pb-1 me-[5px] text-admin-title font-normal text-wa-heading">General Settings</h1>
+  <h1 class="pt-[9px] pb-1 me-[5px] text-admin-title font-normal text-wa-heading">{admin.i18n.t("General Settings")}</h1>
   <WaSettingsForm fields={generalFields(values)} notice={notice} errors={errors} />
 </AdminLayout>

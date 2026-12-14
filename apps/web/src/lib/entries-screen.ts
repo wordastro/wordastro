@@ -11,32 +11,37 @@ import {
   ServiceError,
   trashEntry,
 } from "@wa/core"
+import { msg, type WaI18n } from "@wa/i18n"
 import type { AstroGlobal } from "astro"
 import { type AdminContext, requireAdmin } from "./admin"
 
 const STATUS_LABELS: Record<string, string> = {
-  published: "Published",
-  draft: "Drafts",
-  pending: "Pending",
-  scheduled: "Scheduled",
-  private: "Private",
+  published: msg("Published"),
+  draft: msg("Drafts"),
+  pending: msg("Pending"),
+  scheduled: msg("Scheduled"),
+  private: msg("Private"),
 }
 const ROW_STATES: Record<string, string> = {
-  draft: "Draft",
-  pending: "Pending",
-  scheduled: "Scheduled",
-  private: "Private",
+  draft: msg("Draft"),
+  pending: msg("Pending"),
+  scheduled: msg("Scheduled"),
+  private: msg("Private"),
 }
 const SORTABLE = ["title", "date"]
 const NOTICES: Record<string, string> = {
-  trashed: "moved to the Trash.",
-  restored: "restored from the Trash.",
+  trashed: msg(
+    "{count, plural, one {# item moved to the Trash.} other {# items moved to the Trash.}}",
+  ),
+  restored: msg(
+    "{count, plural, one {# item restored from the Trash.} other {# items restored from the Trash.}}",
+  ),
 }
 
 export const ENTRY_COLUMNS: ListColumn[] = [
-  { key: "title", label: "Title", sortable: true },
-  { key: "status", label: "Status" },
-  { key: "date", label: "Date", sortable: true },
+  { key: "title", label: msg("Title"), sortable: true },
+  { key: "status", label: msg("Status") },
+  { key: "date", label: msg("Date"), sortable: true },
 ]
 
 export interface EntriesScreen {
@@ -61,10 +66,10 @@ async function applyAction(
   const action = rowAction || String(form.get("action") ?? "")
   const ids = rowAction ? [rowId ?? ""] : form.getAll("ids").map(String)
   if (action !== "trash" && action !== "restore") {
-    throw new ServiceError(422, "VALIDATION_ERROR", "Choose a bulk action")
+    throw new ServiceError(422, "VALIDATION_ERROR", msg("Choose a bulk action"))
   }
   if (ids.length === 0 || ids.length > 100) {
-    throw new ServiceError(422, "VALIDATION_ERROR", "Select between 1 and 100 items")
+    throw new ServiceError(422, "VALIDATION_ERROR", msg("Select between 1 and 100 items"))
   }
   for (const id of ids) {
     if (action === "trash") await trashEntry(admin.ctx, id)
@@ -73,9 +78,11 @@ async function applyAction(
   return { done: action === "trash" ? "trashed" : "restored", count: ids.length }
 }
 
-function entryDate(row: EntryView): string {
+function entryDate(row: EntryView, t: WaI18n["t"]): string {
   const when = (row.publishedAt ?? row.createdAt).slice(0, 10)
-  return `${row.status === "published" ? "Published" : "Last Modified"} ${when}`
+  return row.status === "published"
+    ? t("Published {date}", { date: when })
+    : t("Last Modified {date}", { date: when })
 }
 
 /** Loads one list screen, or returns the redirect/404 response to send instead. */
@@ -90,6 +97,7 @@ export async function loadEntriesScreen(
   const base = slug === "posts" || slug === "pages" ? `/wa-admin/${slug}` : `/wa-admin/c/${slug}`
   const state = readListState(Astro.url.searchParams, SORTABLE)
   let notice: EntriesScreen["notice"] = null
+  const { t } = admin.i18n
 
   if (Astro.request.method === "POST") {
     try {
@@ -105,8 +113,7 @@ export async function loadEntriesScreen(
   }
   for (const [key, text] of Object.entries(NOTICES)) {
     const count = Number(Astro.url.searchParams.get(key))
-    if (count > 0)
-      notice = { kind: "success", message: `${count} ${count === 1 ? "item" : "items"} ${text}` }
+    if (count > 0) notice = { kind: "success", message: t(text, { count }) }
   }
 
   const table = await listEntryTable(admin.ctx, {
@@ -117,29 +124,29 @@ export async function loadEntriesScreen(
     order: state.order,
     page: state.page,
   })
-  const tabs: ListTab[] = [{ key: "", label: "All", count: table.counts.all ?? 0 }]
+  const tabs: ListTab[] = [{ key: "", label: msg("All"), count: table.counts.all ?? 0 }]
   for (const [key, label] of Object.entries(STATUS_LABELS)) {
     const count = table.counts[key] ?? 0
     if (count > 0) tabs.push({ key, label, count })
   }
   if ((table.counts.trash ?? 0) > 0 || state.status === "trash") {
-    tabs.push({ key: "trash", label: "Trash", count: table.counts.trash ?? 0 })
+    tabs.push({ key: "trash", label: msg("Trash"), count: table.counts.trash ?? 0 })
   }
 
   const inTrash = state.status === "trash"
   const permalinks = await loadPermalinkConfig(admin.ctx.platform)
   const route = permalinks.routes.find((candidate) => candidate.collection === slug)
   const rows: ListRow[] = table.items.map((row) => {
-    const title = row.title || "(no title)"
+    const title = row.title || t("(no title)")
     const actions: ListRow["actions"] = inTrash
-      ? [{ label: "Restore", submit: `restore:${row.id}` }]
+      ? [{ label: msg("Restore"), submit: `restore:${row.id}` }]
       : [
-          { label: "Edit", href: `${base}/${row.id}` },
-          { label: "Trash", submit: `trash:${row.id}`, destructive: true },
+          { label: msg("Edit"), href: `${base}/${row.id}` },
+          { label: msg("Trash"), submit: `trash:${row.id}`, destructive: true },
         ]
     if (!inTrash && route && row.status === "published") {
       actions.push({
-        label: "View",
+        label: msg("View"),
         href: buildPermalink(route.pattern, row, permalinks.trailingSlash),
       })
     }
@@ -149,15 +156,17 @@ export async function loadEntriesScreen(
       href: inTrash ? undefined : `${base}/${row.id}`,
       state: ROW_STATES[row.status],
       cells: {
-        status: row.status === "published" ? "Published" : (ROW_STATES[row.status] ?? row.status),
-        date: entryDate(row),
+        status: t(
+          row.status === "published" ? "Published" : (ROW_STATES[row.status] ?? row.status),
+        ),
+        date: entryDate(row, t),
       },
       actions,
     }
   })
   const bulkActions = inTrash
-    ? [{ value: "restore", label: "Restore" }]
-    : [{ value: "trash", label: "Move to Trash" }]
+    ? [{ value: "restore", label: msg("Restore") }]
+    : [{ value: "trash", label: msg("Move to Trash") }]
   return {
     admin,
     base,

@@ -1,0 +1,1697 @@
+msgid ""
+msgstr ""
+"POT-Creation-Date: 2026-12-14 10:36+0300\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Generator: @lingui/cli\n"
+"Language: en\n"
+
+#: ../../apps/web/src/components/admin/CommentRows.astro
+#: ../../apps/web/src/lib/entries-screen.ts
+msgid "(no title)"
+msgstr "(no title)"
+
+#: ../../apps/web/src/components/admin/CommentRows.astro
+msgid "{count, plural, one {# approved comment} other {# approved comments}}"
+msgstr "{count, plural, one {# approved comment} other {# approved comments}}"
+
+#: ../../apps/web/src/lib/comments-screen.ts
+msgid "{count, plural, one {# comment approved.} other {# comments approved.}}"
+msgstr "{count, plural, one {# comment approved.} other {# comments approved.}}"
+
+#: ../../apps/web/src/lib/comments-screen.ts
+msgid "{count, plural, one {# comment marked as spam.} other {# comments marked as spam.}}"
+msgstr "{count, plural, one {# comment marked as spam.} other {# comments marked as spam.}}"
+
+#: ../../apps/web/src/lib/comments-screen.ts
+msgid "{count, plural, one {# comment moved to the Trash.} other {# comments moved to the Trash.}}"
+msgstr "{count, plural, one {# comment moved to the Trash.} other {# comments moved to the Trash.}}"
+
+#: ../../apps/web/src/lib/comments-screen.ts
+msgid "{count, plural, one {# comment permanently deleted.} other {# comments permanently deleted.}}"
+msgstr "{count, plural, one {# comment permanently deleted.} other {# comments permanently deleted.}}"
+
+#: ../../apps/web/src/lib/comments-screen.ts
+msgid "{count, plural, one {# comment restored.} other {# comments restored.}}"
+msgstr "{count, plural, one {# comment restored.} other {# comments restored.}}"
+
+#: ../../apps/web/src/lib/comments-screen.ts
+msgid "{count, plural, one {# comment unapproved.} other {# comments unapproved.}}"
+msgstr "{count, plural, one {# comment unapproved.} other {# comments unapproved.}}"
+
+#: ../../apps/web/src/components/admin/AtAGlance.astro
+msgid "{count, plural, one {# Comment} other {# Comments}}"
+msgstr "{count, plural, one {# Comment} other {# Comments}}"
+
+#: ../../apps/web/src/lib/entries-screen.ts
+msgid "{count, plural, one {# item moved to the Trash.} other {# items moved to the Trash.}}"
+msgstr "{count, plural, one {# item moved to the Trash.} other {# items moved to the Trash.}}"
+
+#: ../../apps/web/src/lib/entries-screen.ts
+msgid "{count, plural, one {# item restored from the Trash.} other {# items restored from the Trash.}}"
+msgstr "{count, plural, one {# item restored from the Trash.} other {# items restored from the Trash.}}"
+
+#: ../../apps/web/src/pages/wa-admin/comments/index.astro
+#: ../../apps/web/src/pages/wa-admin/users/index.astro
+#: ../admin/src/WaListPagination.astro
+msgid "{count, plural, one {# item} other {# items}}"
+msgstr "{count, plural, one {# item} other {# items}}"
+
+#: ../admin/src/AdminMenu.astro
+msgid "{count, plural, one {# item} other {# items}} pending"
+msgstr "{count, plural, one {# item} other {# items}} pending"
+
+#: ../../apps/web/src/components/admin/AtAGlance.astro
+msgid "{count, plural, one {# Page} other {# Pages}}"
+msgstr "{count, plural, one {# Page} other {# Pages}}"
+
+#: ../../apps/web/src/components/admin/AtAGlance.astro
+msgid "{count, plural, one {# Post} other {# Posts}}"
+msgstr "{count, plural, one {# Post} other {# Posts}}"
+
+#: ../../apps/web/src/lib/users-screen.ts
+msgid "{count, plural, one {User deleted.} other {# users deleted.}}"
+msgstr "{count, plural, one {User deleted.} other {# users deleted.}}"
+
+#: ../../apps/web/src/components/admin/AtAGlance.astro
+msgid "{count} in moderation"
+msgstr "{count} in moderation"
+
+#: ../../apps/web/src/lib/comments-screen.ts
+msgid "{date} at {time}"
+msgstr "{date} at {time}"
+
+#: ../../apps/web/src/pages/wa-admin/comments/index.astro
+#: ../../apps/web/src/pages/wa-admin/users/index.astro
+#: ../admin/src/WaListPagination.astro
+msgid "{page} of {pages}"
+msgstr "{page} of {pages}"
+
+#: ../../apps/web/src/lib/reading-settings.ts
+msgid "A static page"
+msgstr "A static page"
+
+#: ../../apps/web/src/pages/wa-admin/index.astro
+msgid "A title is required"
+msgstr "A title is required"
+
+#: ../../apps/web/src/components/admin/UserFields.astro
+msgid "About the user"
+msgstr "About the user"
+
+#: ../../apps/web/src/components/admin/AppPasswords.astro
+msgid "Access"
+msgstr "Access"
+
+#: ../../apps/web/src/pages/wa-admin/forbidden.astro
+msgid "Access denied"
+msgstr "Access denied"
+
+#: ../admin/src/AdminBar.astro
+msgid "Account"
+msgstr "Account"
+
+#: ../../apps/web/src/pages/wa-admin/profile.astro
+msgid "Account Management"
+msgstr "Account Management"
+
+#: src/labels.ts
+msgid "Add Media File"
+msgstr "Add Media File"
+
+#: ../../apps/web/src/components/admin/EntriesScreen.astro
+msgid "Add New {name}"
+msgstr "Add New {name}"
+
+#: ../../apps/web/src/components/admin/AppPasswords.astro
+msgid "Add New Application Password"
+msgstr "Add New Application Password"
+
+#: src/labels.ts
+msgid "Add New Page"
+msgstr "Add New Page"
+
+#: src/labels.ts
+msgid "Add New Post"
+msgstr "Add New Post"
+
+#: ../../apps/web/src/pages/wa-admin/users/index.astro
+#: src/labels.ts
+msgid "Add New User"
+msgstr "Add New User"
+
+#: ../../apps/web/src/components/admin/UserFields.astro
+msgid "Admin Color Scheme"
+msgstr "Admin Color Scheme"
+
+#: ../../apps/web/src/lib/general-settings.ts
+msgid "Administration Email Address"
+msgstr "Administration Email Address"
+
+#: src/labels.ts
+msgid "Administrator"
+msgstr "Administrator"
+
+#: ../../apps/web/src/lib/comments-screen.ts
+#: ../../apps/web/src/lib/entries-screen.ts
+#: ../../apps/web/src/pages/wa-admin/users/index.astro
+msgid "All"
+msgstr "All"
+
+#: ../../apps/web/src/lib/comments-screen.ts
+msgid "All comment types"
+msgstr "All comment types"
+
+#: src/labels.ts
+msgid "All Pages"
+msgstr "All Pages"
+
+#: src/labels.ts
+msgid "All Posts"
+msgstr "All Posts"
+
+#: src/labels.ts
+msgid "All Users"
+msgstr "All Users"
+
+#: ../../apps/web/src/lib/discussion-settings.ts
+msgid "Allow link notifications from other blogs"
+msgstr "Allow link notifications from other blogs"
+
+#: ../../apps/web/src/lib/discussion-settings.ts
+msgid "Allow people to submit comments on new posts"
+msgstr "Allow people to submit comments on new posts"
+
+#: ../../apps/web/src/lib/writing-settings.ts
+msgid "Allow users to switch editors"
+msgstr "Allow users to switch editors"
+
+#: ../../apps/web/src/lib/permalinks-settings.ts
+msgid "Always"
+msgstr "Always"
+
+#: ../../apps/web/src/components/admin/CommentRows.astro
+msgid "Anonymous"
+msgstr "Anonymous"
+
+#: src/labels.ts
+msgid "Appearance"
+msgstr "Appearance"
+
+#: ../../apps/web/src/lib/profile-screen.ts
+msgid "Application password created."
+msgstr "Application password created."
+
+#: ../../apps/web/src/lib/profile-screen.ts
+msgid "Application password revoked."
+msgstr "Application password revoked."
+
+#: ../../apps/web/src/components/admin/AppPasswords.astro
+msgid "Application Passwords"
+msgstr "Application Passwords"
+
+#: ../../apps/web/src/components/admin/AppPasswords.astro
+msgid "Application passwords allow authentication via non-interactive systems, such as the REST API, without providing your actual password. They can be revoked at any time."
+msgstr "Application passwords allow authentication via non-interactive systems, such as the REST API, without providing your actual password. They can be revoked at any time."
+
+#: ../../apps/web/src/pages/wa-admin/comments/index.astro
+#: ../../apps/web/src/pages/wa-admin/users/index.astro
+#: ../admin/src/WaListTable.astro
+msgid "Apply"
+msgstr "Apply"
+
+#: ../../apps/web/src/lib/comments-screen.ts
+msgid "Approve"
+msgstr "Approve"
+
+#: ../../apps/web/src/lib/comments-screen.ts
+msgid "Approved"
+msgstr "Approved"
+
+#: ../../apps/web/src/lib/general-settings.ts
+msgid "Arabic"
+msgstr "Arabic"
+
+#: ../../apps/web/src/lib/writing-settings.ts
+msgid "Aside"
+msgstr "Aside"
+
+#: ../../apps/web/src/components/admin/AtAGlance.astro
+msgid "At a Glance"
+msgstr "At a Glance"
+
+#: ../../apps/web/src/lib/discussion-settings.ts
+msgid "Attempt to notify any blogs linked to from the post"
+msgstr "Attempt to notify any blogs linked to from the post"
+
+#: ../../apps/web/src/lib/writing-settings.ts
+msgid "Audio"
+msgstr "Audio"
+
+#: ../../apps/web/src/components/admin/CommentRows.astro
+#: src/labels.ts
+msgid "Author"
+msgstr "Author"
+
+#: ../../apps/web/src/lib/discussion-settings.ts
+msgid "Automatically close comments on old posts"
+msgstr "Automatically close comments on old posts"
+
+#: src/labels.ts
+msgid "Available Tools"
+msgstr "Available Tools"
+
+#: ../../apps/web/src/lib/media-settings.ts
+msgid "AVIF for all uploads"
+msgstr "AVIF for all uploads"
+
+#: ../../apps/web/src/components/admin/AppPasswords.astro
+msgid "Be sure to save this in a safe location. You will not be able to retrieve it."
+msgstr "Be sure to save this in a safe location. You will not be able to retrieve it."
+
+#: ../../apps/web/src/components/admin/UserFields.astro
+msgid "Biographical Info"
+msgstr "Biographical Info"
+
+#: ../../apps/web/src/lib/discussion-settings.ts
+msgid "Blank"
+msgstr "Blank"
+
+#: ../../apps/web/src/lib/writing-settings.ts
+msgid "Blocks"
+msgstr "Blocks"
+
+#: ../../apps/web/src/lib/reading-settings.ts
+msgid "Blog pages show at most"
+msgstr "Blog pages show at most"
+
+#: src/labels.ts
+msgid "Blue"
+msgstr "Blue"
+
+#: ../../apps/web/src/lib/discussion-settings.ts
+msgid "Break comments into pages"
+msgstr "Break comments into pages"
+
+#: ../../apps/web/src/pages/wa-admin/comments/index.astro
+#: ../../apps/web/src/pages/wa-admin/users/index.astro
+#: ../admin/src/WaListTable.astro
+msgid "Bulk actions"
+msgstr "Bulk actions"
+
+#: src/labels.ts
+msgid "Cache"
+msgstr "Cache"
+
+#: src/labels.ts
+msgid "Categories"
+msgstr "Categories"
+
+#: ../../apps/web/src/lib/permalinks-settings.ts
+msgid "Category base"
+msgstr "Category base"
+
+#: ../../apps/web/src/pages/wa-admin/users/index.astro
+msgid "Change"
+msgstr "Change"
+
+#: ../../apps/web/src/pages/wa-admin/users/index.astro
+msgid "Change role to…"
+msgstr "Change role to…"
+
+#: ../../apps/web/src/components/admin/AtAGlance.astro
+msgid "Change this setting"
+msgstr "Change this setting"
+
+#: ../../apps/web/src/lib/privacy-settings.ts
+msgid "Change your Privacy Policy page"
+msgstr "Change your Privacy Policy page"
+
+#: ../../apps/web/src/lib/users-screen.ts
+msgid "Changed roles."
+msgstr "Changed roles."
+
+#: ../../apps/web/src/lib/writing-settings.ts
+msgid "Chat"
+msgstr "Chat"
+
+#: ../../apps/web/src/lib/general-settings.ts
+msgid "Chinese (Simplified)"
+msgstr "Chinese (Simplified)"
+
+#: ../../apps/web/src/lib/comments-screen.ts
+#: ../../apps/web/src/lib/entries-screen.ts
+msgid "Choose a bulk action"
+msgstr "Choose a bulk action"
+
+#: ../../apps/web/src/lib/users-screen.ts
+msgid "Choose a bulk action."
+msgstr "Choose a bulk action."
+
+#: ../../apps/web/src/lib/general-settings.ts
+msgid "Choose a date format."
+msgstr "Choose a date format."
+
+#: ../../apps/web/src/lib/general-settings.ts
+msgid "Choose a day."
+msgstr "Choose a day."
+
+#: ../../apps/web/src/lib/general-settings.ts
+msgid "Choose a language."
+msgstr "Choose a language."
+
+#: ../../apps/web/src/lib/users-screen.ts
+msgid "Choose a role."
+msgstr "Choose a role."
+
+#: ../../apps/web/src/lib/general-settings.ts
+msgid "Choose a time format."
+msgstr "Choose a time format."
+
+#: ../../apps/web/src/lib/general-settings.ts
+msgid "Choose a timezone."
+msgstr "Choose a timezone."
+
+#: ../../apps/web/src/lib/profile-screen.ts
+msgid "Choose at least one scope."
+msgstr "Choose at least one scope."
+
+#: ../../apps/web/src/lib/discussion-settings.ts
+msgid "Close comments when post is how many days old"
+msgstr "Close comments when post is how many days old"
+
+#: src/labels.ts
+msgid "Coffee"
+msgstr "Coffee"
+
+#: ../admin/src/AdminMenu.astro
+msgid "Collapse Menu"
+msgstr "Collapse Menu"
+
+#: ../../apps/web/src/components/admin/CommentRows.astro
+msgid "Comment"
+msgstr "Comment"
+
+#: ../../apps/web/src/lib/discussion-settings.ts
+msgid "Comment author must fill out name and email"
+msgstr "Comment author must fill out name and email"
+
+#: ../../apps/web/src/lib/discussion-settings.ts
+msgid "Comment author must have a previously approved comment"
+msgstr "Comment author must have a previously approved comment"
+
+#: ../../apps/web/src/lib/discussion-settings.ts
+msgid "Comment Moderation"
+msgstr "Comment Moderation"
+
+#: ../../apps/web/src/lib/discussion-settings.ts
+msgid "Comment must be manually approved"
+msgstr "Comment must be manually approved"
+
+#: ../../apps/web/src/lib/comments-screen.ts
+#: ../../apps/web/src/pages/wa-admin/comments/index.astro
+#: src/labels.ts
+msgid "Comments"
+msgstr "Comments"
+
+#: ../../apps/web/src/lib/discussion-settings.ts
+msgid "Comments page to display by default"
+msgstr "Comments page to display by default"
+
+#: ../../apps/web/src/lib/discussion-settings.ts
+msgid "Comments to display at the top of each page"
+msgstr "Comments to display at the top of each page"
+
+#: ../../apps/web/src/lib/permalinks-settings.ts
+msgid "Common Settings"
+msgstr "Common Settings"
+
+#: ../../apps/web/src/components/admin/UserFields.astro
+msgid "Contact Info"
+msgstr "Contact Info"
+
+#: ../../apps/web/src/components/admin/QuickDraft.astro
+#: src/labels.ts
+msgid "Content"
+msgstr "Content"
+
+#: src/labels.ts
+msgid "Contributor"
+msgstr "Contributor"
+
+#: ../../apps/web/src/components/admin/AppPasswords.astro
+msgid "Created"
+msgstr "Created"
+
+#: ../../apps/web/src/lib/media-settings.ts
+msgid "Crop thumbnail to exact dimensions"
+msgstr "Crop thumbnail to exact dimensions"
+
+#: ../../apps/web/src/pages/wa-admin/profile.astro
+msgid "Current Password"
+msgstr "Current Password"
+
+#: ../../apps/web/src/lib/general-settings.ts
+msgid "Custom Date Format"
+msgstr "Custom Date Format"
+
+#: ../../apps/web/src/lib/permalinks-settings.ts
+msgid "Custom Structure"
+msgstr "Custom Structure"
+
+#: ../../apps/web/src/lib/general-settings.ts
+msgid "Custom Time Format"
+msgstr "Custom Time Format"
+
+#: ../../apps/web/src/lib/site-settings.ts
+msgid "Dark Logo"
+msgstr "Dark Logo"
+
+#: ../../apps/web/src/pages/wa-admin/index.astro
+#: src/labels.ts
+msgid "Dashboard"
+msgstr "Dashboard"
+
+#: ../../apps/web/src/lib/entries-screen.ts
+msgid "Date"
+msgstr "Date"
+
+#: ../../apps/web/src/lib/general-settings.ts
+msgid "Date Format"
+msgstr "Date Format"
+
+#: ../../apps/web/src/lib/permalinks-settings.ts
+msgid "Day and name"
+msgstr "Day and name"
+
+#: src/labels.ts
+msgid "Default"
+msgstr "Default"
+
+#: ../../apps/web/src/lib/permalinks-settings.ts
+msgid "Default (follow the structure)"
+msgstr "Default (follow the structure)"
+
+#: ../../apps/web/src/lib/discussion-settings.ts
+msgid "Default Avatar"
+msgstr "Default Avatar"
+
+#: ../../apps/web/src/lib/writing-settings.ts
+msgid "Default Editor Mode"
+msgstr "Default Editor Mode"
+
+#: ../../apps/web/src/lib/writing-settings.ts
+msgid "Default Post Category"
+msgstr "Default Post Category"
+
+#: ../../apps/web/src/lib/writing-settings.ts
+msgid "Default Post Format"
+msgstr "Default Post Format"
+
+#: ../../apps/web/src/lib/site-settings.ts
+msgid "Default social image"
+msgstr "Default social image"
+
+#: ../../apps/web/src/components/admin/UserRows.astro
+#: ../../apps/web/src/pages/wa-admin/users/index.astro
+msgid "Delete"
+msgstr "Delete"
+
+#: ../../apps/web/src/lib/comments-screen.ts
+msgid "Delete permanently"
+msgstr "Delete permanently"
+
+#: ../../apps/web/src/lib/comments-screen.ts
+msgid "Delete Permanently"
+msgstr "Delete Permanently"
+
+#: ../../apps/web/src/pages/wa-admin/profile.astro
+msgid "Did you lose your phone or leave your account logged in at a public computer?"
+msgstr "Did you lose your phone or leave your account logged in at a public computer?"
+
+#: ../../apps/web/src/lib/discussion-settings.ts
+msgid "Disallowed Comment Keys"
+msgstr "Disallowed Comment Keys"
+
+#: src/labels.ts
+msgid "Discussion"
+msgstr "Discussion"
+
+#: ../../apps/web/src/pages/wa-admin/settings/discussion.astro
+msgid "Discussion Settings"
+msgstr "Discussion Settings"
+
+#: ../../apps/web/src/components/admin/UserFields.astro
+msgid "Display name publicly as"
+msgstr "Display name publicly as"
+
+#: ../../apps/web/src/lib/entries-screen.ts
+msgid "Draft"
+msgstr "Draft"
+
+#: ../../apps/web/src/pages/wa-admin/index.astro
+msgid "Draft saved."
+msgstr "Draft saved."
+
+#: ../../apps/web/src/lib/entries-screen.ts
+msgid "Drafts"
+msgstr "Drafts"
+
+#: ../../apps/web/src/lib/general-settings.ts
+msgid "Dutch"
+msgstr "Dutch"
+
+#: src/labels.ts
+msgid "Ectoplasm"
+msgstr "Ectoplasm"
+
+#: ../../apps/web/src/components/admin/CommentRows.astro
+#: ../../apps/web/src/components/admin/UserRows.astro
+#: ../../apps/web/src/lib/entries-screen.ts
+msgid "Edit"
+msgstr "Edit"
+
+#: src/labels.ts
+msgid "Editor"
+msgstr "Editor"
+
+#: ../../apps/web/src/components/admin/UserRows.astro
+msgid "Email"
+msgstr "Email"
+
+#: ../../apps/web/src/components/admin/UserFields.astro
+msgid "Email (required)"
+msgstr "Email (required)"
+
+#: ../../apps/web/src/pages/wa-admin/login.astro
+msgid "Email Address"
+msgstr "Email Address"
+
+#: ../../apps/web/src/lib/discussion-settings.ts
+msgid "Email me whenever a comment is held for moderation"
+msgstr "Email me whenever a comment is held for moderation"
+
+#: ../../apps/web/src/lib/discussion-settings.ts
+msgid "Email me whenever anyone posts a comment"
+msgstr "Email me whenever anyone posts a comment"
+
+#: ../../apps/web/src/lib/discussion-settings.ts
+msgid "Enable threaded (nested) comments"
+msgstr "Enable threaded (nested) comments"
+
+#: ../../apps/web/src/lib/security-settings.ts
+msgid "Enforce"
+msgstr "Enforce"
+
+#: ../../apps/web/src/lib/general-settings.ts
+#: src/labels.ts
+msgid "English"
+msgstr "English"
+
+#: ../../apps/web/src/lib/general-settings.ts
+msgid "Enter a custom date format."
+msgstr "Enter a custom date format."
+
+#: ../../apps/web/src/lib/permalinks-settings.ts
+msgid "Enter a custom structure."
+msgstr "Enter a custom structure."
+
+#: ../../apps/web/src/lib/general-settings.ts
+msgid "Enter a custom time format."
+msgstr "Enter a custom time format."
+
+#: ../../apps/web/src/lib/general-settings.ts
+msgid "Enter a valid email address."
+msgstr "Enter a valid email address."
+
+#: ../../apps/web/src/lib/profile-screen.ts
+msgid "Enter an application name."
+msgstr "Enter an application name."
+
+#: ../../apps/web/src/lib/reading-settings.ts
+msgid "Excerpt"
+msgstr "Excerpt"
+
+#: src/labels.ts
+msgid "Export"
+msgstr "Export"
+
+#: ../../apps/web/src/lib/site-settings.ts
+msgid "Favicon"
+msgstr "Favicon"
+
+#: ../../apps/web/src/pages/wa-admin/comments/index.astro
+msgid "Filter"
+msgstr "Filter"
+
+#: ../../apps/web/src/pages/wa-admin/comments/index.astro
+msgid "Filter by comment type"
+msgstr "Filter by comment type"
+
+#: ../../apps/web/src/pages/wa-admin/users/index.astro
+msgid "Filter by role"
+msgstr "Filter by role"
+
+#: ../../apps/web/src/pages/wa-admin/comments/index.astro
+#: ../admin/src/WaViewFilters.astro
+msgid "Filter by status"
+msgstr "Filter by status"
+
+#: ../../apps/web/src/components/admin/UserFields.astro
+msgid "First Name"
+msgstr "First Name"
+
+#: ../../apps/web/src/lib/discussion-settings.ts
+msgid "First page"
+msgstr "First page"
+
+#: ../../apps/web/src/lib/reading-settings.ts
+msgid "For each post in a feed, include"
+msgstr "For each post in a feed, include"
+
+#: ../../apps/web/src/lib/general-settings.ts
+msgid "French"
+msgstr "French"
+
+#: src/labels.ts
+msgid "Fresh"
+msgstr "Fresh"
+
+#: ../../apps/web/src/lib/general-settings.ts
+msgid "Friday"
+msgstr "Friday"
+
+#: ../../apps/web/src/components/admin/AppPasswords.astro
+msgid "Full access"
+msgstr "Full access"
+
+#: ../../apps/web/src/lib/reading-settings.ts
+msgid "Full text"
+msgstr "Full text"
+
+#: ../../apps/web/src/lib/discussion-settings.ts
+msgid "G"
+msgstr "G"
+
+#: ../../apps/web/src/lib/writing-settings.ts
+msgid "Gallery"
+msgstr "Gallery"
+
+#: src/labels.ts
+msgid "General"
+msgstr "General"
+
+#: ../../apps/web/src/pages/wa-admin/settings/general.astro
+msgid "General Settings"
+msgstr "General Settings"
+
+#: ../../apps/web/src/lib/general-settings.ts
+msgid "German"
+msgstr "German"
+
+#: ../../apps/web/src/pages/wa-admin/login.astro
+msgid "Go to site"
+msgstr "Go to site"
+
+#: ../../apps/web/src/lib/discussion-settings.ts
+msgid "Gravatar Logo"
+msgstr "Gravatar Logo"
+
+#: ../../apps/web/src/lib/general-settings.ts
+msgid "Hindi"
+msgstr "Hindi"
+
+#: ../../apps/web/src/lib/reading-settings.ts
+msgid "Homepage"
+msgstr "Homepage"
+
+#: ../admin/src/AdminBar.astro
+msgid "Howdy, {name}"
+msgstr "Howdy, {name}"
+
+#: ../../apps/web/src/lib/discussion-settings.ts
+msgid "Identicon"
+msgstr "Identicon"
+
+#: ../../apps/web/src/lib/writing-settings.ts
+msgid "Image"
+msgstr "Image"
+
+#: ../../apps/web/src/lib/media-settings.ts
+msgid "Image output format"
+msgstr "Image output format"
+
+#: src/labels.ts
+msgid "Import"
+msgstr "Import"
+
+#: ../../apps/web/src/lib/general-settings.ts
+msgid "In a few words, explain what this site is about."
+msgstr "In a few words, explain what this site is about."
+
+#: ../../apps/web/src/components/admin/CommentRows.astro
+msgid "In reply to"
+msgstr "In reply to"
+
+#: ../../apps/web/src/components/admin/CommentRows.astro
+msgid "In response to"
+msgstr "In response to"
+
+#: ../../apps/web/src/lib/discussion-settings.ts
+msgid "Initials (Generated)"
+msgstr "Initials (Generated)"
+
+#: ../../apps/web/src/lib/general-settings.ts
+msgid "Italian"
+msgstr "Italian"
+
+#: ../../apps/web/src/lib/general-settings.ts
+msgid "Japanese"
+msgstr "Japanese"
+
+#: ../../apps/web/src/lib/media-settings.ts
+msgid "JPEG sizes for WebP uploads"
+msgstr "JPEG sizes for WebP uploads"
+
+#: ../../apps/web/src/lib/general-settings.ts
+msgid "Korean"
+msgstr "Korean"
+
+#: ../../apps/web/src/components/admin/UserFields.astro
+msgid "Language"
+msgstr "Language"
+
+#: ../../apps/web/src/lib/media-settings.ts
+msgid "Large Max Height"
+msgstr "Large Max Height"
+
+#: ../../apps/web/src/lib/media-settings.ts
+msgid "Large Max Width"
+msgstr "Large Max Width"
+
+#: ../../apps/web/src/components/admin/AppPasswords.astro
+msgid "Last IP"
+msgstr "Last IP"
+
+#: ../../apps/web/src/lib/entries-screen.ts
+msgid "Last Modified {date}"
+msgstr "Last Modified {date}"
+
+#: ../../apps/web/src/components/admin/UserFields.astro
+msgid "Last Name"
+msgstr "Last Name"
+
+#: ../../apps/web/src/lib/discussion-settings.ts
+msgid "Last page"
+msgstr "Last page"
+
+#: ../../apps/web/src/components/admin/AppPasswords.astro
+msgid "Last Used"
+msgstr "Last Used"
+
+#: ../../apps/web/src/pages/wa-admin/profile.astro
+msgid "Leave the password fields empty to keep your current password."
+msgstr "Leave the password fields empty to keep your current password."
+
+#: ../../apps/web/src/lib/writing-settings.ts
+msgid "Let each author change the editor mode for a post."
+msgstr "Let each author change the editor mode for a post."
+
+#: src/labels.ts
+msgid "Library"
+msgstr "Library"
+
+#: src/labels.ts
+msgid "Light"
+msgstr "Light"
+
+#: ../../apps/web/src/lib/writing-settings.ts
+msgid "Link"
+msgstr "Link"
+
+#: ../../apps/web/src/pages/wa-admin/login.astro
+msgid "Log In"
+msgstr "Log In"
+
+#: ../../apps/web/src/pages/wa-admin/profile.astro
+msgid "Log Out Everywhere Else"
+msgstr "Log Out Everywhere Else"
+
+#: ../../apps/web/src/lib/site-settings.ts
+msgid "Logo"
+msgstr "Logo"
+
+#: ../admin/src/AdminMenu.astro
+msgid "Main menu"
+msgstr "Main menu"
+
+#: ../../apps/web/src/lib/comments-screen.ts
+msgid "Mark as spam"
+msgstr "Mark as spam"
+
+#: ../../apps/web/src/lib/writing-settings.ts
+msgid "Markdown"
+msgstr "Markdown"
+
+#: ../../apps/web/src/lib/discussion-settings.ts
+msgid "Maximum Rating"
+msgstr "Maximum Rating"
+
+#: src/labels.ts
+msgid "Media"
+msgstr "Media"
+
+#: ../../apps/web/src/pages/wa-admin/settings/media.astro
+msgid "Media Settings"
+msgstr "Media Settings"
+
+#: ../../apps/web/src/lib/site-settings.ts
+msgid "Media URL or attachment ID."
+msgstr "Media URL or attachment ID."
+
+#: ../../apps/web/src/lib/media-settings.ts
+msgid "Medium Max Height"
+msgstr "Medium Max Height"
+
+#: ../../apps/web/src/lib/media-settings.ts
+msgid "Medium Max Width"
+msgstr "Medium Max Width"
+
+#: src/labels.ts
+msgid "Menus"
+msgstr "Menus"
+
+#: src/labels.ts
+msgid "Midnight"
+msgstr "Midnight"
+
+#: ../../apps/web/src/lib/comments-screen.ts
+msgid "Mine"
+msgstr "Mine"
+
+#: ../../apps/web/src/lib/general-settings.ts
+msgid "Monday"
+msgstr "Monday"
+
+#: ../../apps/web/src/lib/discussion-settings.ts
+msgid "MonsterID"
+msgstr "MonsterID"
+
+#: ../../apps/web/src/lib/permalinks-settings.ts
+msgid "Month and name"
+msgstr "Month and name"
+
+#: ../../apps/web/src/lib/comments-screen.ts
+#: ../../apps/web/src/lib/entries-screen.ts
+msgid "Move to Trash"
+msgstr "Move to Trash"
+
+#: ../../apps/web/src/lib/discussion-settings.ts
+msgid "Mystery Person"
+msgstr "Mystery Person"
+
+#: ../../apps/web/src/components/admin/AppPasswords.astro
+#: ../../apps/web/src/components/admin/UserFields.astro
+#: ../../apps/web/src/components/admin/UserRows.astro
+msgid "Name"
+msgstr "Name"
+
+#: ../../apps/web/src/lib/permalinks-settings.ts
+msgid "Never"
+msgstr "Never"
+
+#: ../admin/src/AdminBar.astro
+msgid "New"
+msgstr "New"
+
+#: ../../apps/web/src/components/admin/AppPasswords.astro
+msgid "New application password"
+msgstr "New application password"
+
+#: ../../apps/web/src/components/admin/AppPasswords.astro
+msgid "New Application Password Name"
+msgstr "New Application Password Name"
+
+#: ../../apps/web/src/pages/wa-admin/profile.astro
+msgid "New Password"
+msgstr "New Password"
+
+#: ../../apps/web/src/lib/users-screen.ts
+msgid "New user created."
+msgstr "New user created."
+
+#: ../../apps/web/src/lib/discussion-settings.ts
+msgid "Newer"
+msgstr "Newer"
+
+#: ../../apps/web/src/pages/wa-admin/comments/index.astro
+#: ../../apps/web/src/pages/wa-admin/users/index.astro
+msgid "Next page"
+msgstr "Next page"
+
+#: ../../apps/web/src/components/admin/UserFields.astro
+msgid "Nickname"
+msgstr "Nickname"
+
+#: ../../apps/web/src/components/admin/EntriesScreen.astro
+msgid "No {name} found in Trash."
+msgstr "No {name} found in Trash."
+
+#: ../../apps/web/src/components/admin/EntriesScreen.astro
+msgid "No {name} found."
+msgstr "No {name} found."
+
+#: ../../apps/web/src/components/admin/CommentRows.astro
+msgid "No comments found."
+msgstr "No comments found."
+
+#: ../../apps/web/src/lib/users-screen.ts
+msgid "No mail provider is configured. Give the user this one-time link:"
+msgstr "No mail provider is configured. Give the user this one-time link:"
+
+#: ../../apps/web/src/components/admin/UserRows.astro
+msgid "No users found."
+msgstr "No users found."
+
+#: ../../apps/web/src/lib/reading-settings.ts
+msgid "None"
+msgstr "None"
+
+#: ../../apps/web/src/lib/comments-screen.ts
+msgid "Not spam"
+msgstr "Not spam"
+
+#: ../../apps/web/src/lib/comments-screen.ts
+msgid "Not Spam"
+msgstr "Not Spam"
+
+#: ../../apps/web/src/lib/discussion-settings.ts
+msgid "Number of levels"
+msgstr "Number of levels"
+
+#: ../../apps/web/src/lib/discussion-settings.ts
+msgid "Number of links before holding for moderation"
+msgstr "Number of links before holding for moderation"
+
+#: ../../apps/web/src/lib/reading-settings.ts
+msgid "Number of posts in a feed."
+msgstr "Number of posts in a feed."
+
+#: ../../apps/web/src/lib/reading-settings.ts
+msgid "Number of posts per archive page."
+msgstr "Number of posts per archive page."
+
+#: ../../apps/web/src/lib/permalinks-settings.ts
+msgid "Numeric"
+msgstr "Numeric"
+
+#: src/labels.ts
+msgid "Ocean"
+msgstr "Ocean"
+
+#: ../../apps/web/src/lib/security-settings.ts
+msgid "Off"
+msgstr "Off"
+
+#: ../../apps/web/src/lib/discussion-settings.ts
+msgid "Older"
+msgstr "Older"
+
+#: ../../apps/web/src/lib/security-settings.ts
+msgid "One source per line, for example https://cdn.example.com."
+msgstr "One source per line, for example https://cdn.example.com."
+
+#: ../../apps/web/src/lib/writing-settings.ts
+msgid "One WebSub or IndexNow URL per line; used together with the SEO setting later."
+msgstr "One WebSub or IndexNow URL per line; used together with the SEO setting later."
+
+#: ../../apps/web/src/lib/discussion-settings.ts
+msgid "One word or phrase per line; matching comments are marked as spam."
+msgstr "One word or phrase per line; matching comments are marked as spam."
+
+#: ../../apps/web/src/lib/discussion-settings.ts
+msgid "One word or phrase per line; matching comments wait for moderation."
+msgstr "One word or phrase per line; matching comments wait for moderation."
+
+#: ../../apps/web/src/components/admin/AppPasswords.astro
+msgid "Only a hash of the IP address is stored"
+msgstr "Only a hash of the IP address is stored"
+
+#: src/labels.ts
+msgid "Optimization"
+msgstr "Optimization"
+
+#: ../../apps/web/src/lib/media-settings.ts
+msgid "Organize uploads into month/year folders"
+msgstr "Organize uploads into month/year folders"
+
+#: src/labels.ts
+msgid "Page"
+msgstr "Page"
+
+#: ../../apps/web/src/lib/privacy-settings.ts
+msgid "Page ID; the page picker arrives with the Privacy Policy draft flow."
+msgstr "Page ID; the page picker arrives with the Privacy Policy draft flow."
+
+#: src/labels.ts
+msgid "Pages"
+msgstr "Pages"
+
+#: ../../apps/web/src/pages/wa-admin/login.astro
+msgid "Password"
+msgstr "Password"
+
+#: ../../apps/web/src/lib/users-screen.ts
+msgid "Password reset link sent."
+msgstr "Password reset link sent."
+
+#: ../../apps/web/src/lib/comments-screen.ts
+#: ../../apps/web/src/lib/entries-screen.ts
+msgid "Pending"
+msgstr "Pending"
+
+#: ../../apps/web/src/pages/wa-admin/settings/permalinks.astro
+msgid "Permalink Settings"
+msgstr "Permalink Settings"
+
+#: src/labels.ts
+msgid "Permalinks"
+msgstr "Permalinks"
+
+#: ../../apps/web/src/components/admin/UserFields.astro
+msgid "Personal Options"
+msgstr "Personal Options"
+
+#: ../../apps/web/src/lib/discussion-settings.ts
+msgid "PG"
+msgstr "PG"
+
+#: ../../apps/web/src/lib/general-settings.ts
+msgid "PHP date letters; used when Date Format is Custom."
+msgstr "PHP date letters; used when Date Format is Custom."
+
+#: ../../apps/web/src/lib/general-settings.ts
+msgid "PHP time letters; used when Time Format is Custom."
+msgstr "PHP time letters; used when Time Format is Custom."
+
+#: ../../apps/web/src/lib/comments-screen.ts
+msgid "Pings"
+msgstr "Pings"
+
+#: ../../apps/web/src/lib/permalinks-settings.ts
+msgid "Plain"
+msgstr "Plain"
+
+#: src/labels.ts
+msgid "Plugins"
+msgstr "Plugins"
+
+#: ../../apps/web/src/lib/general-settings.ts
+msgid "Polish"
+msgstr "Polish"
+
+#: ../../apps/web/src/lib/general-settings.ts
+msgid "Portuguese"
+msgstr "Portuguese"
+
+#: src/labels.ts
+msgid "Post"
+msgstr "Post"
+
+#: ../../apps/web/src/lib/permalinks-settings.ts
+msgid "Post name"
+msgstr "Post name"
+
+#: ../../apps/web/src/components/admin/UserRows.astro
+#: src/labels.ts
+msgid "Posts"
+msgstr "Posts"
+
+#: ../../apps/web/src/lib/reading-settings.ts
+msgid "Posts page"
+msgstr "Posts page"
+
+#: ../../apps/web/src/pages/wa-admin/comments/index.astro
+#: ../../apps/web/src/pages/wa-admin/users/index.astro
+msgid "Previous page"
+msgstr "Previous page"
+
+#: src/labels.ts
+msgid "Privacy"
+msgstr "Privacy"
+
+#: ../../apps/web/src/pages/wa-admin/settings/privacy.astro
+msgid "Privacy Settings"
+msgstr "Privacy Settings"
+
+#: ../../apps/web/src/lib/entries-screen.ts
+msgid "Private"
+msgstr "Private"
+
+#: ../../apps/web/src/pages/wa-admin/profile.astro
+#: ../admin/src/AdminBar.astro
+#: src/labels.ts
+msgid "Profile"
+msgstr "Profile"
+
+#: ../../apps/web/src/lib/profile-screen.ts
+msgid "Profile updated."
+msgstr "Profile updated."
+
+#: ../../apps/web/src/lib/entries-screen.ts
+msgid "Published"
+msgstr "Published"
+
+#: ../../apps/web/src/lib/entries-screen.ts
+msgid "Published {date}"
+msgstr "Published {date}"
+
+#: ../../apps/web/src/components/admin/QuickDraft.astro
+msgid "Quick Draft"
+msgstr "Quick Draft"
+
+#: ../../apps/web/src/lib/writing-settings.ts
+msgid "Quote"
+msgstr "Quote"
+
+#: ../../apps/web/src/lib/discussion-settings.ts
+msgid "R"
+msgstr "R"
+
+#: src/labels.ts
+msgid "Reading"
+msgstr "Reading"
+
+#: ../../apps/web/src/pages/wa-admin/settings/reading.astro
+msgid "Reading Settings"
+msgstr "Reading Settings"
+
+#: ../../apps/web/src/lib/media-settings.ts
+msgid "Remove location and camera data"
+msgstr "Remove location and camera data"
+
+#: ../../apps/web/src/pages/wa-admin/profile.astro
+msgid "Repeat New Password"
+msgstr "Repeat New Password"
+
+#: ../../apps/web/src/components/admin/CommentRows.astro
+msgid "Reply"
+msgstr "Reply"
+
+#: ../../apps/web/src/lib/comments-screen.ts
+msgid "Reply posted."
+msgstr "Reply posted."
+
+#: ../../apps/web/src/components/admin/CommentRows.astro
+msgid "Reply to {name}"
+msgstr "Reply to {name}"
+
+#: ../../apps/web/src/lib/security-settings.ts
+msgid "Report only"
+msgstr "Report only"
+
+#: ../../apps/web/src/lib/security-settings.ts
+msgid "Required before 'unsafe-eval' may appear in any source list."
+msgstr "Required before 'unsafe-eval' may appear in any source list."
+
+#: ../../apps/web/src/lib/comments-screen.ts
+#: ../../apps/web/src/lib/entries-screen.ts
+msgid "Restore"
+msgstr "Restore"
+
+#: ../../apps/web/src/lib/discussion-settings.ts
+msgid "Retro"
+msgstr "Retro"
+
+#: ../../apps/web/src/components/admin/AppPasswords.astro
+msgid "Revoke"
+msgstr "Revoke"
+
+#: ../../apps/web/src/components/admin/AppPasswords.astro
+msgid "Revoke {name}"
+msgstr "Revoke {name}"
+
+#: ../../apps/web/src/components/admin/UserFields.astro
+#: ../../apps/web/src/components/admin/UserRows.astro
+msgid "Role"
+msgstr "Role"
+
+#: ../../apps/web/src/lib/security-settings.ts
+msgid "Run scripts that administrators added to content"
+msgstr "Run scripts that administrators added to content"
+
+#: ../../apps/web/src/lib/general-settings.ts
+msgid "Russian"
+msgstr "Russian"
+
+#: ../../apps/web/src/lib/general-settings.ts
+msgid "Saturday"
+msgstr "Saturday"
+
+#: ../admin/src/WaSettingsForm.astro
+msgid "Save Changes"
+msgstr "Save Changes"
+
+#: ../../apps/web/src/components/admin/QuickDraft.astro
+msgid "Save Draft"
+msgstr "Save Draft"
+
+#: ../../apps/web/src/lib/entries-screen.ts
+msgid "Scheduled"
+msgstr "Scheduled"
+
+#: src/labels.ts
+msgid "Scheduled Actions"
+msgstr "Scheduled Actions"
+
+#: ../../apps/web/src/components/admin/AppPasswords.astro
+msgid "Scopes"
+msgstr "Scopes"
+
+#: ../../apps/web/src/lib/security-settings.ts
+msgid "Script Content Security Policy"
+msgstr "Script Content Security Policy"
+
+#: ../../apps/web/src/components/admin/EntriesScreen.astro
+msgid "Search {name}"
+msgstr "Search {name}"
+
+#: ../../apps/web/src/pages/wa-admin/comments/index.astro
+msgid "Search Comments"
+msgstr "Search Comments"
+
+#: ../../apps/web/src/lib/reading-settings.ts
+msgid "Search engine visibility"
+msgstr "Search engine visibility"
+
+#: ../../apps/web/src/components/admin/AtAGlance.astro
+msgid "Search engines discouraged."
+msgstr "Search engines discouraged."
+
+#: ../../apps/web/src/components/admin/EntriesScreen.astro
+msgid "Search results for:"
+msgstr "Search results for:"
+
+#: ../../apps/web/src/pages/wa-admin/users/index.astro
+msgid "Search Users"
+msgstr "Search Users"
+
+#: src/labels.ts
+msgid "Security"
+msgstr "Security"
+
+#: ../../apps/web/src/pages/wa-admin/settings/security.astro
+msgid "Security Settings"
+msgstr "Security Settings"
+
+#: ../../apps/web/src/components/admin/UserRows.astro
+#: ../admin/src/WaListTable.astro
+msgid "Select {title}"
+msgstr "Select {title}"
+
+#: ../../apps/web/src/components/admin/CommentRows.astro
+#: ../../apps/web/src/components/admin/UserRows.astro
+#: ../admin/src/WaListTable.astro
+msgid "Select all"
+msgstr "Select all"
+
+#: ../../apps/web/src/lib/comments-screen.ts
+msgid "Select at least one comment"
+msgstr "Select at least one comment"
+
+#: ../../apps/web/src/lib/users-screen.ts
+msgid "Select at least one user."
+msgstr "Select at least one user."
+
+#: ../../apps/web/src/lib/entries-screen.ts
+msgid "Select between 1 and 100 items"
+msgstr "Select between 1 and 100 items"
+
+#: ../../apps/web/src/pages/wa-admin/comments/index.astro
+#: ../../apps/web/src/pages/wa-admin/users/index.astro
+#: ../admin/src/WaListTable.astro
+msgid "Select bulk action"
+msgstr "Select bulk action"
+
+#: ../../apps/web/src/components/admin/CommentRows.astro
+msgid "Select comment by {name}"
+msgstr "Select comment by {name}"
+
+#: ../../apps/web/src/components/admin/UserRows.astro
+msgid "Send password reset"
+msgstr "Send password reset"
+
+#: src/labels.ts
+msgid "SEO"
+msgstr "SEO"
+
+#: ../../apps/web/src/pages/wa-admin/profile.astro
+msgid "Sessions"
+msgstr "Sessions"
+
+#: src/labels.ts
+msgid "Settings"
+msgstr "Settings"
+
+#: ../../apps/web/src/lib/permalinks-settings.ts
+#: ../../apps/web/src/lib/settings-page.ts
+msgid "Settings saved."
+msgstr "Settings saved."
+
+#: ../../apps/web/src/lib/permalinks-settings.ts
+#: ../../apps/web/src/lib/settings-page.ts
+msgid "Settings were not saved. Check the highlighted fields."
+msgstr "Settings were not saved. Check the highlighted fields."
+
+#: ../../apps/web/src/components/admin/UserFields.astro
+msgid "Share a little biographical information to fill out your profile. This may be shown publicly."
+msgstr "Share a little biographical information to fill out your profile. This may be shown publicly."
+
+#: ../../apps/web/src/lib/discussion-settings.ts
+msgid "Show Avatars"
+msgstr "Show Avatars"
+
+#: ../../apps/web/src/lib/discussion-settings.ts
+msgid "Show comments cookies opt-in checkbox"
+msgstr "Show comments cookies opt-in checkbox"
+
+#: ../../apps/web/src/components/admin/UserFields.astro
+msgid "Show Toolbar when viewing site"
+msgstr "Show Toolbar when viewing site"
+
+#: ../../apps/web/src/pages/wa-admin/forbidden.astro
+#: ../admin/src/AdminBar.astro
+msgid "Sign out"
+msgstr "Sign out"
+
+#: src/labels.ts
+msgid "Site"
+msgstr "Site"
+
+#: ../../apps/web/src/components/admin/UserFields.astro
+msgid "Site Default"
+msgstr "Site Default"
+
+#: src/labels.ts
+msgid "Site Health"
+msgstr "Site Health"
+
+#: ../../apps/web/src/lib/site-settings.ts
+msgid "Site Icon"
+msgstr "Site Icon"
+
+#: ../../apps/web/src/lib/general-settings.ts
+msgid "Site Language"
+msgstr "Site Language"
+
+#: ../../apps/web/src/pages/wa-admin/settings/site.astro
+msgid "Site Settings"
+msgstr "Site Settings"
+
+#: ../../apps/web/src/lib/general-settings.ts
+msgid "Site Title"
+msgstr "Site Title"
+
+#: ../../apps/web/src/pages/wa-admin/forbidden.astro
+msgid "Sorry, you are not allowed to access this page."
+msgstr "Sorry, you are not allowed to access this page."
+
+#: ../../apps/web/src/lib/comments-screen.ts
+msgid "Spam"
+msgstr "Spam"
+
+#: ../../apps/web/src/lib/general-settings.ts
+msgid "Spanish"
+msgstr "Spanish"
+
+#: ../../apps/web/src/lib/site-settings.ts
+msgid "Square image, 512 pixels; used by PWA and app icons."
+msgstr "Square image, 512 pixels; used by PWA and app icons."
+
+#: ../../apps/web/src/lib/writing-settings.ts
+msgid "Standard"
+msgstr "Standard"
+
+#: ../../apps/web/src/lib/entries-screen.ts
+#: ../../apps/web/src/lib/writing-settings.ts
+msgid "Status"
+msgstr "Status"
+
+#: ../../apps/web/src/components/admin/CommentRows.astro
+msgid "Submit Reply"
+msgstr "Submit Reply"
+
+#: ../../apps/web/src/components/admin/CommentRows.astro
+msgid "Submitted on"
+msgstr "Submitted on"
+
+#: src/labels.ts
+msgid "Subscriber"
+msgstr "Subscriber"
+
+#: ../../apps/web/src/lib/general-settings.ts
+msgid "Sunday"
+msgstr "Sunday"
+
+#: src/labels.ts
+msgid "Sunrise"
+msgstr "Sunrise"
+
+#: ../../apps/web/src/lib/reading-settings.ts
+msgid "Syndication feeds show the most recent"
+msgstr "Syndication feeds show the most recent"
+
+#: ../../apps/web/src/lib/permalinks-settings.ts
+msgid "Tag base"
+msgstr "Tag base"
+
+#: ../../apps/web/src/lib/general-settings.ts
+msgid "Tagline"
+msgstr "Tagline"
+
+#: src/labels.ts
+msgid "Tags"
+msgstr "Tags"
+
+#: ../../apps/web/src/lib/permalinks-settings.ts
+msgid "Tags: %year%, %monthnum%, %day%, %hour%, %minute%, %second%, %post_id%, %postname%, %category%, %author%."
+msgstr "Tags: %year%, %monthnum%, %day%, %hour%, %minute%, %second%, %post_id%, %postname%, %category%, %author%."
+
+#: ../admin/src/AdminLayout.astro
+msgid "Thank you for creating with WordAstro."
+msgstr "Thank you for creating with WordAstro."
+
+#: ../../apps/web/src/lib/writing-settings.ts
+msgid "The editor mode a new post starts in."
+msgstr "The editor mode a new post starts in."
+
+#: ../../apps/web/src/pages/wa-admin/login.astro
+msgid "The email address or password is incorrect."
+msgstr "The email address or password is incorrect."
+
+#: ../../apps/web/src/components/admin/UserFields.astro
+msgid "The language of the admin screens; Site Default uses the site language."
+msgstr "The language of the admin screens; Site Default uses the site language."
+
+#: ../../apps/web/src/lib/profile-screen.ts
+msgid "The passwords do not match."
+msgstr "The passwords do not match."
+
+#: src/labels.ts
+msgid "Themes"
+msgstr "Themes"
+
+#: ../../apps/web/src/lib/general-settings.ts
+msgid "This address is used for admin purposes."
+msgstr "This address is used for admin purposes."
+
+#: ../../apps/web/src/lib/media-settings.ts
+msgid "Thumbnail Height"
+msgstr "Thumbnail Height"
+
+#: ../../apps/web/src/lib/media-settings.ts
+msgid "Thumbnail Width"
+msgstr "Thumbnail Width"
+
+#: ../../apps/web/src/lib/general-settings.ts
+msgid "Thursday"
+msgstr "Thursday"
+
+#: ../../apps/web/src/lib/general-settings.ts
+msgid "Time Format"
+msgstr "Time Format"
+
+#: ../../apps/web/src/lib/general-settings.ts
+msgid "Timezone"
+msgstr "Timezone"
+
+#: ../../apps/web/src/components/admin/QuickDraft.astro
+#: ../../apps/web/src/lib/entries-screen.ts
+msgid "Title"
+msgstr "Title"
+
+#: ../../apps/web/src/lib/site-settings.ts
+msgid "Title separator"
+msgstr "Title separator"
+
+#: ../../apps/web/src/pages/wa-admin/login.astro
+msgid "Too many sign-in attempts. Try again in a minute."
+msgstr "Too many sign-in attempts. Try again in a minute."
+
+#: ../../apps/web/src/components/admin/UserFields.astro
+#: ../admin/src/AdminBar.astro
+msgid "Toolbar"
+msgstr "Toolbar"
+
+#: src/labels.ts
+msgid "Tools"
+msgstr "Tools"
+
+#: ../../apps/web/src/lib/discussion-settings.ts
+msgid "Top level comments per page"
+msgstr "Top level comments per page"
+
+#: ../../apps/web/src/lib/permalinks-settings.ts
+msgid "Trailing slash"
+msgstr "Trailing slash"
+
+#: ../../apps/web/src/lib/comments-screen.ts
+#: ../../apps/web/src/lib/entries-screen.ts
+msgid "Trash"
+msgstr "Trash"
+
+#: ../../apps/web/src/lib/general-settings.ts
+msgid "Tuesday"
+msgstr "Tuesday"
+
+#: ../../apps/web/src/lib/general-settings.ts
+#: src/labels.ts
+msgid "Turkish"
+msgstr "Turkish"
+
+#: ../../apps/web/src/lib/comments-screen.ts
+msgid "Unapprove"
+msgstr "Unapprove"
+
+#: ../../apps/web/src/lib/writing-settings.ts
+msgid "Uncategorized"
+msgstr "Uncategorized"
+
+#: ../../apps/web/src/pages/wa-admin/profile.astro
+msgid "Update Profile"
+msgstr "Update Profile"
+
+#: ../../apps/web/src/lib/writing-settings.ts
+msgid "Update Services"
+msgstr "Update Services"
+
+#: ../../apps/web/src/lib/general-settings.ts
+msgid "Use at most 100 characters."
+msgstr "Use at most 100 characters."
+
+#: ../../apps/web/src/lib/general-settings.ts
+msgid "Use at most 200 characters."
+msgstr "Use at most 200 characters."
+
+#: ../../apps/web/src/lib/general-settings.ts
+msgid "Use at most 500 characters."
+msgstr "Use at most 500 characters."
+
+#: ../../apps/web/src/lib/site-settings.ts
+msgid "Used as the Open Graph image when an entry has none."
+msgstr "Used as the Open Graph image when an entry has none."
+
+#: ../../apps/web/src/components/admin/UserFields.astro
+#: ../../apps/web/src/components/admin/UserRows.astro
+msgid "Username"
+msgstr "Username"
+
+#: ../../apps/web/src/components/admin/UserFields.astro
+msgid "Usernames cannot be changed."
+msgstr "Usernames cannot be changed."
+
+#: ../../apps/web/src/pages/wa-admin/users/index.astro
+#: src/labels.ts
+msgid "Users"
+msgstr "Users"
+
+#: ../../apps/web/src/lib/discussion-settings.ts
+msgid "Users must be registered and logged in to comment"
+msgstr "Users must be registered and logged in to comment"
+
+#: ../../apps/web/src/lib/writing-settings.ts
+msgid "Video"
+msgstr "Video"
+
+#: ../../apps/web/src/lib/entries-screen.ts
+msgid "View"
+msgstr "View"
+
+#: ../../apps/web/src/lib/discussion-settings.ts
+msgid "Wavatar"
+msgstr "Wavatar"
+
+#: ../../apps/web/src/lib/media-settings.ts
+msgid "WebP for JPEG, PNG and WebP uploads"
+msgstr "WebP for JPEG, PNG and WebP uploads"
+
+#: ../../apps/web/src/lib/media-settings.ts
+msgid "WebP sizes for WebP uploads"
+msgstr "WebP sizes for WebP uploads"
+
+#: ../../apps/web/src/components/admin/UserFields.astro
+msgid "Website"
+msgstr "Website"
+
+#: ../../apps/web/src/lib/general-settings.ts
+msgid "Wednesday"
+msgstr "Wednesday"
+
+#: ../../apps/web/src/lib/general-settings.ts
+msgid "Week Starts On"
+msgstr "Week Starts On"
+
+#: ../../apps/web/src/components/admin/QuickDraft.astro
+msgid "What's on your mind?"
+msgstr "What's on your mind?"
+
+#: ../../apps/web/src/lib/reading-settings.ts
+msgid "When unchecked, search engines are asked not to index the site."
+msgstr "When unchecked, search engines are asked not to index the site."
+
+#: src/labels.ts
+msgid "Widgets"
+msgstr "Widgets"
+
+#: src/labels.ts
+msgid "Writing"
+msgstr "Writing"
+
+#: ../../apps/web/src/pages/wa-admin/settings/writing.astro
+msgid "Writing Settings"
+msgstr "Writing Settings"
+
+#: ../../apps/web/src/lib/discussion-settings.ts
+msgid "X"
+msgstr "X"
+
+#: ../../apps/web/src/lib/profile-screen.ts
+msgid "You are now logged out everywhere else."
+msgstr "You are now logged out everywhere else."
+
+#: ../../apps/web/src/pages/wa-admin/forbidden.astro
+msgid "Your account does not have access to the dashboard."
+msgstr "Your account does not have access to the dashboard."
+
+#: ../../apps/web/src/lib/reading-settings.ts
+msgid "Your homepage displays"
+msgstr "Your homepage displays"
+
+#: ../../apps/web/src/lib/reading-settings.ts
+msgid "Your latest posts"
+msgstr "Your latest posts"
+
+#: ../../apps/web/src/components/admin/AppPasswords.astro
+msgid "Your new password for {name} is:"
+msgstr "Your new password for {name} is:"

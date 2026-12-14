@@ -2,17 +2,18 @@
 // per-collection patterns. `loadPermalinkConfig` already reads both stored keys.
 import type { ServiceContext } from "@wa/core"
 import { getOptions, setOptions, validateSiteSettings } from "@wa/core"
+import { msg } from "@wa/i18n"
 import type { SettingsPageState } from "./settings-page"
 
 type CollectionRef = { slug: string; label: string }
 
 const PRESETS = [
-  { value: "", label: "Plain" },
-  { value: "/%year%/%monthnum%/%day%/%postname%/", label: "Day and name" },
-  { value: "/%year%/%monthnum%/%postname%/", label: "Month and name" },
-  { value: "/archives/%post_id%", label: "Numeric" },
-  { value: "/%postname%/", label: "Post name" },
-  { value: "custom", label: "Custom Structure" },
+  { value: "", label: msg("Plain") },
+  { value: "/%year%/%monthnum%/%day%/%postname%/", label: msg("Day and name") },
+  { value: "/%year%/%monthnum%/%postname%/", label: msg("Month and name") },
+  { value: "/archives/%post_id%", label: msg("Numeric") },
+  { value: "/%postname%/", label: msg("Post name") },
+  { value: "custom", label: msg("Custom Structure") },
 ] as const
 
 const KEYS = ["permalink_structure", "category_base", "tag_base", "trailing_slash"]
@@ -30,35 +31,41 @@ export function permalinkFieldDefs(collections: CollectionRef[], values: Record<
     fields: [
       {
         name: "preset",
-        label: "Common Settings",
+        label: msg("Common Settings"),
         type: "select" as const,
         value: preset,
         options: [...PRESETS],
       },
       {
         name: "permalink_structure",
-        label: "Custom Structure",
+        label: msg("Custom Structure"),
         type: "text" as const,
         value: preset === "custom" ? structure : "",
-        description:
+        description: msg(
           "Tags: %year%, %monthnum%, %day%, %hour%, %minute%, %second%, %post_id%, %postname%, %category%, %author%.",
+        ),
       },
       {
         name: "category_base",
-        label: "Category base",
+        label: msg("Category base"),
         type: "text" as const,
         value: values.category_base ?? "",
       },
-      { name: "tag_base", label: "Tag base", type: "text" as const, value: values.tag_base ?? "" },
+      {
+        name: "tag_base",
+        label: msg("Tag base"),
+        type: "text" as const,
+        value: values.tag_base ?? "",
+      },
       {
         name: "trailing_slash",
-        label: "Trailing slash",
+        label: msg("Trailing slash"),
         type: "select" as const,
         value: values.trailing_slash ?? "default",
         options: [
-          { value: "default", label: "Default (follow the structure)" },
-          { value: "always", label: "Always" },
-          { value: "never", label: "Never" },
+          { value: "default", label: msg("Default (follow the structure)") },
+          { value: "always", label: msg("Always") },
+          { value: "never", label: msg("Never") },
         ],
       },
       ...collections.map((collection) => ({
@@ -112,9 +119,12 @@ export async function savePermalinks(
     for (const [key, message] of Object.entries(result.errors))
       errors[key.replace(/^site:/, "")] = message
     if (preset === "custom" && structure === "")
-      errors.permalink_structure = "Enter a custom structure."
+      errors.permalink_structure = msg("Enter a custom structure.")
     return {
-      notice: { kind: "error", message: "Settings were not saved. Check the highlighted fields." },
+      notice: {
+        kind: "error",
+        message: msg("Settings were not saved. Check the highlighted fields."),
+      },
       errors,
       values: Object.fromEntries(
         Object.entries(values).map(([key, value]) => [key.slice(5), value]),
@@ -123,7 +133,7 @@ export async function savePermalinks(
   }
   const saved = await setOptions(ctx, result.values)
   return {
-    notice: { kind: "success", message: "Settings saved." },
+    notice: { kind: "success", message: msg("Settings saved.") },
     errors: {},
     values: Object.fromEntries(Object.entries(saved).map(([key, value]) => [key.slice(5), value])),
   }

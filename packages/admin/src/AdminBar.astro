@@ -5,6 +5,7 @@
  * @description Site link, "+ New" menu and the user menu with sign-out (docs/06 §0).
  */
 import type { AdminManifest } from "@wa/core"
+import { i18nOf } from "@wa/i18n"
 import { Plus } from "@wa/icons/astro"
 import {
   Button,
@@ -21,13 +22,14 @@ interface Props {
 }
 
 const { manifest } = Astro.props
+const { t } = i18nOf(Astro.locals)
 const barItem =
   "inline-flex h-8 items-center gap-1.5 rounded-none bg-transparent ps-[7px] pe-2 py-0 text-admin font-normal text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-foreground focus:bg-sidebar-accent data-open:bg-sidebar-accent data-open:hover:bg-sidebar-accent"
 const menuLink = "text-admin text-foreground"
 ---
 
 <header class="sticky top-0 z-40 flex h-8 items-center justify-between bg-sidebar text-admin text-sidebar-foreground">
-  <NavigationMenu viewport={false} aria-label="Toolbar" class="max-w-none flex-none justify-start">
+  <NavigationMenu viewport={false} aria-label={t("Toolbar")} class="max-w-none flex-none justify-start">
     <NavigationMenuList class="flex items-center">
       <NavigationMenuItem>
         <a href="/" class={barItem}>
@@ -38,12 +40,12 @@ const menuLink = "text-admin text-foreground"
         <NavigationMenuItem value="new">
           <NavigationMenuTrigger class={barItem}>
             <Plus size={20} aria-hidden="true" />
-            <span>New</span>
+            <span>{t("New")}</span>
           </NavigationMenuTrigger>
           <NavigationMenuContent class="w-48 p-1">
             {manifest.newItems.map((item) => (
               <NavigationMenuLink href={item.href} class={menuLink}>
-                {item.label}
+                {t(item.label)}
               </NavigationMenuLink>
             ))}
           </NavigationMenuContent>
@@ -51,17 +53,17 @@ const menuLink = "text-admin text-foreground"
       )}
     </NavigationMenuList>
   </NavigationMenu>
-  <NavigationMenu viewport={false} aria-label="Account" class="max-w-none flex-none justify-end">
+  <NavigationMenu viewport={false} aria-label={t("Account")} class="max-w-none flex-none justify-end">
     <NavigationMenuList class="flex items-center">
       <NavigationMenuItem value="account">
         <NavigationMenuTrigger class={barItem}>
-          <span>Howdy, {manifest.user.name}</span>
+          <span>{t("Howdy, {name}", { name: manifest.user.name })}</span>
         </NavigationMenuTrigger>
         <NavigationMenuContent align="end" class="w-56 p-1">
           <p class="px-2 py-1.5 text-admin text-muted-foreground">{manifest.user.email}</p>
-          <NavigationMenuLink href="/wa-admin/profile" class={menuLink}>Profile</NavigationMenuLink>
+          <NavigationMenuLink href="/wa-admin/profile" class={menuLink}>{t("Profile")}</NavigationMenuLink>
           <form method="post" action="/wa-admin/logout">
-            <Button type="submit" variant="ghost" class="w-full justify-start px-2">Sign out</Button>
+            <Button type="submit" variant="ghost" class="w-full justify-start px-2">{t("Sign out")}</Button>
           </form>
         </NavigationMenuContent>
       </NavigationMenuItem>

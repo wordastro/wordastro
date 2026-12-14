@@ -1,0 +1,25 @@
+{
+  "name": "@wa/i18n",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./locales": "./locales.ts"
+  },
+  "scripts": {
+    "extract": "lingui extract --clean",
+    "compile": "lingui compile",
+    "lunaria": "lunaria build",
+    "check-types": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "@lingui/core": "^6.13.0"
+  },
+  "devDependencies": {
+    "@lingui/cli": "^6.13.0",
+    "@lingui/format-po": "^6.13.0",
+    "@lunariajs/core": "^0.3.0",
+    "typescript": "^6.0.3"
+  }
+}

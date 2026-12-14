@@ -21,6 +21,6 @@ if (Astro.request.method === "POST" && state.notice?.kind === "error") Astro.res
 ---
 
 <AdminLayout manifest={manifest} title="Writing Settings">
-  <h1 class="pt-[9px] pb-1 me-[5px] text-admin-title font-normal text-wa-heading">Writing Settings</h1>
+  <h1 class="pt-[9px] pb-1 me-[5px] text-admin-title font-normal text-wa-heading">{admin.i18n.t("Writing Settings")}</h1>
   <WaSettingsForm fields={settingsFields(defs, state.values)} notice={state.notice} errors={state.errors} />
 </AdminLayout>

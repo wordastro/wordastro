@@ -1,6 +1,7 @@
 ---
 import AdminLayout from "@wa/admin/AdminLayout.astro"
 import { can, createEntry, ServiceError } from "@wa/core"
+import { msg } from "@wa/i18n"
 import AtAGlance from "@/components/admin/AtAGlance.astro"
 import QuickDraft from "@/components/admin/QuickDraft.astro"
 import { requireAdmin } from "@/lib/admin"
@@ -18,7 +19,7 @@ if (Astro.request.method === "POST" && canDraft) {
   const form = await Astro.request.formData()
   const title = String(form.get("title") ?? "").trim()
   try {
-    if (!title) throw new ServiceError(422, "VALIDATION_ERROR", "A title is required")
+    if (!title) throw new ServiceError(422, "VALIDATION_ERROR", msg("A title is required"))
     await createEntry(ctx, {
       collection: "posts",
       title,
@@ -33,11 +34,11 @@ if (Astro.request.method === "POST" && canDraft) {
   }
 }
 if (Astro.url.searchParams.get("drafted") === "1")
-  notice = { kind: "success", message: "Draft saved." }
+  notice = { kind: "success", message: msg("Draft saved.") }
 ---
 
 <AdminLayout manifest={manifest} title="Dashboard">
-  <h1 class="pt-[9px] pb-1 me-[5px] text-admin-title font-normal text-wa-heading">Dashboard</h1>
+  <h1 class="pt-[9px] pb-1 me-[5px] text-admin-title font-normal text-wa-heading">{admin.i18n.t("Dashboard")}</h1>
   <div class="grid gap-5 md:grid-cols-2">
     <AtAGlance ctx={ctx} />
     {canDraft && <QuickDraft notice={notice} />}

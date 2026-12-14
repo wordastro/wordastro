@@ -21,7 +21,8 @@
     "@wa/ui": "workspace:*",
     "astro": "^7.3.4",
     "hono": "^5.0.0",
-    "nanostores": "^1.5.5"
+    "nanostores": "^1.5.5",
+    "@wa/i18n": "workspace:*"
   },
   "devDependencies": {
     "typescript": "^6.0.3"

@@ -4,6 +4,7 @@
  * @title View filters
  * @description Status links with counts above a list table (subsubsub); state stays in the URL.
  */
+import { i18nOf } from "@wa/i18n"
 import { type ListState, listHref } from "./list-query"
 import type { ListTab } from "./list-types"
 
@@ -14,9 +15,10 @@ interface Props {
 }
 
 const { path, state, tabs } = Astro.props
+const { t } = i18nOf(Astro.locals)
 ---
 
-<nav aria-label="Filter by status" class="relative -top-1.5 mt-2 text-admin text-muted-foreground">
+<nav aria-label={t("Filter by status")} class="relative -top-1.5 mt-2 text-admin text-muted-foreground">
   <ul class="flex flex-wrap items-center gap-1">
     {tabs.map((tab, index) => {
       const active = tab.key === state.status
@@ -28,7 +30,7 @@ const { path, state, tabs } = Astro.props
             aria-current={active ? "page" : undefined}
             class={active ? "font-semibold text-wa-heading" : "text-primary hover:text-wa-link-hover"}
           >
-            {tab.label} <span class="font-normal text-muted-foreground">({tab.count})</span>
+            {t(tab.label)} <span class="font-normal text-muted-foreground">({tab.count})</span>
           </a>
         </li>
       )

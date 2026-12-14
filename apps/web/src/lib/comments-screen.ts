@@ -10,24 +10,25 @@ import {
   replyToComment,
   ServiceError,
 } from "@wa/core"
+import { msg, type WaI18n } from "@wa/i18n"
 import type { AstroGlobal } from "astro"
 import { type AdminContext, requireAdmin } from "./admin"
 
 export const COMMENTS = "/wa-admin/comments"
 
 export const STATUS_TABS = [
-  { key: "all", label: "All" },
-  { key: "mine", label: "Mine" },
-  { key: "pending", label: "Pending" },
-  { key: "approved", label: "Approved" },
-  { key: "spam", label: "Spam" },
-  { key: "trash", label: "Trash" },
+  { key: "all", label: msg("All") },
+  { key: "mine", label: msg("Mine") },
+  { key: "pending", label: msg("Pending") },
+  { key: "approved", label: msg("Approved") },
+  { key: "spam", label: msg("Spam") },
+  { key: "trash", label: msg("Trash") },
 ] as const
 
 export const TYPE_FILTERS = [
-  { value: "all", label: "All comment types" },
-  { value: "comment", label: "Comments" },
-  { value: "pings", label: "Pings" },
+  { value: "all", label: msg("All comment types") },
+  { value: "comment", label: msg("Comments") },
+  { value: "pings", label: msg("Pings") },
 ]
 
 export interface CommentsState {
@@ -52,12 +53,16 @@ export interface CommentsScreen {
 }
 
 const DONE: Record<string, string> = {
-  approve: "approved",
-  unapprove: "unapproved",
-  spam: "marked as spam",
-  trash: "moved to the Trash",
-  restore: "restored",
-  delete: "permanently deleted",
+  approve: msg("{count, plural, one {# comment approved.} other {# comments approved.}}"),
+  unapprove: msg("{count, plural, one {# comment unapproved.} other {# comments unapproved.}}"),
+  spam: msg("{count, plural, one {# comment marked as spam.} other {# comments marked as spam.}}"),
+  trash: msg(
+    "{count, plural, one {# comment moved to the Trash.} other {# comments moved to the Trash.}}",
+  ),
+  restore: msg("{count, plural, one {# comment restored.} other {# comments restored.}}"),
+  delete: msg(
+    "{count, plural, one {# comment permanently deleted.} other {# comments permanently deleted.}}",
+  ),
 }
 
 /** Query string → state; invalid values fall back to the defaults. */
@@ -97,37 +102,37 @@ export function commentsHref(state: CommentsState, change: Partial<CommentsState
 export function rowActions(row: CommentView): { label: string; action: CommentAction }[] {
   if (row.status === "spam") {
     return [
-      { label: "Not Spam", action: "restore" },
-      { label: "Delete Permanently", action: "delete" },
+      { label: msg("Not Spam"), action: "restore" },
+      { label: msg("Delete Permanently"), action: "delete" },
     ]
   }
   if (row.status === "trash") {
     return [
-      { label: "Restore", action: "restore" },
-      { label: "Delete Permanently", action: "delete" },
+      { label: msg("Restore"), action: "restore" },
+      { label: msg("Delete Permanently"), action: "delete" },
     ]
   }
   return [
     row.status === "approved"
-      ? { label: "Unapprove", action: "unapprove" }
-      : { label: "Approve", action: "approve" },
-    { label: "Spam", action: "spam" },
-    { label: "Trash", action: "trash" },
+      ? { label: msg("Unapprove"), action: "unapprove" }
+      : { label: msg("Approve"), action: "approve" },
+    { label: msg("Spam"), action: "spam" },
+    { label: msg("Trash"), action: "trash" },
   ]
 }
 
 function bulkFor(status: string): CommentsScreen["bulkActions"] {
   if (status === "spam" || status === "trash") {
     return [
-      { value: "restore", label: status === "spam" ? "Not spam" : "Restore" },
-      { value: "delete", label: "Delete permanently" },
+      { value: "restore", label: status === "spam" ? msg("Not spam") : msg("Restore") },
+      { value: "delete", label: msg("Delete permanently") },
     ]
   }
   return [
-    { value: "unapprove", label: "Unapprove" },
-    { value: "approve", label: "Approve" },
-    { value: "spam", label: "Mark as spam" },
-    { value: "trash", label: "Move to Trash" },
+    { value: "unapprove", label: msg("Unapprove") },
+    { value: "approve", label: msg("Approve") },
+    { value: "spam", label: msg("Mark as spam") },
+    { value: "trash", label: msg("Move to Trash") },
   ]
 }
 
@@ -141,9 +146,10 @@ async function applyPost(admin: AdminContext, form: FormData): Promise<string> {
   const [rowAction, rowId] = String(form.get("row_action") ?? "").split(":")
   const action = rowAction || String(form.get("action") ?? "")
   const ids = rowAction ? [rowId ?? ""] : form.getAll("ids").map(String)
-  if (!(action in DONE)) throw new ServiceError(422, "VALIDATION_ERROR", "Choose a bulk action")
+  if (!(action in DONE))
+    throw new ServiceError(422, "VALIDATION_ERROR", msg("Choose a bulk action"))
   if (ids.length === 0)
-    throw new ServiceError(422, "VALIDATION_ERROR", "Select at least one comment")
+    throw new ServiceError(422, "VALIDATION_ERROR", msg("Select at least one comment"))
   const done = await moderateComments(admin.ctx, { action: action as CommentAction, ids })
   return `done=${done.action}&count=${done.count}`
 }
@@ -171,12 +177,9 @@ export async function loadComments(Astro: AstroGlobal): Promise<CommentsScreen |
   const count = Number(params.get("count"))
   const done = DONE[params.get("done") ?? ""]
   if (done && count > 0) {
-    notice = {
-      kind: "success",
-      message: `${count} ${count === 1 ? "comment" : "comments"} ${done}.`,
-    }
+    notice = { kind: "success", message: admin.i18n.t(done, { count }) }
   }
-  if (params.get("replied") === "1") notice = { kind: "success", message: "Reply posted." }
+  if (params.get("replied") === "1") notice = { kind: "success", message: msg("Reply posted.") }
 
   const input: CommentListInput = {
     status: state.status as CommentListInput["status"],
@@ -197,9 +200,11 @@ export function initials(name: string | null): string {
   return letters.toUpperCase()
 }
 
-/** `2026/12/13 at 16:39` (UTC). */
-export function submittedOn(iso: string): string {
-  return `${iso.slice(0, 10).replaceAll("-", "/")} at ${iso.slice(11, 16)}`
+/** `2026/12/13 at 16:39` (UTC); `t` translates the "at". */
+export function submittedOn(iso: string, t?: WaI18n["t"]): string {
+  const date = iso.slice(0, 10).replaceAll("-", "/")
+  const time = iso.slice(11, 16)
+  return t ? t("{date} at {time}", { date, time }) : `${date} at ${time}`
 }
 
 /** Admin edit screen of the entry a comment belongs to. */

@@ -15,6 +15,11 @@ step() {
 step "Lint"
 bun run lint
 
+# Compiled catalogs are committed modules (no fs reads at runtime); they must match the PO files.
+step "Translation catalogs compiled"
+bun run locale:compile
+git diff --exit-code -- packages/i18n/locales
+
 step "Typecheck"
 bun run typecheck
 

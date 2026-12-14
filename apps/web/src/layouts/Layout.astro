@@ -1,6 +1,7 @@
 ---
 import "@wa/ui/globals.css"
 import { getSiteSettings } from "@wa/content"
+import { i18nOf } from "@wa/i18n"
 
 interface Props {
   title?: string
@@ -9,6 +10,8 @@ interface Props {
 
 const { title, noindex: previewNoindex = false } = Astro.props
 const { blogname, blog_public } = await getSiteSettings()
+// Admin pages on this layout (login, 403) set `locals.waI18n`; site pages stay English.
+const { locale, dir } = i18nOf(Astro.locals)
 const siteName = typeof blogname === "string" && blogname ? blogname : "WordAstro"
 // Reading → Search engine visibility (docs/06 §11.3) asks crawlers to stay away.
 const noindex =
@@ -20,7 +23,7 @@ const noindex =
 ---
 
 <!doctype html>
-<html lang="en">
+<html lang={locale} dir={dir}>
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />

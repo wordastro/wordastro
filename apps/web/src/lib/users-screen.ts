@@ -9,6 +9,7 @@ import {
   type UserPage,
   userListSchema,
 } from "@wa/core"
+import { msg } from "@wa/i18n"
 import type { AstroGlobal } from "astro"
 import { type AdminContext, requireAdmin } from "./admin"
 
@@ -72,34 +73,36 @@ async function applyPost(
     return result.link
       ? {
           kind: "success",
-          message: "No mail provider is configured. Give the user this one-time link:",
+          message: msg("No mail provider is configured. Give the user this one-time link:"),
           link: result.link,
         }
-      : { kind: "success", message: "Password reset link sent." }
+      : { kind: "success", message: msg("Password reset link sent.") }
   }
   const ids = form.getAll("ids").map(String).filter(Boolean)
-  if (ids.length === 0) throw invalid("Select at least one user.")
+  if (ids.length === 0) throw invalid(msg("Select at least one user."))
   if (form.get("change_role") === "1") {
     const role = String(form.get("new_role") ?? "")
-    if (!role) throw invalid("Choose a role.")
+    if (!role) throw invalid(msg("Choose a role."))
     const done = await changeUserRoles(admin.ctx, { ids, role })
     return Astro.redirect(`${back}${back.includes("?") ? "&" : "?"}changed=${done.count}`, 303)
   }
   if (form.get("action") === "delete") {
     return Astro.redirect(`${USERS}/${ids.map(encodeURIComponent).join(",")}/delete`, 303)
   }
-  throw invalid("Choose a bulk action.")
+  throw invalid(msg("Choose a bulk action."))
 }
 
-function doneNotice(params: URLSearchParams): Notice | null {
+function doneNotice(params: URLSearchParams, t: AdminContext["i18n"]["t"]): Notice | null {
   const count = (key: string) => Number(params.get(key))
-  if (params.get("added") === "1") return { kind: "success", message: "New user created." }
-  if (count("changed") > 0) return { kind: "success", message: "Changed roles." }
+  if (params.get("added") === "1") return { kind: "success", message: t("New user created.") }
+  if (count("changed") > 0) return { kind: "success", message: t("Changed roles.") }
   const deleted = count("deleted")
   if (deleted > 0) {
     return {
       kind: "success",
-      message: deleted === 1 ? "User deleted." : `${deleted} users deleted.`,
+      message: t("{count, plural, one {User deleted.} other {# users deleted.}}", {
+        count: deleted,
+      }),
     }
   }
   return null
@@ -110,7 +113,7 @@ export async function loadUsers(Astro: AstroGlobal): Promise<UsersScreen | Respo
   const admin = await requireAdmin(Astro, "users:list")
   if (admin instanceof Response) return admin
   const state = readUsersState(Astro.url.searchParams)
-  let notice = doneNotice(Astro.url.searchParams)
+  let notice = doneNotice(Astro.url.searchParams, admin.i18n.t)
   if (Astro.request.method === "POST") {
     try {
       const outcome = await applyPost(Astro, admin, usersHref(state, { page: state.page }))

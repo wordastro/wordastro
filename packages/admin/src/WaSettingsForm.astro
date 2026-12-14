@@ -1,4 +1,5 @@
 ---
+import { i18nOf } from "@wa/i18n"
 /**
  * @component WaSettingsForm
  * @title Settings form
@@ -27,13 +28,16 @@ interface Props {
   submitLabel?: string
 }
 
-const { fields, notice, errors = {}, submitLabel = "Save Changes" } = Astro.props
+const { t } = i18nOf(Astro.locals)
+const { fields, notice, errors = {}, submitLabel = t("Save Changes") } = Astro.props
+// Labels, descriptions, options and messages are English source text, translated here.
+const tr = (value: string | undefined) => (value ? t(value) : value)
 const text = (value: unknown) => (value === undefined || value === null ? "" : String(value))
 ---
 
 {notice && (
   <Alert variant={notice.kind === "success" ? "success" : "destructive"} class="mt-[13px] mb-[15px] px-3 py-2">
-    <AlertDescription>{notice.message}</AlertDescription>
+    <AlertDescription>{t(notice.message)}</AlertDescription>
   </Alert>
 )}
 <form method="post" class="flex flex-col">
@@ -45,9 +49,9 @@ const text = (value: unknown) => (value === undefined || value === null ? "" : S
       <div class="flex flex-col sm:flex-row">
         <div class="w-[210px] shrink-0 py-5 pe-2.5">
           {field.type === "checkbox" ? (
-            <span class="text-admin-lg font-semibold text-wa-heading">{field.label}</span>
+            <span class="text-admin-lg font-semibold text-wa-heading">{t(field.label)}</span>
           ) : (
-            <Label for={id}>{field.label}</Label>
+            <Label for={id}>{t(field.label)}</Label>
           )}
         </div>
         <div class="flex flex-col gap-1 px-2.5 py-[15px] text-admin-lg">
@@ -69,19 +73,19 @@ const text = (value: unknown) => (value === undefined || value === null ? "" : S
             <NativeSelect id={id} name={field.name} aria-describedby={describedBy}>
               {(field.options ?? []).map((option) => (
                 <NativeSelectOption value={option.value} selected={option.value === text(field.value)}>
-                  {option.label}
+                  {t(option.label)}
                 </NativeSelectOption>
               ))}
             </NativeSelect>
           )}
           {field.type === "checkbox" && (
             <Checkbox id={id} name={field.name} value="1" checked={field.value === true} aria-describedby={describedBy}>
-              <span>{field.label}</span>
+              <span>{t(field.label)}</span>
             </Checkbox>
           )}
           {describedBy && (
             <FieldDescription id={describedBy} class={error ? "text-destructive" : "text-admin-lg"}>
-              {error ?? field.description}
+              {tr(error ?? field.description)}
             </FieldDescription>
           )}
         </div>
@@ -89,6 +93,6 @@ const text = (value: unknown) => (value === undefined || value === null ? "" : S
     )
   })}
   <div class="py-2.5">
-    <Button type="submit" size="lg">{submitLabel}</Button>
+    <Button type="submit" size="lg">{t(submitLabel)}</Button>
   </div>
 </form>

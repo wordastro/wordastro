@@ -3,10 +3,12 @@ import {
   ADMIN_ACCESS_CAPABILITY,
   type AdminManifest,
   type AuthState,
+  getAdminLocalePrefs,
   getManifest,
   resolveSession,
   type ServiceContext,
 } from "@wa/core"
+import { createI18n, resolveLocale, type WaI18n } from "@wa/i18n"
 import type { AstroGlobal } from "astro"
 import { getWa } from "./wa"
 
@@ -14,6 +16,20 @@ export interface AdminContext {
   state: AuthState
   ctx: ServiceContext
   manifest: AdminManifest
+  i18n: WaI18n
+}
+
+/**
+ * Picks the admin language (user meta, site language, `Accept-Language`, English) and stores
+ * it in `locals.waI18n`, where the shell, `<html lang dir>` and screens read it.
+ */
+export async function adminI18n(Astro: AstroGlobal, userId?: string): Promise<WaI18n> {
+  const { platform } = await getWa()
+  const prefs = await getAdminLocalePrefs({ platform }, userId)
+  const acceptLanguage = Astro.request.headers.get("accept-language")
+  const i18n = createI18n(resolveLocale({ ...prefs, acceptLanguage }))
+  Astro.locals.waI18n = i18n
+  return i18n
 }
 
 /** Redirects to login without a session and to the 403 view without `capability`. */
@@ -40,7 +56,8 @@ export async function requireAdmin(
     user: { id: state.user.id, role: state.user.role, capabilities: state.capabilities },
     origin: { source: "api" },
   }
-  return { state, ctx, manifest: await getManifest(ctx, state.user) }
+  const i18n = await adminI18n(Astro, state.user.id)
+  return { state, ctx, manifest: await getManifest(ctx, state.user), i18n }
 }
 
 /**

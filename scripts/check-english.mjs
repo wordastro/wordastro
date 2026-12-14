@@ -7,7 +7,15 @@ import { dirname, join, resolve } from "node:path"
 import { fileURLToPath } from "node:url"
 
 const TURKISH = /[\u011f\u0131\u015f\u00e7\u00f6\u00fc\u011e\u0130\u015e\u00c7\u00d6\u00dc]/
-const EXEMPT_PREFIXES = [".claude/", "docs/", "node_modules/", ".orkestra/", "graphify-out/"]
+// Translation catalogs (PO and compiled) hold the non-English admin texts by design.
+const EXEMPT_PREFIXES = [
+  ".claude/",
+  "docs/",
+  "node_modules/",
+  ".orkestra/",
+  "graphify-out/",
+  "packages/i18n/locales/",
+]
 const EXEMPT_FILES = new Set(["bun.lock"])
 
 export function TurkishMatches(text) {

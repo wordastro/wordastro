@@ -87,6 +87,8 @@ export default defineConfig({
     launchOptions: headed ? { slowMo } : {},
     // CI installs Chromium; a developer machine uses the system Chrome.
     channel: process.env.CI ? undefined : "chrome",
+    // The admin follows Accept-Language when no language is chosen; keep the specs in English.
+    locale: "en-US",
     trace: "on-first-retry",
   },
   projects: [

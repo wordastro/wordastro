@@ -1,0 +1,1697 @@
+msgid ""
+msgstr ""
+"POT-Creation-Date: 2026-12-14 10:36+0300\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Generator: @lingui/cli\n"
+"Language: tr\n"
+
+#: ../../apps/web/src/components/admin/CommentRows.astro
+#: ../../apps/web/src/lib/entries-screen.ts
+msgid "(no title)"
+msgstr "(başlıksız)"
+
+#: ../../apps/web/src/components/admin/CommentRows.astro
+msgid "{count, plural, one {# approved comment} other {# approved comments}}"
+msgstr "{count, plural, one {# onaylı yorum} other {# onaylı yorum}}"
+
+#: ../../apps/web/src/lib/comments-screen.ts
+msgid "{count, plural, one {# comment approved.} other {# comments approved.}}"
+msgstr "{count, plural, one {# yorum onaylandı.} other {# yorum onaylandı.}}"
+
+#: ../../apps/web/src/lib/comments-screen.ts
+msgid "{count, plural, one {# comment marked as spam.} other {# comments marked as spam.}}"
+msgstr "{count, plural, one {# yorum istenmeyen olarak işaretlendi.} other {# yorum istenmeyen olarak işaretlendi.}}"
+
+#: ../../apps/web/src/lib/comments-screen.ts
+msgid "{count, plural, one {# comment moved to the Trash.} other {# comments moved to the Trash.}}"
+msgstr "{count, plural, one {# yorum çöpe taşındı.} other {# yorum çöpe taşındı.}}"
+
+#: ../../apps/web/src/lib/comments-screen.ts
+msgid "{count, plural, one {# comment permanently deleted.} other {# comments permanently deleted.}}"
+msgstr "{count, plural, one {# yorum kalıcı olarak silindi.} other {# yorum kalıcı olarak silindi.}}"
+
+#: ../../apps/web/src/lib/comments-screen.ts
+msgid "{count, plural, one {# comment restored.} other {# comments restored.}}"
+msgstr "{count, plural, one {# yorum geri yüklendi.} other {# yorum geri yüklendi.}}"
+
+#: ../../apps/web/src/lib/comments-screen.ts
+msgid "{count, plural, one {# comment unapproved.} other {# comments unapproved.}}"
+msgstr "{count, plural, one {# yorumun onayı kaldırıldı.} other {# yorumun onayı kaldırıldı.}}"
+
+#: ../../apps/web/src/components/admin/AtAGlance.astro
+msgid "{count, plural, one {# Comment} other {# Comments}}"
+msgstr "{count, plural, one {# Yorum} other {# Yorum}}"
+
+#: ../../apps/web/src/lib/entries-screen.ts
+msgid "{count, plural, one {# item moved to the Trash.} other {# items moved to the Trash.}}"
+msgstr "{count, plural, one {# öge çöpe taşındı.} other {# öge çöpe taşındı.}}"
+
+#: ../../apps/web/src/lib/entries-screen.ts
+msgid "{count, plural, one {# item restored from the Trash.} other {# items restored from the Trash.}}"
+msgstr "{count, plural, one {# öge çöpten geri yüklendi.} other {# öge çöpten geri yüklendi.}}"
+
+#: ../../apps/web/src/pages/wa-admin/comments/index.astro
+#: ../../apps/web/src/pages/wa-admin/users/index.astro
+#: ../admin/src/WaListPagination.astro
+msgid "{count, plural, one {# item} other {# items}}"
+msgstr "{count, plural, one {# öge} other {# öge}}"
+
+#: ../admin/src/AdminMenu.astro
+msgid "{count, plural, one {# item} other {# items}} pending"
+msgstr "{count, plural, one {# öge} other {# öge}} bekliyor"
+
+#: ../../apps/web/src/components/admin/AtAGlance.astro
+msgid "{count, plural, one {# Page} other {# Pages}}"
+msgstr "{count, plural, one {# Sayfa} other {# Sayfa}}"
+
+#: ../../apps/web/src/components/admin/AtAGlance.astro
+msgid "{count, plural, one {# Post} other {# Posts}}"
+msgstr "{count, plural, one {# Yazı} other {# Yazı}}"
+
+#: ../../apps/web/src/lib/users-screen.ts
+msgid "{count, plural, one {User deleted.} other {# users deleted.}}"
+msgstr "{count, plural, one {Kullanıcı silindi.} other {# kullanıcı silindi.}}"
+
+#: ../../apps/web/src/components/admin/AtAGlance.astro
+msgid "{count} in moderation"
+msgstr "{count} denetim bekliyor"
+
+#: ../../apps/web/src/lib/comments-screen.ts
+msgid "{date} at {time}"
+msgstr "{date}, {time}"
+
+#: ../../apps/web/src/pages/wa-admin/comments/index.astro
+#: ../../apps/web/src/pages/wa-admin/users/index.astro
+#: ../admin/src/WaListPagination.astro
+msgid "{page} of {pages}"
+msgstr "{page} / {pages}"
+
+#: ../../apps/web/src/lib/reading-settings.ts
+msgid "A static page"
+msgstr "Sabit bir sayfa"
+
+#: ../../apps/web/src/pages/wa-admin/index.astro
+msgid "A title is required"
+msgstr "Başlık gerekli"
+
+#: ../../apps/web/src/components/admin/UserFields.astro
+msgid "About the user"
+msgstr "Kullanıcı hakkında"
+
+#: ../../apps/web/src/components/admin/AppPasswords.astro
+msgid "Access"
+msgstr "Erişim"
+
+#: ../../apps/web/src/pages/wa-admin/forbidden.astro
+msgid "Access denied"
+msgstr "Erişim engellendi"
+
+#: ../admin/src/AdminBar.astro
+msgid "Account"
+msgstr "Hesap"
+
+#: ../../apps/web/src/pages/wa-admin/profile.astro
+msgid "Account Management"
+msgstr "Hesap yönetimi"
+
+#: src/labels.ts
+msgid "Add Media File"
+msgstr "Ortam dosyası ekle"
+
+#: ../../apps/web/src/components/admin/EntriesScreen.astro
+msgid "Add New {name}"
+msgstr "Yeni {name} ekle"
+
+#: ../../apps/web/src/components/admin/AppPasswords.astro
+msgid "Add New Application Password"
+msgstr "Yeni uygulama parolası ekle"
+
+#: src/labels.ts
+msgid "Add New Page"
+msgstr "Yeni sayfa ekle"
+
+#: src/labels.ts
+msgid "Add New Post"
+msgstr "Yeni yazı ekle"
+
+#: ../../apps/web/src/pages/wa-admin/users/index.astro
+#: src/labels.ts
+msgid "Add New User"
+msgstr "Yeni kullanıcı ekle"
+
+#: ../../apps/web/src/components/admin/UserFields.astro
+msgid "Admin Color Scheme"
+msgstr "Yönetim renk şeması"
+
+#: ../../apps/web/src/lib/general-settings.ts
+msgid "Administration Email Address"
+msgstr "Yönetim e-posta adresi"
+
+#: src/labels.ts
+msgid "Administrator"
+msgstr "Yönetici"
+
+#: ../../apps/web/src/lib/comments-screen.ts
+#: ../../apps/web/src/lib/entries-screen.ts
+#: ../../apps/web/src/pages/wa-admin/users/index.astro
+msgid "All"
+msgstr "Tümü"
+
+#: ../../apps/web/src/lib/comments-screen.ts
+msgid "All comment types"
+msgstr "Tüm yorum türleri"
+
+#: src/labels.ts
+msgid "All Pages"
+msgstr "Tüm sayfalar"
+
+#: src/labels.ts
+msgid "All Posts"
+msgstr "Tüm yazılar"
+
+#: src/labels.ts
+msgid "All Users"
+msgstr "Tüm kullanıcılar"
+
+#: ../../apps/web/src/lib/discussion-settings.ts
+msgid "Allow link notifications from other blogs"
+msgstr "Diğer bloglardan gelen bağlantı bildirimlerine izin ver"
+
+#: ../../apps/web/src/lib/discussion-settings.ts
+msgid "Allow people to submit comments on new posts"
+msgstr "Yeni yazılara yorum yapılmasına izin ver"
+
+#: ../../apps/web/src/lib/writing-settings.ts
+msgid "Allow users to switch editors"
+msgstr "Kullanıcıların düzenleyici değiştirmesine izin ver"
+
+#: ../../apps/web/src/lib/permalinks-settings.ts
+msgid "Always"
+msgstr "Her zaman"
+
+#: ../../apps/web/src/components/admin/CommentRows.astro
+msgid "Anonymous"
+msgstr "Anonim"
+
+#: src/labels.ts
+msgid "Appearance"
+msgstr "Görünüm"
+
+#: ../../apps/web/src/lib/profile-screen.ts
+msgid "Application password created."
+msgstr "Uygulama parolası oluşturuldu."
+
+#: ../../apps/web/src/lib/profile-screen.ts
+msgid "Application password revoked."
+msgstr "Uygulama parolası iptal edildi."
+
+#: ../../apps/web/src/components/admin/AppPasswords.astro
+msgid "Application Passwords"
+msgstr "Uygulama parolaları"
+
+#: ../../apps/web/src/components/admin/AppPasswords.astro
+msgid "Application passwords allow authentication via non-interactive systems, such as the REST API, without providing your actual password. They can be revoked at any time."
+msgstr "Uygulama parolaları, gerçek parolanızı vermeden REST API gibi etkileşimsiz sistemlerle kimlik doğrulamaya olanak tanır. İstediğiniz zaman iptal edilebilirler."
+
+#: ../../apps/web/src/pages/wa-admin/comments/index.astro
+#: ../../apps/web/src/pages/wa-admin/users/index.astro
+#: ../admin/src/WaListTable.astro
+msgid "Apply"
+msgstr "Uygula"
+
+#: ../../apps/web/src/lib/comments-screen.ts
+msgid "Approve"
+msgstr "Onayla"
+
+#: ../../apps/web/src/lib/comments-screen.ts
+msgid "Approved"
+msgstr "Onaylı"
+
+#: ../../apps/web/src/lib/general-settings.ts
+msgid "Arabic"
+msgstr "Arapça"
+
+#: ../../apps/web/src/lib/writing-settings.ts
+msgid "Aside"
+msgstr "Not"
+
+#: ../../apps/web/src/components/admin/AtAGlance.astro
+msgid "At a Glance"
+msgstr "Bir bakışta"
+
+#: ../../apps/web/src/lib/discussion-settings.ts
+msgid "Attempt to notify any blogs linked to from the post"
+msgstr "Yazıda bağlantı verilen blogları bilgilendirmeyi dene"
+
+#: ../../apps/web/src/lib/writing-settings.ts
+msgid "Audio"
+msgstr "Ses"
+
+#: ../../apps/web/src/components/admin/CommentRows.astro
+#: src/labels.ts
+msgid "Author"
+msgstr "Yazar"
+
+#: ../../apps/web/src/lib/discussion-settings.ts
+msgid "Automatically close comments on old posts"
+msgstr "Eski yazılarda yorumları otomatik olarak kapat"
+
+#: src/labels.ts
+msgid "Available Tools"
+msgstr "Kullanılabilir araçlar"
+
+#: ../../apps/web/src/lib/media-settings.ts
+msgid "AVIF for all uploads"
+msgstr "Tüm yüklemeler için AVIF"
+
+#: ../../apps/web/src/components/admin/AppPasswords.astro
+msgid "Be sure to save this in a safe location. You will not be able to retrieve it."
+msgstr "Bunu güvenli bir yere kaydettiğinizden emin olun. Daha sonra yeniden göremeyeceksiniz."
+
+#: ../../apps/web/src/components/admin/UserFields.astro
+msgid "Biographical Info"
+msgstr "Biyografik bilgi"
+
+#: ../../apps/web/src/lib/discussion-settings.ts
+msgid "Blank"
+msgstr "Boş"
+
+#: ../../apps/web/src/lib/writing-settings.ts
+msgid "Blocks"
+msgstr "Bloklar"
+
+#: ../../apps/web/src/lib/reading-settings.ts
+msgid "Blog pages show at most"
+msgstr "Blog sayfalarında en fazla gösterilecek"
+
+#: src/labels.ts
+msgid "Blue"
+msgstr "Mavi"
+
+#: ../../apps/web/src/lib/discussion-settings.ts
+msgid "Break comments into pages"
+msgstr "Yorumları sayfalara böl"
+
+#: ../../apps/web/src/pages/wa-admin/comments/index.astro
+#: ../../apps/web/src/pages/wa-admin/users/index.astro
+#: ../admin/src/WaListTable.astro
+msgid "Bulk actions"
+msgstr "Toplu işlemler"
+
+#: src/labels.ts
+msgid "Cache"
+msgstr "Önbellek"
+
+#: src/labels.ts
+msgid "Categories"
+msgstr "Kategoriler"
+
+#: ../../apps/web/src/lib/permalinks-settings.ts
+msgid "Category base"
+msgstr "Kategori öneki"
+
+#: ../../apps/web/src/pages/wa-admin/users/index.astro
+msgid "Change"
+msgstr "Değiştir"
+
+#: ../../apps/web/src/pages/wa-admin/users/index.astro
+msgid "Change role to…"
+msgstr "Rolü şuna değiştir…"
+
+#: ../../apps/web/src/components/admin/AtAGlance.astro
+msgid "Change this setting"
+msgstr "Bu ayarı değiştir"
+
+#: ../../apps/web/src/lib/privacy-settings.ts
+msgid "Change your Privacy Policy page"
+msgstr "Gizlilik politikası sayfanızı değiştirin"
+
+#: ../../apps/web/src/lib/users-screen.ts
+msgid "Changed roles."
+msgstr "Roller değiştirildi."
+
+#: ../../apps/web/src/lib/writing-settings.ts
+msgid "Chat"
+msgstr "Sohbet"
+
+#: ../../apps/web/src/lib/general-settings.ts
+msgid "Chinese (Simplified)"
+msgstr "Çince (Basitleştirilmiş)"
+
+#: ../../apps/web/src/lib/comments-screen.ts
+#: ../../apps/web/src/lib/entries-screen.ts
+msgid "Choose a bulk action"
+msgstr "Bir toplu işlem seçin"
+
+#: ../../apps/web/src/lib/users-screen.ts
+msgid "Choose a bulk action."
+msgstr "Bir toplu işlem seçin."
+
+#: ../../apps/web/src/lib/general-settings.ts
+msgid "Choose a date format."
+msgstr "Bir tarih biçimi seçin."
+
+#: ../../apps/web/src/lib/general-settings.ts
+msgid "Choose a day."
+msgstr "Bir gün seçin."
+
+#: ../../apps/web/src/lib/general-settings.ts
+msgid "Choose a language."
+msgstr "Bir dil seçin."
+
+#: ../../apps/web/src/lib/users-screen.ts
+msgid "Choose a role."
+msgstr "Bir rol seçin."
+
+#: ../../apps/web/src/lib/general-settings.ts
+msgid "Choose a time format."
+msgstr "Bir saat biçimi seçin."
+
+#: ../../apps/web/src/lib/general-settings.ts
+msgid "Choose a timezone."
+msgstr "Bir saat dilimi seçin."
+
+#: ../../apps/web/src/lib/profile-screen.ts
+msgid "Choose at least one scope."
+msgstr "En az bir kapsam seçin."
+
+#: ../../apps/web/src/lib/discussion-settings.ts
+msgid "Close comments when post is how many days old"
+msgstr "Yazı kaç günlük olunca yorumlar kapansın"
+
+#: src/labels.ts
+msgid "Coffee"
+msgstr "Kahve"
+
+#: ../admin/src/AdminMenu.astro
+msgid "Collapse Menu"
+msgstr "Menüyü daralt"
+
+#: ../../apps/web/src/components/admin/CommentRows.astro
+msgid "Comment"
+msgstr "Yorum"
+
+#: ../../apps/web/src/lib/discussion-settings.ts
+msgid "Comment author must fill out name and email"
+msgstr "Yorum yazarı adını ve e-postasını doldurmalı"
+
+#: ../../apps/web/src/lib/discussion-settings.ts
+msgid "Comment author must have a previously approved comment"
+msgstr "Yorum yazarının daha önce onaylanmış bir yorumu olmalı"
+
+#: ../../apps/web/src/lib/discussion-settings.ts
+msgid "Comment Moderation"
+msgstr "Yorum denetimi"
+
+#: ../../apps/web/src/lib/discussion-settings.ts
+msgid "Comment must be manually approved"
+msgstr "Yorum elle onaylanmalı"
+
+#: ../../apps/web/src/lib/comments-screen.ts
+#: ../../apps/web/src/pages/wa-admin/comments/index.astro
+#: src/labels.ts
+msgid "Comments"
+msgstr "Yorumlar"
+
+#: ../../apps/web/src/lib/discussion-settings.ts
+msgid "Comments page to display by default"
+msgstr "Varsayılan olarak gösterilecek yorum sayfası"
+
+#: ../../apps/web/src/lib/discussion-settings.ts
+msgid "Comments to display at the top of each page"
+msgstr "Her sayfanın başında gösterilecek yorumlar"
+
+#: ../../apps/web/src/lib/permalinks-settings.ts
+msgid "Common Settings"
+msgstr "Genel ayarlar"
+
+#: ../../apps/web/src/components/admin/UserFields.astro
+msgid "Contact Info"
+msgstr "İletişim bilgileri"
+
+#: ../../apps/web/src/components/admin/QuickDraft.astro
+#: src/labels.ts
+msgid "Content"
+msgstr "İçerik"
+
+#: src/labels.ts
+msgid "Contributor"
+msgstr "Katkıda bulunan"
+
+#: ../../apps/web/src/components/admin/AppPasswords.astro
+msgid "Created"
+msgstr "Oluşturulma"
+
+#: ../../apps/web/src/lib/media-settings.ts
+msgid "Crop thumbnail to exact dimensions"
+msgstr "Küçük resmi tam boyutlara kırp"
+
+#: ../../apps/web/src/pages/wa-admin/profile.astro
+msgid "Current Password"
+msgstr "Mevcut parola"
+
+#: ../../apps/web/src/lib/general-settings.ts
+msgid "Custom Date Format"
+msgstr "Özel tarih biçimi"
+
+#: ../../apps/web/src/lib/permalinks-settings.ts
+msgid "Custom Structure"
+msgstr "Özel yapı"
+
+#: ../../apps/web/src/lib/general-settings.ts
+msgid "Custom Time Format"
+msgstr "Özel saat biçimi"
+
+#: ../../apps/web/src/lib/site-settings.ts
+msgid "Dark Logo"
+msgstr "Koyu logo"
+
+#: ../../apps/web/src/pages/wa-admin/index.astro
+#: src/labels.ts
+msgid "Dashboard"
+msgstr "Başlangıç"
+
+#: ../../apps/web/src/lib/entries-screen.ts
+msgid "Date"
+msgstr "Tarih"
+
+#: ../../apps/web/src/lib/general-settings.ts
+msgid "Date Format"
+msgstr "Tarih biçimi"
+
+#: ../../apps/web/src/lib/permalinks-settings.ts
+msgid "Day and name"
+msgstr "Gün ve isim"
+
+#: src/labels.ts
+msgid "Default"
+msgstr "Varsayılan"
+
+#: ../../apps/web/src/lib/permalinks-settings.ts
+msgid "Default (follow the structure)"
+msgstr "Varsayılan (yapıya uy)"
+
+#: ../../apps/web/src/lib/discussion-settings.ts
+msgid "Default Avatar"
+msgstr "Varsayılan avatar"
+
+#: ../../apps/web/src/lib/writing-settings.ts
+msgid "Default Editor Mode"
+msgstr "Varsayılan düzenleyici kipi"
+
+#: ../../apps/web/src/lib/writing-settings.ts
+msgid "Default Post Category"
+msgstr "Varsayılan yazı kategorisi"
+
+#: ../../apps/web/src/lib/writing-settings.ts
+msgid "Default Post Format"
+msgstr "Varsayılan yazı biçimi"
+
+#: ../../apps/web/src/lib/site-settings.ts
+msgid "Default social image"
+msgstr "Varsayılan sosyal medya görseli"
+
+#: ../../apps/web/src/components/admin/UserRows.astro
+#: ../../apps/web/src/pages/wa-admin/users/index.astro
+msgid "Delete"
+msgstr "Sil"
+
+#: ../../apps/web/src/lib/comments-screen.ts
+msgid "Delete permanently"
+msgstr "Kalıcı olarak sil"
+
+#: ../../apps/web/src/lib/comments-screen.ts
+msgid "Delete Permanently"
+msgstr "Kalıcı olarak sil"
+
+#: ../../apps/web/src/pages/wa-admin/profile.astro
+msgid "Did you lose your phone or leave your account logged in at a public computer?"
+msgstr "Telefonunuzu mu kaybettiniz ya da hesabınızı ortak bir bilgisayarda açık mı bıraktınız?"
+
+#: ../../apps/web/src/lib/discussion-settings.ts
+msgid "Disallowed Comment Keys"
+msgstr "Yasaklı yorum anahtarları"
+
+#: src/labels.ts
+msgid "Discussion"
+msgstr "Tartışma"
+
+#: ../../apps/web/src/pages/wa-admin/settings/discussion.astro
+msgid "Discussion Settings"
+msgstr "Tartışma ayarları"
+
+#: ../../apps/web/src/components/admin/UserFields.astro
+msgid "Display name publicly as"
+msgstr "Herkese açık görünen ad"
+
+#: ../../apps/web/src/lib/entries-screen.ts
+msgid "Draft"
+msgstr "Taslak"
+
+#: ../../apps/web/src/pages/wa-admin/index.astro
+msgid "Draft saved."
+msgstr "Taslak kaydedildi."
+
+#: ../../apps/web/src/lib/entries-screen.ts
+msgid "Drafts"
+msgstr "Taslaklar"
+
+#: ../../apps/web/src/lib/general-settings.ts
+msgid "Dutch"
+msgstr "Felemenkçe"
+
+#: src/labels.ts
+msgid "Ectoplasm"
+msgstr "Ektoplazma"
+
+#: ../../apps/web/src/components/admin/CommentRows.astro
+#: ../../apps/web/src/components/admin/UserRows.astro
+#: ../../apps/web/src/lib/entries-screen.ts
+msgid "Edit"
+msgstr "Düzenle"
+
+#: src/labels.ts
+msgid "Editor"
+msgstr "Editör"
+
+#: ../../apps/web/src/components/admin/UserRows.astro
+msgid "Email"
+msgstr "E-posta"
+
+#: ../../apps/web/src/components/admin/UserFields.astro
+msgid "Email (required)"
+msgstr "E-posta (gerekli)"
+
+#: ../../apps/web/src/pages/wa-admin/login.astro
+msgid "Email Address"
+msgstr "E-posta adresi"
+
+#: ../../apps/web/src/lib/discussion-settings.ts
+msgid "Email me whenever a comment is held for moderation"
+msgstr "Bir yorum denetim için bekletildiğinde bana e-posta gönder"
+
+#: ../../apps/web/src/lib/discussion-settings.ts
+msgid "Email me whenever anyone posts a comment"
+msgstr "Biri yorum yaptığında bana e-posta gönder"
+
+#: ../../apps/web/src/lib/discussion-settings.ts
+msgid "Enable threaded (nested) comments"
+msgstr "Zincirleme (iç içe) yorumları etkinleştir"
+
+#: ../../apps/web/src/lib/security-settings.ts
+msgid "Enforce"
+msgstr "Uygula"
+
+#: ../../apps/web/src/lib/general-settings.ts
+#: src/labels.ts
+msgid "English"
+msgstr "İngilizce"
+
+#: ../../apps/web/src/lib/general-settings.ts
+msgid "Enter a custom date format."
+msgstr "Özel bir tarih biçimi girin."
+
+#: ../../apps/web/src/lib/permalinks-settings.ts
+msgid "Enter a custom structure."
+msgstr "Özel bir yapı girin."
+
+#: ../../apps/web/src/lib/general-settings.ts
+msgid "Enter a custom time format."
+msgstr "Özel bir saat biçimi girin."
+
+#: ../../apps/web/src/lib/general-settings.ts
+msgid "Enter a valid email address."
+msgstr "Geçerli bir e-posta adresi girin."
+
+#: ../../apps/web/src/lib/profile-screen.ts
+msgid "Enter an application name."
+msgstr "Bir uygulama adı girin."
+
+#: ../../apps/web/src/lib/reading-settings.ts
+msgid "Excerpt"
+msgstr "Özet"
+
+#: src/labels.ts
+msgid "Export"
+msgstr "Dışa aktar"
+
+#: ../../apps/web/src/lib/site-settings.ts
+msgid "Favicon"
+msgstr "Site simgesi (favicon)"
+
+#: ../../apps/web/src/pages/wa-admin/comments/index.astro
+msgid "Filter"
+msgstr "Süz"
+
+#: ../../apps/web/src/pages/wa-admin/comments/index.astro
+msgid "Filter by comment type"
+msgstr "Yorum türüne göre süz"
+
+#: ../../apps/web/src/pages/wa-admin/users/index.astro
+msgid "Filter by role"
+msgstr "Role göre süz"
+
+#: ../../apps/web/src/pages/wa-admin/comments/index.astro
+#: ../admin/src/WaViewFilters.astro
+msgid "Filter by status"
+msgstr "Duruma göre süz"
+
+#: ../../apps/web/src/components/admin/UserFields.astro
+msgid "First Name"
+msgstr "Ad"
+
+#: ../../apps/web/src/lib/discussion-settings.ts
+msgid "First page"
+msgstr "İlk sayfa"
+
+#: ../../apps/web/src/lib/reading-settings.ts
+msgid "For each post in a feed, include"
+msgstr "Beslemedeki her yazı için şunu ekle"
+
+#: ../../apps/web/src/lib/general-settings.ts
+msgid "French"
+msgstr "Fransızca"
+
+#: src/labels.ts
+msgid "Fresh"
+msgstr "Taze"
+
+#: ../../apps/web/src/lib/general-settings.ts
+msgid "Friday"
+msgstr "Cuma"
+
+#: ../../apps/web/src/components/admin/AppPasswords.astro
+msgid "Full access"
+msgstr "Tam erişim"
+
+#: ../../apps/web/src/lib/reading-settings.ts
+msgid "Full text"
+msgstr "Tam metin"
+
+#: ../../apps/web/src/lib/discussion-settings.ts
+msgid "G"
+msgstr "G"
+
+#: ../../apps/web/src/lib/writing-settings.ts
+msgid "Gallery"
+msgstr "Galeri"
+
+#: src/labels.ts
+msgid "General"
+msgstr "Genel"
+
+#: ../../apps/web/src/pages/wa-admin/settings/general.astro
+msgid "General Settings"
+msgstr "Genel ayarlar"
+
+#: ../../apps/web/src/lib/general-settings.ts
+msgid "German"
+msgstr "Almanca"
+
+#: ../../apps/web/src/pages/wa-admin/login.astro
+msgid "Go to site"
+msgstr "Siteye git"
+
+#: ../../apps/web/src/lib/discussion-settings.ts
+msgid "Gravatar Logo"
+msgstr "Gravatar logosu"
+
+#: ../../apps/web/src/lib/general-settings.ts
+msgid "Hindi"
+msgstr "Hintçe"
+
+#: ../../apps/web/src/lib/reading-settings.ts
+msgid "Homepage"
+msgstr "Ana sayfa"
+
+#: ../admin/src/AdminBar.astro
+msgid "Howdy, {name}"
+msgstr "Merhaba, {name}"
+
+#: ../../apps/web/src/lib/discussion-settings.ts
+msgid "Identicon"
+msgstr "Identicon"
+
+#: ../../apps/web/src/lib/writing-settings.ts
+msgid "Image"
+msgstr "Görsel"
+
+#: ../../apps/web/src/lib/media-settings.ts
+msgid "Image output format"
+msgstr "Görsel çıktı biçimi"
+
+#: src/labels.ts
+msgid "Import"
+msgstr "İçe aktar"
+
+#: ../../apps/web/src/lib/general-settings.ts
+msgid "In a few words, explain what this site is about."
+msgstr "Bu sitenin ne hakkında olduğunu birkaç kelimeyle açıklayın."
+
+#: ../../apps/web/src/components/admin/CommentRows.astro
+msgid "In reply to"
+msgstr "Yanıtlanan:"
+
+#: ../../apps/web/src/components/admin/CommentRows.astro
+msgid "In response to"
+msgstr "Yanıt verilen"
+
+#: ../../apps/web/src/lib/discussion-settings.ts
+msgid "Initials (Generated)"
+msgstr "Baş harfler (oluşturulan)"
+
+#: ../../apps/web/src/lib/general-settings.ts
+msgid "Italian"
+msgstr "İtalyanca"
+
+#: ../../apps/web/src/lib/general-settings.ts
+msgid "Japanese"
+msgstr "Japonca"
+
+#: ../../apps/web/src/lib/media-settings.ts
+msgid "JPEG sizes for WebP uploads"
+msgstr "WebP yüklemeleri için JPEG boyutları"
+
+#: ../../apps/web/src/lib/general-settings.ts
+msgid "Korean"
+msgstr "Korece"
+
+#: ../../apps/web/src/components/admin/UserFields.astro
+msgid "Language"
+msgstr "Dil"
+
+#: ../../apps/web/src/lib/media-settings.ts
+msgid "Large Max Height"
+msgstr "Büyük boyut en fazla yükseklik"
+
+#: ../../apps/web/src/lib/media-settings.ts
+msgid "Large Max Width"
+msgstr "Büyük boyut en fazla genişlik"
+
+#: ../../apps/web/src/components/admin/AppPasswords.astro
+msgid "Last IP"
+msgstr "Son IP"
+
+#: ../../apps/web/src/lib/entries-screen.ts
+msgid "Last Modified {date}"
+msgstr "Son değişiklik {date}"
+
+#: ../../apps/web/src/components/admin/UserFields.astro
+msgid "Last Name"
+msgstr "Soyad"
+
+#: ../../apps/web/src/lib/discussion-settings.ts
+msgid "Last page"
+msgstr "Son sayfa"
+
+#: ../../apps/web/src/components/admin/AppPasswords.astro
+msgid "Last Used"
+msgstr "Son kullanım"
+
+#: ../../apps/web/src/pages/wa-admin/profile.astro
+msgid "Leave the password fields empty to keep your current password."
+msgstr "Mevcut parolanızı korumak için parola alanlarını boş bırakın."
+
+#: ../../apps/web/src/lib/writing-settings.ts
+msgid "Let each author change the editor mode for a post."
+msgstr "Her yazar bir yazının düzenleyici kipini değiştirebilsin."
+
+#: src/labels.ts
+msgid "Library"
+msgstr "Kitaplık"
+
+#: src/labels.ts
+msgid "Light"
+msgstr "Açık"
+
+#: ../../apps/web/src/lib/writing-settings.ts
+msgid "Link"
+msgstr "Bağlantı"
+
+#: ../../apps/web/src/pages/wa-admin/login.astro
+msgid "Log In"
+msgstr "Giriş yap"
+
+#: ../../apps/web/src/pages/wa-admin/profile.astro
+msgid "Log Out Everywhere Else"
+msgstr "Diğer her yerde oturumu kapat"
+
+#: ../../apps/web/src/lib/site-settings.ts
+msgid "Logo"
+msgstr "Logo"
+
+#: ../admin/src/AdminMenu.astro
+msgid "Main menu"
+msgstr "Ana menü"
+
+#: ../../apps/web/src/lib/comments-screen.ts
+msgid "Mark as spam"
+msgstr "İstenmeyen olarak işaretle"
+
+#: ../../apps/web/src/lib/writing-settings.ts
+msgid "Markdown"
+msgstr "Markdown"
+
+#: ../../apps/web/src/lib/discussion-settings.ts
+msgid "Maximum Rating"
+msgstr "En yüksek derecelendirme"
+
+#: src/labels.ts
+msgid "Media"
+msgstr "Ortam"
+
+#: ../../apps/web/src/pages/wa-admin/settings/media.astro
+msgid "Media Settings"
+msgstr "Ortam ayarları"
+
+#: ../../apps/web/src/lib/site-settings.ts
+msgid "Media URL or attachment ID."
+msgstr "Ortam adresi ya da ek kimliği."
+
+#: ../../apps/web/src/lib/media-settings.ts
+msgid "Medium Max Height"
+msgstr "Orta boyut en fazla yükseklik"
+
+#: ../../apps/web/src/lib/media-settings.ts
+msgid "Medium Max Width"
+msgstr "Orta boyut en fazla genişlik"
+
+#: src/labels.ts
+msgid "Menus"
+msgstr "Menüler"
+
+#: src/labels.ts
+msgid "Midnight"
+msgstr "Gece yarısı"
+
+#: ../../apps/web/src/lib/comments-screen.ts
+msgid "Mine"
+msgstr "Benimkiler"
+
+#: ../../apps/web/src/lib/general-settings.ts
+msgid "Monday"
+msgstr "Pazartesi"
+
+#: ../../apps/web/src/lib/discussion-settings.ts
+msgid "MonsterID"
+msgstr "MonsterID"
+
+#: ../../apps/web/src/lib/permalinks-settings.ts
+msgid "Month and name"
+msgstr "Ay ve isim"
+
+#: ../../apps/web/src/lib/comments-screen.ts
+#: ../../apps/web/src/lib/entries-screen.ts
+msgid "Move to Trash"
+msgstr "Çöpe taşı"
+
+#: ../../apps/web/src/lib/discussion-settings.ts
+msgid "Mystery Person"
+msgstr "Gizemli kişi"
+
+#: ../../apps/web/src/components/admin/AppPasswords.astro
+#: ../../apps/web/src/components/admin/UserFields.astro
+#: ../../apps/web/src/components/admin/UserRows.astro
+msgid "Name"
+msgstr "Ad"
+
+#: ../../apps/web/src/lib/permalinks-settings.ts
+msgid "Never"
+msgstr "Asla"
+
+#: ../admin/src/AdminBar.astro
+msgid "New"
+msgstr "Yeni"
+
+#: ../../apps/web/src/components/admin/AppPasswords.astro
+msgid "New application password"
+msgstr "Yeni uygulama parolası"
+
+#: ../../apps/web/src/components/admin/AppPasswords.astro
+msgid "New Application Password Name"
+msgstr "Yeni uygulama parolası adı"
+
+#: ../../apps/web/src/pages/wa-admin/profile.astro
+msgid "New Password"
+msgstr "Yeni parola"
+
+#: ../../apps/web/src/lib/users-screen.ts
+msgid "New user created."
+msgstr "Yeni kullanıcı oluşturuldu."
+
+#: ../../apps/web/src/lib/discussion-settings.ts
+msgid "Newer"
+msgstr "Daha yeni"
+
+#: ../../apps/web/src/pages/wa-admin/comments/index.astro
+#: ../../apps/web/src/pages/wa-admin/users/index.astro
+msgid "Next page"
+msgstr "Sonraki sayfa"
+
+#: ../../apps/web/src/components/admin/UserFields.astro
+msgid "Nickname"
+msgstr "Takma ad"
+
+#: ../../apps/web/src/components/admin/EntriesScreen.astro
+msgid "No {name} found in Trash."
+msgstr "Çöpte hiç kayıt bulunamadı."
+
+#: ../../apps/web/src/components/admin/EntriesScreen.astro
+msgid "No {name} found."
+msgstr "Hiç kayıt bulunamadı."
+
+#: ../../apps/web/src/components/admin/CommentRows.astro
+msgid "No comments found."
+msgstr "Hiç yorum bulunamadı."
+
+#: ../../apps/web/src/lib/users-screen.ts
+msgid "No mail provider is configured. Give the user this one-time link:"
+msgstr "Bir e-posta sağlayıcısı yapılandırılmamış. Kullanıcıya bu tek kullanımlık bağlantıyı verin:"
+
+#: ../../apps/web/src/components/admin/UserRows.astro
+msgid "No users found."
+msgstr "Hiç kullanıcı bulunamadı."
+
+#: ../../apps/web/src/lib/reading-settings.ts
+msgid "None"
+msgstr "Hiçbiri"
+
+#: ../../apps/web/src/lib/comments-screen.ts
+msgid "Not spam"
+msgstr "İstenmeyen değil"
+
+#: ../../apps/web/src/lib/comments-screen.ts
+msgid "Not Spam"
+msgstr "İstenmeyen değil"
+
+#: ../../apps/web/src/lib/discussion-settings.ts
+msgid "Number of levels"
+msgstr "Seviye sayısı"
+
+#: ../../apps/web/src/lib/discussion-settings.ts
+msgid "Number of links before holding for moderation"
+msgstr "Denetime alınmadan önceki bağlantı sayısı"
+
+#: ../../apps/web/src/lib/reading-settings.ts
+msgid "Number of posts in a feed."
+msgstr "Bir beslemedeki yazı sayısı."
+
+#: ../../apps/web/src/lib/reading-settings.ts
+msgid "Number of posts per archive page."
+msgstr "Arşiv sayfası başına yazı sayısı."
+
+#: ../../apps/web/src/lib/permalinks-settings.ts
+msgid "Numeric"
+msgstr "Sayısal"
+
+#: src/labels.ts
+msgid "Ocean"
+msgstr "Okyanus"
+
+#: ../../apps/web/src/lib/security-settings.ts
+msgid "Off"
+msgstr "Kapalı"
+
+#: ../../apps/web/src/lib/discussion-settings.ts
+msgid "Older"
+msgstr "Daha eski"
+
+#: ../../apps/web/src/lib/security-settings.ts
+msgid "One source per line, for example https://cdn.example.com."
+msgstr "Her satıra bir kaynak, örneğin https://cdn.example.com."
+
+#: ../../apps/web/src/lib/writing-settings.ts
+msgid "One WebSub or IndexNow URL per line; used together with the SEO setting later."
+msgstr "Her satıra bir WebSub ya da IndexNow adresi; ileride SEO ayarıyla birlikte kullanılır."
+
+#: ../../apps/web/src/lib/discussion-settings.ts
+msgid "One word or phrase per line; matching comments are marked as spam."
+msgstr "Her satıra bir kelime ya da ifade; eşleşen yorumlar istenmeyen olarak işaretlenir."
+
+#: ../../apps/web/src/lib/discussion-settings.ts
+msgid "One word or phrase per line; matching comments wait for moderation."
+msgstr "Her satıra bir kelime ya da ifade; eşleşen yorumlar denetim bekler."
+
+#: ../../apps/web/src/components/admin/AppPasswords.astro
+msgid "Only a hash of the IP address is stored"
+msgstr "IP adresinin yalnızca özeti saklanır"
+
+#: src/labels.ts
+msgid "Optimization"
+msgstr "Optimizasyon"
+
+#: ../../apps/web/src/lib/media-settings.ts
+msgid "Organize uploads into month/year folders"
+msgstr "Yüklemeleri ay/yıl klasörlerinde düzenle"
+
+#: src/labels.ts
+msgid "Page"
+msgstr "Sayfa"
+
+#: ../../apps/web/src/lib/privacy-settings.ts
+msgid "Page ID; the page picker arrives with the Privacy Policy draft flow."
+msgstr "Sayfa kimliği; sayfa seçici, gizlilik politikası taslak akışıyla gelecek."
+
+#: src/labels.ts
+msgid "Pages"
+msgstr "Sayfalar"
+
+#: ../../apps/web/src/pages/wa-admin/login.astro
+msgid "Password"
+msgstr "Parola"
+
+#: ../../apps/web/src/lib/users-screen.ts
+msgid "Password reset link sent."
+msgstr "Parola sıfırlama bağlantısı gönderildi."
+
+#: ../../apps/web/src/lib/comments-screen.ts
+#: ../../apps/web/src/lib/entries-screen.ts
+msgid "Pending"
+msgstr "Bekleyen"
+
+#: ../../apps/web/src/pages/wa-admin/settings/permalinks.astro
+msgid "Permalink Settings"
+msgstr "Kalıcı bağlantı ayarları"
+
+#: src/labels.ts
+msgid "Permalinks"
+msgstr "Kalıcı bağlantılar"
+
+#: ../../apps/web/src/components/admin/UserFields.astro
+msgid "Personal Options"
+msgstr "Kişisel seçenekler"
+
+#: ../../apps/web/src/lib/discussion-settings.ts
+msgid "PG"
+msgstr "PG"
+
+#: ../../apps/web/src/lib/general-settings.ts
+msgid "PHP date letters; used when Date Format is Custom."
+msgstr "PHP tarih harfleri; tarih biçimi Özel olduğunda kullanılır."
+
+#: ../../apps/web/src/lib/general-settings.ts
+msgid "PHP time letters; used when Time Format is Custom."
+msgstr "PHP saat harfleri; saat biçimi Özel olduğunda kullanılır."
+
+#: ../../apps/web/src/lib/comments-screen.ts
+msgid "Pings"
+msgstr "Geri bildirimler"
+
+#: ../../apps/web/src/lib/permalinks-settings.ts
+msgid "Plain"
+msgstr "Düz"
+
+#: src/labels.ts
+msgid "Plugins"
+msgstr "Eklentiler"
+
+#: ../../apps/web/src/lib/general-settings.ts
+msgid "Polish"
+msgstr "Lehçe"
+
+#: ../../apps/web/src/lib/general-settings.ts
+msgid "Portuguese"
+msgstr "Portekizce"
+
+#: src/labels.ts
+msgid "Post"
+msgstr "Yazı"
+
+#: ../../apps/web/src/lib/permalinks-settings.ts
+msgid "Post name"
+msgstr "Yazı adı"
+
+#: ../../apps/web/src/components/admin/UserRows.astro
+#: src/labels.ts
+msgid "Posts"
+msgstr "Yazılar"
+
+#: ../../apps/web/src/lib/reading-settings.ts
+msgid "Posts page"
+msgstr "Yazılar sayfası"
+
+#: ../../apps/web/src/pages/wa-admin/comments/index.astro
+#: ../../apps/web/src/pages/wa-admin/users/index.astro
+msgid "Previous page"
+msgstr "Önceki sayfa"
+
+#: src/labels.ts
+msgid "Privacy"
+msgstr "Gizlilik"
+
+#: ../../apps/web/src/pages/wa-admin/settings/privacy.astro
+msgid "Privacy Settings"
+msgstr "Gizlilik ayarları"
+
+#: ../../apps/web/src/lib/entries-screen.ts
+msgid "Private"
+msgstr "Özel"
+
+#: ../../apps/web/src/pages/wa-admin/profile.astro
+#: ../admin/src/AdminBar.astro
+#: src/labels.ts
+msgid "Profile"
+msgstr "Profil"
+
+#: ../../apps/web/src/lib/profile-screen.ts
+msgid "Profile updated."
+msgstr "Profil güncellendi."
+
+#: ../../apps/web/src/lib/entries-screen.ts
+msgid "Published"
+msgstr "Yayımlandı"
+
+#: ../../apps/web/src/lib/entries-screen.ts
+msgid "Published {date}"
+msgstr "Yayımlandı {date}"
+
+#: ../../apps/web/src/components/admin/QuickDraft.astro
+msgid "Quick Draft"
+msgstr "Hızlı taslak"
+
+#: ../../apps/web/src/lib/writing-settings.ts
+msgid "Quote"
+msgstr "Alıntı"
+
+#: ../../apps/web/src/lib/discussion-settings.ts
+msgid "R"
+msgstr "R"
+
+#: src/labels.ts
+msgid "Reading"
+msgstr "Okuma"
+
+#: ../../apps/web/src/pages/wa-admin/settings/reading.astro
+msgid "Reading Settings"
+msgstr "Okuma ayarları"
+
+#: ../../apps/web/src/lib/media-settings.ts
+msgid "Remove location and camera data"
+msgstr "Konum ve kamera verilerini kaldır"
+
+#: ../../apps/web/src/pages/wa-admin/profile.astro
+msgid "Repeat New Password"
+msgstr "Yeni parolayı tekrarla"
+
+#: ../../apps/web/src/components/admin/CommentRows.astro
+msgid "Reply"
+msgstr "Yanıtla"
+
+#: ../../apps/web/src/lib/comments-screen.ts
+msgid "Reply posted."
+msgstr "Yanıt gönderildi."
+
+#: ../../apps/web/src/components/admin/CommentRows.astro
+msgid "Reply to {name}"
+msgstr "{name} adlı kişiye yanıt ver"
+
+#: ../../apps/web/src/lib/security-settings.ts
+msgid "Report only"
+msgstr "Yalnızca raporla"
+
+#: ../../apps/web/src/lib/security-settings.ts
+msgid "Required before 'unsafe-eval' may appear in any source list."
+msgstr "Herhangi bir kaynak listesinde 'unsafe-eval' kullanılmadan önce gereklidir."
+
+#: ../../apps/web/src/lib/comments-screen.ts
+#: ../../apps/web/src/lib/entries-screen.ts
+msgid "Restore"
+msgstr "Geri yükle"
+
+#: ../../apps/web/src/lib/discussion-settings.ts
+msgid "Retro"
+msgstr "Retro"
+
+#: ../../apps/web/src/components/admin/AppPasswords.astro
+msgid "Revoke"
+msgstr "İptal et"
+
+#: ../../apps/web/src/components/admin/AppPasswords.astro
+msgid "Revoke {name}"
+msgstr "{name} parolasını iptal et"
+
+#: ../../apps/web/src/components/admin/UserFields.astro
+#: ../../apps/web/src/components/admin/UserRows.astro
+msgid "Role"
+msgstr "Rol"
+
+#: ../../apps/web/src/lib/security-settings.ts
+msgid "Run scripts that administrators added to content"
+msgstr "Yöneticilerin içeriğe eklediği betikleri çalıştır"
+
+#: ../../apps/web/src/lib/general-settings.ts
+msgid "Russian"
+msgstr "Rusça"
+
+#: ../../apps/web/src/lib/general-settings.ts
+msgid "Saturday"
+msgstr "Cumartesi"
+
+#: ../admin/src/WaSettingsForm.astro
+msgid "Save Changes"
+msgstr "Değişiklikleri kaydet"
+
+#: ../../apps/web/src/components/admin/QuickDraft.astro
+msgid "Save Draft"
+msgstr "Taslağı kaydet"
+
+#: ../../apps/web/src/lib/entries-screen.ts
+msgid "Scheduled"
+msgstr "Zamanlanmış"
+
+#: src/labels.ts
+msgid "Scheduled Actions"
+msgstr "Zamanlanmış işlemler"
+
+#: ../../apps/web/src/components/admin/AppPasswords.astro
+msgid "Scopes"
+msgstr "Kapsamlar"
+
+#: ../../apps/web/src/lib/security-settings.ts
+msgid "Script Content Security Policy"
+msgstr "Betik İçerik Güvenliği Politikası"
+
+#: ../../apps/web/src/components/admin/EntriesScreen.astro
+msgid "Search {name}"
+msgstr "{name} içinde ara"
+
+#: ../../apps/web/src/pages/wa-admin/comments/index.astro
+msgid "Search Comments"
+msgstr "Yorumlarda ara"
+
+#: ../../apps/web/src/lib/reading-settings.ts
+msgid "Search engine visibility"
+msgstr "Arama motoru görünürlüğü"
+
+#: ../../apps/web/src/components/admin/AtAGlance.astro
+msgid "Search engines discouraged."
+msgstr "Arama motorlarının dizinlemesi engellendi."
+
+#: ../../apps/web/src/components/admin/EntriesScreen.astro
+msgid "Search results for:"
+msgstr "Arama sonuçları:"
+
+#: ../../apps/web/src/pages/wa-admin/users/index.astro
+msgid "Search Users"
+msgstr "Kullanıcılarda ara"
+
+#: src/labels.ts
+msgid "Security"
+msgstr "Güvenlik"
+
+#: ../../apps/web/src/pages/wa-admin/settings/security.astro
+msgid "Security Settings"
+msgstr "Güvenlik ayarları"
+
+#: ../../apps/web/src/components/admin/UserRows.astro
+#: ../admin/src/WaListTable.astro
+msgid "Select {title}"
+msgstr "{title} seç"
+
+#: ../../apps/web/src/components/admin/CommentRows.astro
+#: ../../apps/web/src/components/admin/UserRows.astro
+#: ../admin/src/WaListTable.astro
+msgid "Select all"
+msgstr "Tümünü seç"
+
+#: ../../apps/web/src/lib/comments-screen.ts
+msgid "Select at least one comment"
+msgstr "En az bir yorum seçin"
+
+#: ../../apps/web/src/lib/users-screen.ts
+msgid "Select at least one user."
+msgstr "En az bir kullanıcı seçin."
+
+#: ../../apps/web/src/lib/entries-screen.ts
+msgid "Select between 1 and 100 items"
+msgstr "1 ile 100 arasında öge seçin"
+
+#: ../../apps/web/src/pages/wa-admin/comments/index.astro
+#: ../../apps/web/src/pages/wa-admin/users/index.astro
+#: ../admin/src/WaListTable.astro
+msgid "Select bulk action"
+msgstr "Toplu işlem seçin"
+
+#: ../../apps/web/src/components/admin/CommentRows.astro
+msgid "Select comment by {name}"
+msgstr "{name} adlı kişinin yorumunu seç"
+
+#: ../../apps/web/src/components/admin/UserRows.astro
+msgid "Send password reset"
+msgstr "Parola sıfırlama gönder"
+
+#: src/labels.ts
+msgid "SEO"
+msgstr "SEO"
+
+#: ../../apps/web/src/pages/wa-admin/profile.astro
+msgid "Sessions"
+msgstr "Oturumlar"
+
+#: src/labels.ts
+msgid "Settings"
+msgstr "Ayarlar"
+
+#: ../../apps/web/src/lib/permalinks-settings.ts
+#: ../../apps/web/src/lib/settings-page.ts
+msgid "Settings saved."
+msgstr "Ayarlar kaydedildi."
+
+#: ../../apps/web/src/lib/permalinks-settings.ts
+#: ../../apps/web/src/lib/settings-page.ts
+msgid "Settings were not saved. Check the highlighted fields."
+msgstr "Ayarlar kaydedilmedi. İşaretli alanları kontrol edin."
+
+#: ../../apps/web/src/components/admin/UserFields.astro
+msgid "Share a little biographical information to fill out your profile. This may be shown publicly."
+msgstr "Profilinizi doldurmak için biraz biyografik bilgi paylaşın. Bu bilgi herkese açık gösterilebilir."
+
+#: ../../apps/web/src/lib/discussion-settings.ts
+msgid "Show Avatars"
+msgstr "Avatarları göster"
+
+#: ../../apps/web/src/lib/discussion-settings.ts
+msgid "Show comments cookies opt-in checkbox"
+msgstr "Yorum çerezleri için onay kutusunu göster"
+
+#: ../../apps/web/src/components/admin/UserFields.astro
+msgid "Show Toolbar when viewing site"
+msgstr "Siteyi görüntülerken araç çubuğunu göster"
+
+#: ../../apps/web/src/pages/wa-admin/forbidden.astro
+#: ../admin/src/AdminBar.astro
+msgid "Sign out"
+msgstr "Oturumu kapat"
+
+#: src/labels.ts
+msgid "Site"
+msgstr "Site"
+
+#: ../../apps/web/src/components/admin/UserFields.astro
+msgid "Site Default"
+msgstr "Site varsayılanı"
+
+#: src/labels.ts
+msgid "Site Health"
+msgstr "Site sağlığı"
+
+#: ../../apps/web/src/lib/site-settings.ts
+msgid "Site Icon"
+msgstr "Site simgesi"
+
+#: ../../apps/web/src/lib/general-settings.ts
+msgid "Site Language"
+msgstr "Site dili"
+
+#: ../../apps/web/src/pages/wa-admin/settings/site.astro
+msgid "Site Settings"
+msgstr "Site ayarları"
+
+#: ../../apps/web/src/lib/general-settings.ts
+msgid "Site Title"
+msgstr "Site başlığı"
+
+#: ../../apps/web/src/pages/wa-admin/forbidden.astro
+msgid "Sorry, you are not allowed to access this page."
+msgstr "Üzgünüz, bu sayfaya erişim izniniz yok."
+
+#: ../../apps/web/src/lib/comments-screen.ts
+msgid "Spam"
+msgstr "İstenmeyen"
+
+#: ../../apps/web/src/lib/general-settings.ts
+msgid "Spanish"
+msgstr "İspanyolca"
+
+#: ../../apps/web/src/lib/site-settings.ts
+msgid "Square image, 512 pixels; used by PWA and app icons."
+msgstr "Kare görsel, 512 piksel; PWA ve uygulama simgelerinde kullanılır."
+
+#: ../../apps/web/src/lib/writing-settings.ts
+msgid "Standard"
+msgstr "Standart"
+
+#: ../../apps/web/src/lib/entries-screen.ts
+#: ../../apps/web/src/lib/writing-settings.ts
+msgid "Status"
+msgstr "Durum"
+
+#: ../../apps/web/src/components/admin/CommentRows.astro
+msgid "Submit Reply"
+msgstr "Yanıtı gönder"
+
+#: ../../apps/web/src/components/admin/CommentRows.astro
+msgid "Submitted on"
+msgstr "Gönderilme tarihi"
+
+#: src/labels.ts
+msgid "Subscriber"
+msgstr "Abone"
+
+#: ../../apps/web/src/lib/general-settings.ts
+msgid "Sunday"
+msgstr "Pazar"
+
+#: src/labels.ts
+msgid "Sunrise"
+msgstr "Gün doğumu"
+
+#: ../../apps/web/src/lib/reading-settings.ts
+msgid "Syndication feeds show the most recent"
+msgstr "Beslemelerde gösterilecek en yeni öge sayısı"
+
+#: ../../apps/web/src/lib/permalinks-settings.ts
+msgid "Tag base"
+msgstr "Etiket öneki"
+
+#: ../../apps/web/src/lib/general-settings.ts
+msgid "Tagline"
+msgstr "Slogan"
+
+#: src/labels.ts
+msgid "Tags"
+msgstr "Etiketler"
+
+#: ../../apps/web/src/lib/permalinks-settings.ts
+msgid "Tags: %year%, %monthnum%, %day%, %hour%, %minute%, %second%, %post_id%, %postname%, %category%, %author%."
+msgstr "Etiketler: %year%, %monthnum%, %day%, %hour%, %minute%, %second%, %post_id%, %postname%, %category%, %author%."
+
+#: ../admin/src/AdminLayout.astro
+msgid "Thank you for creating with WordAstro."
+msgstr "WordAstro ile ürettiğiniz için teşekkürler."
+
+#: ../../apps/web/src/lib/writing-settings.ts
+msgid "The editor mode a new post starts in."
+msgstr "Yeni bir yazının başladığı düzenleyici kipi."
+
+#: ../../apps/web/src/pages/wa-admin/login.astro
+msgid "The email address or password is incorrect."
+msgstr "E-posta adresi ya da parola hatalı."
+
+#: ../../apps/web/src/components/admin/UserFields.astro
+msgid "The language of the admin screens; Site Default uses the site language."
+msgstr "Yönetim ekranlarının dili; Site varsayılanı sitenin dilini kullanır."
+
+#: ../../apps/web/src/lib/profile-screen.ts
+msgid "The passwords do not match."
+msgstr "Parolalar eşleşmiyor."
+
+#: src/labels.ts
+msgid "Themes"
+msgstr "Temalar"
+
+#: ../../apps/web/src/lib/general-settings.ts
+msgid "This address is used for admin purposes."
+msgstr "Bu adres yönetim amaçlı kullanılır."
+
+#: ../../apps/web/src/lib/media-settings.ts
+msgid "Thumbnail Height"
+msgstr "Küçük resim yüksekliği"
+
+#: ../../apps/web/src/lib/media-settings.ts
+msgid "Thumbnail Width"
+msgstr "Küçük resim genişliği"
+
+#: ../../apps/web/src/lib/general-settings.ts
+msgid "Thursday"
+msgstr "Perşembe"
+
+#: ../../apps/web/src/lib/general-settings.ts
+msgid "Time Format"
+msgstr "Saat biçimi"
+
+#: ../../apps/web/src/lib/general-settings.ts
+msgid "Timezone"
+msgstr "Saat dilimi"
+
+#: ../../apps/web/src/components/admin/QuickDraft.astro
+#: ../../apps/web/src/lib/entries-screen.ts
+msgid "Title"
+msgstr "Başlık"
+
+#: ../../apps/web/src/lib/site-settings.ts
+msgid "Title separator"
+msgstr "Başlık ayırıcı"
+
+#: ../../apps/web/src/pages/wa-admin/login.astro
+msgid "Too many sign-in attempts. Try again in a minute."
+msgstr "Çok fazla giriş denemesi. Bir dakika sonra yeniden deneyin."
+
+#: ../../apps/web/src/components/admin/UserFields.astro
+#: ../admin/src/AdminBar.astro
+msgid "Toolbar"
+msgstr "Araç çubuğu"
+
+#: src/labels.ts
+msgid "Tools"
+msgstr "Araçlar"
+
+#: ../../apps/web/src/lib/discussion-settings.ts
+msgid "Top level comments per page"
+msgstr "Sayfa başına üst düzey yorum"
+
+#: ../../apps/web/src/lib/permalinks-settings.ts
+msgid "Trailing slash"
+msgstr "Sondaki eğik çizgi"
+
+#: ../../apps/web/src/lib/comments-screen.ts
+#: ../../apps/web/src/lib/entries-screen.ts
+msgid "Trash"
+msgstr "Çöp"
+
+#: ../../apps/web/src/lib/general-settings.ts
+msgid "Tuesday"
+msgstr "Salı"
+
+#: ../../apps/web/src/lib/general-settings.ts
+#: src/labels.ts
+msgid "Turkish"
+msgstr "Türkçe"
+
+#: ../../apps/web/src/lib/comments-screen.ts
+msgid "Unapprove"
+msgstr "Onayı kaldır"
+
+#: ../../apps/web/src/lib/writing-settings.ts
+msgid "Uncategorized"
+msgstr "Kategorisiz"
+
+#: ../../apps/web/src/pages/wa-admin/profile.astro
+msgid "Update Profile"
+msgstr "Profili güncelle"
+
+#: ../../apps/web/src/lib/writing-settings.ts
+msgid "Update Services"
+msgstr "Güncelleme servisleri"
+
+#: ../../apps/web/src/lib/general-settings.ts
+msgid "Use at most 100 characters."
+msgstr "En fazla 100 karakter kullanın."
+
+#: ../../apps/web/src/lib/general-settings.ts
+msgid "Use at most 200 characters."
+msgstr "En fazla 200 karakter kullanın."
+
+#: ../../apps/web/src/lib/general-settings.ts
+msgid "Use at most 500 characters."
+msgstr "En fazla 500 karakter kullanın."
+
+#: ../../apps/web/src/lib/site-settings.ts
+msgid "Used as the Open Graph image when an entry has none."
+msgstr "Bir içeriğin görseli yoksa Open Graph görseli olarak kullanılır."
+
+#: ../../apps/web/src/components/admin/UserFields.astro
+#: ../../apps/web/src/components/admin/UserRows.astro
+msgid "Username"
+msgstr "Kullanıcı adı"
+
+#: ../../apps/web/src/components/admin/UserFields.astro
+msgid "Usernames cannot be changed."
+msgstr "Kullanıcı adları değiştirilemez."
+
+#: ../../apps/web/src/pages/wa-admin/users/index.astro
+#: src/labels.ts
+msgid "Users"
+msgstr "Kullanıcılar"
+
+#: ../../apps/web/src/lib/discussion-settings.ts
+msgid "Users must be registered and logged in to comment"
+msgstr "Kullanıcılar yorum yapmak için kayıtlı ve oturum açmış olmalı"
+
+#: ../../apps/web/src/lib/writing-settings.ts
+msgid "Video"
+msgstr "Video"
+
+#: ../../apps/web/src/lib/entries-screen.ts
+msgid "View"
+msgstr "Görüntüle"
+
+#: ../../apps/web/src/lib/discussion-settings.ts
+msgid "Wavatar"
+msgstr "Wavatar"
+
+#: ../../apps/web/src/lib/media-settings.ts
+msgid "WebP for JPEG, PNG and WebP uploads"
+msgstr "JPEG, PNG ve WebP yüklemeleri için WebP"
+
+#: ../../apps/web/src/lib/media-settings.ts
+msgid "WebP sizes for WebP uploads"
+msgstr "WebP yüklemeleri için WebP boyutları"
+
+#: ../../apps/web/src/components/admin/UserFields.astro
+msgid "Website"
+msgstr "Web sitesi"
+
+#: ../../apps/web/src/lib/general-settings.ts
+msgid "Wednesday"
+msgstr "Çarşamba"
+
+#: ../../apps/web/src/lib/general-settings.ts
+msgid "Week Starts On"
+msgstr "Hafta başlangıcı"
+
+#: ../../apps/web/src/components/admin/QuickDraft.astro
+msgid "What's on your mind?"
+msgstr "Aklınızda ne var?"
+
+#: ../../apps/web/src/lib/reading-settings.ts
+msgid "When unchecked, search engines are asked not to index the site."
+msgstr "İşaretli değilse arama motorlarından siteyi dizinlememeleri istenir."
+
+#: src/labels.ts
+msgid "Widgets"
+msgstr "Bileşenler"
+
+#: src/labels.ts
+msgid "Writing"
+msgstr "Yazma"
+
+#: ../../apps/web/src/pages/wa-admin/settings/writing.astro
+msgid "Writing Settings"
+msgstr "Yazma ayarları"
+
+#: ../../apps/web/src/lib/discussion-settings.ts
+msgid "X"
+msgstr "X"
+
+#: ../../apps/web/src/lib/profile-screen.ts
+msgid "You are now logged out everywhere else."
+msgstr "Artık diğer her yerde oturumunuz kapatıldı."
+
+#: ../../apps/web/src/pages/wa-admin/forbidden.astro
+msgid "Your account does not have access to the dashboard."
+msgstr "Hesabınızın yönetim paneline erişimi yok."
+
+#: ../../apps/web/src/lib/reading-settings.ts
+msgid "Your homepage displays"
+msgstr "Ana sayfanızda gösterilecek"
+
+#: ../../apps/web/src/lib/reading-settings.ts
+msgid "Your latest posts"
+msgstr "Son yazılarınız"
+
+#: ../../apps/web/src/components/admin/AppPasswords.astro
+msgid "Your new password for {name} is:"
+msgstr "{name} için yeni parolanız:"

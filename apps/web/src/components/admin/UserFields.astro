@@ -2,6 +2,7 @@
 // Profile and Edit User field rows (docs/04 §6): Personal Options, Name, Contact Info, About.
 // Rendered inside the page's own form; `roles` adds the Role select (Edit User).
 import { ADMIN_COLORS, type RoleInfo, type UserView } from "@wa/core"
+import { ENABLED_LOCALES, i18nOf } from "@wa/i18n"
 import {
   Checkbox,
   FieldDescription,
@@ -20,64 +21,77 @@ interface Props {
 }
 
 const { user, errors = {}, roles } = Astro.props
+const { t } = i18nOf(Astro.locals)
+// A stored code that is not an enabled admin language stays selectable.
+const languages = [
+  ...ENABLED_LOCALES.map((locale) => ({ value: locale.code, label: t(locale.label) })),
+  ...(user.locale && !ENABLED_LOCALES.some((locale) => locale.code === user.locale)
+    ? [{ value: user.locale, label: user.locale }]
+    : []),
+]
 const colorLabel = (name: string) => name[0]?.toUpperCase() + name.slice(1)
 const heading = "pt-5 text-admin-lg font-semibold text-wa-heading"
 const row = "flex flex-col sm:flex-row"
 const labelCell = "w-[210px] shrink-0 py-4 pe-2.5"
 const inputCell = "flex flex-col gap-1 px-2.5 py-3 text-admin-lg"
 const texts = [
-  { name: "first_name", label: "First Name", value: user.firstName, type: "text" },
-  { name: "last_name", label: "Last Name", value: user.lastName, type: "text" },
-  { name: "nickname", label: "Nickname", value: user.nickname, type: "text" },
+  { name: "first_name", label: t("First Name"), value: user.firstName, type: "text" },
+  { name: "last_name", label: t("Last Name"), value: user.lastName, type: "text" },
+  { name: "nickname", label: t("Nickname"), value: user.nickname, type: "text" },
 ] as const
 const contact = [
-  { name: "email", label: "Email (required)", value: user.email, type: "email" },
-  { name: "url", label: "Website", value: user.url, type: "url" },
+  { name: "email", label: t("Email (required)"), value: user.email, type: "email" },
+  { name: "url", label: t("Website"), value: user.url, type: "url" },
 ] as const
 ---
 
-<h2 class={heading}>Personal Options</h2>
+<h2 class={heading}>{t("Personal Options")}</h2>
 <div class={row}>
-  <div class={labelCell}><Label for="admin_color">Admin Color Scheme</Label></div>
+  <div class={labelCell}><Label for="admin_color">{t("Admin Color Scheme")}</Label></div>
   <div class={inputCell}>
     <NativeSelect id="admin_color" name="admin_color">
       {ADMIN_COLORS.map((color) => (
-        <NativeSelectOption value={color} selected={color === user.adminColor}>{colorLabel(color)}</NativeSelectOption>
+        <NativeSelectOption value={color} selected={color === user.adminColor}>{t(colorLabel(color))}</NativeSelectOption>
       ))}
     </NativeSelect>
   </div>
 </div>
 <div class={row}>
-  <div class={labelCell}><span class="font-semibold text-wa-heading">Toolbar</span></div>
+  <div class={labelCell}><span class="font-semibold text-wa-heading">{t("Toolbar")}</span></div>
   <div class={inputCell}>
     <Checkbox id="admin_bar_front" name="admin_bar_front" value="1" checked={user.adminBarFront}>
-      <span>Show Toolbar when viewing site</span>
+      <span>{t("Show Toolbar when viewing site")}</span>
     </Checkbox>
   </div>
 </div>
 <div class={row}>
-  <div class={labelCell}><Label for="locale">Language</Label></div>
+  <div class={labelCell}><Label for="locale">{t("Language")}</Label></div>
   <div class={inputCell}>
-    <Input id="locale" name="locale" value={user.locale} placeholder="Site Default" class="w-[350px] max-w-full" />
-    <FieldDescription class={errors.locale ? "text-destructive" : undefined}>{errors.locale ?? "A locale code such as en or tr; empty uses the site language."}</FieldDescription>
+    <NativeSelect id="locale" name="locale" aria-invalid={errors.locale ? "true" : undefined}>
+      <NativeSelectOption value="" selected={!user.locale}>{t("Site Default")}</NativeSelectOption>
+      {languages.map((language) => (
+        <NativeSelectOption value={language.value} selected={language.value === user.locale}>{language.label}</NativeSelectOption>
+      ))}
+    </NativeSelect>
+    <FieldDescription class={errors.locale ? "text-destructive" : undefined}>{errors.locale ? t(errors.locale) : t("The language of the admin screens; Site Default uses the site language.")}</FieldDescription>
   </div>
 </div>
 
-<h2 class={heading}>Name</h2>
+<h2 class={heading}>{t("Name")}</h2>
 <div class={row}>
-  <div class={labelCell}><Label for="user_login">Username</Label></div>
+  <div class={labelCell}><Label for="user_login">{t("Username")}</Label></div>
   <div class={inputCell}>
     <Input id="user_login" value={user.username} disabled class="w-[350px] max-w-full" />
-    <FieldDescription>Usernames cannot be changed.</FieldDescription>
+    <FieldDescription>{t("Usernames cannot be changed.")}</FieldDescription>
   </div>
 </div>
 {roles && (
   <div class={row}>
-    <div class={labelCell}><Label for="role">Role</Label></div>
+    <div class={labelCell}><Label for="role">{t("Role")}</Label></div>
     <div class={inputCell}>
       <NativeSelect id="role" name="role">
         {roles.map((role) => (
-          <NativeSelectOption value={role.name} selected={role.name === user.role}>{role.label}</NativeSelectOption>
+          <NativeSelectOption value={role.name} selected={role.name === user.role}>{t(role.label)}</NativeSelectOption>
         ))}
       </NativeSelect>
     </div>
@@ -92,7 +106,7 @@ const contact = [
   </div>
 ))}
 <div class={row}>
-  <div class={labelCell}><Label for="display_name">Display name publicly as</Label></div>
+  <div class={labelCell}><Label for="display_name">{t("Display name publicly as")}</Label></div>
   <div class={inputCell}>
     <NativeSelect id="display_name" name="display_name">
       {displayNameChoices(user).map((choice) => (
@@ -102,7 +116,7 @@ const contact = [
   </div>
 </div>
 
-<h2 class={heading}>Contact Info</h2>
+<h2 class={heading}>{t("Contact Info")}</h2>
 {contact.map((field) => (
   <div class={row}>
     <div class={labelCell}><Label for={field.name}>{field.label}</Label></div>
@@ -116,16 +130,16 @@ const contact = [
         aria-invalid={errors[field.name] ? "true" : undefined}
         class="w-[350px] max-w-full"
       />
-      {errors[field.name] && <FieldDescription class="text-destructive">{errors[field.name]}</FieldDescription>}
+      {errors[field.name] && <FieldDescription class="text-destructive">{t(errors[field.name] ?? "")}</FieldDescription>}
     </div>
   </div>
 ))}
 
-<h2 class={heading}>About the user</h2>
+<h2 class={heading}>{t("About the user")}</h2>
 <div class={row}>
-  <div class={labelCell}><Label for="description">Biographical Info</Label></div>
+  <div class={labelCell}><Label for="description">{t("Biographical Info")}</Label></div>
   <div class={inputCell}>
     <Textarea id="description" name="description" value={user.bio} rows={5} class="w-[500px] max-w-full" />
-    <FieldDescription>Share a little biographical information to fill out your profile. This may be shown publicly.</FieldDescription>
+    <FieldDescription>{t("Share a little biographical information to fill out your profile. This may be shown publicly.")}</FieldDescription>
   </div>
 </div>

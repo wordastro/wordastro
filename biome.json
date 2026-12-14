@@ -22,7 +22,8 @@
       "!e2e/parity/.out",
       "!scripts/__fixtures__",
       "!**/*.css",
-      "!apps/web/public/*.svg"
+      "!apps/web/public/*.svg",
+      "!packages/i18n/locales"
     ]
   },
   "formatter": {

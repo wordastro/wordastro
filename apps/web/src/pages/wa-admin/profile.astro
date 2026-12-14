@@ -10,24 +10,25 @@ export const prerender = false
 const screen = await loadProfile(Astro)
 if (screen instanceof Response) return screen
 const { user, notice, errors } = screen
+const { t } = screen.admin.i18n
 const passwords = [
-  { name: "pass1", label: "New Password", autocomplete: "new-password" },
-  { name: "pass2", label: "Repeat New Password", autocomplete: "new-password" },
-  { name: "current_pass", label: "Current Password", autocomplete: "current-password" },
+  { name: "pass1", label: t("New Password"), autocomplete: "new-password" },
+  { name: "pass2", label: t("Repeat New Password"), autocomplete: "new-password" },
+  { name: "current_pass", label: t("Current Password"), autocomplete: "current-password" },
 ] as const
 ---
 
 <AdminLayout manifest={screen.admin.manifest} title="Profile" current={PROFILE}>
-  <h1 class="pt-[9px] pb-1 text-admin-title font-normal text-wa-heading">Profile</h1>
+  <h1 class="pt-[9px] pb-1 text-admin-title font-normal text-wa-heading">{t("Profile")}</h1>
   {notice && (
     <Alert variant={notice.kind === "success" ? "success" : "destructive"} role="status" class="mt-[13px] mb-[15px] px-3 py-2">
-      <AlertDescription>{notice.message}</AlertDescription>
+      <AlertDescription>{t(notice.message)}</AlertDescription>
     </Alert>
   )}
   <form method="post" class="flex flex-col">
     <input type="hidden" name="do" value="profile" />
     <UserFields user={user} errors={errors} />
-    <h2 class="pt-5 text-admin-lg font-semibold text-wa-heading">Account Management</h2>
+    <h2 class="pt-5 text-admin-lg font-semibold text-wa-heading">{t("Account Management")}</h2>
     {passwords.map((field) => (
       <div class="flex flex-col sm:flex-row">
         <div class="w-[210px] shrink-0 py-4 pe-2.5"><Label for={field.name}>{field.label}</Label></div>
@@ -41,20 +42,20 @@ const passwords = [
             aria-invalid={errors[field.name] ? "true" : undefined}
             class="w-[350px] max-w-full"
           />
-          {errors[field.name] && <FieldDescription class="text-destructive">{errors[field.name]}</FieldDescription>}
+          {errors[field.name] && <FieldDescription class="text-destructive">{t(errors[field.name] ?? "")}</FieldDescription>}
         </div>
       </div>
     ))}
-    <p class="px-2.5 text-admin text-muted-foreground">Leave the password fields empty to keep your current password.</p>
+    <p class="px-2.5 text-admin text-muted-foreground">{t("Leave the password fields empty to keep your current password.")}</p>
     <div class="py-2.5">
-      <Button type="submit" size="lg">Update Profile</Button>
+      <Button type="submit" size="lg">{t("Update Profile")}</Button>
     </div>
   </form>
   <form method="post" class="flex flex-col gap-1 text-admin-lg sm:flex-row sm:items-center">
     <input type="hidden" name="do" value="sessions" />
-    <span class="w-[210px] shrink-0 font-semibold text-wa-heading">Sessions</span>
-    <Button type="submit" variant="outline">Log Out Everywhere Else</Button>
-    <span class="text-muted-foreground sm:ms-2">Did you lose your phone or leave your account logged in at a public computer?</span>
+    <span class="w-[210px] shrink-0 font-semibold text-wa-heading">{t("Sessions")}</span>
+    <Button type="submit" variant="outline">{t("Log Out Everywhere Else")}</Button>
+    <span class="text-muted-foreground sm:ms-2">{t("Did you lose your phone or leave your account logged in at a public computer?")}</span>
   </form>
   <AppPasswords tokens={screen.tokens} created={screen.created} />
 </AdminLayout>

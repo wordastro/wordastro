@@ -1,6 +1,8 @@
 // Settings → Site (docs/06 §11.10): theme-facing site settings.
 // shortcut: values are stored for `getSiteSettings()` consumers; the theme and SEO
 // plugin read them in later phases, and media pickers replace the URL fields then.
+
+import { msg } from "@wa/i18n"
 import type { SettingDef } from "./settings-page"
 
 const SOCIAL = [
@@ -18,31 +20,31 @@ const SOCIAL = [
 export const siteFields: SettingDef[] = [
   {
     key: "logo",
-    label: "Logo",
+    label: msg("Logo"),
     type: "text",
     default: "",
-    description: "Media URL or attachment ID.",
+    description: msg("Media URL or attachment ID."),
   },
   {
     key: "logo_dark",
-    label: "Dark Logo",
+    label: msg("Dark Logo"),
     type: "text",
     default: "",
-    description: "Media URL or attachment ID.",
+    description: msg("Media URL or attachment ID."),
   },
   {
     key: "favicon",
-    label: "Favicon",
+    label: msg("Favicon"),
     type: "text",
     default: "",
-    description: "Media URL or attachment ID.",
+    description: msg("Media URL or attachment ID."),
   },
   {
     key: "site_icon",
-    label: "Site Icon",
+    label: msg("Site Icon"),
     type: "text",
     default: "",
-    description: "Square image, 512 pixels; used by PWA and app icons.",
+    description: msg("Square image, 512 pixels; used by PWA and app icons."),
   },
   ...SOCIAL.map(([key, label]) => ({
     key: `social_${key}`,
@@ -52,10 +54,10 @@ export const siteFields: SettingDef[] = [
   })),
   {
     key: "og_default_image",
-    label: "Default social image",
+    label: msg("Default social image"),
     type: "text",
     default: "",
-    description: "Used as the Open Graph image when an entry has none.",
+    description: msg("Used as the Open Graph image when an entry has none."),
   },
-  { key: "title_separator", label: "Title separator", type: "text", default: "|" },
+  { key: "title_separator", label: msg("Title separator"), type: "text", default: "|" },
 ]

@@ -5,6 +5,7 @@
  * @description Left menu from the manifest with current item, open sub-menu and collapse toggle.
  */
 import type { MenuItem } from "@wa/core"
+import { i18nOf } from "@wa/i18n"
 import {
   ArrowDown,
   FileText,
@@ -27,6 +28,7 @@ interface Props {
 }
 
 const { menu, current } = Astro.props
+const { t } = i18nOf(Astro.locals)
 const icons = {
   FileText,
   Image,
@@ -59,7 +61,7 @@ const currentChild = currentTop?.children ? best(currentTop.children) : undefine
   id="wa-admin-menu"
   class="w-40 shrink-0 bg-sidebar pt-3 text-sidebar-foreground group-data-[collapsed=true]/shell:w-9"
 >
-  <nav aria-label="Main menu">
+  <nav aria-label={t("Main menu")}>
     <ul class="flex flex-col">
       {menu.map((item) => {
         const Icon = icons[item.icon as keyof typeof icons] ?? FileText
@@ -70,7 +72,7 @@ const currentChild = currentTop?.children ? best(currentTop.children) : undefine
               href={item.href}
               aria-current={isCurrent && !currentChild ? "page" : undefined}
               data-current={isCurrent ? "true" : undefined}
-              title={item.label}
+              title={t(item.label)}
               class={cn(
                 "flex min-h-[34px] items-center gap-2 ps-2 pe-2 text-admin-lg text-sidebar-foreground hover:text-sidebar-primary focus-visible:shadow-wa-focus",
                 isCurrent &&
@@ -78,11 +80,11 @@ const currentChild = currentTop?.children ? best(currentTop.children) : undefine
               )}
             >
               <Icon size={20} aria-hidden="true" class="shrink-0" />
-              <span class="group-data-[collapsed=true]/shell:sr-only">{item.label}</span>
+              <span class="group-data-[collapsed=true]/shell:sr-only">{t(item.label)}</span>
               {item.badge ? (
                 <Badge shape="pill" size="sm" class="min-w-4 px-1 group-data-[collapsed=true]/shell:hidden">
                   {item.badge}
-                  <span class="sr-only">{item.badge === 1 ? "item" : "items"} pending</span>
+                  <span class="sr-only">{t("{count, plural, one {# item} other {# items}} pending", { count: item.badge })}</span>
                 </Badge>
               ) : null}
             </a>
@@ -98,7 +100,7 @@ const currentChild = currentTop?.children ? best(currentTop.children) : undefine
                         child === currentChild && "font-semibold text-sidebar-foreground",
                       )}
                     >
-                      {child.label}
+                      {t(child.label)}
                     </a>
                   </li>
                 ))}
@@ -121,7 +123,7 @@ const currentChild = currentTop?.children ? best(currentTop.children) : undefine
       aria-hidden="true"
       class="shrink-0 rotate-90 group-data-[collapsed=true]/shell:-rotate-90"
     />
-    <span class="group-data-[collapsed=true]/shell:sr-only">Collapse Menu</span>
+    <span class="group-data-[collapsed=true]/shell:sr-only">{t("Collapse Menu")}</span>
   </button>
 </aside>
 

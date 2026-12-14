@@ -1,3 +1,4 @@
+export * from "./admin-locale.ts"
 export * from "./collections.ts"
 export * from "./comment-moderation.ts"
 export * from "./comment-submit.ts"

@@ -9,33 +9,38 @@ export const prerender = false
 const screen = await loadUsers(Astro)
 if (screen instanceof Response) return screen
 const { state, result, roles, notice } = screen
+const { t } = screen.admin.i18n
 const action = usersHref(state, { page: state.page })
 // A role tab shows only when the role has users.
 const tabs = [
-  { key: "", label: "All", count: result.counts.all ?? 0 },
+  { key: "", label: t("All"), count: result.counts.all ?? 0 },
   ...roles
     .filter((role) => (result.counts[role.name] ?? 0) > 0)
-    .map((role) => ({ key: role.name, label: role.label, count: result.counts[role.name] ?? 0 })),
+    .map((role) => ({
+      key: role.name,
+      label: t(role.label),
+      count: result.counts[role.name] ?? 0,
+    })),
 ]
 const canCreate = screen.admin.state.capabilities.has("users:create")
 ---
 
 <AdminLayout manifest={screen.admin.manifest} title="Users" current={USERS}>
   <div class="flex items-center gap-2 pt-[9px] pb-1">
-    <h1 class="text-admin-title font-normal text-wa-heading">Users</h1>
-    {canCreate && <Button as="a" href={`${USERS}/new`} variant="outline" size="sm">Add New User</Button>}
+    <h1 class="text-admin-title font-normal text-wa-heading">{t("Users")}</h1>
+    {canCreate && <Button as="a" href={`${USERS}/new`} variant="outline" size="sm">{t("Add New User")}</Button>}
   </div>
   {notice && (
     <Alert variant={notice.kind === "success" ? "success" : "destructive"} role="status" class="mb-2">
       <AlertDescription class="flex flex-col gap-1">
-        <span>{notice.message}</span>
+        <span>{t(notice.message)}</span>
         {notice.link && <code class="break-all" data-testid="reset-link">{notice.link}</code>}
       </AlertDescription>
     </Alert>
   )}
 
   <div class="flex flex-wrap items-end justify-between gap-2">
-    <nav aria-label="Filter by role" class="mt-2 text-admin text-muted-foreground">
+    <nav aria-label={t("Filter by role")} class="mt-2 text-admin text-muted-foreground">
       <ul class="flex flex-wrap items-center gap-1">
         {tabs.map((tab, index) => (
           <li class="flex items-center gap-1">
@@ -53,33 +58,33 @@ const canCreate = screen.admin.state.capabilities.has("users:create")
     </nav>
     <form method="get" action={USERS} role="search" class="flex items-center gap-1.5">
       {state.role && <input type="hidden" name="role" value={state.role} />}
-      <label for="user-search" class="sr-only">Search Users</label>
+      <label for="user-search" class="sr-only">{t("Search Users")}</label>
       <Input id="user-search" type="search" name="s" value={state.s} size="sm" class="w-[193px]" />
-      <Button type="submit" variant="outline">Search Users</Button>
+      <Button type="submit" variant="outline">{t("Search Users")}</Button>
     </form>
   </div>
 
   <form method="post" action={action} data-wa-list-table class="mt-2 flex flex-col gap-1">
     <div class="mt-1.5 mb-1 flex h-8 items-center justify-between gap-2">
       <div class="flex items-center gap-1">
-        <label for="bulk-action" class="sr-only">Select bulk action</label>
+        <label for="bulk-action" class="sr-only">{t("Select bulk action")}</label>
         <NativeSelect id="bulk-action" name="action" size="sm" class="w-40">
-          <NativeSelectOption value="">Bulk actions</NativeSelectOption>
-          <NativeSelectOption value="delete">Delete</NativeSelectOption>
+          <NativeSelectOption value="">{t("Bulk actions")}</NativeSelectOption>
+          <NativeSelectOption value="delete">{t("Delete")}</NativeSelectOption>
         </NativeSelect>
-        <Button type="submit" variant="outline" name="bulk" value="apply">Apply</Button>
-        <label for="new-role" class="sr-only">Change role to…</label>
+        <Button type="submit" variant="outline" name="bulk" value="apply">{t("Apply")}</Button>
+        <label for="new-role" class="sr-only">{t("Change role to…")}</label>
         <NativeSelect id="new-role" name="new_role" size="sm" class="ms-2 w-44">
-          <NativeSelectOption value="">Change role to…</NativeSelectOption>
-          {roles.map((role) => <NativeSelectOption value={role.name}>{role.label}</NativeSelectOption>)}
+          <NativeSelectOption value="">{t("Change role to…")}</NativeSelectOption>
+          {roles.map((role) => <NativeSelectOption value={role.name}>{t(role.label)}</NativeSelectOption>)}
         </NativeSelect>
-        <Button type="submit" variant="outline" name="change_role" value="1">Change</Button>
+        <Button type="submit" variant="outline" name="change_role" value="1">{t("Change")}</Button>
       </div>
       <div class="flex items-center gap-2 text-admin text-muted-foreground">
-        <span>{result.total === 1 ? "1 item" : `${result.total} items`}</span>
-        {result.page > 1 && <a href={usersHref(state, { page: result.page - 1 })} class="text-primary">Previous page</a>}
-        {result.pages > 1 && <span>{result.page} of {result.pages}</span>}
-        {result.page < result.pages && <a href={usersHref(state, { page: result.page + 1 })} class="text-primary">Next page</a>}
+        <span>{t("{count, plural, one {# item} other {# items}}", { count: result.total })}</span>
+        {result.page > 1 && <a href={usersHref(state, { page: result.page - 1 })} class="text-primary">{t("Previous page")}</a>}
+        {result.pages > 1 && <span>{t("{page} of {pages}", { page: result.page, pages: result.pages })}</span>}
+        {result.page < result.pages && <a href={usersHref(state, { page: result.page + 1 })} class="text-primary">{t("Next page")}</a>}
       </div>
     </div>
     <UserRows items={result.items} roles={roles} selfId={screen.admin.state.user.id} />

@@ -2,6 +2,7 @@
 // one options round-trip, and server-side validation through the core zod schema.
 import type { SettingsField, SettingsNotice } from "@wa/admin/form-types"
 import { getOptions, type ServiceContext, setOptions, validateSiteSettings } from "@wa/core"
+import { msg } from "@wa/i18n"
 
 export interface SettingDef {
   /** Without the `site:` prefix. */
@@ -78,14 +79,17 @@ export async function saveSettings(
       errors[key.replace(/^site:/, "")] = message
     }
     return {
-      notice: { kind: "error", message: "Settings were not saved. Check the highlighted fields." },
+      notice: {
+        kind: "error",
+        message: msg("Settings were not saved. Check the highlighted fields."),
+      },
       errors,
       values: Object.fromEntries(Object.entries(raw).map(([key, value]) => [key.slice(5), value])),
     }
   }
   const saved = await setOptions(ctx, result.values)
   return {
-    notice: { kind: "success", message: "Settings saved." },
+    notice: { kind: "success", message: msg("Settings saved.") },
     errors: {},
     values: Object.fromEntries(Object.entries(saved).map(([key, value]) => [key.slice(5), value])),
   }

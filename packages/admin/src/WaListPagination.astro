@@ -1,4 +1,5 @@
 ---
+import { i18nOf } from "@wa/i18n"
 /**
  * @component WaListPagination
  * @title List pagination
@@ -25,10 +26,11 @@ interface Props {
 
 const { path, state, page, pages, total } = Astro.props
 const to = (target: number) => listHref(path, state, { page: target })
+const { t } = i18nOf(Astro.locals)
 ---
 
 <div class="flex items-center justify-end gap-2 text-admin text-muted-foreground">
-  <span>{total === 1 ? "1 item" : `${total} items`}</span>
+  <span>{t("{count, plural, one {# item} other {# items}}", { count: total })}</span>
   {pages > 1 && (
     <Pagination class="mx-0 w-auto">
       <PaginationContent class="flex items-center gap-1">
@@ -39,7 +41,7 @@ const to = (target: number) => listHref(path, state, { page: target })
           <PaginationPrevious href={to(page - 1)} disabled={page <= 1} text="" />
         </PaginationItem>
         <PaginationItem>
-          <span aria-current="page" class="px-2">{page} of {pages}</span>
+          <span aria-current="page" class="px-2">{t("{page} of {pages}", { page, pages })}</span>
         </PaginationItem>
         <PaginationItem>
           <PaginationNext href={to(page + 1)} disabled={page >= pages} text="" />
