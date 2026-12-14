@@ -1,3 +1,6 @@
 {"path":"/wa-api/options","headers":{"Authorization":"Basic !"},"expect":{"status":401,"body":{"success":false,"error":{"code":"UNAUTHENTICATED"}}}}
 {"method":"PATCH","path":"/wa-api/options","headers":{"Authorization":"Basic !"},"body":{"site:blogname":"Blocked"},"expect":{"status":401,"body":{"success":false,"error":{"code":"UNAUTHENTICATED"}}}}
 {"method":"POST","path":"/wa-api/options","expect":{"status":405,"body":{"success":false,"error":{"code":"METHOD_NOT_ALLOWED"}}}}
+{"path":"/wa-api/options?keys=site:blogname,site:csp_mode","headers":{"Authorization":"Basic !"},"expect":{"status":401,"body":{"success":false,"error":{"code":"UNAUTHENTICATED"}}}}
+{"method":"PATCH","path":"/wa-api/options","headers":{"Authorization":"Basic !"},"body":{"site:posts_per_page":0},"expect":{"status":401,"body":{"success":false,"error":{"code":"UNAUTHENTICATED"}}}}
+{"method":"PATCH","path":"/wa-api/options","headers":{"Authorization":"Basic !"},"body":{"site:not_a_setting":"x"},"expect":{"status":401,"body":{"success":false,"error":{"code":"UNAUTHENTICATED"}}}}

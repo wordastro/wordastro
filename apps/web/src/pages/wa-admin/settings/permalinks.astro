@@ -1,0 +1,25 @@
+---
+import AdminLayout from "@wa/admin/AdminLayout.astro"
+import WaSettingsForm from "@wa/admin/WaSettingsForm.astro"
+import { listCollections } from "@wa/core"
+import { requireAdmin } from "@/lib/admin"
+import { loadPermalinks, permalinkFieldDefs, savePermalinks } from "@/lib/permalinks-settings"
+
+export const prerender = false
+
+const admin = await requireAdmin(Astro, "settings:manage")
+if (admin instanceof Response) return admin
+const { ctx, manifest } = admin
+const collections = await listCollections(ctx)
+const state =
+  Astro.request.method === "POST"
+    ? await savePermalinks(ctx, collections, await Astro.request.formData())
+    : { notice: null, errors: {}, values: await loadPermalinks(ctx, collections) }
+if (Astro.request.method === "POST" && state.notice?.kind === "error") Astro.response.status = 422
+const { fields } = permalinkFieldDefs(collections, state.values)
+---
+
+<AdminLayout manifest={manifest} title="Permalink Settings">
+  <h1 class="pt-[9px] pb-1 me-[5px] text-admin-title font-normal text-wa-heading">Permalink Settings</h1>
+  <WaSettingsForm fields={fields} notice={state.notice} errors={state.errors} />
+</AdminLayout>

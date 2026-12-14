@@ -7,9 +7,16 @@ interface Props {
   noindex?: boolean
 }
 
-const { title, noindex = false } = Astro.props
-const { blogname } = await getSiteSettings()
+const { title, noindex: previewNoindex = false } = Astro.props
+const { blogname, blog_public } = await getSiteSettings()
 const siteName = typeof blogname === "string" && blogname ? blogname : "WordAstro"
+// Reading → Search engine visibility (docs/06 §11.3) asks crawlers to stay away.
+const noindex =
+  previewNoindex ||
+  blog_public === false ||
+  blog_public === 0 ||
+  blog_public === "0" ||
+  blog_public === "false"
 ---
 
 <!doctype html>

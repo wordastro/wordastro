@@ -1,0 +1,28 @@
+---
+import AdminLayout from "@wa/admin/AdminLayout.astro"
+import WaSettingsForm from "@wa/admin/WaSettingsForm.astro"
+import { listEntries } from "@wa/core"
+import { requireAdmin } from "@/lib/admin"
+import { readingFields } from "@/lib/reading-settings"
+import { loadSettings, saveSettings, settingsFields } from "@/lib/settings-page"
+
+export const prerender = false
+
+const admin = await requireAdmin(Astro, "settings:manage")
+if (admin instanceof Response) return admin
+const { ctx, manifest } = admin
+const pages = await listEntries(ctx, { collection: "pages", limit: 100 })
+const defs = readingFields(
+  pages.items.map((page) => ({ id: page.id, label: page.title ?? page.slug })),
+)
+const state =
+  Astro.request.method === "POST"
+    ? await saveSettings(ctx, defs, await Astro.request.formData())
+    : { notice: null, errors: {}, values: await loadSettings(ctx, defs) }
+if (Astro.request.method === "POST" && state.notice?.kind === "error") Astro.response.status = 422
+---
+
+<AdminLayout manifest={manifest} title="Reading Settings">
+  <h1 class="pt-[9px] pb-1 me-[5px] text-admin-title font-normal text-wa-heading">Reading Settings</h1>
+  <WaSettingsForm fields={settingsFields(defs, state.values)} notice={state.notice} errors={state.errors} />
+</AdminLayout>

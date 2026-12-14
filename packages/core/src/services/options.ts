@@ -2,10 +2,12 @@ import { options } from "@wa/db"
 import { inArray, like } from "drizzle-orm"
 import { z } from "zod"
 import { invalidate, parseInput, requireCan, type ServiceContext } from "./context.ts"
+import { optionsPatchSchema } from "./settings.ts"
 
-/** Settings keys are namespaced `site:*` (docs/03 §9); theme, plugin and `wa:*` keys have their own owners. */
-const siteKey = z.string().regex(/^site:[a-z0-9_]+$/)
-export const optionsPatchSchema = z.record(siteKey, z.unknown())
+/** Settings keys are namespaced `site:*` (docs/03 §9); values come from the shared settings schema. */
+const siteKey = z.string().regex(/^site:[a-z0-9_-]+$/)
+
+export { optionsPatchSchema }
 
 /** Reads site settings; options may hold secrets, so reading needs `settings:manage` too. */
 export async function getOptions(

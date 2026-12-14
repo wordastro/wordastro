@@ -209,14 +209,22 @@ const coreTail: MenuDef[] = [
     href: "/wa-admin/settings/general",
     icon: "Settings",
     capability: "settings:manage",
-    children: ["General", "Writing", "Reading", "Discussion", "Media", "Permalinks", "Privacy"].map(
-      (label) => ({
-        id: `settings-${label.toLowerCase()}`,
-        label,
-        href: `/wa-admin/settings/${label.toLowerCase()}`,
-        capability: "settings:manage",
-      }),
-    ),
+    children: [
+      "General",
+      "Writing",
+      "Reading",
+      "Discussion",
+      "Media",
+      "Permalinks",
+      "Privacy",
+      "Security",
+      "Site",
+    ].map((label) => ({
+      id: `settings-${label.toLowerCase()}`,
+      label,
+      href: `/wa-admin/settings/${label.toLowerCase()}`,
+      capability: "settings:manage",
+    })),
   },
 ]
 
