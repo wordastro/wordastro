@@ -1,4 +1,6 @@
 ---
+import { createCoreRegistry, validateDocument } from "@wa/blocks"
+import Blocks from "@wa/blocks/Blocks.astro"
 import type { WaEntry } from "@wa/content"
 
 interface Props {
@@ -7,10 +9,16 @@ interface Props {
 }
 
 const { entry, preview } = Astro.props
-const { title, content, publishedAt } = entry.data
-// shortcut: text content shows as plain paragraphs; the Markdown and block pipelines (docs/05 §6, 07) replace this.
+const { title, content, contentFormat, publishedAt } = entry.data
+// shortcut: text content shows as plain paragraphs; the Markdown pipeline (docs/05 §6) replaces this.
 const paragraphs =
   typeof content === "string" ? content.split(/\n\s*\n/).filter((part) => part.trim()) : []
+// Saves validate blocks already; re-checking guards rows written around the services (seed, import).
+const checked =
+  contentFormat === "blocks" && Array.isArray(content)
+    ? validateDocument(content, createCoreRegistry())
+    : null
+const blocks = checked?.ok ? checked.blocks : []
 ---
 
 <article class="space-y-6">
@@ -26,4 +34,11 @@ const paragraphs =
     )}
   </header>
   <div class="space-y-4 leading-7">{paragraphs.map((text) => <p>{text}</p>)}</div>
+  {blocks.length > 0 && (
+    <div
+      class="space-y-4 leading-7 [&_a]:underline [&_blockquote]:border-s-4 [&_blockquote]:ps-4 [&_cite]:text-sm [&_h2]:text-2xl [&_h2]:font-semibold [&_h3]:text-xl [&_h3]:font-semibold [&_img]:h-auto [&_img]:max-w-full [&_ol]:list-decimal [&_ol]:ps-6 [&_ul]:list-disc [&_ul]:ps-6"
+    >
+      <Blocks blocks={blocks} />
+    </div>
+  )}
 </article>

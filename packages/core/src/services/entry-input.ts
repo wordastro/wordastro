@@ -1,4 +1,5 @@
 // Entry input schemas and the helpers that turn input into columns.
+import { createCoreRegistry, validateDocument } from "@wa/blocks"
 import type { Entry } from "@wa/db"
 import { entries } from "@wa/db"
 import { and, eq, ne } from "drizzle-orm"
@@ -136,4 +137,24 @@ export function plainColumns(input: Partial<Record<(typeof COLUMN_KEYS)[number],
     if (input[key] !== undefined) Object.assign(out, { [key]: input[key] })
   }
   return out
+}
+
+const blockRegistry = createCoreRegistry()
+
+/**
+ * Validates block content (docs/07 §5.8) and returns the normalised tree to store; 422 with
+ * `content.<path>` fields on failure. Other formats and empty content (`null`, or the "" the
+ * admin textarea sends) pass through unchanged.
+ */
+export function checkContent(format: string, content: unknown): unknown {
+  if (format !== "blocks" || content === null || content === undefined || content === "") {
+    return content
+  }
+  const result = validateDocument(content, blockRegistry)
+  if (result.ok) return result.blocks
+  const fields: Record<string, string> = {}
+  for (const issue of result.issues) {
+    fields[issue.path ? `content.${issue.path}` : "content"] = issue.message
+  }
+  throw new ServiceError(422, "VALIDATION_ERROR", msg("Invalid request"), fields)
 }

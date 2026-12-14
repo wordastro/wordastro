@@ -1,0 +1,13 @@
+---
+import type { RenderProps } from "../render/props.ts"
+
+const { block, class: className } = Astro.props as RenderProps
+const attrs = block.attrs as { ordered: boolean; start?: number; reversed?: boolean; type?: string }
+const isOrdered = attrs.ordered
+---
+
+{isOrdered ? (
+  <ol class={className} start={attrs.start} reversed={attrs.reversed} type={attrs.type as "1"}><slot /></ol>
+) : (
+  <ul class={className}><slot /></ul>
+)}

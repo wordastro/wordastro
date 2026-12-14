@@ -1,0 +1,33 @@
+---
+import type { RenderProps } from "../render/props.ts"
+import { type RichText, toHtml } from "../rich-text.ts"
+
+const { block, class: className } = Astro.props as RenderProps
+const attrs = block.attrs as {
+  url?: string
+  alt: string
+  caption?: RichText
+  title?: string
+  width?: number
+  height?: number
+  href?: string
+  linkTarget?: "_blank"
+  rel?: string
+}
+// shortcut: renders `url` only; `mediaId` resolution (srcset, docs/07 §5.2) comes with the media blocks.
+const caption = toHtml(attrs.caption)
+const rel = attrs.linkTarget ? [attrs.rel, "noopener"].filter(Boolean).join(" ") : attrs.rel
+---
+
+{attrs.url && (
+  <figure class={className}>
+    {attrs.href ? (
+      <a href={attrs.href} target={attrs.linkTarget} rel={rel}>
+        <img src={attrs.url} alt={attrs.alt} title={attrs.title} width={attrs.width} height={attrs.height} loading="lazy" />
+      </a>
+    ) : (
+      <img src={attrs.url} alt={attrs.alt} title={attrs.title} width={attrs.width} height={attrs.height} loading="lazy" />
+    )}
+    {caption && <figcaption set:html={caption} />}
+  </figure>
+)}

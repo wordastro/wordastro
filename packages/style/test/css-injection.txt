@@ -1,0 +1,42 @@
+# Malicious free values and classes (docs/08 §6, §10). One per line; none may reach CSS output.
+# Each line is tried as a free value of every kind, as a class name and as a delta candidate.
+red;background:url(https://evil.example/x)
+red}body{display:none
+13px;}*{color:red
+url(https://evil.example/x.png)
+url(javascript:alert(1))
+javascript:alert(1)
+expression(alert(1))
+EXPRESSION(alert(1))
+red/*comment*/
+/**/red
+red !important
+\72 ed
+\0075rl(x)
+@import url(x)
+@media print{body{display:none}}
+</style><script>alert(1)</script>
+"><img src=x onerror=alert(1)>
+'red'
+"red"
+var(--evil)
+var(--color-accent-1, url(x))
+var(--tw-shadow)
+image-set("x.png" 1x)
+element(#id)
+attr(data-x)
+calc(calc(calc(calc(calc(1px)))))
+-moz-binding:url(x)
+behavior:url(x.htc)
+bg-[url(https://evil.example/x)]
+bg-[url(/_wa/media/../../etc/passwd)]
+p-[13px;color:red]
+[behavior:url(x)]
+[-moz-binding:url(x)]
+[content:'x']
+[color:red;background:blue]
+[@media_print]:p-4
+[&>*]:p-4
+text-[expression(alert(1))]
+bg-[image-set(x)]
+p-[13px]}body{color:red

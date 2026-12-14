@@ -26,6 +26,7 @@ import { columnChanges } from "./entry-columns.ts"
 import { after, beforeSave } from "./entry-hooks.ts"
 import {
   assertSlugFree,
+  checkContent,
   type EntryCreateInput,
   type EntryListInput,
   type EntryUpdateInput,
@@ -89,6 +90,8 @@ export async function createEntry(
   })
   const fields = splitContent(content)
   validateData(collection.fields, fields.data)
+  const contentFormat = data.contentFormat ?? "blocks"
+  const body = checkContent(contentFormat, data.content)
   const columns = await columnChanges(ctx, data, null, collection.slug)
   const now = nowIso()
   const row = {
@@ -99,8 +102,8 @@ export async function createEntry(
     status: data.status ?? "draft",
     title: fields.title ?? null,
     excerpt: fields.excerpt ?? null,
-    content: data.content ?? null,
-    contentFormat: data.contentFormat ?? "blocks",
+    content: body ?? null,
+    contentFormat,
     data: fields.data,
     authorId: columns.authorId ?? user.id,
     locale: data.locale ?? "en",
@@ -150,6 +153,7 @@ export async function updateEntry(
   const fields = splitContent(content)
   const merged = { ...row.data, ...fields.data }
   validateData(collection.fields, fields.data, merged)
+  const body = checkContent(row.contentFormat, data.content)
   if (data.slug && data.slug !== row.slug)
     await assertSlugFree(ctx, { ...row, slug: data.slug }, id)
   const columns = await columnChanges(ctx, data, row, row.collection)
@@ -163,7 +167,7 @@ export async function updateEntry(
         ...(data.slug ? { slug: data.slug } : {}),
         ...(fields.title !== undefined ? { title: fields.title } : {}),
         ...(fields.excerpt !== undefined ? { excerpt: fields.excerpt } : {}),
-        ...(data.content !== undefined ? { content: data.content } : {}),
+        ...(body !== undefined ? { content: body } : {}),
         ...(data.status && row.status !== "published" ? { status: data.status } : {}),
         data: merged,
       },

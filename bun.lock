@@ -41,6 +41,7 @@
         "@libsql/client": "^0.18.0",
         "@tailwindcss/vite": "^4.3.3",
         "@wa/admin": "workspace:*",
+        "@wa/blocks": "workspace:*",
         "@wa/content": "workspace:*",
         "@wa/core": "workspace:*",
         "@wa/db": "workspace:*",
@@ -97,6 +98,17 @@
         "wrangler": "^4.0.0",
       },
     },
+    "packages/blocks": {
+      "name": "@wa/blocks",
+      "version": "0.0.0",
+      "dependencies": {
+        "zod": "^4.0.0",
+      },
+      "devDependencies": {
+        "@types/node": "^26.6.12",
+        "typescript": "^6.0.3",
+      },
+    },
     "packages/content": {
       "name": "@wa/content",
       "version": "0.0.0",
@@ -117,6 +129,7 @@
       "dependencies": {
         "@hono/zod-openapi": "^1.1.0",
         "@hono/zod-validator": "^0.7.0",
+        "@wa/blocks": "workspace:*",
         "@wa/db": "workspace:*",
         "@wa/platform": "workspace:*",
         "better-auth": "^1.7.30",
@@ -178,6 +191,18 @@
         "@types/node": "^26.6.12",
         "@types/nodemailer": "^8.0.2",
         "miniflare": "^3.20250718.3",
+        "typescript": "^6.0.3",
+      },
+    },
+    "packages/style": {
+      "name": "@wa/style",
+      "version": "0.0.0",
+      "dependencies": {
+        "tailwind-merge": "^3.7.0",
+        "tailwindcss": "^4.3.3",
+      },
+      "devDependencies": {
+        "@types/node": "^26.6.12",
         "typescript": "^6.0.3",
       },
     },
@@ -1067,6 +1092,8 @@
 
     "@wa/api": ["@wa/api@workspace:packages/api"],
 
+    "@wa/blocks": ["@wa/blocks@workspace:packages/blocks"],
+
     "@wa/content": ["@wa/content@workspace:packages/content"],
 
     "@wa/core": ["@wa/core@workspace:packages/core"],
@@ -1078,6 +1105,8 @@
     "@wa/icons": ["@wa/icons@workspace:packages/icons"],
 
     "@wa/platform": ["@wa/platform@workspace:packages/platform"],
+
+    "@wa/style": ["@wa/style@workspace:packages/style"],
 
     "@wa/ui": ["@wa/ui@workspace:packages/ui"],
 

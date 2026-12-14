@@ -20,7 +20,8 @@
     "@wa/platform": "workspace:*",
     "better-auth": "^1.7.30",
     "hono": "^5.0.0",
-    "zod": "^4.0.0"
+    "zod": "^4.0.0",
+    "@wa/blocks": "workspace:*"
   },
   "devDependencies": {
     "@types/node": "^26.6.12",

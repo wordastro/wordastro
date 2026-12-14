@@ -1,0 +1,8 @@
+---
+import type { RenderProps } from "../render/props.ts"
+
+const { block, class: className } = Astro.props as RenderProps
+const Tag = (block.attrs as { tagName: string }).tagName as "div"
+---
+
+<Tag class={className}><slot /></Tag>

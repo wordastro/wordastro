@@ -1,0 +1,8 @@
+---
+import type { RenderProps } from "../render/props.ts"
+import { sanitizeHtml } from "./sanitize.ts"
+
+const { block } = Astro.props as RenderProps
+---
+
+<Fragment set:html={sanitizeHtml((block.attrs as { content: string }).content)} />

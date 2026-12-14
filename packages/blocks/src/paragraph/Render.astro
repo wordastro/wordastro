@@ -1,0 +1,9 @@
+---
+import type { RenderProps } from "../render/props.ts"
+import { type RichText, toHtml } from "../rich-text.ts"
+
+const { block, class: className } = Astro.props as RenderProps
+const attrs = block.attrs as { text: RichText; direction?: "ltr" | "rtl" }
+---
+
+<p class={className} dir={attrs.direction} set:html={toHtml(attrs.text)} />
