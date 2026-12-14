@@ -11,6 +11,8 @@ const ignored = ["**/node_modules/**", "**/dist/**", "e2e/**"]
 
 export default defineConfig({
   test: {
+    // Each D1 test file starts its own Miniflare; too many at once drop connections under load.
+    maxWorkers: 4,
     projects: [
       {
         test: {
