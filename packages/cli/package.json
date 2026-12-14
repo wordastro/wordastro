@@ -1,0 +1,27 @@
+{
+  "name": "@wa/cli",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "bin": {
+    "wa": "./src/cli.ts"
+  },
+  "exports": {
+    ".": "./src/cli.ts",
+    "./push": "./src/push.ts",
+    "./island": "./src/island.ts"
+  },
+  "scripts": {
+    "check-types": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run --root ../.. --project unit packages/cli"
+  },
+  "dependencies": {
+    "@wa/component-template": "workspace:*",
+    "rolldown": "1.3.4",
+    "svelte": "^5.57.3"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "typescript": "^6.0.3"
+  }
+}

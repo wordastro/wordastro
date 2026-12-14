@@ -15,6 +15,7 @@
   },
   "scripts": {
     "dev": "bun --filter @wa/web dev",
+    "wa": "bun packages/cli/src/cli.ts",
     "ci": "sh scripts/ci.sh",
     "prepare": "git config core.hooksPath .githooks || true",
     "test": "vitest run --passWithNoTests",

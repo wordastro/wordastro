@@ -185,3 +185,8 @@ export const templateDocumentSchema: z.ZodType<TemplateDocument> = z.object({
   assets: z.array(asset).max(100),
   body: z.array(node).max(1000),
 })
+
+/** Stable asset path for a built island bundle (`site/Counter` → `islands/site-Counter.js`). */
+export const islandAssetPath = (name: string) => `islands/${name.replaceAll("/", "-")}.js`
+/** Stable asset path for an inline `<script>` in a template document. */
+export const scriptAssetPath = (index: number) => `scripts/script-${index}.js`
