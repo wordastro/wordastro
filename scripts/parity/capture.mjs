@@ -3,8 +3,12 @@
 //   node scripts/parity/capture.mjs                    reference → reference/, WA → .out/actual/, diff → .out/diff/
 //   node scripts/parity/capture.mjs --reference-only   only reference screenshots (no WA)
 //   node scripts/parity/capture.mjs --only posts-list  single screen (repeatable)
+// A screen may set `waitUntil` (load event, default networkidle) and `actions.<side>` steps
+// (click/press/type/move/wait/waitFor) run before the shot. After sign-in every request other
+// than GET/HEAD is aborted, so a capture never saves anything on either side.
 // Env: REF_USER, REF_PASS, WA_USER, WA_PASS (required, never written to disk);
-//      REF_URL (http://localhost:8081), WA_URL (http://localhost:4321), CHROME_PATH (/usr/bin/google-chrome-stable).
+//      REF_URL (http://localhost:8081), WA_URL (http://localhost:4321), CHROME_PATH (/usr/bin/google-chrome-stable),
+//      HEADED=1 shows the browser.
 // The reference login, paths and masks live in the gitignored e2e/parity/reference.local.json.
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs"
 import { dirname, join, relative, resolve } from "node:path"
@@ -92,12 +96,23 @@ async function login(context, target) {
   await page.close()
 }
 
+async function act(page, action) {
+  const scope = action.frame ? page.frameLocator(action.frame) : page
+  if (action.click) await scope.locator(action.click).first().click()
+  else if (action.waitFor) await scope.locator(action.waitFor).first().waitFor()
+  else if (action.press) await page.keyboard.press(action.press)
+  else if (action.type) await page.keyboard.type(action.type)
+  else if (action.move) await page.mouse.move(...action.move, { steps: 4 })
+  else if (action.wait !== undefined) await page.waitForTimeout(action.wait)
+}
+
 async function shoot(context, target, screen) {
   const page = await context.newPage()
   const url = joinUrl(target.base, target.pathOf(screen))
-  const response = await page.goto(url, { waitUntil: "networkidle" })
+  const response = await page.goto(url, { waitUntil: screen.waitUntil ?? "networkidle" })
   if (!response?.ok())
     throw new Error(`${target.side} ${screen.id}: ${url} → ${response?.status()}`)
+  for (const action of screen.actions?.[target.side] ?? []) await act(page, action)
   const mask = masksFor(target.layout, screen, target.side).map((sel) => page.locator(sel))
   const file = join(target.dir, `${screen.id}.png`)
   await page.screenshot({ path: file, mask, animations: "disabled", caret: "hide" })
@@ -112,7 +127,7 @@ const viewport = {
 
 const browser = await chromium.launch({
   executablePath: env.CHROME_PATH ?? "/usr/bin/google-chrome-stable",
-  headless: true,
+  headless: !env.HEADED,
 })
 const shots = {}
 try {
@@ -120,6 +135,9 @@ try {
     mkdirSync(target.dir, { recursive: true })
     const context = await browser.newContext({ viewport, reducedMotion: "reduce" })
     await login(context, target)
+    await context.route("**/*", (route) =>
+      ["GET", "HEAD"].includes(route.request().method()) ? route.continue() : route.abort(),
+    )
     for (const screen of target.screens) {
       const file = await shoot(context, target, screen)
       shots[`${target.side}:${screen.id}`] = file

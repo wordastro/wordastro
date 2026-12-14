@@ -1,0 +1,88 @@
+---
+// The entry's own fields (slug, author, template, format, parent, comments), shared by the classic
+// edit screen's side card and the block editor's Post tab.
+import { POST_FORMATS } from "@wa/core"
+import { msg } from "@wa/i18n"
+import { Checkbox, Input, Label, NativeSelect, NativeSelectOption } from "@wa/ui"
+import type { EntryEditScreen } from "@/lib/entry-edit"
+
+interface Props {
+  screen: EntryEditScreen
+  /** Label and control on one row, for the block editor's Post tab. */
+  flat?: boolean
+}
+
+const { screen, flat = false } = Astro.props
+const { entry, collection } = screen
+const { t } = screen.admin.i18n
+const field = flat
+  ? "grid grid-cols-[107px_minmax(0,1fr)] items-center gap-x-2 gap-y-1 [&_label:first-child]:font-normal"
+  : "flex flex-col gap-1"
+const formats = collection.slug === "posts" ? POST_FORMATS : null
+const FORMAT_LABELS: Record<string, string> = {
+  standard: msg("Standard"),
+  aside: msg("Aside"),
+  chat: msg("Chat"),
+  gallery: msg("Gallery"),
+  link: msg("Link"),
+  image: msg("Image"),
+  quote: msg("Quote"),
+  status: msg("Status"),
+  video: msg("Video"),
+  audio: msg("Audio"),
+}
+---
+
+<div class={field}>
+  <Label for="entry-slug">{t("Slug")}</Label>
+  <Input id="entry-slug" name="slug" value={entry?.slug ?? ""} size="sm" placeholder={t("From the title")} />
+</div>
+{screen.authors && (
+  <div class={field}>
+    <Label for="entry-author">{t("Author")}</Label>
+    <NativeSelect id="entry-author" name="author_id" size="sm">
+      {screen.authors.map((author) => (
+        <NativeSelectOption value={author.id} selected={author.id === (entry?.authorId ?? screen.admin.state.user.id)}>
+          {author.name}
+        </NativeSelectOption>
+      ))}
+    </NativeSelect>
+  </div>
+)}
+<div class={field}>
+  <Label for="entry-template">{t("Template")}</Label>
+  <NativeSelect id="entry-template" name="template" size="sm">
+    <NativeSelectOption value="">{t("Default template")}</NativeSelectOption>
+    {entry?.template && <NativeSelectOption value={entry.template} selected>{entry.template}</NativeSelectOption>}
+  </NativeSelect>
+</div>
+{formats && (
+  <div class={field}>
+    <Label for="entry-format">{t("Format")}</Label>
+    <NativeSelect id="entry-format" name="post_format" size="sm">
+      {formats.map((format) => (
+        <NativeSelectOption value={format} selected={format === (entry?.postFormat ?? "standard")}>
+          {t(FORMAT_LABELS[format] ?? format)}
+        </NativeSelectOption>
+      ))}
+    </NativeSelect>
+  </div>
+)}
+{screen.parents && (
+  <div class={field}>
+    <Label for="entry-parent">{t("Parent")}</Label>
+    <NativeSelect id="entry-parent" name="parent_id" size="sm">
+      <NativeSelectOption value="">{t("(no parent)")}</NativeSelectOption>
+      {screen.parents.map((parent) => (
+        <NativeSelectOption value={parent.id} selected={parent.id === entry?.parentId}>
+          {parent.title || t("(no title)")}
+        </NativeSelectOption>
+      ))}
+    </NativeSelect>
+    <Label for="entry-order">{t("Order")}</Label>
+    <Input id="entry-order" name="menu_order" type="number" value={String(entry?.menuOrder ?? 0)} size="sm" />
+  </div>
+)}
+<Checkbox id="entry-comments" name="comment_status" value="open" checked={(entry?.commentStatus ?? "open") === "open"}>
+  <span>{t("Allow comments")}</span>
+</Checkbox>

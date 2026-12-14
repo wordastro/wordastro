@@ -2,10 +2,11 @@
 // One block's inline text through TipTap (docs/07 §4.11); the stored value stays spans + markDefs.
 import { Editor } from "@tiptap/core"
 import type { RichText } from "@wa/blocks"
-import { onMount } from "svelte"
+import { onMount, untrack } from "svelte"
 import { getEditorContext } from "../context.ts"
 import { fromProseMirror, type PmNode, toProseMirror } from "./convert.ts"
 import { createExtensions } from "./extensions.ts"
+import { neighbourText } from "./navigate.ts"
 
 interface Props {
   /** Owning block key: focus requests and the toolbar's format buttons target it. */
@@ -17,8 +18,10 @@ interface Props {
   class?: string
   onenter?: () => void
   onbackspaceempty?: () => void
-  /** Called when the text becomes exactly "/" (slash command). */
-  onslash?: () => void
+  /** The plain text after every change (the slash menu follows it). */
+  ontext?: (text: string) => void
+  /** Sees keys first; returning true swallows the key (slash menu navigation). */
+  onkey?: (event: KeyboardEvent) => boolean
 }
 
 let {
@@ -30,7 +33,8 @@ let {
   class: klass = "",
   onenter,
   onbackspaceempty,
-  onslash,
+  ontext,
+  onkey,
 }: Props = $props()
 
 const { store, rich } = getEditorContext()
@@ -57,6 +61,18 @@ onMount(() => {
     }),
     content: toProseMirror(value),
     editorProps: {
+      handleKeyDown: (view, event) => {
+        if (onkey?.(event)) return true
+        // Arrow keys at the edge of the text move into the previous / next text block.
+        const rtl = getComputedStyle(view.dom).direction === "rtl"
+        const step = neighbourText(event, rtl)
+        if (!step || !view.state.selection.empty || !view.endOfTextblock(step.edge)) return false
+        const next = neighbourKey(step.delta)
+        if (!next) return false
+        store.focusAt = step.delta < 0 ? "end" : "start"
+        store.focusKey = next
+        return true
+      },
       attributes: {
         role: "textbox",
         "aria-label": label,
@@ -69,22 +85,36 @@ onMount(() => {
       rich.key = key
       store.select(key)
     },
-    onTransaction: ({ editor: changed }) => {
-      if (rich.current === changed) rich.version++
-    },
+    // Removing a focused block blurs it inside Svelte's block effect, where tracked writes throw.
+    onTransaction: ({ editor: changed }) =>
+      untrack(() => {
+        if (rich.current === changed) rich.version++
+      }),
     onUpdate: ({ editor: changed }) => {
       empty = changed.isEmpty
       last = fromProseMirror(changed.getJSON() as PmNode)
       onchange(last)
-      if (changed.getText() === "/") onslash?.()
+      ontext?.(changed.getText())
     },
   })
   empty = editor.isEmpty
   return () => {
-    if (rich.current === editor) rich.current = null
+    // Teardown also runs inside the block effect (see onTransaction).
+    untrack(() => {
+      if (rich.current === editor) rich.current = null
+    })
     editor?.destroy()
   }
 })
+
+/** The rich text before (`-1`) or after (`1`) this one, in canvas order. */
+function neighbourKey(delta: -1 | 1): string | null {
+  const root = element.closest("[data-block-editor]") ?? document
+  const keys = [...root.querySelectorAll<HTMLElement>("[data-block-text]")].map(
+    (node) => node.dataset.blockText ?? "",
+  )
+  return keys[keys.indexOf(key) + delta] ?? null
+}
 
 // Undo/redo and transforms hand in a different value: load it without echoing a change.
 $effect(() => {
@@ -98,7 +128,8 @@ $effect(() => {
 $effect(() => {
   if (editor && store.focusKey === key) {
     store.focusKey = null
-    editor.commands.focus("end")
+    editor.commands.focus(store.focusAt)
+    store.focusAt = "end"
     // TipTap focuses on the next frame; focus now so the next keystroke already lands here.
     editor.view.focus()
   }

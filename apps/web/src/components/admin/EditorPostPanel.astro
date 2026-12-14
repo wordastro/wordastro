@@ -1,0 +1,41 @@
+---
+// The block editor's Post tab: summary card, excerpt, publishing, the entry fields and terms.
+import { Feather } from "@wa/icons/astro"
+import { Label, Textarea } from "@wa/ui"
+import type { EntryEditScreen } from "@/lib/entry-edit"
+import EntryFields from "./EntryFields.astro"
+import EntryPublishBox from "./EntryPublishBox.astro"
+import TermBox from "./TermBox.astro"
+
+interface Props {
+  screen: EntryEditScreen
+}
+
+const { screen } = Astro.props
+const { entry } = screen
+const { t } = screen.admin.i18n
+---
+
+<!-- Link-like controls, as the reference shows the values as links. -->
+<div
+  class="flex flex-col px-4 text-admin [&_:is(input:not([type=checkbox]),select)]:border-transparent [&_:is(input,select)]:bg-transparent [&_:is(input,select)]:text-primary [&_:is(input,select)]:shadow-none [&_:is(input,select):focus-visible]:border-primary"
+>
+  <div class="flex flex-col gap-4 border-b border-wa-nav-tab py-4">
+    <p class="flex items-center gap-2 font-semibold">
+      <Feather size={24} stroke-width={1.5} aria-hidden="true" />
+      <span class="truncate">{entry?.title || t("No title")}</span>
+    </p>
+    {screen.permalink && (
+      <a href={screen.permalink} class="truncate text-primary" data-testid="permalink">{screen.permalink}</a>
+    )}
+    <div class="flex flex-col gap-1">
+      <Label for="entry-excerpt">{t("Excerpt")}</Label>
+      <Textarea id="entry-excerpt" name="excerpt" value={entry?.excerpt ?? ""} rows={3} placeholder={t("Add an excerpt…")} />
+    </div>
+  </div>
+  <EntryPublishBox screen={screen} flat />
+  <div class="flex flex-col gap-3 border-b border-wa-nav-tab py-4">
+    <EntryFields screen={screen} flat />
+  </div>
+  {screen.boxes.map((box) => <TermBox box={box} flat />)}
+</div>

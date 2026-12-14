@@ -18,7 +18,7 @@ test("writes, reorders and publishes a post in the block editor", async ({ page 
   page.on("pageerror", (error) => errors.push(error.message))
 
   await page.goto("/wa-admin/posts/new")
-  await page.getByLabel("Title", { exact: true }).fill(TITLE)
+  await page.getByRole("textbox", { name: "Add title" }).fill(TITLE)
   const bar = page.getByRole("toolbar", { name: "Editor toolbar" })
 
   // Heading through the inserter search.
@@ -35,15 +35,19 @@ test("writes, reorders and publishes a post in the block editor", async ({ page 
   await expect(page.getByRole("textbox", { name: "Heading" })).toHaveText("Field log")
   await expect(page.getByRole("textbox", { name: "Paragraph" })).toHaveText("Wombats dig")
   const tools = page.getByRole("toolbar", { name: "Block tools" })
+  // Typing hides the floating block toolbar until the mouse moves, as in the reference editor.
+  await expect(tools).toBeHidden()
+  await page.mouse.move(700, 600)
   await tools.getByRole("button", { name: "Bold" }).click()
   await page.keyboard.type("deep")
+  await page.mouse.move(700, 620)
   await tools.getByRole("button", { name: "Bold" }).click()
   await page.keyboard.type(" burrows.")
 
-  // "/" in a new empty paragraph opens the inserter; the list replaces the paragraph.
+  // "/" in a new empty paragraph opens the block menu; the list replaces the paragraph.
   await page.keyboard.press("Enter")
-  await page.keyboard.type("/")
-  await inserter.getByRole("button", { name: "List", exact: true }).click()
+  await page.keyboard.type("/lis")
+  await page.getByRole("option", { name: "List", exact: true }).click()
   await expect(page.getByRole("textbox", { name: "List item" })).toBeFocused()
   await page.keyboard.type("Claws")
   await page.keyboard.press("Enter")

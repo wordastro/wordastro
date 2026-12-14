@@ -1,0 +1,45 @@
+---
+// Block entries open full screen in the block editor (docs/07 §4); the entry's own fields render
+// here as the editor sidebar's Post tab, so they post with the same form.
+import BlockEditor from "@wa/editor/BlockEditor.svelte"
+import { Alert, AlertDescription } from "@wa/ui"
+import type { EntryEditScreen } from "@/lib/entry-edit"
+import EditorPostPanel from "./EditorPostPanel.astro"
+
+interface Props {
+  screen: EntryEditScreen
+}
+
+const { screen } = Astro.props
+const { entry, collection } = screen
+const { t } = screen.admin.i18n
+const action = entry ? `${screen.base}/${entry.id}` : `${screen.base}/new`
+---
+
+<h1 class="sr-only">{screen.heading}</h1>
+{screen.notice && (
+  <Alert
+    variant={screen.notice.kind === "success" ? "success" : "destructive"}
+    role="status"
+    class="fixed bottom-12 start-4 z-50 w-auto max-w-md px-3 py-2"
+  >
+    <AlertDescription>{t(screen.notice.message)}</AlertDescription>
+  </Alert>
+)}
+<form method="post" action={action} class="flex min-h-0 flex-1 flex-col [&>astro-island]:contents">
+  {entry && <input type="hidden" name="version" value={entry.version} />}
+  <BlockEditor
+    client:only="svelte"
+    content={screen.blocks?.content}
+    fields={screen.blocks?.fields}
+    locale={screen.admin.i18n.locale}
+    previewUrl={screen.previewUrl}
+    published={entry?.status === "published"}
+    canPublish={screen.canPublish}
+    title={entry?.title ?? ""}
+    entity={t(collection.labelSingular)}
+    back={screen.base}
+  >
+    <EditorPostPanel slot="post" screen={screen} />
+  </BlockEditor>
+</form>

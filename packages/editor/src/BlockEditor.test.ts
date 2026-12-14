@@ -46,4 +46,27 @@ describe("BlockEditor", () => {
     await fireEvent.click(screen.getByRole("button", { name: "Undo" }))
     expect(stored(container)).toHaveLength(2)
   })
+
+  it("shows the floating toolbar for the selected block and runs block shortcuts", async () => {
+    const { container } = render(BlockEditor, { props: { content, locale: "en", title: "Notes" } })
+    expect(screen.getByRole("textbox", { name: "Add title" })).toHaveProperty("value", "Notes")
+    expect(screen.queryByRole("toolbar", { name: "Block tools" })).toBeNull()
+
+    const heading = screen.getByRole("textbox", { name: "Heading" })
+    await fireEvent.focusIn(heading)
+    expect(screen.getByRole("toolbar", { name: "Block tools" })).toBeTruthy()
+    expect(screen.getByRole("navigation", { name: "Block breadcrumb" }).textContent).toContain(
+      "Heading",
+    )
+
+    await fireEvent.keyDown(heading, { key: "D", code: "KeyD", ctrlKey: true, shiftKey: true })
+    expect(stored(container).map((node: { _type: string }) => node._type)).toEqual([
+      "core/heading",
+      "core/heading",
+      "core/image",
+    ])
+
+    await fireEvent.keyDown(heading, { key: "Escape" })
+    expect(screen.queryByRole("toolbar", { name: "Block tools" })).toBeNull()
+  })
 })

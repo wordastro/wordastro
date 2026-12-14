@@ -15,12 +15,12 @@ msgstr "— Menü seçin —"
 msgid "“{name}” has failed to upload."
 msgstr "“{name}” yüklenemedi."
 
-#: ../../apps/web/src/components/admin/EntryEditor.astro
+#: ../../apps/web/src/components/admin/EntryFields.astro
 msgid "(no parent)"
 msgstr "(üst öğe yok)"
 
 #: ../../apps/web/src/components/admin/CommentRows.astro
-#: ../../apps/web/src/components/admin/EntryEditor.astro
+#: ../../apps/web/src/components/admin/EntryFields.astro
 #: ../../apps/web/src/lib/entries-screen.ts
 #: ../../apps/web/src/lib/menu-sources.ts
 #: ../../apps/web/src/pages/wa-admin/comments/[id].astro
@@ -289,9 +289,22 @@ msgstr "Hesap yönetimi"
 msgid "Active plugins"
 msgstr "Etkin eklentiler"
 
+#: ../editor/src/canvas/BlockToolbar.svelte
+msgid "Add after"
+msgstr "Sonrasına ekle"
+
+#: ../../apps/web/src/components/admin/EditorPostPanel.astro
 #: ../../apps/web/src/components/admin/EntryEditor.astro
 msgid "Add an excerpt…"
 msgstr "Özet ekleyin…"
+
+#: ../editor/src/canvas/BlockToolbar.svelte
+msgid "Add before"
+msgstr "Öncesine ekle"
+
+#: ../editor/src/canvas/BlockList.svelte
+msgid "Add block"
+msgstr "Blok ekle"
 
 #: ../editor/src/blocks/quote/Edit.svelte
 msgid "Add citation"
@@ -340,6 +353,7 @@ msgid "Add New User"
 msgstr "Yeni kullanıcı ekle"
 
 #: ../../apps/web/src/components/admin/EntryEditor.astro
+#: ../editor/src/BlockEditor.svelte
 msgid "Add title"
 msgstr "Başlık ekleyin"
 
@@ -408,7 +422,7 @@ msgstr "Tüm kullanıcılar"
 msgid "Allow 'unsafe-eval' only when administrators may add scripts."
 msgstr "'unsafe-eval' iznini yalnızca yöneticiler betik ekleyebiliyorsa verin."
 
-#: ../../apps/web/src/components/admin/EntryEditor.astro
+#: ../../apps/web/src/components/admin/EntryFields.astro
 msgid "Allow comments"
 msgstr "Yorumlara izin ver"
 
@@ -488,7 +502,7 @@ msgstr "Uygulama parolaları, gerçek parolanızı vermeden REST API gibi etkile
 #: ../../apps/web/src/pages/wa-admin/media/index.astro
 #: ../../apps/web/src/pages/wa-admin/users/index.astro
 #: ../admin/src/WaListTable.astro
-#: ../editor/src/canvas/BlockToolbar.svelte
+#: ../editor/src/canvas/LinkField.svelte
 msgid "Apply"
 msgstr "Uygula"
 
@@ -517,7 +531,7 @@ msgstr "Arşivlendi"
 msgid "Archives"
 msgstr "Arşivler"
 
-#: ../../apps/web/src/components/admin/EntryEditor.astro
+#: ../../apps/web/src/components/admin/EntryFields.astro
 #: ../../apps/web/src/lib/writing-settings.ts
 msgid "Aside"
 msgstr "Not"
@@ -554,14 +568,14 @@ msgstr "Tüm içeriği şu kullanıcıya aktar:"
 msgid "Attribute the content to a user who stays."
 msgstr "İçeriği kalan bir kullanıcıya aktarın."
 
-#: ../../apps/web/src/components/admin/EntryEditor.astro
+#: ../../apps/web/src/components/admin/EntryFields.astro
 #: ../../apps/web/src/lib/media-screen.ts
 #: ../../apps/web/src/lib/writing-settings.ts
 msgid "Audio"
 msgstr "Ses"
 
 #: ../../apps/web/src/components/admin/CommentRows.astro
-#: ../../apps/web/src/components/admin/EntryEditor.astro
+#: ../../apps/web/src/components/admin/EntryFields.astro
 #: ../../apps/web/src/pages/wa-admin/comments/[id].astro
 #: src/labels.ts
 msgid "Author"
@@ -594,6 +608,10 @@ msgstr "Kullanılabilir araçlar"
 #: ../../apps/web/src/lib/media-settings.ts
 msgid "AVIF for all uploads"
 msgstr "Tüm yüklemeler için AVIF"
+
+#: ../editor/src/TopBar.svelte
+msgid "Back"
+msgstr "Geri"
 
 #: ../../apps/web/src/pages/wa-admin/taxonomy/[taxonomy]/[termId].astro
 msgid "Back to {name}"
@@ -628,8 +646,13 @@ msgid "Blank"
 msgstr "Boş"
 
 #: ../editor/src/inspector/Inspector.svelte
+#: ../editor/src/Sidebar.svelte
 msgid "Block"
 msgstr "Blok"
+
+#: ../editor/src/BlockEditor.svelte
+msgid "Block breadcrumb"
+msgstr "Blok gezinme yolu"
 
 #: ../../apps/web/src/lib/entry-form.ts
 msgid "Block content is not valid JSON"
@@ -645,6 +668,8 @@ msgid "Block tools"
 msgstr "Blok araçları"
 
 #: ../../apps/web/src/lib/writing-settings.ts
+#: ../editor/src/canvas/SlashMenu.svelte
+#: ../editor/src/panels/Inserter.svelte
 msgid "Blocks"
 msgstr "Bloklar"
 
@@ -678,7 +703,7 @@ msgstr "Önbellek"
 
 #: ../../apps/web/src/pages/wa-admin/tools/import.astro
 #: ../../apps/web/src/pages/wa-admin/users/[id]/delete.astro
-#: ../editor/src/canvas/BlockToolbar.svelte
+#: ../editor/src/canvas/LinkField.svelte
 msgid "Cancel"
 msgstr "İptal"
 
@@ -718,7 +743,7 @@ msgstr "Gizlilik politikası sayfanızı değiştirin"
 msgid "Changed roles."
 msgstr "Roller değiştirildi."
 
-#: ../../apps/web/src/components/admin/EntryEditor.astro
+#: ../../apps/web/src/components/admin/EntryFields.astro
 #: ../../apps/web/src/lib/writing-settings.ts
 msgid "Chat"
 msgstr "Sohbet"
@@ -837,9 +862,17 @@ msgstr "Eski sürümleri temizle"
 msgid "Cleanup failed."
 msgstr "Temizleme başarısız oldu."
 
+#: ../editor/src/panels/PanelHeader.svelte
+msgid "Close"
+msgstr "Kapat"
+
 #: ../../apps/web/src/lib/discussion-settings.ts
 msgid "Close comments when post is how many days old"
 msgstr "Yazı kaç günlük olunca yorumlar kapansın"
+
+#: ../editor/src/Sidebar.svelte
+msgid "Close Settings"
+msgstr "Ayarları kapat"
 
 #: src/labels.ts
 msgid "Coffee"
@@ -1080,7 +1113,7 @@ msgstr "Varsayılan yazı biçimi"
 msgid "Default social image"
 msgstr "Varsayılan sosyal medya görseli"
 
-#: ../../apps/web/src/components/admin/EntryEditor.astro
+#: ../../apps/web/src/components/admin/EntryFields.astro
 msgid "Default template"
 msgstr "Varsayılan şablon"
 
@@ -1091,6 +1124,7 @@ msgstr "Varsayılan şablon"
 #: ../../apps/web/src/pages/wa-admin/taxonomy/[taxonomy]/index.astro
 #: ../../apps/web/src/pages/wa-admin/tools/scheduled-actions.astro
 #: ../../apps/web/src/pages/wa-admin/users/index.astro
+#: ../editor/src/canvas/BlockToolbar.svelte
 msgid "Delete"
 msgstr "Sil"
 
@@ -1402,6 +1436,7 @@ msgstr "Kişisel verileri sil"
 msgid "Erase Personal Data"
 msgstr "Kişisel verileri sil"
 
+#: ../../apps/web/src/components/admin/EditorPostPanel.astro
 #: ../../apps/web/src/components/admin/EntryEditor.astro
 #: ../../apps/web/src/lib/reading-settings.ts
 msgid "Excerpt"
@@ -1498,7 +1533,7 @@ msgstr "Alt bilgi menüsü"
 msgid "For each post in a feed, include"
 msgstr "Beslemedeki her yazı için şunu ekle"
 
-#: ../../apps/web/src/components/admin/EntryEditor.astro
+#: ../../apps/web/src/components/admin/EntryFields.astro
 msgid "Format"
 msgstr "Biçim"
 
@@ -1518,7 +1553,7 @@ msgstr "Cuma"
 msgid "From 1 (smallest file) to 100 (best quality)."
 msgstr "1 (en küçük dosya) ile 100 (en iyi kalite) arası."
 
-#: ../../apps/web/src/components/admin/EntryEditor.astro
+#: ../../apps/web/src/components/admin/EntryFields.astro
 msgid "From the title"
 msgstr "Başlıktan"
 
@@ -1546,7 +1581,7 @@ msgstr "Tam metin arama (FTS5)"
 msgid "G"
 msgstr "G"
 
-#: ../../apps/web/src/components/admin/EntryEditor.astro
+#: ../../apps/web/src/components/admin/EntryFields.astro
 #: ../../apps/web/src/lib/writing-settings.ts
 msgid "Gallery"
 msgstr "Galeri"
@@ -1648,7 +1683,7 @@ msgstr "Kimlik #{id}: {name}"
 msgid "Identicon"
 msgstr "Identicon"
 
-#: ../../apps/web/src/components/admin/EntryEditor.astro
+#: ../../apps/web/src/components/admin/EntryFields.astro
 #: ../../apps/web/src/lib/writing-settings.ts
 #: ../editor/src/labels.ts
 msgid "Image"
@@ -1871,7 +1906,7 @@ msgstr "Kitaplık"
 msgid "Light"
 msgstr "Açık"
 
-#: ../../apps/web/src/components/admin/EntryEditor.astro
+#: ../../apps/web/src/components/admin/EntryFields.astro
 #: ../../apps/web/src/lib/writing-settings.ts
 #: ../editor/src/canvas/BlockToolbar.svelte
 #: ../editor/src/labels.ts
@@ -1894,7 +1929,7 @@ msgstr "Bağlantı metni"
 msgid "Link to"
 msgstr "Bağlantı hedefi"
 
-#: ../editor/src/canvas/BlockToolbar.svelte
+#: ../editor/src/canvas/LinkField.svelte
 msgid "Link URL"
 msgstr "Bağlantı adresi"
 
@@ -1913,6 +1948,10 @@ msgstr "Liste biçemi"
 
 #: ../../apps/web/src/pages/wa-admin/media/index.astro
 msgid "List view"
+msgstr "Liste görünümü"
+
+#: ../editor/src/panels/ListView.svelte
+msgid "List View"
 msgstr "Liste görünümü"
 
 #: ../../apps/web/src/pages/wa-admin/tools/index.astro
@@ -2116,6 +2155,10 @@ msgstr "MonsterID"
 msgid "Month and name"
 msgstr "Ay ve ad"
 
+#: ../editor/src/canvas/BlockToolbar.svelte
+msgid "More"
+msgstr "Daha fazla"
+
 #: ../../apps/web/src/components/admin/MenuAddItems.astro
 msgid "Most Recent"
 msgstr "En yeniler"
@@ -2308,6 +2351,11 @@ msgstr "Nesne depolama yapılandırılmamış; yüklemeler başarısız olacak."
 msgid "No site URL is configured; links follow the request origin."
 msgstr "Site adresi yapılandırılmamış; bağlantılar isteğin kaynağını izler."
 
+#: ../../apps/web/src/components/admin/EditorPostPanel.astro
+#: ../editor/src/TopBar.svelte
+msgid "No title"
+msgstr "Başlıksız"
+
 #: ../../apps/web/src/components/admin/UserRows.astro
 msgid "No users found."
 msgstr "Hiç kullanıcı bulunamadı."
@@ -2409,7 +2457,7 @@ msgstr "Yalnızca özel bağlantıların adresi olur."
 msgid "Only failed jobs can be retried"
 msgstr "Yalnızca başarısız görevler yeniden denenebilir"
 
-#: ../editor/src/canvas/BlockToolbar.svelte
+#: ../editor/src/canvas/LinkField.svelte
 msgid "Only http(s), mailto, tel or relative links"
 msgstr "Yalnız http(s), mailto, tel ya da göreli bağlantılar"
 
@@ -2434,12 +2482,16 @@ msgstr "İyileştirme"
 msgid "Optimize images when they are uploaded."
 msgstr "Görselleri yüklenirken iyileştir."
 
+#: ../editor/src/canvas/BlockToolbar.svelte
+msgid "Options"
+msgstr "Seçenekler"
+
 #: ../../apps/web/src/components/admin/MediaUploadForm.astro
 #: ../../apps/web/src/components/admin/MenuEditor.astro
 msgid "or"
 msgstr "ya da"
 
-#: ../../apps/web/src/components/admin/EntryEditor.astro
+#: ../../apps/web/src/components/admin/EntryFields.astro
 msgid "Order"
 msgstr "Sıra"
 
@@ -2492,7 +2544,7 @@ msgstr "Sayfalama"
 msgid "Paragraph"
 msgstr "Paragraf"
 
-#: ../../apps/web/src/components/admin/EntryEditor.astro
+#: ../../apps/web/src/components/admin/EntryFields.astro
 msgid "Parent"
 msgstr "Üst öğe"
 
@@ -2670,7 +2722,7 @@ msgstr "Sırada"
 msgid "Quick Draft"
 msgstr "Hızlı taslak"
 
-#: ../../apps/web/src/components/admin/EntryEditor.astro
+#: ../../apps/web/src/components/admin/EntryFields.astro
 #: ../../apps/web/src/lib/writing-settings.ts
 #: ../editor/src/labels.ts
 msgid "Quote"
@@ -2718,7 +2770,6 @@ msgid "Registration is closed"
 msgstr "Kayıt kapalı"
 
 #: ../../apps/web/src/components/admin/MenuItemRow.astro
-#: ../editor/src/canvas/BlockToolbar.svelte
 msgid "Remove"
 msgstr "Kaldır"
 
@@ -2866,9 +2917,12 @@ msgstr "Kaydet"
 msgid "Save Changes"
 msgstr "Değişiklikleri kaydet"
 
+#: ../editor/src/TopBar.svelte
+msgid "Save draft"
+msgstr "Taslağı kaydet"
+
 #: ../../apps/web/src/components/admin/EntryPublishBox.astro
 #: ../../apps/web/src/components/admin/QuickDraft.astro
-#: ../editor/src/TopBar.svelte
 msgid "Save Draft"
 msgstr "Taslağı kaydet"
 
@@ -3079,6 +3133,8 @@ msgid "Sessions"
 msgstr "Oturumlar"
 
 #: ../editor/src/inspector/Inspector.svelte
+#: ../editor/src/Sidebar.svelte
+#: ../editor/src/TopBar.svelte
 #: src/labels.ts
 msgid "Settings"
 msgstr "Ayarlar"
@@ -3163,7 +3219,7 @@ msgstr "Site başlığı"
 msgid "Size"
 msgstr "Boyut"
 
-#: ../../apps/web/src/components/admin/EntryEditor.astro
+#: ../../apps/web/src/components/admin/EntryFields.astro
 #: ../../apps/web/src/components/admin/TermForm.astro
 #: ../../apps/web/src/lib/taxonomy-screen.ts
 msgid "Slug"
@@ -3198,7 +3254,7 @@ msgstr "SQLite (libSQL)"
 msgid "Square image, 512 pixels; used by PWA and app icons."
 msgstr "Kare görsel, 512 piksel; PWA ve uygulama simgelerinde kullanılır."
 
-#: ../../apps/web/src/components/admin/EntryEditor.astro
+#: ../../apps/web/src/components/admin/EntryFields.astro
 #: ../../apps/web/src/lib/writing-settings.ts
 msgid "Standard"
 msgstr "Standart"
@@ -3211,7 +3267,7 @@ msgstr "Başlangıç tarihi"
 msgid "Start value"
 msgstr "Başlangıç değeri"
 
-#: ../../apps/web/src/components/admin/EntryEditor.astro
+#: ../../apps/web/src/components/admin/EntryFields.astro
 #: ../../apps/web/src/components/admin/EntryPublishBox.astro
 #: ../../apps/web/src/components/admin/PrivacyRequests.astro
 #: ../../apps/web/src/lib/entries-screen.ts
@@ -3284,7 +3340,7 @@ msgstr "Etiketler: %year%, %monthnum%, %day%, %hour%, %minute%, %second%, %post_
 msgid "Taxonomy"
 msgstr "Sınıflandırma"
 
-#: ../../apps/web/src/components/admin/EntryEditor.astro
+#: ../../apps/web/src/components/admin/EntryFields.astro
 msgid "Template"
 msgstr "Şablon"
 
@@ -3798,7 +3854,7 @@ msgstr "Kullanıcılar yorum yapmak için kayıtlı ve oturum açmış olmalı"
 msgid "Value"
 msgstr "Değer"
 
-#: ../../apps/web/src/components/admin/EntryEditor.astro
+#: ../../apps/web/src/components/admin/EntryFields.astro
 #: ../../apps/web/src/lib/media-screen.ts
 #: ../../apps/web/src/lib/writing-settings.ts
 msgid "Video"

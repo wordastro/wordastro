@@ -181,6 +181,7 @@
         "@tiptap/pm": "^3.35.2",
         "@wa/blocks": "workspace:*",
         "@wa/i18n": "workspace:*",
+        "@wa/icons": "workspace:*",
         "@wa/ui": "workspace:*",
         "svelte": "^5.57.3",
         "zod": "^4.0.0",

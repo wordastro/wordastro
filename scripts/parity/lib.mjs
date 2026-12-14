@@ -19,6 +19,39 @@ function validMask(screen, where, side) {
   }
 }
 
+const WAIT_UNTIL = ["load", "domcontentloaded", "networkidle"]
+// One step per object: what it does, plus an optional `frame` (iframe selector) for click/waitFor.
+const ACTION_KINDS = ["click", "press", "type", "move", "wait", "waitFor"]
+
+function validAction(action, where) {
+  const kinds = Object.keys(action ?? {}).filter((key) => key !== "frame")
+  const [kind] = kinds
+  if (kinds.length !== 1 || !ACTION_KINDS.includes(kind)) {
+    throw new Error(`${where}: an action needs exactly one of ${ACTION_KINDS.join(", ")}`)
+  }
+  const value = action[kind]
+  const ok =
+    kind === "move"
+      ? Array.isArray(value) && value.length === 2 && value.every(Number.isFinite)
+      : kind === "wait"
+        ? Number.isInteger(value) && value >= 0 && value <= 10_000
+        : typeof value === "string" && value !== ""
+  if (!ok) throw new Error(`${where}: bad value for "${kind}"`)
+  if (action.frame !== undefined && !["click", "waitFor"].includes(kind)) {
+    throw new Error(`${where}: "frame" only goes with click or waitFor`)
+  }
+}
+
+/** Optional per-side steps after the page loads (`actions.<side>`) and the load event to wait for. */
+function validSteps(screen, where, side) {
+  const list = screen.actions?.[side] ?? []
+  if (!Array.isArray(list)) throw new Error(`${where}: actions.${side} must be an array`)
+  for (const action of list) validAction(action, `${where}: actions.${side}`)
+  if (screen.waitUntil !== undefined && !WAIT_UNTIL.includes(screen.waitUntil)) {
+    throw new Error(`${where}: waitUntil must be one of ${WAIT_UNTIL.join(", ")}`)
+  }
+}
+
 /** Tracked screens.json is validated; each screen has `id`, `waPath` and `mask.wa`. */
 export function parseScreens(json) {
   const data = typeof json === "string" ? JSON.parse(json) : json
@@ -33,6 +66,7 @@ export function parseScreens(json) {
       throw new Error(`${where}: waPath must start with "/"`)
     }
     validMask(screen, where, "wa")
+    validSteps(screen, where, "wa")
   }
   return data
 }
@@ -51,6 +85,7 @@ export function parseReference(json) {
       throw new Error(`${where}: refPath must start with "/"`)
     }
     validMask(screen, where, "ref")
+    validSteps(screen, where, "ref")
   }
   return data
 }

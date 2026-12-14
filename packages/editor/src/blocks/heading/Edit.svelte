@@ -19,10 +19,11 @@ const level = $derived(Number(node.attrs.level ?? 2))
 // Enter after a heading starts a paragraph, as in the reference editor.
 const handlers = $derived({
   ...textHandlers(context, node._key, "core/paragraph"),
-  onslash: undefined,
+  ontext: undefined,
+  onkey: undefined,
 })
 </script>
 
-<div class="font-semibold {SIZES[level] ?? ''} {ALIGN[String(node.attrs.textAlign)] ?? ''}">
+<div class="font-normal {SIZES[level] ?? ''} {ALIGN[String(node.attrs.textAlign)] ?? ''}">
   <RichText key={node._key} value={node.attrs.text as Value} label={t("Heading")} placeholder={t("Heading")} {...handlers} />
 </div>

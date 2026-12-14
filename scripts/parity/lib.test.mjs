@@ -45,6 +45,31 @@ describe("parseScreens", () => {
     expect(() => parseScreens({ screens: [screen({ mask: { wa: ".x" } })] })).toThrow("mask.wa")
     expect(() => parseScreens({ screens: [] })).toThrow("screens")
   })
+
+  it("accepts actions and waitUntil, rejects malformed ones", () => {
+    const actions = {
+      wa: [
+        { click: "button", frame: "iframe" },
+        { press: "Enter" },
+        { type: "Hi" },
+        { move: [1, 2] },
+        { wait: 200 },
+        { waitFor: "main" },
+      ],
+    }
+    expect(
+      parseScreens({ screens: [screen({ actions, waitUntil: "load" })] }).screens,
+    ).toHaveLength(1)
+    const bad = (extra) => () => parseScreens({ screens: [screen(extra)] })
+    expect(bad({ actions: { wa: {} } })).toThrow("actions.wa must be an array")
+    expect(bad({ actions: { wa: [{ click: "a", press: "b" }] } })).toThrow("exactly one")
+    expect(bad({ actions: { wa: [{ hover: "a" }] } })).toThrow("exactly one")
+    expect(bad({ actions: { wa: [{ move: [1] }] } })).toThrow('"move"')
+    expect(bad({ actions: { wa: [{ wait: 60_000 }] } })).toThrow('"wait"')
+    expect(bad({ actions: { wa: [{ type: "" }] } })).toThrow('"type"')
+    expect(bad({ actions: { wa: [{ press: "Enter", frame: "iframe" }] } })).toThrow("frame")
+    expect(bad({ waitUntil: "idle" })).toThrow("waitUntil")
+  })
 })
 
 describe("parseReference", () => {

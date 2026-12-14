@@ -2,6 +2,7 @@
 // Block tab (docs/07 §4.6): block card, settings generated from attrs, style panels, advanced.
 import { editFor } from "../blocks/index.ts"
 import { FIELD, getEditorContext, LABEL, SELECT } from "../context.ts"
+import { blockIcon } from "../icons.ts"
 import { ATTR_LABELS } from "../labels.ts"
 import { type Field, fieldsOf } from "./fields.ts"
 import StylePanel from "./StylePanel.svelte"
@@ -16,17 +17,18 @@ const fields = $derived(
 )
 const label = (field: Field) => t(ATTR_LABELS[field.key] ?? field.key)
 const id = (field: Field) => `attr-${field.key}`
+const Icon = $derived(blockIcon(definition?.icon))
 
 function set(key: string, value: unknown) {
   if (node) store.setAttrs(node._key, { [key]: value }, `attr:${node._key}:${key}`)
 }
 </script>
 
-<section aria-label={t("Block")} class="flex flex-col gap-4 p-3">
+<section aria-label={t("Block")} class="flex flex-col gap-4 p-4">
   {#if node && definition}
-    <div>
-      <h3 class="text-admin-lg font-medium">{t(definition.title)}</h3>
-      <p class="text-admin-xs text-muted-foreground">{definition.name}</p>
+    <div class="flex items-center gap-3">
+      <Icon size={24} strokeWidth={1.5} />
+      <h3 class="text-admin font-semibold">{t(definition.title)}</h3>
     </div>
     {#if fields.length}
       <fieldset class="flex flex-col gap-3">

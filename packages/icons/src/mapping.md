@@ -99,3 +99,10 @@ YouTube) are not part of Lucide; the nearest generic glyph is used and marked be
 | `dashicons-yes`                   | `Check`                    | Positive                             |
 | `dashicons-yes-alt`               | `CircleCheck`              | Confirmed                            |
 | `dashicons-youtube`               | `Play`                     | YouTube (brand icon not in Lucide)   |
+
+## Block editor
+
+The block editor (`@wa/editor`) uses these icons without a Dashicon counterpart: `Bold`,
+`ChevronDown`, `ChevronLeft`, `ChevronRight`, `ChevronUp`, `CodeXml`, `EllipsisVertical`, `Feather`,
+`Group`, `Heading`, `Italic`, `Laptop`, `PanelRight`, `Quote`, `Redo2`, `Search`, `TextAlignStart`,
+`Undo2` (plus `Pilcrow`, `List`, `Image`, `Link`, `Plus`, `X` from the table above).

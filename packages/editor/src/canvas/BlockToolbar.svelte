@@ -1,18 +1,22 @@
 <script lang="ts">
-// Block toolbar (docs/07 §4.4) in "Top toolbar" mode: it sits under the top bar for the selection.
-import { isSafeHref, newKey } from "@wa/blocks"
-import Button from "@wa/ui/svelte/Button"
-import { FIELD, getEditorContext, SELECT } from "../context.ts"
+// Block toolbar (docs/07 §4.4), floating above the selected block as in the reference editor:
+// block type (transforms) and movers | text formats | options (duplicate, add, delete).
+import type { BlockNode } from "@wa/blocks"
+import { Bold, ChevronDown, ChevronUp, EllipsisVertical, Italic, Link } from "@wa/icons/svelte"
+import { getEditorContext } from "../context.ts"
+import { blockIcon } from "../icons.ts"
+import { SHORTCUT_LABELS } from "../state/keys.ts"
 import { transformTargets } from "../state/transform.ts"
+import LinkField from "./LinkField.svelte"
+import Menu, { type MenuItem } from "./Menu.svelte"
 
+let { node }: { node: BlockNode } = $props()
 const { store, t, rich } = getEditorContext()
-const node = $derived(store.get(store.selected))
-const definition = $derived(node ? store.registry.get(node._type) : undefined)
-const targets = $derived(node ? transformTargets(store.registry, node) : [])
-const formatting = $derived(Boolean(node && rich.current && rich.key === node._key))
+const definition = $derived(store.registry.get(node._type))
+const title = $derived(t(definition?.title ?? node._type))
+const targets = $derived(transformTargets(store.registry, node))
+const formatting = $derived(Boolean(rich.current && rich.key === node._key))
 let linking = $state(false)
-let href = $state("")
-const valid = $derived(href.trim() === "" || isSafeHref(href.trim()))
 
 const keep = (event: MouseEvent) => event.preventDefault()
 // `rich.version` moves on every TipTap transaction, so pressed states follow the cursor.
@@ -20,73 +24,80 @@ const active = (mark: string) => rich.version >= 0 && Boolean(rich.current?.isAc
 const toggle = (mark: "toggleBold" | "toggleItalic" | "toggleCode") =>
   rich.current?.chain().focus()[mark]().run()
 
-function openLink() {
-  href = String(rich.current?.getAttributes("link").href ?? "")
-  linking = true
-}
-
-function applyLink(event: Event) {
-  event.preventDefault()
-  const value = href.trim()
-  if (!valid) return
-  const chain = rich.current?.chain().focus().extendMarkRange("link")
-  if (value) chain?.setMark("link", { href: value, key: newKey() }).run()
-  else chain?.unsetMark("link").run()
-  linking = false
-}
+const transforms = $derived<MenuItem[]>(
+  targets.map((target) => {
+    const to = store.registry.get(target)
+    return {
+      label: t(to?.title ?? target),
+      icon: blockIcon(to?.icon),
+      onselect: () => store.transform(node._key, target),
+    }
+  }),
+)
+const more = $derived<MenuItem[]>([
+  { label: t("Inline code"), onselect: () => toggle("toggleCode") },
+])
+const options = $derived<MenuItem[]>([
+  {
+    label: t("Duplicate"),
+    shortcut: SHORTCUT_LABELS.duplicate,
+    onselect: () => store.duplicate(node._key),
+  },
+  {
+    label: t("Add before"),
+    shortcut: SHORTCUT_LABELS.insertBefore,
+    onselect: () => store.insertBeside(node._key, 0),
+  },
+  {
+    label: t("Add after"),
+    shortcut: SHORTCUT_LABELS.insertAfter,
+    onselect: () => store.insertBeside(node._key, 1),
+  },
+  {
+    label: t("Delete"),
+    shortcut: SHORTCUT_LABELS.remove,
+    divided: true,
+    onselect: () => store.remove(node._key),
+  },
+])
+const BlockIcon = $derived(blockIcon(definition?.icon))
+const button =
+  "flex h-12 w-9 items-center justify-center text-wa-control hover:text-primary focus-visible:shadow-wa-focus aria-pressed:text-primary"
 </script>
 
-{#if node}
-  <div role="toolbar" aria-label={t("Block tools")} class="flex flex-wrap items-center gap-1 border-b border-border px-2 py-1">
-    <span class="px-1 text-admin font-medium">{t(definition?.title ?? node._type)}</span>
-    {#if targets.length}
-      <select
-        aria-label={t("Transform to")}
-        class="{SELECT} w-auto"
-        value=""
-        onchange={(event) => {
-          const to = event.currentTarget.value
-          event.currentTarget.value = ""
-          if (to) store.transform(node._key, to)
-        }}
-      >
-        <option value="">{t("Transform to")}</option>
-        {#each targets as target}
-          <option value={target}>{t(store.registry.get(target)?.title ?? target)}</option>
-        {/each}
-      </select>
+<div
+  role="toolbar"
+  aria-label={t("Block tools")}
+  tabindex="-1"
+  class="absolute bottom-full start-0 z-20 mb-2.5 flex h-12 group-data-[typing]/canvas:hidden items-stretch rounded-sm border border-wa-control bg-card font-sans text-admin"
+>
+  <div class="flex items-stretch border-e border-wa-control ps-1.5">
+    {#if transforms.length}
+      <Menu label={title} icon={BlockIcon} items={transforms} heading={t("Transform to")} class="w-9" />
+    {:else}
+      <span class="flex w-9 items-center justify-center text-wa-control" title={title}><BlockIcon size={24} strokeWidth={1.5} /></span>
     {/if}
-    <Button type="button" variant="ghost" size="sm" onclick={() => store.move(node._key, -1)}>{t("Move up")}</Button>
-    <Button type="button" variant="ghost" size="sm" onclick={() => store.move(node._key, 1)}>{t("Move down")}</Button>
-    <Button type="button" variant="ghost" size="sm" onclick={() => store.duplicate(node._key)}>{t("Duplicate")}</Button>
-    <Button type="button" variant="ghost" size="sm" onclick={() => store.remove(node._key)}>{t("Remove")}</Button>
-    {#if formatting}
-      <span class="mx-1 h-5 border-s border-border" aria-hidden="true"></span>
-      <Button type="button" variant="ghost" size="sm" aria-pressed={active("bold")} onmousedown={keep} onclick={() => toggle("toggleBold")}>{t("Bold")}</Button>
-      <Button type="button" variant="ghost" size="sm" aria-pressed={active("italic")} onmousedown={keep} onclick={() => toggle("toggleItalic")}>{t("Italic")}</Button>
-      <Button type="button" variant="ghost" size="sm" aria-pressed={active("code")} onmousedown={keep} onclick={() => toggle("toggleCode")}>{t("Inline code")}</Button>
-      <Button type="button" variant="ghost" size="sm" onmousedown={keep} onclick={openLink}>{t("Link")}</Button>
-    {/if}
+    <div class="flex w-6 flex-col justify-center">
+      <button type="button" aria-label={t("Move up")} class="flex h-4 items-center justify-center hover:text-primary focus-visible:shadow-wa-focus" onclick={() => store.move(node._key, -1)}>
+        <ChevronUp size={18} />
+      </button>
+      <button type="button" aria-label={t("Move down")} class="flex h-4 items-center justify-center hover:text-primary focus-visible:shadow-wa-focus" onclick={() => store.move(node._key, 1)}>
+        <ChevronDown size={18} />
+      </button>
+    </div>
   </div>
-  {#if linking && formatting}
-    <div class="flex flex-wrap items-center gap-2 border-b border-border px-2 py-1">
-      <input
-        class="{FIELD} max-w-sm"
-        type="text"
-        aria-label={t("Link URL")}
-        aria-invalid={!valid}
-        placeholder="https://"
-        bind:value={href}
-        onkeydown={(event) => {
-          if (event.key === "Enter") applyLink(event)
-          if (event.key === "Escape") linking = false
-        }}
-      />
-      <Button type="button" size="sm" disabled={!valid} onclick={applyLink}>{t("Apply")}</Button>
-      <Button type="button" variant="ghost" size="sm" onclick={() => (linking = false)}>{t("Cancel")}</Button>
-      {#if !valid}
-        <span role="alert" class="text-admin text-destructive">{t("Only http(s), mailto, tel or relative links")}</span>
-      {/if}
+  {#if formatting}
+    <div class="flex items-stretch border-e border-wa-control px-1.5">
+      <button type="button" aria-label={t("Bold")} aria-pressed={active("bold")} class={button} onmousedown={keep} onclick={() => toggle("toggleBold")}><Bold size={20} /></button>
+      <button type="button" aria-label={t("Italic")} aria-pressed={active("italic")} class={button} onmousedown={keep} onclick={() => toggle("toggleItalic")}><Italic size={20} /></button>
+      <button type="button" aria-label={t("Link")} aria-pressed={active("link") || linking} class={button} onmousedown={keep} onclick={() => (linking = !linking)}><Link size={20} /></button>
+      <Menu label={t("More")} icon={ChevronDown} items={more} class="w-9" />
     </div>
   {/if}
-{/if}
+  <div class="flex items-stretch px-1.5">
+    <Menu label={t("Options")} icon={EllipsisVertical} items={options} class="w-9" />
+  </div>
+  {#if linking && formatting}
+    <LinkField onclose={() => (linking = false)} />
+  {/if}
+</div>

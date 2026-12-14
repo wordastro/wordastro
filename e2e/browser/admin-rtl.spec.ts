@@ -6,7 +6,6 @@ import { expect, test } from "./admin-session.ts"
 const SCREENS = [
   "/wa-admin",
   "/wa-admin/posts",
-  "/wa-admin/posts/new",
   "/wa-admin/media",
   "/wa-admin/nav-menus",
   "/wa-admin/users",
@@ -33,6 +32,18 @@ test("mirrors the admin layout right to left", async ({ page }) => {
     )
     expect(overflow, `${path}: no horizontal overflow`).toBeLessThanOrEqual(0)
   }
+
+  // The full-screen block editor has no menu: its settings sidebar moves to the left of the canvas.
+  await page.goto("/wa-admin/posts/new")
+  await page.evaluate(() => document.documentElement.setAttribute("dir", "rtl"))
+  const canvas = await page.getByRole("region", { name: "Content" }).boundingBox()
+  const sidebar = await page.getByRole("tablist", { name: "Settings" }).boundingBox()
+  if (!canvas || !sidebar) throw new Error("the editor canvas or sidebar is not visible")
+  expect(sidebar.x + sidebar.width).toBeLessThanOrEqual(canvas.x + 1)
+  const overflow = await page.evaluate(
+    () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+  )
+  expect(overflow, "editor: no horizontal overflow").toBeLessThanOrEqual(0)
 })
 
 // Every @wa/ui overlay must open inside the viewport in right-to-left mode, without console errors.

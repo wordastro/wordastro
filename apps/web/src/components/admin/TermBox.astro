@@ -15,9 +15,14 @@ import { termTree } from "@/lib/term-tree"
 
 interface Props {
   box: TaxonomyBox
+  /** Borderless panel for the block editor's Post tab. */
+  flat?: boolean
 }
 
-const { box } = Astro.props
+const { box, flat = false } = Astro.props
+const card = flat
+  ? "-mx-3 gap-3 rounded-none border-0 border-b border-wa-nav-tab bg-transparent py-4 shadow-none"
+  : "gap-2 py-3"
 const { taxonomy } = box
 const { t, dateLocale } = i18nOf(Astro.locals)
 const label = t(taxonomy.label)
@@ -28,7 +33,7 @@ const INDENT = ["", "ms-4", "ms-8", "ms-12"]
 const inputId = `tags-${taxonomy.name}`
 ---
 
-<Card class="gap-2 py-3">
+<Card class={card}>
   <CardHeader class="px-3">
     <CardTitle class="text-admin-lg">{label}</CardTitle>
   </CardHeader>

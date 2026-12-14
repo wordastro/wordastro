@@ -24,6 +24,8 @@ export class EditorState {
   selected = $state<string | null>(null)
   /** A block whose rich text should take focus once mounted. */
   focusKey = $state<string | null>(null)
+  /** Where the caret lands in `focusKey`: arrow keys moving down enter a block at its start. */
+  focusAt = $state<"start" | "end">("end")
   past = $state.raw<Tree[]>([])
   future = $state.raw<Tree[]>([])
   #group: string | null = null
@@ -110,6 +112,18 @@ export class EditorState {
     this.commit(insertAt(this.blocks, place, [node]))
     this.#focus(node)
     return node
+  }
+
+  /** A new paragraph right before (`0`) or after (`1`) `key`, when its parent accepts one. */
+  insertBeside(key: string, offset: 0 | 1): BlockNode | null {
+    const place = locate(this.blocks, key)
+    if (!place || !this.accepts(place.parent, "core/paragraph")) return null
+    return this.insert("core/paragraph", { ...place, index: place.index + offset })
+  }
+
+  /** The block that holds `key`, or `null` at the top level. */
+  parentOf(key: string): string | null {
+    return locate(this.blocks, key)?.parent ?? null
   }
 
   /** Swaps `key` (an empty paragraph after a slash command) for a new `type` block. */

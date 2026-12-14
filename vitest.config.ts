@@ -78,6 +78,8 @@ export default defineConfig({
           environment: "jsdom",
           include: ["packages/admin/**/*.test.ts", "packages/editor/**/*.test.ts"],
           exclude: ignored,
+          // The editor's Lucide icons ship as .svelte files, which Node cannot load unbundled.
+          server: { deps: { inline: ["@lucide/svelte"] } },
         },
       },
     ],

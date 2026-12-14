@@ -2,6 +2,7 @@
 import type { Editor } from "@tiptap/core"
 import type { WaI18n } from "@wa/i18n"
 import { getContext, setContext } from "svelte"
+import type { Slash } from "./canvas/slash.svelte.ts"
 import type { EditorState } from "./state/editor.svelte.ts"
 
 export interface EditorContext {
@@ -13,6 +14,8 @@ export interface EditorContext {
   rich: { current: Editor | null; key: string | null; version: number }
   /** Opens the inserter; with `replace`, the chosen block takes that block's place (slash). */
   openInserter: (replace?: string | null) => void
+  /** The inline block menu a "/" in an empty paragraph opens. */
+  slash: Slash
 }
 
 const KEY = Symbol("wa-editor")

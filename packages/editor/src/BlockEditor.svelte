@@ -1,15 +1,18 @@
 <script lang="ts">
-// Block editor island (docs/07 §4): top bar, inserter / list view, canvas, block inspector.
+// Block editor island (docs/07 §4): full-screen like the reference editor — header, inserter /
+// list view, canvas with the title, settings sidebar and a breadcrumb footer.
 // It lives inside the entry form and hands the tree over as hidden `content` JSON.
 import { createCoreRegistry } from "@wa/blocks"
 import { createI18n } from "@wa/i18n"
+import type { Snippet } from "svelte"
 import BlockList from "./canvas/BlockList.svelte"
-import BlockToolbar from "./canvas/BlockToolbar.svelte"
+import { Slash } from "./canvas/slash.svelte.ts"
 import { type EditorContext, setEditorContext } from "./context.ts"
-import Inspector from "./inspector/Inspector.svelte"
 import Inserter from "./panels/Inserter.svelte"
 import ListView from "./panels/ListView.svelte"
+import Sidebar from "./Sidebar.svelte"
 import { EditorState } from "./state/editor.svelte.ts"
+import { shortcutOf } from "./state/keys.ts"
 import { issuesByKey, loadBlocks } from "./state/load.ts"
 import TopBar from "./TopBar.svelte"
 
@@ -22,6 +25,14 @@ interface Props {
   previewUrl?: string | null
   published?: boolean
   canPublish?: boolean
+  /** The entry title; the canvas edits it as the form's `title` field. */
+  title?: string
+  /** Singular name of the entry type ("Post"), for the document bar and the sidebar tab. */
+  entity?: string
+  /** Where the header's back button leads (the entry list). */
+  back?: string | null
+  /** The entry's own fields (status, slug, terms…), rendered by the page as the Post tab. */
+  post?: Snippet
 }
 
 let {
@@ -31,6 +42,10 @@ let {
   previewUrl = null,
   published = false,
   canPublish = true,
+  title: initialTitle = "",
+  entity = "Post",
+  back = null,
+  post,
 }: Props = $props()
 
 // The island mounts once per page load; its props never change afterwards.
@@ -42,8 +57,16 @@ const store = new EditorState(createCoreRegistry(), loadBlocks(content))
 const issues = issuesByKey(store.blocks, fields)
 const general = issues.get("") ?? []
 const rich = $state<EditorContext["rich"]>({ current: null, key: null, version: 0 })
+const slash = new Slash()
+// svelte-ignore state_referenced_locally
+let title = $state(initialTitle)
 let left = $state<"inserter" | "list" | null>(null)
-/** The empty paragraph a slash command started from; the picked block replaces it. */
+let sidebar = $state(true)
+// svelte-ignore state_referenced_locally
+let tab = $state<"post" | "block">(post ? "post" : "block")
+/** Typing hides the block toolbar until the mouse moves, as in the reference editor. */
+let typing = $state(false)
+/** The empty paragraph the `+` started from; the picked block replaces it. */
 let replace = $state<string | null>(null)
 
 function openInserter(key: string | null = null) {
@@ -51,7 +74,12 @@ function openInserter(key: string | null = null) {
   left = "inserter"
 }
 
-setEditorContext({ store, t, issues, rich, openInserter })
+setEditorContext({ store, t, issues, rich, openInserter, slash })
+
+// Selecting a block shows its settings.
+$effect(() => {
+  if (store.selected) tab = "block"
+})
 
 function pick(type: string) {
   if (replace && store.get(replace)) store.replaceWith(replace, type)
@@ -60,45 +88,95 @@ function pick(type: string) {
   left = null
 }
 
-const typing = (target: EventTarget | null) =>
-  target instanceof HTMLElement && (target.matches("input, textarea, select") || false)
+const selected = $derived(store.get(store.selected))
+const formField = (target: EventTarget | null) =>
+  target instanceof HTMLElement && target.matches("input, textarea, select")
 
-// Ctrl+Z / Ctrl+Shift+Z (and Ctrl+Y) walk the editor history; form fields keep their own undo.
 function onkeydown(event: KeyboardEvent) {
-  if (!(event.ctrlKey || event.metaKey) || typing(event.target)) return
-  const key = event.key.toLowerCase()
-  if (key === "z" || key === "y") {
-    event.preventDefault()
-    if (key === "y" || event.shiftKey) store.redo()
-    else store.undo()
+  const shortcut = shortcutOf(event)
+  const key = store.selected
+  if (!shortcut) {
+    if (event.key === "Escape" && !event.defaultPrevented && key) {
+      // Esc walks out of the block: to its parent, then to no selection.
+      event.preventDefault()
+      ;(document.activeElement as HTMLElement | null)?.blur()
+      store.select(store.parentOf(key))
+    } else if (event.key.length === 1 && !event.ctrlKey && !event.metaKey) typing = true
+    return
   }
+  // Form fields keep their own undo; block commands need a selected block.
+  if ((shortcut === "undo" || shortcut === "redo") && formField(event.target)) return
+  if (shortcut !== "undo" && shortcut !== "redo" && !key) return
+  event.preventDefault()
+  if (shortcut === "undo") store.undo()
+  else if (shortcut === "redo") store.redo()
+  else if (!key) return
+  else if (shortcut === "duplicate") store.duplicate(key)
+  else if (shortcut === "remove") store.remove(key)
+  else {
+    const node = store.insertBeside(key, shortcut === "insertBefore" ? 0 : 1)
+    if (node) store.focusKey = node._key
+  }
+}
+
+function titleKeydown(event: KeyboardEvent) {
+  if (event.key !== "Enter") return
+  // Enter in the title moves on to the first block, adding a paragraph when the post is empty.
+  event.preventDefault()
+  const first = store.blocks[0] ?? store.insert("core/paragraph", { parent: null, index: 0 })
+  store.select(first._key)
+  store.focusKey = first._key
 }
 </script>
 
 <!-- svelte-ignore a11y_no_static_element_interactions -->
-<div class="flex flex-col rounded-md border border-border bg-card" data-block-editor {onkeydown}>
+<div class="flex min-h-0 flex-1 flex-col bg-card text-wa-control" data-block-editor {onkeydown}>
   <input type="hidden" name="content_format" value="blocks" />
   <input type="hidden" name="content" value={JSON.stringify(store.blocks)} />
-  <TopBar {left} {previewUrl} {published} {canPublish} ontoggle={(panel) => (left = left === panel ? null : panel)} />
-  <BlockToolbar />
-  <div class="flex flex-wrap">
+  <TopBar {left} {title} {entity} {back} {previewUrl} {published} {canPublish} {sidebar}
+    dirty={store.canUndo || title !== initialTitle}
+    ontoggle={(panel) => (left = left === panel ? null : panel)}
+    onsidebar={() => (sidebar = !sidebar)} />
+  <div class="flex min-h-0 flex-1">
     {#if left}
-      <aside class="w-full border-b border-border md:w-60 md:border-e md:border-b-0">
+      <aside class="w-[350px] shrink-0 border-e border-wa-nav-tab">
         {#if left === "inserter"}
           <Inserter onpick={pick} onclose={() => (left = null)} />
         {:else}
-          <ListView />
+          <ListView onclose={() => (left = null)} />
         {/if}
       </aside>
     {/if}
-    <div class="flex min-w-0 flex-1 basis-80 flex-col gap-4 p-6 leading-7" aria-label={t("Content")} role="region">
-      {#each general as message}
-        <p role="alert" class="text-admin text-destructive">{t(message)}</p>
-      {/each}
-      <BlockList blocks={store.blocks} />
+    <!-- svelte-ignore a11y_no_static_element_interactions -->
+    <div class="group/canvas min-w-0 flex-1 overflow-y-auto" data-typing={typing || undefined} onmousemove={() => (typing = false)}>
+      <div class="mx-auto flex max-w-[677px] flex-col gap-[30px] px-4 pt-16 pb-40">
+        <textarea
+          name="title"
+          rows="1"
+          aria-label={t("Add title")}
+          placeholder={t("Add title")}
+          class="field-sizing-content resize-none overflow-hidden bg-transparent p-0 text-[46px] leading-[51px] outline-none placeholder:text-wa-table-cell"
+          bind:value={title}
+          onkeydown={titleKeydown}
+          onfocus={() => store.select(null)}
+        ></textarea>
+        <div class="flex flex-col gap-5 text-[21px] font-light leading-[1.4]" aria-label={t("Content")} role="region">
+          {#each general as message}
+            <p role="alert" class="font-sans text-admin text-destructive">{t(message)}</p>
+          {/each}
+          <BlockList blocks={store.blocks} />
+        </div>
+      </div>
     </div>
-    <aside class="w-full border-t border-border md:w-64 md:border-s md:border-t-0">
-      <Inspector />
+    <aside class="w-[280px] shrink-0 border-s border-wa-nav-tab {sidebar ? '' : 'hidden'}">
+      <Sidebar bind:tab {entity} {post} onclose={() => (sidebar = false)} />
     </aside>
   </div>
+  <nav aria-label={t("Block breadcrumb")} class="flex h-[33px] shrink-0 items-center gap-1 border-t border-wa-nav-tab px-6 text-admin">
+    <span>{entity}</span>
+    {#if selected}
+      <span aria-hidden="true">›</span>
+      <span>{t(store.registry.get(selected._type)?.title ?? selected._type)}</span>
+    {/if}
+  </nav>
 </div>

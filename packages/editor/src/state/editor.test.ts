@@ -32,6 +32,19 @@ describe("EditorState", () => {
     expect(list.children?.[0]?._type).toBe("core/list-item")
   })
 
+  it("adds a paragraph before or after a block, never inside a list", () => {
+    const { state } = setup()
+    const heading = state.insert("core/heading")
+    expect(state.insertBeside(heading._key, 0)?._type).toBe("core/paragraph")
+    expect(state.insertBeside(heading._key, 1)?._type).toBe("core/paragraph")
+    expect(types(state)).toEqual(["core/paragraph", "core/heading", "core/paragraph"])
+    const list = state.insert("core/list")
+    const item = list.children?.[0]?._key ?? ""
+    expect(state.parentOf(item)).toBe(list._key)
+    expect(state.parentOf(list._key)).toBeNull()
+    expect(state.insertBeside(item, 1)).toBeNull()
+  })
+
   it("puts list items inside the list and other blocks after it", () => {
     const { state } = setup()
     const list = state.insert("core/list")
