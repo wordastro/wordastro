@@ -160,7 +160,9 @@ test("publishes a Quick Draft Markdown entry to the site", async ({ page }) => {
   await page.getByLabel("Title").fill(title)
   await page
     .getByLabel("Content")
-    .fill("## Tunnel types\n\n- Short\n- Long\n  1. Deep\n\nWombats *dig* fast.")
+    .fill(
+      "## Tunnel types\n\n- Short\n- Long\n  1. Deep\n\nWombats *dig* fast.\n\n```js\nconst burrow = 1\n```",
+    )
   await page.getByRole("button", { name: "Save Draft" }).click()
   await expect(page.getByText("Draft saved.")).toBeVisible()
   await page.goto("/wa-admin/posts")
@@ -174,8 +176,12 @@ test("publishes a Quick Draft Markdown entry to the site", async ({ page }) => {
   if (!permalink) throw new Error("the permalink is missing")
   await page.goto(permalink)
   const article = page.locator("article")
-  await expect(article.getByRole("heading", { level: 2, name: "Tunnel types" })).toBeVisible()
+  const heading = article.getByRole("heading", { level: 2, name: "Tunnel types" })
+  await expect(heading).toBeVisible()
+  await expect(heading).toHaveAttribute("id", "tunnel-types")
   await expect(article.locator(":scope ul > li")).toHaveCount(2)
   await expect(article.locator("ol > li")).toHaveText("Deep")
   await expect(article.locator("em", { hasText: "dig" })).toBeVisible()
+  await expect(article.locator("pre.astro-code")).toBeVisible()
+  await expect(article.locator("pre.astro-code code span").first()).toBeVisible()
 })

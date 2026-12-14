@@ -6,6 +6,7 @@ import { ensureCoreContent, entries, migrate, type SeedInput, seed } from "@wa/d
 import example from "@wa/db/seeds/example.json"
 import type { Platform } from "@wa/platform"
 import config from "../../wa.config"
+import { renderEntryMarkdown } from "./markdown"
 import { useBundledStylesheets } from "./style"
 
 async function runtimeEnv(): Promise<Record<string, unknown>> {
@@ -51,4 +52,4 @@ async function build() {
 
 export const getWa = createLazyApp(build)
 
-configureContent(async () => (await getWa()).platform)
+configureContent(async () => (await getWa()).platform, { renderMarkdown: renderEntryMarkdown })

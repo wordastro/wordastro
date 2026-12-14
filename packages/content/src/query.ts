@@ -4,7 +4,7 @@ import type { Platform } from "@wa/platform"
 import { and, asc, desc, eq, gt, inArray, isNull, like, lt, or, type SQL, sql } from "drizzle-orm"
 import { type CacheHint, previewUnlocks, toLiveEntry, type WaEntry, withDraft } from "./entry.ts"
 import { buildPermalink, loadPermalinkConfig, type PermalinkConfig } from "./permalink.ts"
-import { contentPlatform } from "./runtime.ts"
+import { contentPlatform, withRendered } from "./runtime.ts"
 
 export interface CollectionQuery {
   where?: Record<string, string | number | boolean | (string | number)[]>
@@ -128,7 +128,9 @@ export async function getWaCollection(
     const hasMore = rows.length > limit && last !== undefined
     const config = await loadPermalinkConfig(platform)
     return {
-      entries: page.map((row) => toLiveEntry(row, permalinkOf(config, row))),
+      entries: await Promise.all(
+        page.map((row) => withRendered(toLiveEntry(row, permalinkOf(config, row)))),
+      ),
       cacheHint: { tags: [`wa:collection:${type}`] },
       nextCursor: hasMore ? toBase64Url(JSON.stringify([last[order[1]] ?? "", last.id])) : null,
       hasMore,
@@ -191,7 +193,9 @@ export async function presentEntry(
     return { isPreview: false, cacheHint: { tags: [`wa:collection:${row.collection}`] } }
   }
   const shown = isPreview ? await withDraft(platform, row) : row
-  const entry = toLiveEntry(shown, permalinkOf(await loadPermalinkConfig(platform), row))
+  const entry = await withRendered(
+    toLiveEntry(shown, permalinkOf(await loadPermalinkConfig(platform), row)),
+  )
   return { entry, isPreview, cacheHint: entry.cacheHint }
 }
 

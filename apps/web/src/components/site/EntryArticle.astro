@@ -1,4 +1,5 @@
 ---
+import { render } from "astro:content"
 import type { BlockNode } from "@wa/blocks"
 import Blocks from "@wa/blocks/Blocks.astro"
 import type { WaEntry } from "@wa/content"
@@ -6,15 +7,19 @@ import type { WaEntry } from "@wa/content"
 interface Props {
   entry: WaEntry
   preview: boolean
-  /** Validated block tree, Markdown entries included (SitePage, which also links its delta CSS). */
+  /** Validated block tree for block-format entries; Markdown renders via `render(entry)`. */
   blocks: BlockNode[]
 }
 
 const { entry, preview, blocks } = Astro.props
-const { title, publishedAt } = entry.data
+const { title, publishedAt, contentFormat } = entry.data
+const isMarkdown = contentFormat === "markdown"
+const { Content } = isMarkdown && entry.rendered ? await render(entry) : { Content: null }
 ---
 
-<article class="space-y-6">
+<article
+  class="prose dark:prose-invert prose-headings:font-heading max-w-none space-y-6"
+>
   {preview && (
     <p class="rounded-md border px-3 py-2 text-sm text-muted-foreground" role="status">Preview</p>
   )}
@@ -26,11 +31,6 @@ const { title, publishedAt } = entry.data
       </time>
     )}
   </header>
-  {blocks.length > 0 && (
-    <div
-      class="space-y-4 leading-7 [&_a]:underline [&_blockquote]:border-s-4 [&_blockquote]:ps-4 [&_cite]:text-sm [&_h2]:text-2xl [&_h2]:font-semibold [&_h3]:text-xl [&_h3]:font-semibold [&_img]:h-auto [&_img]:max-w-full [&_ol]:list-decimal [&_ol]:ps-6 [&_ul]:list-disc [&_ul]:ps-6"
-    >
-      <Blocks blocks={blocks} />
-    </div>
-  )}
+  {Content && <Content />}
+  {!isMarkdown && blocks.length > 0 && <Blocks blocks={blocks} />}
 </article>

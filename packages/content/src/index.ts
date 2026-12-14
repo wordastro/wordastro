@@ -6,6 +6,8 @@ export {
   toLiveEntry,
   type WaEntry,
   type WaEntryData,
+  type WaHeading,
+  type WaRendered,
 } from "./entry.ts"
 export {
   type WaCollectionFilter,
@@ -17,5 +19,5 @@ export { resolveMenu, type WaMenu, type WaMenuItem } from "./menu.ts"
 export * from "./permalink.ts"
 export * from "./query.ts"
 export { type Resolved, resolveUrl } from "./resolve.ts"
-export { configureContent, contentPlatform } from "./runtime.ts"
+export { type ContentOptions, configureContent, contentPlatform, withRendered } from "./runtime.ts"
 export { type SearchOptions, search, type WaSearchResult } from "./search.ts"

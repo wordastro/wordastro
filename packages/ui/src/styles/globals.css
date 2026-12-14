@@ -2,6 +2,11 @@
 @import "tw-animate-css";
 @import "bejamas/tailwind.css";
 @import "@wa/ui-preset/theme.css";
+@plugin "@tailwindcss/typography";
+
+@theme inline {
+  --font-heading: var(--wa-font-body), ui-sans-serif, system-ui;
+}
 
 @source "../../../apps/**/*.{ts,tsx,astro,svelte}";
 @source "../**/*.{ts,tsx,astro,svelte}";

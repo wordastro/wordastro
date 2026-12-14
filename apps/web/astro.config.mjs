@@ -1,9 +1,12 @@
 // @ts-check
+
+import { fileURLToPath } from "node:url"
 import cloudflare from "@astrojs/cloudflare"
 import node from "@astrojs/node"
 import svelte from "@astrojs/svelte"
 import tailwindcss from "@tailwindcss/vite"
 import { defineConfig, fontProviders } from "astro/config"
+import { markdownConfig } from "./src/lib/markdown-config.ts"
 
 const isCloudflare = process.env.WA_PLATFORM === "cloudflare"
 
@@ -13,6 +16,8 @@ export default defineConfig({
   adapter: isCloudflare ? cloudflare() : node({ mode: "standalone" }),
   // Svelte islands: the block editor (docs/17 §2).
   integrations: [svelte()],
+  // One Markdown pipeline for DB entries and Astro content (docs/05 §6).
+  markdown: markdownConfig,
   // Self-hosted fonts (docs/08 §2); the default theme's body font backs the editor canvas.
   fonts: [
     {
@@ -33,6 +38,20 @@ export default defineConfig({
   ],
   vite: {
     plugins: [tailwindcss()],
+    resolve: {
+      alias: [
+        {
+          // Keep Astro's unused Shiki/Oniguruma highlighter out of the Workers bundle.
+          find: "@astrojs/internal-helpers/shiki",
+          replacement: fileURLToPath(new URL("./src/lib/no-astro-shiki.ts", import.meta.url)),
+        },
+        {
+          // Same for Prism, which @astrojs/markdown-remark imports even when unused.
+          find: "@astrojs/prism/dist/highlighter",
+          replacement: fileURLToPath(new URL("./src/lib/no-astro-prism.ts", import.meta.url)),
+        },
+      ],
+    },
     define: {
       "process.env.WA_PLATFORM": JSON.stringify(process.env.WA_PLATFORM ?? "node"),
     },

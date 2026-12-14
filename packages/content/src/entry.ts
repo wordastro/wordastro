@@ -9,6 +9,18 @@ export interface CacheHint {
   lastModified?: Date
 }
 
+export interface WaHeading {
+  depth: number
+  slug: string
+  text: string
+}
+
+/** Astro's `rendered` shape (docs/05 §2); block entries render through `Blocks.astro` instead. */
+export interface WaRendered {
+  html: string
+  metadata?: { headings?: WaHeading[]; [key: string]: unknown }
+}
+
 /** System fields (camelCase, `Date` objects) plus the entry's custom fields. */
 export interface WaEntryData extends Record<string, unknown> {
   id: string
@@ -36,6 +48,8 @@ export interface WaEntry {
   id: string
   data: WaEntryData
   cacheHint: CacheHint
+  /** Markdown body output; `render(entry)` returns `<Content />` from it. */
+  rendered?: WaRendered
 }
 
 export const entryTags = (row: Pick<Entry, "id" | "collection">) => [

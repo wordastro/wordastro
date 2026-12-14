@@ -1,14 +1,7 @@
 // Runtime delta CSS for site pages (docs/08 §2.3): the classes an entry's blocks use are compiled
 // with Tailwind and served as one immutable stylesheet under `/wa-css/<entryId>.<hash>.css`.
 // The URL is self-sufficient: on a cache miss the endpoint recompiles from the published entry.
-import {
-  type BlockNode,
-  createCoreRegistry,
-  fromMarkdown,
-  fromPlainText,
-  newKey,
-  validateDocument,
-} from "@wa/blocks"
+import { type BlockNode, createCoreRegistry, fromMarkdown, validateDocument } from "@wa/blocks"
 import type { WaEntryData } from "@wa/content"
 import type { Cache } from "@wa/platform"
 import { collectCandidates } from "@wa/style"
@@ -40,35 +33,35 @@ export function useBundledStylesheets(): void {
 }
 
 /**
- * The validated block tree of an entry. Saves validate blocks already; re-checking guards rows
- * written around the services (seed, import). Markdown entries go through `fromMarkdown` (docs/07 §4.9).
+ * The validated block tree of a block-format entry. Markdown renders through Astro's pipeline
+ * (`render(entry)`), not through `Blocks.astro`, so it returns no block tree.
  */
 export async function siteBlocks(
   data: Pick<WaEntryData, "content" | "contentFormat">,
 ): Promise<BlockNode[]> {
   const { content, contentFormat } = data
-  if (contentFormat === "markdown" && typeof content === "string") {
-    const isValidClass = await loadClassValidator()
-    try {
-      return fromMarkdown(content, createCoreRegistry(), { isValidClass })
-    } catch (error) {
-      // An invalid `:::wa` payload must not hide the entry: show its text as plain paragraphs.
-      console.error("Markdown content failed to convert", error)
-      return content
-        .split(/\n\s*\n/)
-        .filter((part) => part.trim())
-        .map((part) => ({
-          _type: "core/paragraph",
-          _key: newKey(),
-          _version: 1,
-          attrs: { text: fromPlainText(part) },
-        }))
-    }
-  }
   if (contentFormat !== "blocks" || !Array.isArray(content)) return []
   const isValidClass = await loadClassValidator()
   const checked = validateDocument(content, createCoreRegistry(), { isValidClass })
   return checked.ok ? checked.blocks : []
+}
+
+/**
+ * Blocks whose classes the delta stylesheet needs. For Markdown this reads only the `:::wa`
+ * payloads (docs/21 §9) so their classes still compile; Markdown itself is never converted for
+ * rendering. An invalid payload is logged and ignored, like the renderer's skip.
+ */
+export async function entryStyleBlocks(
+  data: Pick<WaEntryData, "content" | "contentFormat">,
+): Promise<BlockNode[]> {
+  if (data.contentFormat !== "markdown" || typeof data.content !== "string") return siteBlocks(data)
+  try {
+    const isValidClass = await loadClassValidator()
+    return fromMarkdown(data.content, createCoreRegistry(), { isValidClass })
+  } catch (error) {
+    console.error("Markdown style blocks failed to convert", error)
+    return []
+  }
 }
 
 async function compileBlocks(blocks: readonly BlockNode[]) {
@@ -118,7 +111,7 @@ export async function stylesheetResponse(
   let css = hash ? (local.get(hash) ?? (await cache?.get<string>(CACHE_PREFIX + hash))) : null
   if (!css && entryId) {
     const entry = await loadEntry(entryId)
-    const delta = entry ? await compileBlocks(await siteBlocks(entry.data)) : null
+    const delta = entry ? await compileBlocks(await entryStyleBlocks(entry.data)) : null
     if (delta?.hash === hash) {
       css = delta.css
       await remember(hash, css, cache)

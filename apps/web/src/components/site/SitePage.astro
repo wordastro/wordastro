@@ -3,7 +3,7 @@ import Blocks from "@wa/blocks/Blocks.astro"
 import type { Resolved } from "@wa/content/resolve"
 import Layout from "@/layouts/Layout.astro"
 import { designStylesheet, siteHomeDesign } from "@/lib/site-design"
-import { entryStylesheet, siteBlocks } from "@/lib/style"
+import { entryStyleBlocks, entryStylesheet, siteBlocks } from "@/lib/style"
 import { getWa } from "@/lib/wa"
 import EntryArticle from "./EntryArticle.astro"
 import PostList from "./PostList.astro"
@@ -23,8 +23,10 @@ const title =
 const { platform } = await getWa()
 const data = resolved.kind === "entry" ? resolved.entry.data : null
 const blocks = data ? await siteBlocks(data) : []
+// Markdown `:::wa` payloads still need their classes in the delta stylesheet.
+const styleBlocks = data?.contentFormat === "markdown" ? await entryStyleBlocks(data) : blocks
 const stylesheet = data
-  ? await entryStylesheet(data.id, blocks, platform.features.cache ? platform.cache : null)
+  ? await entryStylesheet(data.id, styleBlocks, platform.features.cache ? platform.cache : null)
   : null
 const design = resolved.kind === "home" ? await siteHomeDesign() : null
 const designSheet = design ? await designStylesheet(design) : null

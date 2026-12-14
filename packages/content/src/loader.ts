@@ -1,5 +1,5 @@
 // Astro live collection loader (docs/05 §2). Structural typing keeps Astro out of this package.
-import type { CacheHint, WaEntry, WaEntryData } from "./entry.ts"
+import type { CacheHint, WaEntry, WaEntryData, WaRendered } from "./entry.ts"
 import { type CollectionQuery, getWaCollection, getWaEntry } from "./query.ts"
 
 export interface WaCollectionFilter extends CollectionQuery {
@@ -22,7 +22,9 @@ export interface WaLiveLoader {
   loadEntry(context: {
     filter: WaEntryFilter
   }): Promise<
-    { id: string; data: WaEntryData; cacheHint?: CacheHint } | undefined | { error: Error }
+    | { id: string; data: WaEntryData; cacheHint?: CacheHint; rendered?: WaRendered }
+    | undefined
+    | { error: Error }
   >
 }
 
