@@ -88,3 +88,42 @@ test("previews the canvas at desktop, tablet and mobile widths", async ({ page }
   await expect(desktop).toBeVisible()
   await expect(mobile).toBeHidden()
 })
+
+test("applies a palette from the assistant chat and auto-scrolls new messages", async ({
+  page,
+}) => {
+  test.setTimeout(120_000)
+  await page.setViewportSize({ width: 1440, height: 760 })
+  await page.goto("/wa-admin/appearance/editor")
+  const canvas = page.frameLocator("iframe[title='Editor canvas']")
+  const heading = canvas
+    .locator("[data-wa-type='core/heading'] h2", { hasText: "Services" })
+    .first()
+  await heading.waitFor({ timeout: 15_000 })
+  await heading.click()
+
+  const panel = page.locator('aside[aria-label="AI assistant"]')
+  await panel.getByRole("button", { name: "Customize colors" }).click()
+  const picker = panel.locator("[data-palette-picker]")
+  await expect(picker).toBeVisible()
+  await expect(panel.getByText(/Current cover accent: #e8865e\./)).toBeVisible()
+  await expect(picker.getByRole("button", { name: "Selected Services" })).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  )
+  await expect(picker.getByText("#38261f")).toBeVisible()
+
+  const scroll = await panel.locator("[data-ai-scroll]").evaluate((element) => ({
+    top: element.scrollTop,
+    gap: element.scrollHeight - element.clientHeight - element.scrollTop,
+  }))
+  expect(scroll.top).toBeGreaterThan(0)
+  expect(scroll.gap).toBeLessThanOrEqual(2)
+
+  await picker.getByRole("button", { name: "Apply palette" }).click()
+  await expect(
+    panel.getByText("Applied palette “Ridge Accent” to the selected Services: text color #38261f."),
+  ).toBeVisible()
+  await expect(heading).toHaveClass(/text-\[#38261f\]/)
+  await expect(heading).toHaveCSS("color", "rgb(56, 38, 31)")
+})

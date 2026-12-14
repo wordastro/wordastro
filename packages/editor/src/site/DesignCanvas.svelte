@@ -18,6 +18,7 @@ import { EditorPrefs } from "../state/prefs.svelte.ts"
 import CanvasToolbar from "./CanvasToolbar.svelte"
 import { blockAt, boxOf, DESIGN, elementOf, rerender } from "./canvas-dom.ts"
 import { type DropTarget, dragged, dropPlace, dropTarget, isInserterDrag } from "./canvas-drop.ts"
+import { applyPalette } from "./palette.ts"
 import { type FromCanvas, received, send, TEXT_BLOCKS, type ToCanvas } from "./protocol.ts"
 
 interface Props {
@@ -109,6 +110,11 @@ function onkeydown(event: KeyboardEvent) {
 
 function onmessage(event: MessageEvent) {
   const message = received<ToCanvas>(event)
+  if (message?.wa === "palette") {
+    const next = applyPalette(store.blocks, message.key, message.colors)
+    if (next) store.commit(next)
+    return
+  }
   if (message?.wa === "insert")
     store.insert(message.type, store.placeFor(message.type), message.attrs)
   else if (message?.wa !== "cmd") return
@@ -170,6 +176,13 @@ $effect(() => {
           key: node._key,
           type: node._type,
           title: t(store.registry.get(node._type)?.title ?? node._type),
+          text:
+            (node.attrs.text as Text | undefined)?.spans
+              ?.map((span) => span.text ?? "")
+              .join("")
+              .replace(/\s+/g, " ")
+              .trim()
+              .slice(0, 60) || null,
         }
       : null,
   })

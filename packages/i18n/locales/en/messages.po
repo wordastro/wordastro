@@ -265,6 +265,10 @@ msgstr "A title is required"
 msgid "About the user"
 msgstr "About the user"
 
+#: ../editor/src/ai/PalettePicker.svelte
+msgid "Accent"
+msgstr "Accent"
+
 #: ../../apps/web/src/components/admin/AppPasswords.astro
 msgid "Access"
 msgstr "Access"
@@ -578,6 +582,22 @@ msgstr "Applied fonts"
 msgid "Applied images"
 msgstr "Applied images"
 
+#: ../editor/src/ai/AiPanel.svelte
+msgid "Applied palette “{name}” to the selected {block}: background {background}, text color {text}."
+msgstr "Applied palette “{name}” to the selected {block}: background {background}, text color {text}."
+
+#: ../editor/src/ai/AiPanel.svelte
+msgid "Applied palette “{name}” to the selected {block}: cover overlay {accent}, text color {text}."
+msgstr "Applied palette “{name}” to the selected {block}: cover overlay {accent}, text color {text}."
+
+#: ../editor/src/ai/AiPanel.svelte
+msgid "Applied palette “{name}” to the selected {block}: text color {text}."
+msgstr "Applied palette “{name}” to the selected {block}: text color {text}."
+
+#: ../editor/src/ai/AiPanel.svelte
+msgid "Applied palette “{name}” to the whole site: cover overlay {accent}, background {background}, text {text}."
+msgstr "Applied palette “{name}” to the whole site: cover overlay {accent}, background {background}, text {text}."
+
 #: ../../apps/web/src/pages/wa-admin/comments/index.astro
 #: ../../apps/web/src/pages/wa-admin/media/index.astro
 #: ../../apps/web/src/pages/wa-admin/users/index.astro
@@ -586,6 +606,10 @@ msgstr "Applied images"
 #: ../editor/src/site/ReplaceMenu.svelte
 msgid "Apply"
 msgstr "Apply"
+
+#: ../editor/src/ai/PalettePicker.svelte
+msgid "Apply palette"
+msgstr "Apply palette"
 
 #: ../../apps/web/src/lib/comments-screen.ts
 msgid "Approve"
@@ -719,6 +743,7 @@ msgstr "Back to the dashboard"
 msgid "Back to Users"
 msgstr "Back to Users"
 
+#: ../editor/src/ai/PalettePicker.svelte
 #: ../editor/src/inspector/StylePanel.svelte
 msgid "Background"
 msgstr "Background"
@@ -1208,6 +1233,10 @@ msgstr "Crop thumbnail to exact dimensions"
 msgid "CSS Classes (optional)"
 msgstr "CSS Classes (optional)"
 
+#: ../editor/src/ai/AiPanel.svelte
+msgid "Current cover accent: {color}. Choose a palette and the target; the chat will confirm which colors changed."
+msgstr "Current cover accent: {color}. Choose a palette and the target; the chat will confirm which colors changed."
+
 #: ../../apps/web/src/components/admin/PostFeatured.astro
 msgid "Current image"
 msgstr "Current image"
@@ -1248,6 +1277,7 @@ msgstr "Custom Structure"
 msgid "Custom Time Format"
 msgstr "Custom Time Format"
 
+#: ../editor/src/ai/AiPanel.svelte
 #: ../editor/src/ai/texts.ts
 msgid "Customize colors"
 msgstr "Customize colors"
@@ -2666,6 +2696,10 @@ msgstr "must be an integer"
 msgid "must be an ISO date"
 msgstr "must be an ISO date"
 
+#: ../editor/src/ai/PalettePicker.svelte
+msgid "Muted"
+msgstr "Muted"
+
 #: ../../apps/web/src/lib/discussion-settings.ts
 msgid "Mystery Person"
 msgstr "Mystery Person"
@@ -3076,6 +3110,10 @@ msgstr "Pages"
 #: ../../apps/web/src/pages/wa-admin/media/index.astro
 msgid "Pagination"
 msgstr "Pagination"
+
+#: ../editor/src/ai/PalettePicker.svelte
+msgid "Palette {name}"
+msgstr "Palette {name}"
 
 #: ../editor/src/blocks/paragraph/Edit.svelte
 #: ../editor/src/labels.ts
@@ -3725,6 +3763,10 @@ msgstr "Select Files"
 msgid "Select the section"
 msgstr "Select the section"
 
+#: ../editor/src/ai/PalettePicker.svelte
+msgid "Selected {name}"
+msgstr "Selected {name}"
+
 #: ../editor/src/panels/ShortcutsDialog.svelte
 msgid "Selection shortcuts"
 msgstr "Selection shortcuts"
@@ -4032,6 +4074,10 @@ msgstr "Tags"
 msgid "Tags: %year%, %monthnum%, %day%, %hour%, %minute%, %second%, %post_id%, %postname%, %category%, %author%."
 msgstr "Tags: %year%, %monthnum%, %day%, %hour%, %minute%, %second%, %post_id%, %postname%, %category%, %author%."
 
+#: ../editor/src/ai/PalettePicker.svelte
+msgid "Target"
+msgstr "Target"
+
 #: ../../apps/web/src/pages/wa-admin/tools/import.astro
 #: src/errors.ts
 msgid "Taxonomy"
@@ -4050,6 +4096,7 @@ msgstr "Term"
 msgid "Term not found"
 msgstr "Term not found"
 
+#: ../editor/src/ai/PalettePicker.svelte
 #: ../editor/src/labels.ts
 #: ../editor/src/site/DesignCanvas.svelte
 msgid "Text"
@@ -4700,6 +4747,10 @@ msgstr "When unchecked, search engines are asked not to index the site."
 msgid "When you click the button below WordAstro creates a seed JSON file for you to save to your computer."
 msgstr "When you click the button below WordAstro creates a seed JSON file for you to save to your computer."
 
+#: ../editor/src/ai/PalettePicker.svelte
+msgid "Whole site"
+msgstr "Whole site"
+
 #: ../editor/src/labels.ts
 #: src/labels.ts
 msgid "Widgets"
@@ -4709,6 +4760,22 @@ msgstr "Widgets"
 #: ../editor/src/labels.ts
 msgid "Width"
 msgstr "Width"
+
+#: ../editor/src/ai/PalettePicker.svelte
+msgid "Will change: background and text colors of the selected block."
+msgstr "Will change: background and text colors of the selected block."
+
+#: ../editor/src/ai/PalettePicker.svelte
+msgid "Will change: cover overlay and text color of the selected block."
+msgstr "Will change: cover overlay and text color of the selected block."
+
+#: ../editor/src/ai/PalettePicker.svelte
+msgid "Will change: cover overlay, page background and text colors."
+msgstr "Will change: cover overlay, page background and text colors."
+
+#: ../editor/src/ai/PalettePicker.svelte
+msgid "Will change: text color of the selected block."
+msgstr "Will change: text color of the selected block."
 
 #: ../../apps/web/src/pages/wa-admin/tools/import.astro
 msgid "WordAstro site package (.zip): coming later"

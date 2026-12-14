@@ -33,7 +33,7 @@ async function ask(history: ChatMessage[], text: string) {
   chat = next
   loading = true
   try {
-    const reply = await requestChat(next, { mode: "builder" })
+    const reply = await requestChat(next, { mode: "builder", locale })
     chat = [...chat, { from: "assistant", text: reply }]
   } catch (error) {
     chat = [...chat, { from: "assistant", text: chatErrorText(error, t) }]
@@ -56,7 +56,7 @@ function reply(text: string) {
 {#if view === "generating"}
   <div class="flex min-h-0 flex-1 bg-wa-control">
     <iframe src={canvasUrl} title={t("Editor canvas")} tabindex="-1" class="pointer-events-none min-w-0 flex-1 bg-card"></iframe>
-    <AiPanel {t} progress={5} />
+    <AiPanel {t} progress={5} {locale} />
   </div>
 {:else if view === "start"}
   <section class="flex flex-1 flex-col items-center overflow-y-auto bg-card px-6 pt-20 pb-12 text-wa-control">

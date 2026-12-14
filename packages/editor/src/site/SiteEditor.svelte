@@ -11,7 +11,9 @@ import { type LibraryImage, setEditorContext } from "../context.ts"
 import Inserter from "../panels/Inserter.svelte"
 import { EditorState } from "../state/editor.svelte.ts"
 import { EditorPrefs } from "../state/prefs.svelte.ts"
+import { assistantContext } from "./assistant-context.ts"
 import CommandDialog from "./CommandDialog.svelte"
+import { type PaletteColors, suggestPalettes } from "./palette.ts"
 import { type CanvasSelection, type Device, type FromCanvas, received, send } from "./protocol.ts"
 import SiteTopBar from "./SiteTopBar.svelte"
 
@@ -59,6 +61,27 @@ let frame = $state<HTMLIFrameElement>()
 
 const canvas = (cmd: "undo" | "redo" | "deselect") =>
   send(frame?.contentWindow ?? null, { wa: "cmd", cmd })
+
+function applyPalette(colors: PaletteColors, key: string | null) {
+  // Palette colors arrive as state proxies; postMessage needs a plain object.
+  const plain = {
+    background: colors.background,
+    text: colors.text,
+    accent: colors.accent,
+    muted: colors.muted,
+  }
+  send(frame?.contentWindow ?? null, { wa: "palette", key, colors: plain })
+}
+
+const assistantState = $derived(assistantContext(content, selected))
+const paletteOptions = $derived.by(() => {
+  try {
+    const parsed: unknown = JSON.parse(content)
+    return suggestPalettes(Array.isArray(parsed) ? (parsed as BlockNode[]) : [])
+  } catch {
+    return suggestPalettes([])
+  }
+})
 
 function onmessage(event: MessageEvent) {
   if (event.source !== frame?.contentWindow) return
@@ -124,7 +147,7 @@ const WIDTHS: Record<Device, string> = {
     </div>
   </div>
   {#if ai}
-    <AiPanel {t} {selected} onclose={() => (ai = false)} onclearcontext={() => canvas("deselect")} />
+    <AiPanel {t} {selected} {locale} context={assistantState} palettes={paletteOptions} onpalette={applyPalette} onclose={() => (ai = false)} onclearcontext={() => canvas("deselect")} />
   {/if}
 </div>
 {#if image}

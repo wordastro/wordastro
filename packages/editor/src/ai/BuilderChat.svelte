@@ -31,6 +31,14 @@ const DETAILS: [Component, string][] = [
 
 let summary = $state(shownSummary)
 let reply = $state("")
+let scroller = $state<HTMLElement>()
+
+$effect(() => {
+  void chat.length
+  void loading
+  void summary
+  if (scroller) scroller.scrollTo({ top: scroller.scrollHeight })
+})
 
 function send(text: string) {
   if (loading) return
@@ -40,7 +48,7 @@ function send(text: string) {
 </script>
 
 <section class="flex min-h-0 flex-1 flex-col bg-card text-wa-control">
-  <div class="mx-auto flex w-full max-w-[700px] flex-1 flex-col gap-12 overflow-y-auto px-5 py-10 text-[16px] leading-[1.6]">
+  <div bind:this={scroller} data-ai-scroll class="mx-auto flex w-full max-w-[700px] flex-1 flex-col gap-12 overflow-y-auto px-5 py-10 text-[16px] leading-[1.6]">
     {#each chat as message}
       {#if message.from === "user"}
         <p class="ms-auto max-w-[80%] rounded-2xl bg-primary/5 px-4 py-2.5">{message.text}</p>

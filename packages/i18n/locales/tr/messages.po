@@ -265,6 +265,10 @@ msgstr "Başlık zorunlu"
 msgid "About the user"
 msgstr "Kullanıcı hakkında"
 
+#: ../editor/src/ai/PalettePicker.svelte
+msgid "Accent"
+msgstr "Vurgu"
+
 #: ../../apps/web/src/components/admin/AppPasswords.astro
 msgid "Access"
 msgstr "Erişim"
@@ -578,6 +582,22 @@ msgstr "Yazı tipleri uygulandı"
 msgid "Applied images"
 msgstr "Görseller uygulandı"
 
+#: ../editor/src/ai/AiPanel.svelte
+msgid "Applied palette “{name}” to the selected {block}: background {background}, text color {text}."
+msgstr "“{name}” paleti seçili {block} öğesine uygulandı: arka plan {background}, metin rengi {text}."
+
+#: ../editor/src/ai/AiPanel.svelte
+msgid "Applied palette “{name}” to the selected {block}: cover overlay {accent}, text color {text}."
+msgstr "“{name}” paleti seçili {block} öğesine uygulandı: kapak kaplaması {accent}, metin rengi {text}."
+
+#: ../editor/src/ai/AiPanel.svelte
+msgid "Applied palette “{name}” to the selected {block}: text color {text}."
+msgstr "“{name}” paleti seçili {block} öğesine uygulandı: metin rengi {text}."
+
+#: ../editor/src/ai/AiPanel.svelte
+msgid "Applied palette “{name}” to the whole site: cover overlay {accent}, background {background}, text {text}."
+msgstr "“{name}” paleti tüm siteye uygulandı: kapak kaplaması {accent}, arka plan {background}, metin {text}."
+
 #: ../../apps/web/src/pages/wa-admin/comments/index.astro
 #: ../../apps/web/src/pages/wa-admin/media/index.astro
 #: ../../apps/web/src/pages/wa-admin/users/index.astro
@@ -586,6 +606,10 @@ msgstr "Görseller uygulandı"
 #: ../editor/src/site/ReplaceMenu.svelte
 msgid "Apply"
 msgstr "Uygula"
+
+#: ../editor/src/ai/PalettePicker.svelte
+msgid "Apply palette"
+msgstr "Paleti uygula"
 
 #: ../../apps/web/src/lib/comments-screen.ts
 msgid "Approve"
@@ -719,6 +743,7 @@ msgstr "Başlangıç paneline dön"
 msgid "Back to Users"
 msgstr "Kullanıcılara dön"
 
+#: ../editor/src/ai/PalettePicker.svelte
 #: ../editor/src/inspector/StylePanel.svelte
 msgid "Background"
 msgstr "Arka plan"
@@ -1208,6 +1233,10 @@ msgstr "Küçük resmi tam boyutlara kırp"
 msgid "CSS Classes (optional)"
 msgstr "CSS sınıfları (isteğe bağlı)"
 
+#: ../editor/src/ai/AiPanel.svelte
+msgid "Current cover accent: {color}. Choose a palette and the target; the chat will confirm which colors changed."
+msgstr "Geçerli kapak vurgusu: {color}. Bir palet ve hedef seçin; sohbet hangi renklerin değiştiğini onaylayacak."
+
 #: ../../apps/web/src/components/admin/PostFeatured.astro
 msgid "Current image"
 msgstr "Geçerli görsel"
@@ -1248,6 +1277,7 @@ msgstr "Özel yapı"
 msgid "Custom Time Format"
 msgstr "Özel saat biçimi"
 
+#: ../editor/src/ai/AiPanel.svelte
 #: ../editor/src/ai/texts.ts
 msgid "Customize colors"
 msgstr "Renkleri özelleştir"
@@ -2666,6 +2696,10 @@ msgstr "tam sayı olmalı"
 msgid "must be an ISO date"
 msgstr "ISO tarihi olmalı"
 
+#: ../editor/src/ai/PalettePicker.svelte
+msgid "Muted"
+msgstr "Soluk"
+
 #: ../../apps/web/src/lib/discussion-settings.ts
 msgid "Mystery Person"
 msgstr "Gizemli kişi"
@@ -3076,6 +3110,10 @@ msgstr "Sayfalar"
 #: ../../apps/web/src/pages/wa-admin/media/index.astro
 msgid "Pagination"
 msgstr "Sayfalama"
+
+#: ../editor/src/ai/PalettePicker.svelte
+msgid "Palette {name}"
+msgstr "{name} paleti"
 
 #: ../editor/src/blocks/paragraph/Edit.svelte
 #: ../editor/src/labels.ts
@@ -3725,6 +3763,10 @@ msgstr "Dosyaları seç"
 msgid "Select the section"
 msgstr "Bölümü seç"
 
+#: ../editor/src/ai/PalettePicker.svelte
+msgid "Selected {name}"
+msgstr "Seçili {name}"
+
 #: ../editor/src/panels/ShortcutsDialog.svelte
 msgid "Selection shortcuts"
 msgstr "Seçim kısayolları"
@@ -4032,6 +4074,10 @@ msgstr "Etiketler"
 msgid "Tags: %year%, %monthnum%, %day%, %hour%, %minute%, %second%, %post_id%, %postname%, %category%, %author%."
 msgstr "Etiketler: %year%, %monthnum%, %day%, %hour%, %minute%, %second%, %post_id%, %postname%, %category%, %author%."
 
+#: ../editor/src/ai/PalettePicker.svelte
+msgid "Target"
+msgstr "Hedef"
+
 #: ../../apps/web/src/pages/wa-admin/tools/import.astro
 #: src/errors.ts
 msgid "Taxonomy"
@@ -4050,6 +4096,7 @@ msgstr "Terim"
 msgid "Term not found"
 msgstr "Terim bulunamadı"
 
+#: ../editor/src/ai/PalettePicker.svelte
 #: ../editor/src/labels.ts
 #: ../editor/src/site/DesignCanvas.svelte
 msgid "Text"
@@ -4700,6 +4747,10 @@ msgstr "İşaretli değilse arama motorlarından siteyi dizinlememeleri istenir.
 msgid "When you click the button below WordAstro creates a seed JSON file for you to save to your computer."
 msgstr "Aşağıdaki düğmeye tıkladığınızda WordAstro, bilgisayarınıza kaydetmeniz için bir tohum JSON dosyası oluşturur."
 
+#: ../editor/src/ai/PalettePicker.svelte
+msgid "Whole site"
+msgstr "Tüm site"
+
 #: ../editor/src/labels.ts
 #: src/labels.ts
 msgid "Widgets"
@@ -4709,6 +4760,22 @@ msgstr "Bileşenler"
 #: ../editor/src/labels.ts
 msgid "Width"
 msgstr "Genişlik"
+
+#: ../editor/src/ai/PalettePicker.svelte
+msgid "Will change: background and text colors of the selected block."
+msgstr "Değişecek: seçili bloğun arka planı ve metin renkleri."
+
+#: ../editor/src/ai/PalettePicker.svelte
+msgid "Will change: cover overlay and text color of the selected block."
+msgstr "Değişecek: seçili bloğun kapak kaplaması ve metin rengi."
+
+#: ../editor/src/ai/PalettePicker.svelte
+msgid "Will change: cover overlay, page background and text colors."
+msgstr "Değişecek: kapak kaplaması, sayfa arka planı ve metin renkleri."
+
+#: ../editor/src/ai/PalettePicker.svelte
+msgid "Will change: text color of the selected block."
+msgstr "Değişecek: seçili bloğun metin rengi."
 
 #: ../../apps/web/src/pages/wa-admin/tools/import.astro
 msgid "WordAstro site package (.zip): coming later"

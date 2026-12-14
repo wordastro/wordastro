@@ -22,6 +22,7 @@ interface ChatEnvelope {
 export interface ChatRequestOptions {
   mode?: "builder" | "assistant"
   context?: string
+  locale?: string
 }
 
 export async function requestChat(
@@ -36,6 +37,7 @@ export async function requestChat(
       body: JSON.stringify({
         mode: options.mode ?? "assistant",
         ...(options.context ? { context: options.context } : {}),
+        ...(options.locale ? { locale: options.locale } : {}),
         messages: messages.slice(-40).map((message) => ({
           role: message.from === "user" ? "user" : "assistant",
           content: message.text,

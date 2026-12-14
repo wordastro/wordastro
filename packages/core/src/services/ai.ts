@@ -17,6 +17,7 @@ export const aiChatSchema = z.object({
     .max(40),
   mode: z.enum(["builder", "assistant"]).optional(),
   context: z.string().trim().max(4_000).optional(),
+  locale: z.string().trim().min(2).max(35).optional(),
 })
 
 export type AiChatInput = z.infer<typeof aiChatSchema>
@@ -91,12 +92,32 @@ export function parseCompletion(raw: string): CompletionResponse | null {
   return null
 }
 
-function systemPrompt(mode: AiChatInput["mode"], context: string | undefined): string {
-  const base =
-    mode === "builder"
-      ? "You are the WordAstro AI website builder. Help the user describe their site (name, purpose, audience, location, pages, tone). Ask one or two concise follow-up questions at a time. When you know enough, summarize the site details as a short plain-text list. Reply in the language the user writes in, with plain text only."
-      : "You are the WordAstro AI site assistant inside the appearance editor. Give concise, practical suggestions for editing this site's pages, blocks, styles and menus. Reply in the language the user writes in, with plain text only."
-  return context ? `${base}\n\nSelected block: ${context}` : base
+function languageRule(locale: string | undefined): string {
+  const code = locale?.toLowerCase() ?? "en"
+  const preferred = code.startsWith("tr") ? "Turkish" : code.startsWith("en") ? "English" : code
+  return `Reply in the same language as the user's latest message. If that message is a short UI label or unclear, reply in ${preferred}. Use plain text only: no Markdown, no asterisks and no headings.`
+}
+
+function systemPrompt(
+  mode: AiChatInput["mode"],
+  context: string | undefined,
+  locale: string | undefined,
+): string {
+  const rule = languageRule(locale)
+  if (mode === "builder") {
+    return `You are the WordAstro AI website builder. Help the user describe their site (name, purpose, audience, location, pages, tone). Ask one or two concise follow-up questions at a time. When you know enough, summarize the site details as a short plain-text list. ${rule}`
+  }
+  const facts = [
+    "You are the WordAstro AI site assistant inside the appearance editor.",
+    rule,
+    "Editor facts (only these controls exist; never mention panels or controls that are not listed):",
+    "- Canvas: click text to edit inline; the block toolbar has Bold, Italic, Link, Move up/down (sections), Delete, and image Replace/Edit with AI; the top bar has Desktop/Tablet/Mobile preview, Undo/Redo, Save and Publish.",
+    "- There is no Styles, Layout, or Fonts panel in this editor. Do not tell the user to open one.",
+    "- Color palettes can be applied by the user from the assistant's palette card (to the selected block or the whole site). You cannot apply changes directly; never claim that you changed the canvas.",
+    "- When the user asks to add, insert, move or restyle something, state the exact target block and whether it should go before or after it (default: after the selected block), and ask if the target is unclear.",
+  ]
+  const state = context ? `Editor state:\n${context}` : "Editor state: no design details available."
+  return `${facts.join("\n")}\n\n${state}`
 }
 
 export async function chatWithAi(ctx: ServiceContext, input: AiChatInput): Promise<AiChatReply> {
@@ -107,7 +128,7 @@ export async function chatWithAi(ctx: ServiceContext, input: AiChatInput): Promi
     throw new ServiceError(503, "AI_NOT_CONFIGURED", msg("No AI provider configured."))
   }
   const messages = [
-    { role: "system", content: systemPrompt(data.mode, data.context) },
+    { role: "system", content: systemPrompt(data.mode, data.context, data.locale) },
     ...data.messages.map((item) => ({ role: item.role, content: item.content })),
   ]
   const controller = new AbortController()

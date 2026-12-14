@@ -76,4 +76,28 @@ describe("AI chat provider", () => {
     ).toMatchObject({ choices: [{ message: { content: "B" } }] })
     expect(parseCompletion("not json")).toBeNull()
   })
+
+  it("includes editor facts, selection context and locale in the assistant prompt", async () => {
+    let prompt = ""
+    const fetchMock = vi.fn(async (_input: RequestInfo | URL, init?: RequestInit) => {
+      const body = JSON.parse(String(init?.body)) as {
+        messages: { role: string; content: string }[]
+      }
+      prompt = body.messages[0]?.content ?? ""
+      return new Response(JSON.stringify({ choices: [{ message: { content: "Reply" } }] }), {
+        status: 200,
+      })
+    })
+    vi.stubGlobal("fetch", fetchMock)
+    const reply = await chatWithAi(context({ WA_AI_9ROUTER_KEY: "test-key" }), {
+      mode: "assistant",
+      locale: "tr",
+      context: 'Selected block: core/heading "Services"',
+      messages: [{ role: "user", content: "Hello" }],
+    })
+    expect(reply.message).toBe("Reply")
+    expect(prompt).toContain("There is no Styles, Layout, or Fonts panel")
+    expect(prompt).toContain('Selected block: core/heading "Services"')
+    expect(prompt).toContain("Turkish")
+  })
 })

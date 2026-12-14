@@ -1,11 +1,14 @@
 // Messages between the site editor screen and its canvas iframe (same origin, docs/09 §2.4).
 import type { BlockNode } from "@wa/blocks"
+import type { PaletteColors } from "./palette.ts"
 
 /** The selected block as the AI panel's context chip shows it ("Cover ×"). */
 export interface CanvasSelection {
   key: string
   type: string
   title: string
+  /** First part of the block's text, e.g. "Services" for a heading. */
+  text?: string | null
 }
 
 export type FromCanvas =
@@ -22,6 +25,8 @@ export type ToCanvas =
   | { wa: "cmd"; cmd: "undo" | "redo" | "deselect" }
   /** The inserter's keyboard path: Enter on a block adds it after the selection. */
   | { wa: "insert"; type: string; attrs?: Record<string, unknown> }
+  /** Applies a palette to one block (`key`) or the whole design (`key: null`). */
+  | { wa: "palette"; key: string | null; colors: PaletteColors }
 
 /** Drag data of an inserter item (`{ type, attrs }` JSON), dropped on the canvas iframe. */
 export const DRAG_TYPE = "application/x-wa-block"
