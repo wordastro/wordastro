@@ -9,6 +9,7 @@ import Html from "../html/Render.astro"
 import Image from "../image/Render.astro"
 import List from "../list/Render.astro"
 import ListItem from "../list-item/Render.astro"
+import Navigation from "../navigation/Render.astro"
 import Paragraph from "../paragraph/Render.astro"
 import Quote from "../quote/Render.astro"
 
@@ -23,6 +24,7 @@ const { blocks, editable = false } = Astro.props
 const renderers: Record<string, typeof Paragraph> = {
   "core/paragraph": Paragraph,
   "core/heading": Heading,
+  "core/navigation": Navigation,
   "core/list": List,
   "core/list-item": ListItem,
   "core/quote": Quote,

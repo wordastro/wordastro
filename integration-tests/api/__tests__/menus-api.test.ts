@@ -1,4 +1,4 @@
-import { configureContent, resolveMenu, type WaMenuItem } from "@wa/content"
+import { configureContent, resolveMenu, resolveMenuRef, type WaMenuItem } from "@wa/content"
 import { ensureCoreContent } from "@wa/db"
 import { afterEach, expect, it, vi } from "vitest"
 import {
@@ -163,6 +163,7 @@ await describeEachTarget("menus API", (openDb) => {
     expect(await resolveMenu("footer")).toBeNull()
 
     const resolved = await resolveMenu("primary")
+    expect(await resolveMenuRef(menu.id)).toEqual(resolved)
     expect(labels(resolved?.items ?? [])).toEqual([
       "Home",
       ["About", ["Our Team"]],
@@ -182,6 +183,7 @@ await describeEachTarget("menus API", (openDb) => {
       (await call(app, `/wa-api/menus/${menu.id}`, { method: "DELETE", cookie: admin })).status,
     ).toBe(200)
     expect(await resolveMenu("primary")).toBeNull()
+    expect(await resolveMenuRef(menu.id)).toBeNull()
   })
 
   it("adds new top-level pages to menus with auto add pages on", async () => {

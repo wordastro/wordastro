@@ -98,6 +98,25 @@ describe("entry delta stylesheet", () => {
   })
 })
 
+describe("sample home design", () => {
+  it("passes block validation and compiles responsive classes", async () => {
+    const { createCoreRegistry, validateDocument } = await import("@wa/blocks")
+    const { HOME_DESIGN_PATTERN } = await import("@wa/core")
+    const { collectCandidates } = await import("@wa/style")
+    const { compile, loadClassValidator } = await import("@wa/style/delta")
+    const checked = validateDocument(HOME_DESIGN_PATTERN, createCoreRegistry(), {
+      isValidClass: await loadClassValidator(),
+    })
+    expect(checked.ok).toBe(true)
+    if (checked.ok) expect(checked.warnings).toEqual([])
+    const candidates = collectCandidates(HOME_DESIGN_PATTERN)
+    expect(candidates).toEqual(expect.arrayContaining(["sm:grid-cols-2", "md:grid-cols-3"]))
+    const { css } = await compile(candidates)
+    expect(css).toContain("grid-template-columns: repeat(3, minmax(0, 1fr))")
+    expect(css).toContain("@media (width >= 40rem)")
+  })
+})
+
 describe("markdown entries", () => {
   it("leaves rendering to Astro's Markdown pipeline", async () => {
     const { siteBlocks } = await freshStyle()

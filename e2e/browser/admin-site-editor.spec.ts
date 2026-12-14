@@ -59,3 +59,32 @@ test("edits the home design inline, replaces an image and saves it to the site",
   await expect(page.locator(`[data-wa-design] img[src='${src}']`)).toHaveCount(1)
   expect(errors).toEqual([])
 })
+
+test("previews the canvas at desktop, tablet and mobile widths", async ({ page }) => {
+  test.setTimeout(120_000)
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await page.goto("/wa-admin/appearance/editor")
+  const frame = page.locator("iframe[title='Editor canvas']")
+  const canvas = page.frameLocator("iframe[title='Editor canvas']")
+  const desktop = canvas.locator('[data-wa-nav="desktop"]')
+  const mobile = canvas.locator('[data-wa-nav="mobile"]')
+  await expect(desktop).toBeVisible()
+  await expect(mobile).toBeHidden()
+
+  await page.getByRole("button", { name: "Preview" }).click()
+  await page.getByRole("menuitemcheckbox", { name: "Mobile" }).click()
+  await expect(frame).toHaveCSS("width", "390px")
+  await expect(mobile).toBeVisible()
+  await expect(desktop).toBeHidden()
+
+  await page.getByRole("button", { name: "Preview" }).click()
+  await page.getByRole("menuitemcheckbox", { name: "Tablet" }).click()
+  await expect(frame).toHaveCSS("width", "768px")
+  await expect(desktop).toBeVisible()
+  await expect(mobile).toBeHidden()
+
+  await page.getByRole("button", { name: "Preview" }).click()
+  await page.getByRole("menuitemcheckbox", { name: "Desktop" }).click()
+  await expect(desktop).toBeVisible()
+  await expect(mobile).toBeHidden()
+})

@@ -19,11 +19,11 @@ export async function routeRequest(Astro: AstroGlobal): Promise<Response | Resol
     if (!canonical.startsWith("/?") && canonical !== Astro.url.pathname) {
       return Astro.redirect(canonical, 301)
     }
-    Astro.locals.waCacheTags = [...resolved.entry.cacheHint.tags, "wa:options"]
+    Astro.locals.waCacheTags = [...resolved.entry.cacheHint.tags, "wa:options", "wa:menus"]
     return resolved
   }
   if (resolved.kind === "home") {
-    Astro.locals.waCacheTags = ["wa:collection:posts", "wa:options", DESIGN_CACHE_TAG]
+    Astro.locals.waCacheTags = ["wa:collection:posts", "wa:options", "wa:menus", DESIGN_CACHE_TAG]
     return resolved
   }
   Astro.response.status = resolved.kind === "gone" ? resolved.status : 404

@@ -42,23 +42,16 @@ const termBase = (taxonomy: Taxonomy | undefined, name: string) =>
 const archivePath = (collection: string) =>
   collection === "posts" || collection === "post" ? "/" : `/${collection}`
 
-/**
- * The menu assigned to `location` for `locale`, or `null`. Items whose entry or term is
- * unpublished, trashed or gone are left out together with their children.
- */
-export async function resolveMenu(location: string, locale = "en"): Promise<WaMenu | null> {
-  const platform = await contentPlatform()
+async function menuItemsFor(
+  platform: Awaited<ReturnType<typeof contentPlatform>>,
+  menu: typeof menus.$inferSelect,
+  locale: string,
+): Promise<WaMenu> {
   const db = platform.db.client
-  const [assigned] = await db
-    .select({ menu: menus })
-    .from(menuLocations)
-    .innerJoin(menus, eq(menus.id, menuLocations.menuId))
-    .where(and(eq(menuLocations.location, location), eq(menuLocations.locale, locale)))
-  if (!assigned) return null
   const rows = await db
     .select()
     .from(menuItems)
-    .where(eq(menuItems.menuId, assigned.menu.id))
+    .where(eq(menuItems.menuId, menu.id))
     .orderBy(asc(menuItems.sortOrder))
   const groups = (kind: string) =>
     rows.filter((row) => row.kind === kind).map((row) => row.refGroup ?? "")
@@ -123,6 +116,37 @@ export async function resolveMenu(location: string, locale = "en"): Promise<WaMe
         ]
       })
   }
-  const { name, label } = assigned.menu
-  return { name, label, items: tree(null) }
+  return { name: menu.name, label: menu.label, items: tree(null) }
+}
+
+async function assignedMenu(
+  platform: Awaited<ReturnType<typeof contentPlatform>>,
+  location: string,
+  locale: string,
+): Promise<typeof menus.$inferSelect | null> {
+  const [assigned] = await platform.db.client
+    .select({ menu: menus })
+    .from(menuLocations)
+    .innerJoin(menus, eq(menus.id, menuLocations.menuId))
+    .where(and(eq(menuLocations.location, location), eq(menuLocations.locale, locale)))
+  return assigned?.menu ?? null
+}
+
+/**
+ * The menu assigned to `location` for `locale`, or `null`. Items whose entry or term is
+ * unpublished, trashed or gone are left out together with their children.
+ */
+export async function resolveMenu(location: string, locale = "en"): Promise<WaMenu | null> {
+  const platform = await contentPlatform()
+  const menu = await assignedMenu(platform, location, locale)
+  return menu ? menuItemsFor(platform, menu, locale) : null
+}
+
+/** Resolves a menu by location first, then by menu id (navigation block's `menuRef`). */
+export async function resolveMenuRef(ref: string, locale = "en"): Promise<WaMenu | null> {
+  const platform = await contentPlatform()
+  const assigned = await assignedMenu(platform, ref, locale)
+  if (assigned) return menuItemsFor(platform, assigned, locale)
+  const [menu] = await platform.db.client.select().from(menus).where(eq(menus.id, ref))
+  return menu ? menuItemsFor(platform, menu, locale) : null
 }

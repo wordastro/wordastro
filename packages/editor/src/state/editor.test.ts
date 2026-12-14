@@ -1,6 +1,6 @@
 import { createCoreRegistry, fromPlainText, toPlainText, validateDocument } from "@wa/blocks"
 import { describe, expect, it } from "vitest"
-import { fieldsOf, setStyleAt } from "../inspector/fields.ts"
+import { clearStyleAt, fieldsOf, inheritedAt, setStyleAt, styleAt } from "../inspector/fields.ts"
 import { EditorState, GROUP_MS } from "./editor.svelte.ts"
 import { issuesByKey, loadBlocks } from "./load.ts"
 import { createBlock } from "./tree.ts"
@@ -169,5 +169,19 @@ describe("inspector fields", () => {
     const style = setStyleAt(undefined, ["color", "text"], "accent-1")
     expect(style).toEqual({ color: { text: "accent-1" } })
     expect(setStyleAt(style, ["color", "text"], "")).toEqual({})
+  })
+
+  it("stores per-device values under the matching breakpoint", () => {
+    const path = ["spacing", "padding", "all"]
+    const mobile = setStyleAt(undefined, path, "4", "base")
+    const tablet = setStyleAt(mobile, path, "8", "md")
+    const desktop = setStyleAt(tablet, path, "12", "lg")
+    expect(desktop).toEqual({ spacing: { padding: { all: { base: "4", md: "8", lg: "12" } } } })
+    expect(styleAt(desktop, path, "base")).toBe("4")
+    expect(styleAt(desktop, path, "md")).toBe("8")
+    expect(styleAt(desktop, path, "lg")).toBe("12")
+    expect(inheritedAt(mobile, path, "lg")).toBe("4")
+    expect(inheritedAt(tablet, path, "lg")).toBe("8")
+    expect(clearStyleAt(desktop, path)).toEqual({})
   })
 })

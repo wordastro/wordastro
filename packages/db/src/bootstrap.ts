@@ -3,10 +3,26 @@
 // edits are never overwritten and concurrent starts are safe.
 import type { Database } from "@wa/platform"
 import { and, eq } from "drizzle-orm"
-import { collections, options, taxonomies, terms } from "./schema/index.ts"
+import {
+  collections,
+  menuItems,
+  menuLocations,
+  menus,
+  options,
+  taxonomies,
+  terms,
+} from "./schema/index.ts"
 import { nowIso, ulid } from "./ulid.ts"
 
 export const DEFAULT_CATEGORY_OPTION = "site:default_category"
+/** Deterministic id so the sample navigation block can reference its menu directly. */
+export const PRIMARY_MENU_ID = "primary"
+const PRIMARY_ITEMS = [
+  { key: "story", label: "Story", url: "/story/" },
+  { key: "wholesale", label: "Wholesale", url: "/wholesale/" },
+  { key: "shop", label: "Shop", url: "/shop/" },
+  { key: "visit", label: "Visit", url: "/visit/" },
+]
 
 const COLLECTIONS = [
   {
@@ -52,6 +68,41 @@ export async function ensureCoreContent(db: Database): Promise<void> {
         source: "core",
         ...stamps,
       })
+      .onConflictDoNothing()
+  }
+  await client
+    .insert(menus)
+    .values({
+      id: PRIMARY_MENU_ID,
+      name: "main-menu",
+      label: "Main Menu",
+      locale: "en",
+      translationGroup: PRIMARY_MENU_ID,
+      ...stamps,
+    })
+    .onConflictDoNothing()
+  const [mainMenu] = await client
+    .select({ id: menus.id })
+    .from(menus)
+    .where(eq(menus.id, PRIMARY_MENU_ID))
+  if (mainMenu) {
+    for (const [index, item] of PRIMARY_ITEMS.entries()) {
+      await client
+        .insert(menuItems)
+        .values({
+          id: `${PRIMARY_MENU_ID}-${item.key}`,
+          menuId: mainMenu.id,
+          kind: "custom",
+          label: item.label,
+          url: item.url,
+          sortOrder: index,
+          ...stamps,
+        })
+        .onConflictDoNothing()
+    }
+    await client
+      .insert(menuLocations)
+      .values({ location: "primary", menuId: mainMenu.id, locale: "en", ...stamps })
       .onConflictDoNothing()
   }
   const [stored] = await client

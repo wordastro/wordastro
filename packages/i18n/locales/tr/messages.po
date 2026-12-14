@@ -213,6 +213,10 @@ msgstr "{skipped, plural, one {İçe aktarma tamamlandı: {counts}; var olan # �
 msgid "{width} by {height} pixels"
 msgstr "{width} × {height} piksel"
 
+#: ../editor/src/labels.ts
+msgid "A collection of links to navigate the site."
+msgstr "Sitede gezinmeyi sağlayan bağlantılar."
+
 #: ../core/src/services/collections.ts
 msgid "A collection with this slug already exists"
 msgstr "Bu kısa ada sahip bir koleksiyon zaten var"
@@ -1376,9 +1380,14 @@ msgstr "Bir portfolyo tasarla"
 msgid "Design saved."
 msgstr "Tasarım kaydedildi."
 
+#: ../editor/src/inspector/StylePanel.svelte
 #: ../editor/src/site/SiteTopBar.svelte
 msgid "Desktop"
 msgstr "Masaüstü"
+
+#: ../editor/src/inspector/StylePanel.svelte
+msgid "Device"
+msgstr "Cihaz"
 
 #: ../../apps/web/src/pages/wa-admin/profile.astro
 msgid "Did you lose your phone or leave your account logged in at a public computer?"
@@ -2007,6 +2016,10 @@ msgstr "HTML öğesi"
 msgid "HTTPS and site URL"
 msgstr "HTTPS ve site adresi"
 
+#: ../editor/src/labels.ts
+msgid "Icon"
+msgstr "Simge"
+
 #: ../../apps/web/src/pages/wa-admin/users/[id]/delete.astro
 msgid "ID #{id}: {name}"
 msgstr "Kimlik #{id}: {name}"
@@ -2196,6 +2209,10 @@ msgstr "Görev silindi."
 #: ../../apps/web/src/lib/media-settings.ts
 msgid "JPEG sizes for WebP uploads"
 msgstr "WebP yüklemeleri için JPEG boyutları"
+
+#: ../editor/src/labels.ts
+msgid "Justify"
+msgstr "Hizalama"
 
 #: ../../apps/web/src/pages/wa-admin/media/optimization.astro
 msgid "Keep only the optimized file"
@@ -2488,6 +2505,7 @@ msgstr "Orta boyut en fazla genişlik"
 msgid "Memory or SQLite"
 msgstr "Bellek ya da SQLite"
 
+#: ../editor/src/labels.ts
 #: src/errors.ts
 msgid "Menu"
 msgstr "Menü"
@@ -2562,6 +2580,7 @@ msgstr "Eksik yetki: {capability}"
 msgid "Missing capability: media:edit_others"
 msgstr "Eksik yetki: media:edit_others"
 
+#: ../editor/src/inspector/StylePanel.svelte
 #: ../editor/src/site/SiteTopBar.svelte
 msgid "Mobile"
 msgstr "Mobil"
@@ -2659,6 +2678,11 @@ msgstr "Gizemli kişi"
 #: ../../apps/web/src/pages/wa-admin/comments/[id].astro
 msgid "Name"
 msgstr "Ad"
+
+#: ../editor/src/blocks/navigation/Edit.svelte
+#: ../editor/src/labels.ts
+msgid "Navigation"
+msgstr "Gezinme"
 
 #: ../../apps/web/src/components/admin/MenuItemRow.astro
 msgid "Navigation Label"
@@ -2967,6 +2991,10 @@ msgstr "Bağlantıyı yeni sekmede aç"
 msgid "Open Media Library"
 msgstr "Ortam kitaplığını aç"
 
+#: ../editor/src/labels.ts
+msgid "Open submenus on click"
+msgstr "Alt menüleri tıklamayla aç"
+
 #: ../editor/src/site/ReplaceMenu.svelte
 msgid "Openverse"
 msgstr "Openverse"
@@ -3004,6 +3032,10 @@ msgstr "Numaralı liste"
 msgid "Organize uploads into month/year folders"
 msgstr "Yüklemeleri ay/yıl klasörlerinde düzenle"
 
+#: ../editor/src/labels.ts
+msgid "Orientation"
+msgstr "Yön"
+
 #: ../../apps/web/src/pages/wa-admin/media/optimization.astro
 msgid "Original file"
 msgstr "Özgün dosya"
@@ -3015,6 +3047,10 @@ msgstr "Diğer biçimler"
 #: ../../apps/web/src/lib/menus-screen.ts
 msgid "Out from under {name}"
 msgstr "{name} altından çıkar"
+
+#: ../editor/src/labels.ts
+msgid "Overlay menu"
+msgstr "Kaplama menüsü"
 
 #: ../editor/src/inspector/StylePanel.svelte
 msgid "Padding"
@@ -3779,6 +3815,14 @@ msgstr "Avatarları göster"
 msgid "Show comments cookies opt-in checkbox"
 msgstr "Yorum çerezleri için onay kutusunu göster"
 
+#: ../editor/src/labels.ts
+msgid "Show icon"
+msgstr "Simgeyi göster"
+
+#: ../editor/src/labels.ts
+msgid "Show submenu icon"
+msgstr "Alt menü simgesini göster"
+
 #: ../../apps/web/src/components/admin/UserFields.astro
 msgid "Show Toolbar when viewing site"
 msgstr "Siteyi görüntülerken araç çubuğunu göster"
@@ -3962,6 +4006,7 @@ msgstr "Gün doğumu"
 msgid "Syndication feeds show the most recent"
 msgstr "Beslemelerde gösterilecek en yeni öğe sayısı"
 
+#: ../editor/src/inspector/StylePanel.svelte
 #: ../editor/src/site/SiteTopBar.svelte
 msgid "Tablet"
 msgstr "Tablet"

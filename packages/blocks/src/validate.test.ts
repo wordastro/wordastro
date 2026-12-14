@@ -49,6 +49,21 @@ describe("validateDocument", () => {
     })
   })
 
+  it("normalises the navigation block defaults", () => {
+    const { blocks } = ok([{ _type: "core/navigation", _key: "nav", attrs: {} }])
+    expect(blocks[0]).toMatchObject({
+      _type: "core/navigation",
+      attrs: {
+        menuRef: "primary",
+        overlayMenu: "mobile",
+        openSubmenusOnClick: false,
+        showSubmenuIcon: true,
+        orientation: "horizontal",
+        justify: "start",
+      },
+    })
+  })
+
   it("reports attr errors with a field path", () => {
     const result = issues([
       para("a"),

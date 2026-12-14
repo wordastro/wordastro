@@ -15,6 +15,7 @@ export const CATEGORIES: { id: BlockCategory; label: string }[] = [
 export const BLOCK_TITLES = [
   msg("Paragraph"),
   msg("Heading"),
+  msg("Navigation"),
   msg("List"),
   msg("List item"),
   msg("Quote"),
@@ -31,6 +32,7 @@ export const BLOCK_DESCRIPTIONS = [
   msg(
     "Introduce new sections and organize content to help visitors (and search engines) understand the structure of your content.",
   ),
+  msg("A collection of links to navigate the site."),
   msg("An organized collection of items displayed in a specific order."),
   msg("An individual item within a list."),
   msg("Give quoted text visual emphasis."),
@@ -63,4 +65,12 @@ export const ATTR_LABELS: Record<string, string> = {
   rel: msg("Link rel"),
   lightbox: msg("Expand on click"),
   mediaId: msg("Media ID"),
+  menuRef: msg("Menu"),
+  overlayMenu: msg("Overlay menu"),
+  openSubmenusOnClick: msg("Open submenus on click"),
+  showSubmenuIcon: msg("Show submenu icon"),
+  orientation: msg("Orientation"),
+  justify: msg("Justify"),
+  hasIcon: msg("Show icon"),
+  icon: msg("Icon"),
 }

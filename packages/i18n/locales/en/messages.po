@@ -213,6 +213,10 @@ msgstr "{skipped, plural, one {Import finished: {counts}; # existing item skippe
 msgid "{width} by {height} pixels"
 msgstr "{width} by {height} pixels"
 
+#: ../editor/src/labels.ts
+msgid "A collection of links to navigate the site."
+msgstr "A collection of links to navigate the site."
+
 #: ../core/src/services/collections.ts
 msgid "A collection with this slug already exists"
 msgstr "A collection with this slug already exists"
@@ -1376,9 +1380,14 @@ msgstr "Design a portfolio"
 msgid "Design saved."
 msgstr "Design saved."
 
+#: ../editor/src/inspector/StylePanel.svelte
 #: ../editor/src/site/SiteTopBar.svelte
 msgid "Desktop"
 msgstr "Desktop"
+
+#: ../editor/src/inspector/StylePanel.svelte
+msgid "Device"
+msgstr "Device"
 
 #: ../../apps/web/src/pages/wa-admin/profile.astro
 msgid "Did you lose your phone or leave your account logged in at a public computer?"
@@ -2007,6 +2016,10 @@ msgstr "HTML element"
 msgid "HTTPS and site URL"
 msgstr "HTTPS and site URL"
 
+#: ../editor/src/labels.ts
+msgid "Icon"
+msgstr "Icon"
+
 #: ../../apps/web/src/pages/wa-admin/users/[id]/delete.astro
 msgid "ID #{id}: {name}"
 msgstr "ID #{id}: {name}"
@@ -2196,6 +2209,10 @@ msgstr "Job deleted."
 #: ../../apps/web/src/lib/media-settings.ts
 msgid "JPEG sizes for WebP uploads"
 msgstr "JPEG sizes for WebP uploads"
+
+#: ../editor/src/labels.ts
+msgid "Justify"
+msgstr "Justify"
 
 #: ../../apps/web/src/pages/wa-admin/media/optimization.astro
 msgid "Keep only the optimized file"
@@ -2488,6 +2505,7 @@ msgstr "Medium Max Width"
 msgid "Memory or SQLite"
 msgstr "Memory or SQLite"
 
+#: ../editor/src/labels.ts
 #: src/errors.ts
 msgid "Menu"
 msgstr "Menu"
@@ -2562,6 +2580,7 @@ msgstr "Missing capability: {capability}"
 msgid "Missing capability: media:edit_others"
 msgstr "Missing capability: media:edit_others"
 
+#: ../editor/src/inspector/StylePanel.svelte
 #: ../editor/src/site/SiteTopBar.svelte
 msgid "Mobile"
 msgstr "Mobile"
@@ -2659,6 +2678,11 @@ msgstr "Mystery Person"
 #: ../../apps/web/src/pages/wa-admin/comments/[id].astro
 msgid "Name"
 msgstr "Name"
+
+#: ../editor/src/blocks/navigation/Edit.svelte
+#: ../editor/src/labels.ts
+msgid "Navigation"
+msgstr "Navigation"
 
 #: ../../apps/web/src/components/admin/MenuItemRow.astro
 msgid "Navigation Label"
@@ -2967,6 +2991,10 @@ msgstr "Open link in a new tab"
 msgid "Open Media Library"
 msgstr "Open Media Library"
 
+#: ../editor/src/labels.ts
+msgid "Open submenus on click"
+msgstr "Open submenus on click"
+
 #: ../editor/src/site/ReplaceMenu.svelte
 msgid "Openverse"
 msgstr "Openverse"
@@ -3004,6 +3032,10 @@ msgstr "Ordered list"
 msgid "Organize uploads into month/year folders"
 msgstr "Organize uploads into month/year folders"
 
+#: ../editor/src/labels.ts
+msgid "Orientation"
+msgstr "Orientation"
+
 #: ../../apps/web/src/pages/wa-admin/media/optimization.astro
 msgid "Original file"
 msgstr "Original file"
@@ -3015,6 +3047,10 @@ msgstr "Other formats"
 #: ../../apps/web/src/lib/menus-screen.ts
 msgid "Out from under {name}"
 msgstr "Out from under {name}"
+
+#: ../editor/src/labels.ts
+msgid "Overlay menu"
+msgstr "Overlay menu"
 
 #: ../editor/src/inspector/StylePanel.svelte
 msgid "Padding"
@@ -3779,6 +3815,14 @@ msgstr "Show Avatars"
 msgid "Show comments cookies opt-in checkbox"
 msgstr "Show comments cookies opt-in checkbox"
 
+#: ../editor/src/labels.ts
+msgid "Show icon"
+msgstr "Show icon"
+
+#: ../editor/src/labels.ts
+msgid "Show submenu icon"
+msgstr "Show submenu icon"
+
 #: ../../apps/web/src/components/admin/UserFields.astro
 msgid "Show Toolbar when viewing site"
 msgstr "Show Toolbar when viewing site"
@@ -3962,6 +4006,7 @@ msgstr "Sunrise"
 msgid "Syndication feeds show the most recent"
 msgstr "Syndication feeds show the most recent"
 
+#: ../editor/src/inspector/StylePanel.svelte
 #: ../editor/src/site/SiteTopBar.svelte
 msgid "Tablet"
 msgstr "Tablet"

@@ -1,0 +1,118 @@
+---
+// Site navigation (docs/07 §5.5): real links from Menus, desktop row and the Bejamas
+// HamburgerMenu when `overlayMenu` says mobile/always.
+import { HamburgerMenu, HamburgerMenuItem } from "@wa/ui/components/hamburger-menu"
+import type { RenderProps } from "../render/props.ts"
+import { type NavigationMenuItem, navigationMenu } from "./menu.ts"
+
+interface Attrs {
+  menuRef: string
+  overlayMenu: "never" | "mobile" | "always"
+  openSubmenusOnClick: boolean
+  showSubmenuIcon: boolean
+  orientation: "horizontal" | "vertical"
+  justify: "start" | "center" | "end" | "between"
+  hasIcon: boolean
+  icon: "hamburger" | "chevron"
+}
+
+const { block, class: className } = Astro.props as RenderProps
+const attrs = block.attrs as Attrs
+const menu = await navigationMenu(attrs.menuRef)
+const items = menu?.items ?? []
+const label = menu?.label || attrs.menuRef
+const overlay = attrs.overlayMenu
+const showDesktop = overlay !== "always"
+const showMobile = overlay !== "never"
+const mobileOnly = overlay === "mobile"
+
+const classes = (...values: (string | false | undefined)[]) =>
+  values.filter(Boolean).join(" ") || undefined
+const relOf = (item: NavigationMenuItem) =>
+  item.rel || (item.target === "_blank" ? "noopener noreferrer" : undefined)
+const justifyClass =
+  attrs.justify === "between"
+    ? "justify-between"
+    : attrs.justify === "center"
+      ? "justify-center"
+      : attrs.justify === "end"
+        ? "justify-end"
+        : "justify-start"
+const listClass = classes(
+  "flex",
+  attrs.orientation === "vertical" ? "flex-col items-start gap-2" : "flex-wrap items-center gap-6",
+  justifyClass,
+)
+---
+
+<div class={classes("relative", className)} data-wa-navigation>
+  {showDesktop && (
+    <nav
+      aria-label={label}
+      data-wa-nav="desktop"
+      class={mobileOnly ? "hidden md:block" : undefined}
+    >
+      <ul class={listClass}>
+        {items.map((item) => (
+          <li class="relative">
+            <a
+              href={item.href}
+              target={item.target ?? undefined}
+              rel={relOf(item)}
+              title={item.titleAttr ?? undefined}
+              class={classes("underline-offset-4 hover:underline", item.cssClasses)}
+            >{item.label}</a>
+            {item.children?.length ? (
+              <ul class="mt-1 flex flex-col gap-1">
+                {item.children.map((child) => (
+                  <li>
+                    <a
+                      href={child.href}
+                      target={child.target ?? undefined}
+                      rel={relOf(child)}
+                      title={child.titleAttr ?? undefined}
+                      class={classes("underline-offset-4 hover:underline", child.cssClasses)}
+                    >{child.label}</a>
+                  </li>
+                ))}
+              </ul>
+            ) : null}
+          </li>
+        ))}
+      </ul>
+    </nav>
+  )}
+  {showMobile && (
+    <div data-wa-nav="mobile" class={mobileOnly ? "md:hidden" : undefined}>
+      <HamburgerMenu
+        label={label}
+        triggerLabel={label}
+        class="w-full bg-transparent text-current"
+        barClass="h-11 justify-end gap-0 border-0 p-0"
+        triggerClass="size-10 text-current hover:bg-current/10"
+        panelClass="border border-current bg-card text-foreground"
+      >
+        {items.map((item) => (
+          <Fragment>
+            <HamburgerMenuItem
+              href={item.href}
+              target={item.target ?? undefined}
+              rel={relOf(item)}
+              title={item.titleAttr ?? undefined}
+              class={item.cssClasses ?? undefined}
+            >{item.label}</HamburgerMenuItem>
+            {(item.children ?? []).map((child) => (
+              <HamburgerMenuItem
+                href={child.href}
+                target={child.target ?? undefined}
+                rel={relOf(child)}
+                title={child.titleAttr ?? undefined}
+                class={classes("ms-4", child.cssClasses)}
+              >{child.label}</HamburgerMenuItem>
+            ))}
+          </Fragment>
+        ))}
+      </HamburgerMenu>
+    </div>
+  )}
+</div>

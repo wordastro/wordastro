@@ -102,6 +102,7 @@ export {
   SquareMousePointer,
   Star,
   Table,
+  Tablet,
   Tag,
   TextAlignCenter,
   TextAlignEnd,

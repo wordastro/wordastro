@@ -7,6 +7,7 @@ import {
   Heading,
   Image,
   List,
+  Menu,
   Pilcrow,
   Quote,
 } from "@wa/icons/svelte"
@@ -18,6 +19,7 @@ const ICONS: Record<string, Component> = {
   list: List,
   quote: Quote,
   image: Image,
+  menu: Menu,
   group: Group,
   cover: Bookmark,
   "code-xml": CodeXml,

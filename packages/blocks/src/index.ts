@@ -4,5 +4,11 @@ export * from "./document.ts"
 export { sanitizeHtml } from "./html/sanitize.ts"
 export { KEY_PATTERN, newKey } from "./key.ts"
 export * from "./markdown/index.ts"
+export {
+  configureNavigation,
+  type NavigationMenu,
+  type NavigationMenuItem,
+  type NavigationResolver,
+} from "./navigation/menu.ts"
 export * from "./rich-text.ts"
 export * from "./validate.ts"

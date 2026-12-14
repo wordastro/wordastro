@@ -8,6 +8,7 @@ import ImageEdit from "./image/Edit.svelte"
 import ListEdit from "./list/Edit.svelte"
 import ListItemEdit from "./list-item/Edit.svelte"
 import MissingEdit from "./missing/Edit.svelte"
+import NavigationEdit from "./navigation/Edit.svelte"
 import ParagraphEdit from "./paragraph/Edit.svelte"
 import QuoteEdit from "./quote/Edit.svelte"
 
@@ -22,6 +23,7 @@ export interface BlockEdit {
 export const EDITS: Record<string, BlockEdit> = {
   "core/paragraph": { component: ParagraphEdit },
   "core/heading": { component: HeadingEdit },
+  "core/navigation": { component: NavigationEdit },
   "core/list": { component: ListEdit },
   "core/list-item": { component: ListItemEdit },
   "core/quote": { component: QuoteEdit },

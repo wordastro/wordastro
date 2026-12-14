@@ -69,4 +69,22 @@ describe("BlockEditor", () => {
     await fireEvent.keyDown(heading, { key: "Escape" })
     expect(screen.queryByRole("toolbar", { name: "Block tools" })).toBeNull()
   })
+
+  it("writes style values for the selected device breakpoint", async () => {
+    const { container } = render(BlockEditor, { props: { content, locale: "en" } })
+    const heading = screen.getByRole("textbox", { name: "Heading" })
+    await fireEvent.focusIn(heading)
+    expect(screen.getByRole("button", { name: "Desktop" }).getAttribute("aria-pressed")).toBe(
+      "true",
+    )
+    await fireEvent.click(screen.getByRole("button", { name: "Show Dimensions" }))
+    await fireEvent.click(screen.getByRole("button", { name: "Mobile" }))
+    const padding = screen.getByLabelText("Padding")
+    await fireEvent.input(padding, { target: { value: "4" } })
+    await fireEvent.click(screen.getByRole("button", { name: "Tablet" }))
+    await fireEvent.input(padding, { target: { value: "8" } })
+    expect(stored(container)[0]?.style).toEqual({
+      spacing: { padding: { all: { base: "4", md: "8" } } },
+    })
+  })
 })

@@ -1,4 +1,4 @@
-export { DEFAULT_CATEGORY_OPTION, ensureCoreContent } from "./bootstrap.ts"
+export { DEFAULT_CATEGORY_OPTION, ensureCoreContent, PRIMARY_MENU_ID } from "./bootstrap.ts"
 export { MIGRATIONS_TABLE, migrate, splitStatements } from "./migrate.ts"
 export type { Migration } from "./migrations/index.ts"
 export { migrations } from "./migrations/index.ts"

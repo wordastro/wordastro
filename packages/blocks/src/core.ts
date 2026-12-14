@@ -9,12 +9,14 @@ import image from "./image/schema.ts"
 import list from "./list/schema.ts"
 import listItem from "./list-item/schema.ts"
 import missing from "./missing/schema.ts"
+import navigation from "./navigation/schema.ts"
 import paragraph from "./paragraph/schema.ts"
 import quote from "./quote/schema.ts"
 
 export const coreBlocks: BlockDefinition[] = [
   paragraph,
   heading,
+  navigation,
   list,
   listItem,
   quote,

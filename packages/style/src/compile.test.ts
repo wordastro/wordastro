@@ -14,6 +14,15 @@ describe("toClasses", () => {
     )
   })
 
+  it("compiles responsive maps into mobile-first classes (docs/07 Responsive)", () => {
+    expect(
+      toClasses({
+        spacing: { padding: { all: { base: "4", md: "8", lg: "12" } } },
+        color: { text: { base: "contrast", md: "accent-1", lg: "accent-2" } },
+      }),
+    ).toBe("p-4 md:p-8 lg:p-12 text-contrast md:text-accent-1 lg:text-accent-2")
+  })
+
   it("uses logical utilities for sides", () => {
     const style = {
       spacing: { padding: { left: "4", right: "2" }, margin: { left: "-4", right: "auto" } },

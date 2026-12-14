@@ -114,6 +114,7 @@
       "version": "0.0.0",
       "dependencies": {
         "@wa/style": "workspace:*",
+        "@wa/ui": "workspace:*",
         "mdast-util-directive": "^3.2.1",
         "mdast-util-from-markdown": "^2.1.0",
         "mdast-util-gfm": "^3.1.0",

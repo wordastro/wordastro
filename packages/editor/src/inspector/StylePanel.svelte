@@ -1,12 +1,20 @@
 <script lang="ts">
 // Style panels (docs/07 §4.6) opened by `supports`, in the reference's order: Typography,
 // Background, Dimensions, Border, Elements. They only write the `style` object; turning it into
-// classes is `@wa/style`'s job at render time (docs/08).
+// classes is `@wa/style`'s job at render time (docs/08). The device switcher edits the chosen
+// breakpoint (mobile → base, tablet → md, desktop → lg; docs/07 Responsive).
 import type { BlockNode, BlockSupports } from "@wa/blocks"
-import { SlidersHorizontal } from "@wa/icons/svelte"
+import { Laptop, SlidersHorizontal, Smartphone, Tablet } from "@wa/icons/svelte"
 import { FIELD, getEditorContext, LABEL } from "../context.ts"
 import ColorControl from "./ColorControl.svelte"
-import { setStyleAt, styleAt } from "./fields.ts"
+import {
+  clearStyleAt,
+  DEVICE_VARIANT,
+  type Device,
+  inheritedAt,
+  setStyleAt,
+  styleAt,
+} from "./fields.ts"
 import ToolsPanel from "./ToolsPanel.svelte"
 
 let { node, supports }: { node: BlockNode; supports: BlockSupports } = $props()
@@ -34,28 +42,60 @@ const SIZES = [
 const color = (part: "text" | "background" | "gradient" | "link") =>
   supports.color === true || (typeof supports.color === "object" && Boolean(supports.color[part]))
 const spacing = $derived(supports.spacing || supports.dimensions)
-const at = (path: string) => styleAt(node.style, path.split("."))
+const hasPanels = $derived(
+  Boolean(supports.typography || supports.color || spacing || supports.border),
+)
 let custom = $state(false)
+let device = $state<Device>("desktop")
+const variant = $derived(DEVICE_VARIANT[device])
+const at = (path: string) => styleAt(node.style, path.split("."), variant)
+const inherited = (path: string) => inheritedAt(node.style, path.split("."), variant)
 const fontSize = $derived(at("typography.fontSize"))
 const preset = $derived(SIZES.some(([, token]) => token === fontSize))
+const deviceButton =
+  "flex size-7 items-center justify-center rounded-xs text-wa-table-cell hover:text-primary focus-visible:shadow-wa-focus aria-pressed:bg-wa-control aria-pressed:text-white"
 
 function set(path: string, value: string) {
   store.update(
     node._key,
     (current) => {
-      const style = setStyleAt(current.style, path.split("."), value.trim())
+      const style = setStyleAt(current.style, path.split("."), value.trim(), variant)
       return { ...current, style: Object.keys(style).length ? style : undefined }
     },
-    `style:${node._key}:${path}`,
+    `style:${node._key}:${device}:${path}`,
   )
 }
 const reset =
   (...paths: string[]) =>
   () => {
-    for (const path of paths) set(path, "")
+    store.update(
+      node._key,
+      (current) => {
+        let style = current.style
+        for (const path of paths) style = clearStyleAt(style, path.split("."))
+        return { ...current, style: style && Object.keys(style).length ? style : undefined }
+      },
+      `style:${node._key}:reset`,
+    )
   }
 </script>
 
+{#if hasPanels}
+  <div class="flex items-center justify-between border-b border-wa-nav-tab px-4 py-2 text-admin">
+    <span class="text-admin-xs font-medium uppercase">{t("Device")}</span>
+    <div role="group" aria-label={t("Device")} class="flex items-center gap-1">
+      <button type="button" aria-label={t("Desktop")} title={t("Desktop")} aria-pressed={device === "desktop"} class={deviceButton} onclick={() => (device = "desktop")}>
+        <Laptop size={18} strokeWidth={1.5} />
+      </button>
+      <button type="button" aria-label={t("Tablet")} title={t("Tablet")} aria-pressed={device === "tablet"} class={deviceButton} onclick={() => (device = "tablet")}>
+        <Tablet size={18} strokeWidth={1.5} />
+      </button>
+      <button type="button" aria-label={t("Mobile")} title={t("Mobile")} aria-pressed={device === "mobile"} class={deviceButton} onclick={() => (device = "mobile")}>
+        <Smartphone size={18} strokeWidth={1.5} />
+      </button>
+    </div>
+  </div>
+{/if}
 {#if supports.typography || color("text")}
   <ToolsPanel title={t("Typography")} onreset={reset("color.text", "typography.fontSize")}>
     {#if color("text")}
@@ -70,7 +110,7 @@ const reset =
           </button>
         </div>
         {#if custom || (fontSize && !preset)}
-          <input class={FIELD} aria-labelledby="font-size-label" placeholder={t("Token or custom value")} value={fontSize} oninput={(event) => set("typography.fontSize", event.currentTarget.value)} />
+          <input class={FIELD} aria-labelledby="font-size-label" placeholder={inherited("typography.fontSize") || t("Token or custom value")} value={fontSize} oninput={(event) => set("typography.fontSize", event.currentTarget.value)} />
         {:else}
           <div role="radiogroup" aria-labelledby="font-size-label" class="flex h-10 items-stretch rounded-xs border border-wa-nav-tab p-1">
             {#each SIZES as [label, token]}
@@ -99,7 +139,7 @@ const reset =
     {#each [["spacing.padding.all", t("Padding")], ["spacing.margin.all", t("Margin")]] as [path, label]}
       <label class={LABEL}>
         {label}
-        <input class={FIELD} placeholder={t("Token or custom value")} value={at(path)} oninput={(event) => set(path, event.currentTarget.value)} />
+        <input class={FIELD} placeholder={inherited(path) || t("Token or custom value")} value={at(path)} oninput={(event) => set(path, event.currentTarget.value)} />
       </label>
     {/each}
   </ToolsPanel>
@@ -109,7 +149,7 @@ const reset =
     {#each [["border.width.all", t("Width")], ["border.radius.all", t("Radius")]] as [path, label]}
       <label class={LABEL}>
         {label}
-        <input class={FIELD} placeholder={t("Token or custom value")} value={at(path)} oninput={(event) => set(path, event.currentTarget.value)} />
+        <input class={FIELD} placeholder={inherited(path) || t("Token or custom value")} value={at(path)} oninput={(event) => set(path, event.currentTarget.value)} />
       </label>
     {/each}
     <ColorControl label={t("Color")} value={at("border.color")} tokens={COLORS} onchange={(value) => set("border.color", value)} />
