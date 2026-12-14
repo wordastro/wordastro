@@ -17,8 +17,9 @@ import {
 } from "@wa/icons/svelte"
 import type { CanvasSelection } from "../site/protocol.ts"
 import BuildSteps from "./BuildSteps.svelte"
+import { chatErrorText, requestChat } from "./chat.ts"
 import PromptBox from "./PromptBox.svelte"
-import { type ChatMessage, NEXT_STEPS, NO_PROVIDER } from "./texts.ts"
+import { type ChatMessage, NEXT_STEPS } from "./texts.ts"
 
 interface Props {
   t: WaI18n["t"]
@@ -32,12 +33,26 @@ interface Props {
 let { t, selected = null, progress = null, onclose, onclearcontext }: Props = $props()
 let prompt = $state("")
 let chat = $state<ChatMessage[]>([])
+let loading = $state(false)
 let rated = $state<"up" | "down" | null>(null)
 
-function ask(text: string) {
-  // shortcut: no AI provider exists yet (docs/09 §3), so every request gets the notice.
-  chat = [...chat, { from: "user", text }, { from: "assistant", text: t(NO_PROVIDER) }]
+async function ask(text: string) {
+  if (loading) return
+  const next = [...chat, { from: "user" as const, text }]
+  chat = next
   prompt = ""
+  loading = true
+  try {
+    const reply = await requestChat(next, {
+      mode: "assistant",
+      context: selected ? `${selected.title} (${selected.type})` : undefined,
+    })
+    chat = [...chat, { from: "assistant", text: reply }]
+  } catch (error) {
+    chat = [...chat, { from: "assistant", text: chatErrorText(error, t) }]
+  } finally {
+    loading = false
+  }
 }
 
 const chip = $derived(
@@ -77,9 +92,12 @@ const feedback =
         {#if message.from === "user"}
           <p class="ms-auto max-w-[85%] rounded-2xl bg-white/10 px-4 py-2 text-[15px]">{message.text}</p>
         {:else}
-          <p role="status" class="text-[15px] text-white/80">{message.text}</p>
+          <p class="whitespace-pre-wrap text-[15px] text-white/80">{message.text}</p>
         {/if}
       {/each}
+      {#if loading}
+        <p role="status" class="text-[15px] text-white/60">{t("Thinking…")}</p>
+      {/if}
     {/if}
   </div>
   <div class="flex shrink-0 flex-col gap-3 px-4 pb-4">
@@ -89,6 +107,6 @@ const feedback =
         <button type="button" class="rounded-sm border border-white/20 px-3 py-1.5 text-admin hover:bg-white/5" onclick={() => ask(t("Edit image"))}>{t("Edit image")}</button>
       </div>
     {/if}
-    <PromptBox {t} bind:value={prompt} placeholder={t("Ask anything…")} {chip} onclearchip={onclearcontext} onsend={ask} />
+    <PromptBox {t} bind:value={prompt} placeholder={t("Ask anything…")} {chip} busy={loading} onclearchip={onclearcontext} onsend={ask} />
   </div>
 </aside>

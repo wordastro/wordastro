@@ -2756,6 +2756,7 @@ msgstr "No {name} yet."
 msgid "No actions found."
 msgstr "No actions found."
 
+#: ../core/src/services/ai.ts
 #: ../editor/src/ai/texts.ts
 msgid "No AI provider configured."
 msgstr "No AI provider configured."
@@ -4074,6 +4075,21 @@ msgstr "Thank you for creating with WordAstro."
 msgid "Thanks! Here are the details we'll use to build your site."
 msgstr "Thanks! Here are the details we'll use to build your site."
 
+#: ../core/src/services/ai.ts
+#: ../editor/src/ai/chat.ts
+msgid "The AI provider could not be reached."
+msgstr "The AI provider could not be reached."
+
+#: ../core/src/services/ai.ts
+#: ../editor/src/ai/chat.ts
+msgid "The AI provider returned an empty reply."
+msgstr "The AI provider returned an empty reply."
+
+#: ../core/src/services/ai.ts
+#: ../editor/src/ai/chat.ts
+msgid "The AI provider returned an error."
+msgstr "The AI provider returned an error."
+
 #: ../core/src/services/comment-submit.ts
 msgid "The comment you reply to was not found."
 msgstr "The comment you reply to was not found."
@@ -4212,6 +4228,11 @@ msgstr "Theme Location"
 #: src/labels.ts
 msgid "Themes"
 msgstr "Themes"
+
+#: ../editor/src/ai/AiPanel.svelte
+#: ../editor/src/ai/BuilderChat.svelte
+msgid "Thinking…"
+msgstr "Thinking…"
 
 #: ../../apps/web/src/lib/general-settings.ts
 msgid "This address is used for admin purposes."

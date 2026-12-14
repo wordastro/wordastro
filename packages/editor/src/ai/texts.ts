@@ -36,3 +36,16 @@ export interface ChatMessage {
 }
 
 export type BuilderView = "start" | "chat" | "summary" | "generating"
+
+/** Reference sample conversation shown for `?view=chat` and `?view=summary` (layout preview). */
+export const SAMPLE_CHAT: ChatMessage[] = [
+  {
+    from: "user",
+    text: "Make a website for Ridgeline Breakfast Burritos: a take-out breakfast spot with a small shop, some wholesale accounts, and online orders.",
+  },
+  {
+    from: "assistant",
+    text: "What site title should appear in your website's browser tab and search results: “Ridgeline Breakfast Burritos” or another title?",
+  },
+  { from: "user", text: "you nailed it, let's go" },
+]

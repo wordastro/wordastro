@@ -1,12 +1,13 @@
 <script lang="ts">
 // Appearance → AI Builder (docs/09 AIB1–AIB5): the start screen, the chat with the site summary
-// card, and the generating view next to the canvas. UI only until an AI provider exists: a
-// prompt answers with the "No AI provider configured" notice.
+// card, and the generating view next to the canvas. Chat requests go to the configured AI
+// provider; without one the API returns the "No AI provider configured" notice.
 import { createI18n } from "@wa/i18n"
 import AiPanel from "./AiPanel.svelte"
 import BuilderChat from "./BuilderChat.svelte"
+import { chatErrorText, requestChat } from "./chat.ts"
 import PromptBox from "./PromptBox.svelte"
-import { type BuilderView, type ChatMessage, NO_PROVIDER, STARTERS } from "./texts.ts"
+import { type BuilderView, type ChatMessage, SAMPLE_CHAT, STARTERS } from "./texts.ts"
 
 interface Props {
   locale: string
@@ -23,15 +24,32 @@ const { t } = createI18n(locale)
 let view = $state<BuilderView>(initial)
 let prompt = $state("")
 let chat = $state<ChatMessage[]>([])
+let loading = $state(false)
+const shown = $derived(initial !== "start" && chat.length === 0 ? SAMPLE_CHAT : chat)
+
+async function ask(history: ChatMessage[], text: string) {
+  if (loading) return
+  const next = [...history, { from: "user" as const, text }]
+  chat = next
+  loading = true
+  try {
+    const reply = await requestChat(next, { mode: "builder" })
+    chat = [...chat, { from: "assistant", text: reply }]
+  } catch (error) {
+    chat = [...chat, { from: "assistant", text: chatErrorText(error, t) }]
+  } finally {
+    loading = false
+  }
+}
 
 function start(text: string) {
-  // shortcut: no AI provider exists yet (docs/09 §3), so the chat answers with the notice.
-  chat = [
-    { from: "user", text },
-    { from: "assistant", text: t(NO_PROVIDER) },
-  ]
   prompt = ""
   view = "chat"
+  void ask([], text)
+}
+
+function reply(text: string) {
+  void ask(shown, text)
 }
 </script>
 
@@ -55,5 +73,5 @@ function start(text: string) {
     </div>
   </section>
 {:else}
-  <BuilderChat {t} {chat} summary={view === "summary"} sample={initial !== "start"} oncreate={() => (view = "generating")} />
+  <BuilderChat {t} chat={shown} {loading} summary={view === "summary"} oncreate={() => (view = "generating")} onsend={reply} />
 {/if}

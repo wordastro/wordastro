@@ -1,37 +1,24 @@
 <script lang="ts">
 // AI Builder chat (docs/09 AIB2/AIB3): user bubbles on the end side, plain assistant replies,
 // the site summary card with "Create my site" / "No, update details", and the reply box.
-
 import type { WaI18n } from "@wa/i18n"
 import { AtSign, MapPin, Rows3, Type } from "@wa/icons/svelte"
 import type { Component } from "svelte"
 import PromptBox from "./PromptBox.svelte"
-import { type ChatMessage, NO_PROVIDER } from "./texts.ts"
+import type { ChatMessage } from "./texts.ts"
 
 interface Props {
   t: WaI18n["t"]
   chat: ChatMessage[]
+  loading?: boolean
   /** Show the summary card (the assistant gathered the site details). */
   summary: boolean
-  /** Open with the reference sample conversation instead of `chat` (layout preview). */
-  sample: boolean
   oncreate: () => void
+  onsend?: (text: string) => void | Promise<void>
 }
 
-let { t, chat: initial, summary, sample, oncreate }: Props = $props()
+let { t, chat, loading = false, summary: shownSummary, oncreate, onsend }: Props = $props()
 
-// Sample site details from the reference flow; a provider fills these in later.
-const SAMPLE: ChatMessage[] = [
-  {
-    from: "user",
-    text: "Make a website for Ridgeline Breakfast Burritos: a take-out breakfast spot with a small shop, some wholesale accounts, and online orders.",
-  },
-  {
-    from: "assistant",
-    text: "What site title should appear in your website's browser tab and search results: “Ridgeline Breakfast Burritos” or another title?",
-  },
-  { from: "user", text: "you nailed it, let's go" },
-]
 const DETAILS: [Component, string][] = [
   [Type, "Ridgeline Breakfast Burritos"],
   [
@@ -42,13 +29,13 @@ const DETAILS: [Component, string][] = [
   [Rows3, "breakfast burritos"],
 ]
 
-// svelte-ignore state_referenced_locally
-let chat = $state(sample ? SAMPLE : initial)
+let summary = $state(shownSummary)
 let reply = $state("")
 
 function send(text: string) {
-  chat = [...chat, { from: "user", text }, { from: "assistant", text: t(NO_PROVIDER) }]
+  if (loading) return
   reply = ""
+  void onsend?.(text)
 }
 </script>
 
@@ -58,9 +45,12 @@ function send(text: string) {
       {#if message.from === "user"}
         <p class="ms-auto max-w-[80%] rounded-2xl bg-primary/5 px-4 py-2.5">{message.text}</p>
       {:else}
-        <p role={message.text === t(NO_PROVIDER) ? "status" : undefined}>{message.text}</p>
+        <p class="whitespace-pre-wrap">{message.text}</p>
       {/if}
     {/each}
+    {#if loading}
+      <p role="status" class="text-wa-table-cell">{t("Thinking…")}</p>
+    {/if}
     {#if summary}
       <p>{t("Thanks! Here are the details we'll use to build your site.")}</p>
       <ul class="flex flex-col gap-6 rounded-2xl bg-primary/5 p-7">
@@ -76,7 +66,7 @@ function send(text: string) {
   </div>
   {#if !summary}
     <div class="mx-auto w-full max-w-[700px] px-5 pb-8">
-      <PromptBox {t} tone="light" bind:value={reply} placeholder={t("Reply…")} onsend={send} />
+      <PromptBox {t} tone="light" bind:value={reply} placeholder={t("Reply…")} busy={loading} onsend={send} />
     </div>
   {/if}
 </section>

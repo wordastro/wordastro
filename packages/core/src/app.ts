@@ -4,6 +4,7 @@ import { type AuthEnv, type AuthRuntime, createAuthRuntime } from "./auth/runtim
 import { HookEngine } from "./hooks/engine.ts"
 import { msg } from "./msg.ts"
 import { fail, ok } from "./responses.ts"
+import { aiRoutes } from "./routes/ai.ts"
 import { apiTokenRoutes } from "./routes/api-tokens.ts"
 import { authRoutes } from "./routes/auth.ts"
 import { collectionRoutes } from "./routes/collections.ts"
@@ -36,6 +37,7 @@ const routeTable: Record<string, ReadonlySet<string>> = {
   "/wa-api/me": new Set(["GET", "HEAD"]),
   "/wa-api/api-tokens": new Set(["GET", "HEAD", "POST"]),
   "/wa-api/entries": new Set(["GET", "HEAD", "POST"]),
+  "/wa-api/ai/chat": new Set(["POST"]),
   "/wa-api/collections": new Set(["GET", "HEAD", "POST"]),
   "/wa-api/search": new Set(["GET", "HEAD"]),
   "/wa-api/manifest": new Set(["GET", "HEAD"]),
@@ -96,6 +98,7 @@ function typedRoutes(
     .route("/", authRoutes())
     .route("/", meRoutes())
     .route("/", apiTokenRoutes())
+    .route("/", aiRoutes(hooks))
     .route("/", collectionRoutes(hooks))
     .route("/", entryRoutes(hooks))
     .route("/", previewRoutes(hooks))

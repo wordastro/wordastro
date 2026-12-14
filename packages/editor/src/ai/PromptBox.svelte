@@ -13,6 +13,8 @@ interface Props {
   /** "dark" in the editor's AI panel, "light" on the AI Builder start screen. */
   tone?: "dark" | "light"
   chip?: { label: string; icon: Component } | null
+  /** Waiting for a reply: keep the prompt text but disable sending. */
+  busy?: boolean
   onclearchip?: () => void
   onsend: (text: string) => void
 }
@@ -23,6 +25,7 @@ let {
   placeholder,
   tone = "dark",
   chip = null,
+  busy = false,
   onclearchip,
   onsend,
 }: Props = $props()
@@ -31,7 +34,7 @@ const dark = $derived(tone === "dark")
 function send(event?: Event) {
   event?.preventDefault()
   const text = value.trim()
-  if (text) onsend(text)
+  if (text && !busy) onsend(text)
 }
 </script>
 
@@ -62,7 +65,7 @@ function send(event?: Event) {
     <button
       type="button"
       aria-label={t("Send")}
-      disabled={!value.trim()}
+      disabled={!value.trim() || busy}
       class="flex size-10 items-center justify-center rounded-full bg-primary text-primary-foreground focus-visible:shadow-wa-focus disabled:opacity-40"
       onclick={send}
     >

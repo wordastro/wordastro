@@ -2756,6 +2756,7 @@ msgstr "Henüz {name} yok."
 msgid "No actions found."
 msgstr "İşlem bulunamadı."
 
+#: ../core/src/services/ai.ts
 #: ../editor/src/ai/texts.ts
 msgid "No AI provider configured."
 msgstr "Yapılandırılmış yapay zekâ sağlayıcısı yok."
@@ -4074,6 +4075,21 @@ msgstr "WordAstro ile ürettiğiniz için teşekkürler."
 msgid "Thanks! Here are the details we'll use to build your site."
 msgstr "Teşekkürler! Sitenizi kurarken kullanacağımız bilgiler şunlar."
 
+#: ../core/src/services/ai.ts
+#: ../editor/src/ai/chat.ts
+msgid "The AI provider could not be reached."
+msgstr "AI sağlayıcısına ulaşılamadı."
+
+#: ../core/src/services/ai.ts
+#: ../editor/src/ai/chat.ts
+msgid "The AI provider returned an empty reply."
+msgstr "AI sağlayıcısı boş yanıt döndürdü."
+
+#: ../core/src/services/ai.ts
+#: ../editor/src/ai/chat.ts
+msgid "The AI provider returned an error."
+msgstr "AI sağlayıcısı bir hata döndürdü."
+
 #: ../core/src/services/comment-submit.ts
 msgid "The comment you reply to was not found."
 msgstr "Yanıtladığınız yorum bulunamadı."
@@ -4212,6 +4228,11 @@ msgstr "Tema konumu"
 #: src/labels.ts
 msgid "Themes"
 msgstr "Temalar"
+
+#: ../editor/src/ai/AiPanel.svelte
+#: ../editor/src/ai/BuilderChat.svelte
+msgid "Thinking…"
+msgstr "Düşünüyor…"
 
 #: ../../apps/web/src/lib/general-settings.ts
 msgid "This address is used for admin purposes."
