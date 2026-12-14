@@ -2,6 +2,7 @@ import { type Entry, entries, nowIso, redirects, revisions, ulid } from "@wa/db"
 import { and, eq, sql } from "drizzle-orm"
 import { can } from "../auth/capabilities.ts"
 import type { ContentItem } from "../hooks/types.ts"
+import { msg } from "../msg.ts"
 import { invalidate, notFound, requireCan, type ServiceContext, ServiceError } from "./context.ts"
 
 /** Entry as returned by services; the password hash never leaves the server. */
@@ -138,7 +139,7 @@ export async function writeEntryWithRevision(
   const results = await (db as unknown as BatchClient).batch(items)
   const updated = (results[1] as Entry[])[0]
   if (!updated) {
-    throw new ServiceError(409, "VERSION_CONFLICT", "The entry was changed by someone else")
+    throw new ServiceError(409, "VERSION_CONFLICT", msg("The entry was changed by someone else"))
   }
   return updated
 }
@@ -158,7 +159,7 @@ export async function writeEntry(
     .where(and(eq(entries.id, row.id), eq(entries.version, row.version)))
     .returning()
   if (!updated) {
-    throw new ServiceError(409, "VERSION_CONFLICT", "The entry was changed by someone else")
+    throw new ServiceError(409, "VERSION_CONFLICT", msg("The entry was changed by someone else"))
   }
   return updated as Entry
 }

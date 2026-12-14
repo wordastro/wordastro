@@ -6,6 +6,7 @@ import { requireUser } from "../auth/guard.ts"
 import { resolveAuth } from "../auth/resolve.ts"
 import type { AuthEnv } from "../auth/runtime.ts"
 import type { HookEngine } from "../hooks/engine.ts"
+import { msg } from "../msg.ts"
 import { fail, ok } from "../responses.ts"
 import { PASSWORD_MAX_LENGTH, passwordProblem } from "../services/user-password.ts"
 import { getProfile, profileSchema, updateProfile } from "../services/user-write.ts"
@@ -22,7 +23,7 @@ const sessionOnly: MiddlewareHandler<AuthEnv> = async function authSessionOnly(c
   if (state?.via !== "session") {
     return fail(c, 403, {
       code: "FORBIDDEN",
-      message: "Only a signed-in browser session may do this",
+      message: msg("Only a signed-in browser session may do this"),
     })
   }
   await next()
@@ -67,7 +68,7 @@ export function profileRoutes(hooks: HookEngine) {
           })
         } catch (error) {
           if (!(error instanceof APIError) || error.body?.code !== "INVALID_PASSWORD") throw error
-          const message = "The current password is incorrect."
+          const message = msg("The current password is incorrect.")
           return fail(c, 422, {
             code: "INVALID_PASSWORD",
             message,

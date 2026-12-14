@@ -2,6 +2,7 @@ import { jobs, MIGRATIONS_TABLE, migrations, options, plugins } from "@wa/db"
 import { count, eq, sql } from "drizzle-orm"
 import { sqliteTable, text } from "drizzle-orm/sqlite-core"
 import pkg from "../../package.json" with { type: "json" }
+import { msg } from "../msg.ts"
 import { requireCan, type ServiceContext } from "./context.ts"
 
 const waMigrations = sqliteTable(MIGRATIONS_TABLE, { id: text("id").primaryKey() })
@@ -43,9 +44,9 @@ const KINDS: Record<string, Pick<SiteHealthInfo, "database" | "storage" | "cache
   cloudflare: { database: "Cloudflare D1", storage: "Cloudflare R2", cache: "Workers KV" },
 }
 const NODE_KINDS = {
-  database: "SQLite (libSQL)",
-  storage: "Local disk or S3",
-  cache: "Memory or SQLite",
+  database: msg("SQLite (libSQL)"),
+  storage: msg("Local disk or S3"),
+  cache: msg("Memory or SQLite"),
 }
 
 function runtimeVersion(): string {
@@ -62,18 +63,18 @@ const check = (
 ): HealthCheck => ({ id, label, status, category, description })
 
 function httpsCheck(siteUrl: string | undefined): HealthCheck {
-  const label = "HTTPS and site URL"
+  const label = msg("HTTPS and site URL")
   if (!siteUrl) {
     return check(
       "https",
       label,
       "recommended",
       "security",
-      "No site URL is configured; links follow the request origin.",
+      msg("No site URL is configured; links follow the request origin."),
     )
   }
   if (siteUrl.startsWith("https://")) {
-    return check("https", label, "good", "security", "The site URL uses HTTPS.")
+    return check("https", label, "good", "security", msg("The site URL uses HTTPS."))
   }
   const local = /^http:\/\/(localhost|127\.0\.0\.1|\[::1\])(:|\/|$)/.test(siteUrl)
   return local
@@ -82,9 +83,9 @@ function httpsCheck(siteUrl: string | undefined): HealthCheck {
         label,
         "recommended",
         "security",
-        "The site URL is a local address without HTTPS.",
+        msg("The site URL is a local address without HTTPS."),
       )
-    : check("https", label, "critical", "security", "Your website does not use HTTPS.")
+    : check("https", label, "critical", "security", msg("Your website does not use HTTPS."))
 }
 
 /** Site Health (docs/06 §10.4): checks measurable today plus the Info tab; never returns secret values. */
@@ -97,13 +98,19 @@ export async function siteHealth(ctx: ServiceContext, env: SiteHealthEnv): Promi
   const keys = await platform.secrets.encryptionKeys().catch(() => [] as readonly string[])
   checks.push(
     keys.length > 0
-      ? check("encryption_key", "Encryption key", "good", "security", "An encryption key is set.")
+      ? check(
+          "encryption_key",
+          msg("Encryption key"),
+          "good",
+          "security",
+          msg("An encryption key is set."),
+        )
       : check(
           "encryption_key",
-          "Encryption key",
+          msg("Encryption key"),
           "critical",
           "security",
-          "WA_ENCRYPTION_KEY is not set.",
+          msg("WA_ENCRYPTION_KEY is not set."),
         ),
   )
 
@@ -114,14 +121,14 @@ export async function siteHealth(ctx: ServiceContext, env: SiteHealthEnv): Promi
     pending === 0
       ? check(
           "migrations",
-          "Database migrations",
+          msg("Database migrations"),
           "good",
           "security",
-          "All migrations are applied.",
+          msg("All migrations are applied."),
         )
       : check(
           "migrations",
-          "Database migrations",
+          msg("Database migrations"),
           "critical",
           "security",
           `${pending} migrations are pending.`,
@@ -134,13 +141,19 @@ export async function siteHealth(ctx: ServiceContext, env: SiteHealthEnv): Promi
     .catch(() => false)
   checks.push(
     fts
-      ? check("fts5", "Full-text search (FTS5)", "good", "performance", "FTS5 is available.")
+      ? check(
+          "fts5",
+          msg("Full-text search (FTS5)"),
+          "good",
+          "performance",
+          msg("FTS5 is available."),
+        )
       : check(
           "fts5",
-          "Full-text search (FTS5)",
+          msg("Full-text search (FTS5)"),
           "critical",
           "performance",
-          "FTS5 is not available; search will not work.",
+          msg("FTS5 is not available; search will not work."),
         ),
   )
 
@@ -153,17 +166,17 @@ export async function siteHealth(ctx: ServiceContext, env: SiteHealthEnv): Promi
     blocked
       ? check(
           "search_engines",
-          "Search engine visibility",
+          msg("Search engine visibility"),
           "recommended",
           "info",
-          "Search engines are asked not to index this site.",
+          msg("Search engines are asked not to index this site."),
         )
       : check(
           "search_engines",
-          "Search engine visibility",
+          msg("Search engine visibility"),
           "good",
           "info",
-          "Search engines may index this site.",
+          msg("Search engines may index this site."),
         ),
   )
 
@@ -171,10 +184,16 @@ export async function siteHealth(ctx: ServiceContext, env: SiteHealthEnv): Promi
   const failedJobs = failed?.n ?? 0
   checks.push(
     failedJobs === 0
-      ? check("failed_jobs", "Scheduled actions", "good", "performance", "No failed jobs.")
+      ? check(
+          "failed_jobs",
+          msg("Scheduled actions"),
+          "good",
+          "performance",
+          msg("No failed jobs."),
+        )
       : check(
           "failed_jobs",
-          "Scheduled actions",
+          msg("Scheduled actions"),
           "recommended",
           "performance",
           `${failedJobs} jobs failed.`,
@@ -183,13 +202,19 @@ export async function siteHealth(ctx: ServiceContext, env: SiteHealthEnv): Promi
 
   checks.push(
     platform.features.storage
-      ? check("storage", "Media storage", "good", "performance", "Object storage is configured.")
+      ? check(
+          "storage",
+          msg("Media storage"),
+          "good",
+          "performance",
+          msg("Object storage is configured."),
+        )
       : check(
           "storage",
-          "Media storage",
+          msg("Media storage"),
           "critical",
           "performance",
-          "No object storage is configured; uploads will fail.",
+          msg("No object storage is configured; uploads will fail."),
         ),
   )
 

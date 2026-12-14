@@ -1,4 +1,5 @@
 import { z } from "zod"
+import { msg } from "../msg.ts"
 
 // Site settings (docs/06 §11): one zod rule per known `site:*` key. The same
 // schema validates the options route and the admin forms, so no page can store a
@@ -82,7 +83,7 @@ const SITE_SETTINGS: Record<string, z.ZodType> = {
   "site:admin_email": z.union([text(320).regex(EMAIL), z.literal("")]),
   "site:timezone_string": z
     .string()
-    .refine((value) => timeZones().includes(value), "Choose a timezone."),
+    .refine((value) => timeZones().includes(value), msg("Choose a timezone.")),
   "site:date_format": oneOf(DATE_FORMATS),
   "site:date_format_custom": text(100),
   "site:time_format": oneOf(TIME_FORMATS),
@@ -164,7 +165,7 @@ const SITE_SETTINGS: Record<string, z.ZodType> = {
   "site:permalink_structure": z
     .string()
     .max(200)
-    .refine(validStructure, "Use the listed structure tags."),
+    .refine(validStructure, msg("Use the listed structure tags.")),
   "site:category_base": text(100),
   "site:tag_base": text(100),
   "site:trailing_slash": oneOf(["default", "always", "never"]),
@@ -224,7 +225,7 @@ export const optionsPatchSchema = z.record(siteKey, z.unknown()).transform((data
   for (const [key, value] of Object.entries(data)) {
     const schema = settingSchema(key)
     if (!schema) {
-      ctx.addIssue({ code: "custom", path: [key], message: "Unknown setting." })
+      ctx.addIssue({ code: "custom", path: [key], message: msg("Unknown setting.") })
       continue
     }
     const result = schema.safeParse(value)
@@ -242,7 +243,7 @@ export const optionsPatchSchema = z.record(siteKey, z.unknown()).transform((data
         ctx.addIssue({
           code: "custom",
           path: [key],
-          message: "Allow 'unsafe-eval' only when administrators may add scripts.",
+          message: msg("Allow 'unsafe-eval' only when administrators may add scripts."),
         })
       }
     }

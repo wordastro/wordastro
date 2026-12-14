@@ -1,6 +1,7 @@
 // Term deletion and the default category rule (docs/03 §4, docs/06 §3.3).
 import { DEFAULT_CATEGORY_OPTION, entryTerms, nowIso, options, terms } from "@wa/db"
 import { and, eq, ne, notInArray, sql } from "drizzle-orm"
+import { msg } from "../msg.ts"
 import { invalidate, requireCan, type ServiceContext, ServiceError } from "./context.ts"
 import { recountTerms } from "./entry-terms.ts"
 import { loadTerm } from "./taxonomies.ts"
@@ -26,7 +27,7 @@ export async function deleteTerm(ctx: ServiceContext, id: string): Promise<void>
   const db = ctx.platform.db.client
   const fallbackId = term.taxonomy === DEFAULT_TAXONOMY ? await defaultCategoryId(ctx) : null
   if (fallbackId === id) {
-    throw new ServiceError(409, "DEFAULT_TERM", "The default category cannot be deleted")
+    throw new ServiceError(409, "DEFAULT_TERM", msg("The default category cannot be deleted"))
   }
   const [fallback] = fallbackId ? await db.select().from(terms).where(eq(terms.id, fallbackId)) : []
   const linked = and(

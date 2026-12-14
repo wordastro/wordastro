@@ -1,5 +1,6 @@
 ---
 import type { MediaView } from "@wa/core"
+import { i18nOf } from "@wa/i18n"
 import { Archive, AudioLines, FileText, Table as TableIcon, Video } from "@wa/icons/astro"
 import { Checkbox, Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@wa/ui"
 import { cn } from "@wa/ui/lib/utils"
@@ -11,6 +12,7 @@ interface Props {
 }
 
 const { items, mode } = Astro.props
+const { t, dateLocale } = i18nOf(Astro.locals)
 const name = (item: MediaView) => item.title || item.filename
 const isImage = (item: MediaView) => item.mime.startsWith("image/")
 const iconFor = (mime: string) =>
@@ -25,10 +27,10 @@ const iconFor = (mime: string) =>
           : FileText
 ---
 
-{items.length === 0 && <p class="py-4 text-admin-lg">No media files found.</p>}
+{items.length === 0 && <p class="py-4 text-admin-lg">{t("No media files found.")}</p>}
 
 {mode === "grid" && items.length > 0 && (
-  <ul class="grid grid-cols-[repeat(auto-fill,minmax(150px,1fr))] gap-3" aria-label="Media items">
+  <ul class="grid grid-cols-[repeat(auto-fill,minmax(150px,1fr))] gap-3" aria-label={t("Media items")}>
     {items.map((item) => {
       const Icon = iconFor(item.mime)
       return (
@@ -43,9 +45,9 @@ const iconFor = (mime: string) =>
               </>
             )}
           </a>
-          <div class="absolute top-1 right-1 rounded-sm bg-background p-0.5">
+          <div class="absolute top-1 end-1 rounded-sm bg-background p-0.5">
             <Checkbox id={`select-${item.id}`} name="ids" value={item.id} data-row-select>
-              <span class="sr-only">Select {name(item)}</span>
+              <span class="sr-only">{t("Select {name}", { name: name(item) })}</span>
             </Checkbox>
           </div>
         </li>
@@ -58,11 +60,11 @@ const iconFor = (mime: string) =>
   <Table>
     <TableHeader>
       <TableRow>
-        <TableHead class="w-8"><span class="sr-only">Select</span></TableHead>
-        <TableHead>File</TableHead>
-        <TableHead>Type</TableHead>
-        <TableHead>Size</TableHead>
-        <TableHead>Date</TableHead>
+        <TableHead class="w-8"><span class="sr-only">{t("Select")}</span></TableHead>
+        <TableHead>{t("File")}</TableHead>
+        <TableHead>{t("Type")}</TableHead>
+        <TableHead>{t("Size")}</TableHead>
+        <TableHead>{t("Date")}</TableHead>
       </TableRow>
     </TableHeader>
     <TableBody>
@@ -72,7 +74,7 @@ const iconFor = (mime: string) =>
           <TableRow data-row-id={item.id} class={cn("group/row", index % 2 === 0 && "bg-muted")}>
             <TableCell class="align-top">
               <Checkbox id={`row-${item.id}`} name="ids" value={item.id} data-row-select>
-                <span class="sr-only">Select {name(item)}</span>
+                <span class="sr-only">{t("Select {name}", { name: name(item) })}</span>
               </Checkbox>
             </TableCell>
             <TableCell class="align-top whitespace-normal">
@@ -88,20 +90,20 @@ const iconFor = (mime: string) =>
                   </strong>
                   <p class="text-admin text-muted-foreground">{item.filename}</p>
                   <div class="flex gap-1 pt-0.5 opacity-0 group-hover/row:opacity-100 focus-within:opacity-100">
-                    <a href={`${LIBRARY}/${item.id}`} class="text-primary hover:text-wa-link-hover">Edit</a>
+                    <a href={`${LIBRARY}/${item.id}`} class="text-primary hover:text-wa-link-hover">{t("Edit")}</a>
                     <span aria-hidden="true">|</span>
                     <button type="submit" name="row_action" value={`delete:${item.id}`} class="text-wa-link-delete hover:text-wa-link-delete-hover">
-                      Delete Permanently
+                      {t("Delete Permanently")}
                     </button>
                     <span aria-hidden="true">|</span>
-                    <a href={item.url} class="text-primary hover:text-wa-link-hover">View</a>
+                    <a href={item.url} class="text-primary hover:text-wa-link-hover">{t("View")}</a>
                   </div>
                 </div>
               </div>
             </TableCell>
             <TableCell class="align-top">{item.mime}</TableCell>
-            <TableCell class="align-top">{formatBytes(item.size)}</TableCell>
-            <TableCell class="align-top">{item.createdAt.slice(0, 10)}</TableCell>
+            <TableCell class="align-top">{formatBytes(item.size, dateLocale)}</TableCell>
+            <TableCell class="align-top">{new Date(item.createdAt).toLocaleDateString(dateLocale, { timeZone: "UTC" })}</TableCell>
           </TableRow>
         )
       })}

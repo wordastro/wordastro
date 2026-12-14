@@ -4,6 +4,7 @@ import { entries, roles, type User, user, userMeta } from "@wa/db"
 import { and, count, desc, eq, exists, inArray, isNull, or, sql } from "drizzle-orm"
 import { z } from "zod"
 import { BUILTIN_ROLES } from "../auth/capabilities.ts"
+import { msg } from "../msg.ts"
 import {
   notFound,
   parseInput,
@@ -79,7 +80,7 @@ export interface RoleInfo {
 
 export const roleName = z
   .string()
-  .regex(/^[a-z0-9_-]+$/, "Choose a role.")
+  .regex(/^[a-z0-9_-]+$/, msg("Choose a role."))
   .max(64)
 export const userIdSchema = z.string().min(1).max(64)
 
@@ -159,11 +160,13 @@ export async function assertGrantable(ctx: ServiceContext, role: string): Promis
   const catalogue = await listRoles(ctx)
   const target = catalogue.find((item) => item.name === role)
   if (!target) {
-    throw new ServiceError(422, "VALIDATION_ERROR", "Invalid request", { role: "Choose a role." })
+    throw new ServiceError(422, "VALIDATION_ERROR", msg("Invalid request"), {
+      role: msg("Choose a role."),
+    })
   }
   const own = catalogue.find((item) => item.name === ctx.user?.role)?.level ?? 0
   if (target.level > own) {
-    throw new ServiceError(403, "FORBIDDEN", "You cannot grant a role above your own.")
+    throw new ServiceError(403, "FORBIDDEN", msg("You cannot grant a role above your own."))
   }
 }
 

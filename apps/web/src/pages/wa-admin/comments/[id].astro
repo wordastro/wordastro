@@ -7,6 +7,7 @@ import {
   ServiceError,
   updateComment,
 } from "@wa/core"
+import { msg } from "@wa/i18n"
 import {
   Alert,
   AlertDescription,
@@ -25,6 +26,7 @@ export const prerender = false
 const admin = await requireAdmin(Astro, "comments:moderate")
 if (admin instanceof Response) return admin
 const id = Astro.params.id ?? ""
+const { t } = admin.i18n
 
 let notice: { kind: "success" | "error"; message: string } | null = null
 let item: CommentView
@@ -46,7 +48,7 @@ try {
       status: text("status") as "approved" | "pending" | "spam" | "trash",
       ...(date ? { date: `${date}:00.000Z` } : {}),
     })
-    notice = { kind: "success", message: "Comment updated." }
+    notice = { kind: "success", message: msg("Comment updated.") }
   }
 } catch (error) {
   if (!(error instanceof ServiceError)) throw error
@@ -56,68 +58,68 @@ try {
   item = await getComment(admin.ctx, id)
 }
 const statuses = [
-  { value: "approved", label: "Approved" },
-  { value: "pending", label: "Pending" },
-  { value: "spam", label: "Spam" },
-  ...(item.status === "trash" ? [{ value: "trash", label: "Trash" }] : []),
+  { value: "approved", label: msg("Approved") },
+  { value: "pending", label: msg("Pending") },
+  { value: "spam", label: msg("Spam") },
+  ...(item.status === "trash" ? [{ value: "trash", label: msg("Trash") }] : []),
 ]
 const fields = [
-  { name: "authorName", label: "Name", value: item.authorName, type: "text" },
-  { name: "authorEmail", label: "Email", value: item.authorEmail, type: "email" },
-  { name: "authorUrl", label: "URL", value: item.authorUrl, type: "url" },
+  { name: "authorName", label: msg("Name"), value: item.authorName, type: "text" },
+  { name: "authorEmail", label: msg("Email"), value: item.authorEmail, type: "email" },
+  { name: "authorUrl", label: msg("URL"), value: item.authorUrl, type: "url" },
 ] as const
 ---
 
-<AdminLayout manifest={admin.manifest} title="Edit Comment" current={COMMENTS}>
-  <h1 class="pt-[9px] pb-1 text-admin-title font-normal text-wa-heading">Edit Comment</h1>
+<AdminLayout manifest={admin.manifest} title={t("Edit Comment")} current={COMMENTS}>
+  <h1 class="pt-[9px] pb-1 text-admin-title font-normal text-wa-heading">{t("Edit Comment")}</h1>
   {notice && (
     <Alert variant={notice.kind === "success" ? "success" : "destructive"} role="status" class="mt-[13px] mb-[15px] px-3 py-2">
-      <AlertDescription>{notice.message}</AlertDescription>
+      <AlertDescription>{t(notice.message)}</AlertDescription>
     </Alert>
   )}
   <form method="post" class="mt-3 flex flex-col gap-6 lg:flex-row">
     <div class="flex flex-1 flex-col gap-3 text-admin">
       <fieldset class="flex flex-col gap-2 border border-border bg-card p-3">
-        <legend class="px-1 font-semibold">Author</legend>
+        <legend class="px-1 font-semibold">{t("Author")}</legend>
         {fields.map((field) => (
           <div class="flex flex-col gap-1">
-            <Label for={`comment-${field.name}`}>{field.label}</Label>
+            <Label for={`comment-${field.name}`}>{t(field.label)}</Label>
             <Input id={`comment-${field.name}`} name={field.name} type={field.type} value={field.value ?? ""} />
           </div>
         ))}
       </fieldset>
       <div class="flex flex-col gap-1">
-        <Label for="comment-content">Comment</Label>
+        <Label for="comment-content">{t("Comment")}</Label>
         <Textarea id="comment-content" name="content" value={item.content} rows={10} />
       </div>
     </div>
     <aside class="flex w-full flex-col gap-3 border border-border bg-card p-3 text-admin lg:w-72">
-      <h2 class="font-semibold">Save</h2>
+      <h2 class="font-semibold">{t("Save")}</h2>
       <div class="flex flex-col gap-1">
-        <Label for="comment-status">Status</Label>
+        <Label for="comment-status">{t("Status")}</Label>
         <NativeSelect id="comment-status" name="status" size="sm">
           {statuses.map((status) => (
-            <NativeSelectOption value={status.value} selected={status.value === item.status}>{status.label}</NativeSelectOption>
+            <NativeSelectOption value={status.value} selected={status.value === item.status}>{t(status.label)}</NativeSelectOption>
           ))}
         </NativeSelect>
       </div>
       <div class="flex flex-col gap-1">
-        <Label for="comment-date">Submitted on (UTC)</Label>
+        <Label for="comment-date">{t("Submitted on (UTC)")}</Label>
         <Input id="comment-date" name="date" type="datetime-local" value={item.createdAt.slice(0, 16)} />
       </div>
       <p>
-        In response to:
-        <a href={entryEditHref(item.entryCollection, item.entryId)} class="text-primary">{item.entryTitle || "(no title)"}</a>
+        {t("In response to:")}
+        <a href={entryEditHref(item.entryCollection, item.entryId)} class="text-primary">{item.entryTitle || t("(no title)")}</a>
       </p>
       {item.parentId && (
-        <p>In reply to: <a href={`${COMMENTS}/${item.parentId}`} class="text-primary">{item.parentAuthor}</a></p>
+        <p>{t("In reply to:")} <a href={`${COMMENTS}/${item.parentId}`} class="text-primary">{item.parentAuthor}</a></p>
       )}
-      <p class="text-muted-foreground">Submitted on {submittedOn(item.createdAt)}</p>
+      <p class="text-muted-foreground">{t("Submitted on {date}", { date: submittedOn(item.createdAt, t) })}</p>
       <div class="flex items-center justify-between gap-2">
-        <Button type="submit" name="do" value="update">Update</Button>
-        <Button type="submit" name="do" value="trash" variant="link" class="text-wa-link-delete">Move to Trash</Button>
+        <Button type="submit" name="do" value="update">{t("Update")}</Button>
+        <Button type="submit" name="do" value="trash" variant="link" class="text-wa-link-delete">{t("Move to Trash")}</Button>
       </div>
     </aside>
   </form>
-  <a href={COMMENTS} class="mt-3 inline-block text-primary">Back to Comments</a>
+  <a href={COMMENTS} class="mt-3 inline-block text-primary">{t("Back to Comments")}</a>
 </AdminLayout>

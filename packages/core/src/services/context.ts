@@ -3,6 +3,7 @@ import type { z } from "zod"
 import { can, type OwnedResource } from "../auth/capabilities.ts"
 import type { HookEngine } from "../hooks/engine.ts"
 import type { Actor, Origin } from "../hooks/types.ts"
+import { msg } from "../msg.ts"
 
 /** The caller as services see it; built from the auth state, no HTTP types. */
 export interface ServiceUser {
@@ -38,7 +39,7 @@ export function parseInput<T extends z.ZodType>(schema: T, input: unknown): z.in
   if (result.success) return result.data
   const messages: Record<string, string> = {}
   for (const issue of result.error.issues) messages[issue.path.join(".") || "_"] = issue.message
-  throw new ServiceError(422, "VALIDATION_ERROR", "Invalid request", messages)
+  throw new ServiceError(422, "VALIDATION_ERROR", msg("Invalid request"), messages)
 }
 
 export const notFound = (what: string) => new ServiceError(404, "NOT_FOUND", `${what} not found`)
@@ -49,7 +50,7 @@ export function requireCan(
   capability: string,
   resource?: OwnedResource,
 ): ServiceUser {
-  if (!ctx.user) throw new ServiceError(401, "UNAUTHENTICATED", "Sign in required")
+  if (!ctx.user) throw new ServiceError(401, "UNAUTHENTICATED", msg("Sign in required"))
   if (!can(ctx.user, capability, resource)) {
     throw new ServiceError(403, "FORBIDDEN", `Missing capability: ${capability}`)
   }

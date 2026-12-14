@@ -2,6 +2,7 @@
 import { type Menu, type MenuItem, menuItems, menuLocations, menus, nowIso, ulid } from "@wa/db"
 import { asc, eq } from "drizzle-orm"
 import { z } from "zod"
+import { msg } from "../msg.ts"
 import {
   invalidate,
   isUniqueViolation,
@@ -21,7 +22,7 @@ const menuName = z
   .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/)
   .max(200)
 export const menuCreateSchema = z.object({
-  label: z.string().trim().min(1, "Enter a menu name.").max(200),
+  label: z.string().trim().min(1, msg("Enter a menu name.")).max(200),
   name: menuName.optional(),
   locale: z.string().min(2).max(35).optional(),
 })
@@ -41,7 +42,7 @@ export type MenuDetail = MenuView & { items: MenuItem[] }
 const view = (row: Menu): MenuView => ({ ...row, autoAddPages: row.data?.auto_add_pages === true })
 export const touched = (ctx: ServiceContext) => invalidate(ctx, ["wa:menus"])
 const nameTaken = () =>
-  new ServiceError(409, "SLUG_CONFLICT", "A menu with this name already exists")
+  new ServiceError(409, "SLUG_CONFLICT", msg("A menu with this name already exists"))
 
 export async function loadMenu(ctx: ServiceContext, id: string): Promise<Menu> {
   const [row] = await ctx.platform.db.client.select().from(menus).where(eq(menus.id, id))

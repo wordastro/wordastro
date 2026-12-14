@@ -23,6 +23,7 @@ import {
   updateEntry,
 } from "@wa/core"
 import type { Taxonomy, Term } from "@wa/db"
+import { msg } from "@wa/i18n"
 import type { AstroGlobal } from "astro"
 import { type AdminContext, requireAdmin } from "./admin"
 import { type EntryForm, parseEntryForm } from "./entry-form"
@@ -48,13 +49,15 @@ export interface EntryEditScreen {
   revisions: number
   words: number
   canPublish: boolean
+  /** Translated "Edit Post" / "Add New Post". */
+  heading: string
   notice: { kind: "success" | "error"; message: string } | null
 }
 
 const MESSAGES: Record<string, string> = {
-  published: "published.",
-  updated: "updated.",
-  saved: "draft saved.",
+  published: msg("{name} published."),
+  updated: msg("{name} updated."),
+  saved: msg("{name} draft saved."),
 }
 
 export const listBase = (slug: string) =>
@@ -122,6 +125,8 @@ export async function loadEntryEditor(
     })
     return found?.collection === slug ? found : null
   }
+  const { t } = admin.i18n
+  const singular = t(collection.labelSingular)
   let entry = isNew ? null : await find(id)
   if (!isNew && !entry) return new Response(null, { status: 404 })
 
@@ -138,10 +143,13 @@ export async function loadEntryEditor(
       )
     } catch (error) {
       if (!(error instanceof ServiceError)) throw error
+      const fields = Object.values(error.fields ?? {}).map((text) => t(text))
       const message =
         error.code === "VERSION_CONFLICT"
-          ? "Someone else changed this entry while you were editing. Review the current version and save again."
-          : `${error.message}${error.fields ? `: ${Object.values(error.fields).join(" ")}` : ""}`
+          ? t(
+              "Someone else changed this entry while you were editing. Review the current version and save again.",
+            )
+          : `${t(error.message)}${fields.length ? `: ${fields.join(" ")}` : ""}`
       notice = { kind: "error", message }
       Astro.response.status = error.status
       if (created.id) entry = await find(created.id)
@@ -150,15 +158,18 @@ export async function loadEntryEditor(
     }
   }
   const done = MESSAGES[Astro.url.searchParams.get("message") ?? ""]
-  if (!notice && done) notice = { kind: "success", message: `${collection.labelSingular} ${done}` }
-  return { ...(await sidePanel(admin, collection, entry)), notice }
+  if (!notice && done) notice = { kind: "success", message: t(done, { name: singular }) }
+  const heading = entry
+    ? t("Edit {name}", { name: singular })
+    : t("Add New {name}", { name: singular })
+  return { ...(await sidePanel(admin, collection, entry)), heading, notice }
 }
 
 async function sidePanel(
   admin: AdminContext,
   collection: CollectionWithFields,
   entry: EntryView | null,
-): Promise<Omit<EntryEditScreen, "notice">> {
+): Promise<Omit<EntryEditScreen, "notice" | "heading">> {
   const { ctx } = admin
   const user = ctx.user
   const content = entry?.content ?? null

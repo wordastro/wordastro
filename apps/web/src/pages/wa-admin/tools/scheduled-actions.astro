@@ -1,6 +1,7 @@
 ---
 import AdminLayout from "@wa/admin/AdminLayout.astro"
 import WaListTable from "@wa/admin/WaListTable.astro"
+import { msg } from "@wa/i18n"
 import { Alert, AlertDescription } from "@wa/ui"
 import { loadJobs, SCHEDULED } from "@/lib/tools-screen"
 
@@ -8,21 +9,22 @@ export const prerender = false
 
 const screen = await loadJobs(Astro)
 if (screen instanceof Response) return screen
+const { t } = screen.admin.i18n
 const columns = [
-  { key: "hook", label: "Hook" },
-  { key: "status", label: "Status" },
-  { key: "run", label: "Next / last run" },
-  { key: "recurrence", label: "Recurrence" },
-  { key: "attempts", label: "Attempts" },
-  { key: "error", label: "Last error" },
+  { key: "hook", label: msg("Hook") },
+  { key: "status", label: msg("Status") },
+  { key: "run", label: msg("Next / last run") },
+  { key: "recurrence", label: msg("Recurrence") },
+  { key: "attempts", label: msg("Attempts") },
+  { key: "error", label: msg("Last error") },
 ]
 ---
 
 <AdminLayout manifest={screen.admin.manifest} title="Scheduled Actions" current={SCHEDULED}>
-  <h1 class="pt-[9px] pb-1 text-admin-title font-normal text-wa-heading">Scheduled Actions</h1>
+  <h1 class="pt-[9px] pb-1 text-admin-title font-normal text-wa-heading">{t("Scheduled Actions")}</h1>
   {screen.notice && (
     <Alert variant={screen.notice.kind === "success" ? "success" : "destructive"} role="status" class="mb-2">
-      <AlertDescription>{screen.notice.message}</AlertDescription>
+      <AlertDescription>{t(screen.notice.message)}</AlertDescription>
     </Alert>
   )}
   <WaListTable
@@ -31,11 +33,11 @@ const columns = [
     tabs={screen.tabs}
     columns={columns}
     rows={screen.rows}
-    bulkActions={[{ value: "delete", label: "Delete" }]}
+    bulkActions={[{ value: "delete", label: msg("Delete") }]}
     page={screen.page.page}
     pages={screen.page.pages}
     total={screen.page.total}
-    searchLabel="Search hook"
-    emptyText="No actions found."
+    searchLabel={msg("Search hook")}
+    emptyText={msg("No actions found.")}
   />
 </AdminLayout>

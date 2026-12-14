@@ -1,4 +1,5 @@
 ---
+import { i18nOf } from "@wa/i18n"
 import { Button, NativeSelect, NativeSelectOption } from "@wa/ui"
 import { type MenusScreen, NAV_MENUS } from "@/lib/menus-screen"
 
@@ -7,25 +8,26 @@ interface Props {
 }
 
 const { menus, locations } = Astro.props.screen
+const { t } = i18nOf(Astro.locals)
 ---
 
 <form method="post" action={`${NAV_MENUS}?action=locations`} class="mt-4 flex max-w-2xl flex-col gap-3 text-admin">
   <input type="hidden" name="do" value="manage-locations" />
-  <p>Your theme supports {locations.length} menus. Select which menu appears in each location.</p>
+  <p>{t("{count, plural, one {Your theme supports # menu.} other {Your theme supports # menus.}} Select which menu appears in each location.", { count: locations.length })}</p>
   <table class="w-full border border-border bg-card">
     <thead>
-      <tr class="border-b border-border text-left">
-        <th scope="col" class="px-3 py-2 font-semibold">Theme Location</th>
-        <th scope="col" class="px-3 py-2 font-semibold">Assigned Menu</th>
+      <tr class="border-b border-border text-start">
+        <th scope="col" class="px-3 py-2 font-semibold">{t("Theme Location")}</th>
+        <th scope="col" class="px-3 py-2 font-semibold">{t("Assigned Menu")}</th>
       </tr>
     </thead>
     <tbody>
       {locations.map((row) => (
         <tr class="border-b border-border">
-          <td class="px-3 py-2"><label for={`manage-${row.location}`}>{row.label}</label></td>
+          <td class="px-3 py-2"><label for={`manage-${row.location}`}>{t(row.label)}</label></td>
           <td class="px-3 py-2">
             <NativeSelect id={`manage-${row.location}`} name={`location.${row.location}`} size="sm" class="w-56">
-              <NativeSelectOption value="">— Select a Menu —</NativeSelectOption>
+              <NativeSelectOption value="">{t("— Select a Menu —")}</NativeSelectOption>
               {menus.map((menu) => (
                 <NativeSelectOption value={menu.id} selected={menu.id === row.menuId}>{menu.label}</NativeSelectOption>
               ))}
@@ -35,5 +37,5 @@ const { menus, locations } = Astro.props.screen
       ))}
     </tbody>
   </table>
-  <Button type="submit" class="self-start">Save Changes</Button>
+  <Button type="submit" class="self-start">{t("Save Changes")}</Button>
 </form>

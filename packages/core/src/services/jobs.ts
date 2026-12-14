@@ -1,6 +1,7 @@
 import { jobs, nowIso, ulid } from "@wa/db"
 import { and, count, desc, eq, sql } from "drizzle-orm"
 import { z } from "zod"
+import { msg } from "../msg.ts"
 import { notFound, parseInput, requireCan, type ServiceContext, ServiceError } from "./context.ts"
 import { cleanupRevisions } from "./revisions-cleanup.ts"
 
@@ -112,7 +113,7 @@ export async function runJob(ctx: ServiceContext, id: string): Promise<JobView> 
   const db = ctx.platform.db.client
   const [row] = await db.select().from(jobs).where(eq(jobs.id, id))
   if (!row) throw notFound("Job")
-  if (row.status === "running") throw new ServiceError(409, "CONFLICT", "The job is running")
+  if (row.status === "running") throw new ServiceError(409, "CONFLICT", msg("The job is running"))
   const claimedAt = nowIso()
   await db
     .update(jobs)
@@ -144,7 +145,7 @@ export async function retryJob(ctx: ServiceContext, id: string): Promise<JobView
   requireCan(ctx, JOBS_CAPABILITY)
   const job = await loadJob(ctx, id)
   if (job.status !== "failed") {
-    throw new ServiceError(409, "CONFLICT", "Only failed jobs can be retried")
+    throw new ServiceError(409, "CONFLICT", msg("Only failed jobs can be retried"))
   }
   await ctx.platform.db.client
     .update(jobs)

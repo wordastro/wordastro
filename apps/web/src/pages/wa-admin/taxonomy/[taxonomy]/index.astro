@@ -1,6 +1,7 @@
 ---
 import AdminLayout from "@wa/admin/AdminLayout.astro"
 import WaListTable from "@wa/admin/WaListTable.astro"
+import { msg } from "@wa/i18n"
 import { Alert, AlertDescription } from "@wa/ui"
 import TermForm from "@/components/admin/TermForm.astro"
 import { loadTaxonomyScreen, TERM_COLUMNS } from "@/lib/taxonomy-screen"
@@ -10,19 +11,22 @@ export const prerender = false
 const screen = await loadTaxonomyScreen(Astro, Astro.params.taxonomy ?? "")
 if (screen instanceof Response) return screen
 const { taxonomy } = screen
+const { t, dateLocale } = screen.admin.i18n
+const label = t(taxonomy.label)
+const addNew = t("Add New {name}", { name: t(taxonomy.labelSingular) })
 ---
 
-<AdminLayout manifest={screen.admin.manifest} title={taxonomy.label}>
-  <h1 class="py-2 text-admin-title font-normal text-wa-heading">{taxonomy.label}</h1>
+<AdminLayout manifest={screen.admin.manifest} title={label}>
+  <h1 class="py-2 text-admin-title font-normal text-wa-heading">{label}</h1>
   {screen.notice && (
     <Alert variant={screen.notice.kind === "success" ? "success" : "destructive"} role="status" class="mt-[13px] mb-[15px] px-3 py-2">
-      <AlertDescription>{screen.notice.message}</AlertDescription>
+      <AlertDescription>{t(screen.notice.message)}</AlertDescription>
     </Alert>
   )}
   <div class="flex flex-col gap-5 lg:flex-row lg:items-start">
     <section aria-labelledby="add-term" class="flex w-full flex-col gap-2 lg:w-80">
-      <h2 id="add-term" class="text-admin-lg font-semibold text-wa-heading">Add New {taxonomy.labelSingular}</h2>
-      <TermForm taxonomy={taxonomy} terms={screen.terms} action={screen.path} submitLabel={`Add New ${taxonomy.labelSingular}`} />
+      <h2 id="add-term" class="text-admin-lg font-semibold text-wa-heading">{addNew}</h2>
+      <TermForm taxonomy={taxonomy} terms={screen.terms} action={screen.path} submitLabel={addNew} />
     </section>
     <div class="min-w-0 flex-1">
       <WaListTable
@@ -31,12 +35,12 @@ const { taxonomy } = screen
         tabs={[]}
         columns={TERM_COLUMNS}
         rows={screen.rows}
-        bulkActions={[{ value: "delete", label: "Delete" }]}
+        bulkActions={[{ value: "delete", label: msg("Delete") }]}
         page={1}
         pages={1}
         total={screen.rows.length}
-        searchLabel={`Search ${taxonomy.label}`}
-        emptyText={`No ${taxonomy.label.toLowerCase()} found.`}
+        searchLabel={t("Search {name}", { name: label })}
+        emptyText={t("No {name} found.", { name: label.toLocaleLowerCase(dateLocale) })}
       />
     </div>
   </div>

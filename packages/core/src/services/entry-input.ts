@@ -3,6 +3,7 @@ import type { Entry } from "@wa/db"
 import { entries } from "@wa/db"
 import { and, eq, ne } from "drizzle-orm"
 import { z } from "zod"
+import { msg } from "../msg.ts"
 import { type ServiceContext, ServiceError } from "./context.ts"
 
 export const POST_FORMATS = [
@@ -90,14 +91,14 @@ export async function assertSlugFree(
 }
 
 export const slugConflict = () =>
-  new ServiceError(409, "SLUG_CONFLICT", "An entry with this slug already exists")
+  new ServiceError(409, "SLUG_CONFLICT", msg("An entry with this slug already exists"))
 
 /** Splits hook content back into the title/excerpt columns and custom field data. */
 export function splitContent(content: Record<string, unknown>) {
   const { title, excerpt, ...data } = content
   const text = z.string().nullable().optional()
   if (!text.safeParse(title).success || !text.safeParse(excerpt).success) {
-    throw new ServiceError(422, "VALIDATION_ERROR", "Title and excerpt must be text")
+    throw new ServiceError(422, "VALIDATION_ERROR", msg("Title and excerpt must be text"))
   }
   return {
     title: title as string | null | undefined,

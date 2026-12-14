@@ -6,6 +6,7 @@ import {
   listTerms,
   type ServiceContext,
 } from "@wa/core"
+import { msg } from "@wa/i18n"
 
 export interface SourceChoice {
   ref: string
@@ -58,7 +59,7 @@ export async function sourcePanels(
       })
       const choices = page.items.map((item) => ({
         ref: item.id,
-        label: item.title || "(no title)",
+        label: item.title || msg("(no title)"),
       }))
       return { key, kind: "entry", label: row.label, choices, search: s }
     }),
@@ -83,7 +84,7 @@ export async function sourcePanels(
   const custom: SourcePanel = {
     key: "custom",
     kind: "custom",
-    label: "Custom Links",
+    label: msg("Custom Links"),
     choices: [],
     search: "",
   }

@@ -1,4 +1,5 @@
 ---
+import { i18nOf } from "@wa/i18n"
 import { CloudUpload } from "@wa/icons/astro"
 import { Button, Label } from "@wa/ui"
 import { formatBytes } from "@/lib/media-screen"
@@ -9,6 +10,7 @@ interface Props {
 }
 
 const { action, maxSize } = Astro.props
+const { t, dateLocale } = i18nOf(Astro.locals)
 ---
 
 <form
@@ -20,12 +22,12 @@ const { action, maxSize } = Astro.props
 >
   <input type="hidden" name="do" value="upload" />
   <CloudUpload size={32} aria-hidden="true" class="text-muted-foreground" />
-  <p class="text-admin-lg text-wa-heading">Drop files to upload</p>
-  <p class="text-admin text-muted-foreground">or</p>
-  <Label for="media-file" class="text-admin">Select Files</Label>
+  <p class="text-admin-lg text-wa-heading">{t("Drop files to upload")}</p>
+  <p class="text-admin text-muted-foreground">{t("or")}</p>
+  <Label for="media-file" class="text-admin">{t("Select Files")}</Label>
   <input id="media-file" name="file" type="file" multiple required class="text-admin" />
-  <Button type="submit" variant="outline">Upload</Button>
-  <p class="text-admin text-muted-foreground">Maximum upload file size: {formatBytes(maxSize)}.</p>
+  <Button type="submit" variant="outline">{t("Upload")}</Button>
+  <p class="text-admin text-muted-foreground">{t("Maximum upload file size: {size}.", { size: formatBytes(maxSize, dateLocale) })}</p>
 </form>
 
 <script>

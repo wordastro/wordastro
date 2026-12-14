@@ -2,6 +2,7 @@ import { type Platform, PlatformFeatureError } from "@wa/platform"
 import { Hono } from "hono"
 import { type AuthEnv, type AuthRuntime, createAuthRuntime } from "./auth/runtime.ts"
 import { HookEngine } from "./hooks/engine.ts"
+import { msg } from "./msg.ts"
 import { fail, ok } from "./responses.ts"
 import { apiTokenRoutes } from "./routes/api-tokens.ts"
 import { authRoutes } from "./routes/auth.ts"
@@ -134,9 +135,9 @@ export function createApp(
   app.notFound((c) => {
     const allowed = routeTable[c.req.path]
     if (allowed && !allowed.has(c.req.method)) {
-      return fail(c, 405, { code: "METHOD_NOT_ALLOWED", message: "Method not allowed" })
+      return fail(c, 405, { code: "METHOD_NOT_ALLOWED", message: msg("Method not allowed") })
     }
-    return fail(c, 404, { code: "NOT_FOUND", message: "Not found" })
+    return fail(c, 404, { code: "NOT_FOUND", message: msg("Not found") })
   })
 
   app.onError((error, c) => {
@@ -149,7 +150,7 @@ export function createApp(
     }
     const message = error instanceof Error ? error.message : String(error)
     console.error(`wa-api error: ${message}`)
-    return fail(c, 500, { code: "INTERNAL_ERROR", message: "Internal server error" })
+    return fail(c, 500, { code: "INTERNAL_ERROR", message: msg("Internal server error") })
   })
 
   return app

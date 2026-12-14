@@ -2,13 +2,14 @@
 import { type Entry, menuItems, menuLocations, menus, nowIso, ulid } from "@wa/db"
 import { eq } from "drizzle-orm"
 import { z } from "zod"
+import { msg } from "../msg.ts"
 import { parseInput, requireCan, type ServiceContext, ServiceError } from "./context.ts"
 import { MENU_CAPABILITY, touched } from "./menus.ts"
 
 /** Built-in locations; no theme declares more yet (docs/12 `menus`). */
 export const MENU_LOCATIONS = [
-  { location: "primary", label: "Primary Menu" },
-  { location: "footer", label: "Footer Menu" },
+  { location: "primary", label: msg("Primary Menu") },
+  { location: "footer", label: msg("Footer Menu") },
 ] as const
 
 const locale = z.string().min(2).max(35).default("en")
@@ -60,8 +61,8 @@ export async function setMenuLocations(
   const entries = Object.entries(data.locations)
   for (const [location, menuId] of entries) {
     if (menuId && !known.has(menuId)) {
-      throw new ServiceError(422, "VALIDATION_ERROR", "Invalid request", {
-        [`locations.${location}`]: "Choose an existing menu.",
+      throw new ServiceError(422, "VALIDATION_ERROR", msg("Invalid request"), {
+        [`locations.${location}`]: msg("Choose an existing menu."),
       })
     }
   }

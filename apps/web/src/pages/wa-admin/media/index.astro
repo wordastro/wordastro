@@ -12,20 +12,21 @@ export const prerender = false
 const screen = await loadLibrary(Astro)
 if (screen instanceof Response) return screen
 const { state, result, notice, errors } = screen
+const { t } = screen.admin.i18n
 const views = [
-  { mode: "grid" as const, label: "Grid view", Icon: LayoutGrid },
-  { mode: "list" as const, label: "List view", Icon: List },
+  { mode: "grid" as const, label: t("Grid view"), Icon: LayoutGrid },
+  { mode: "list" as const, label: t("List view"), Icon: List },
 ]
 ---
 
 <AdminLayout manifest={screen.admin.manifest} title="Media Library">
   <div class="flex items-center gap-2">
-    <h1 class="pt-[9px] pb-1 me-[5px] text-admin-title font-normal text-wa-heading">Media Library</h1>
-    <Button as="a" href={`${LIBRARY}/new`} variant="outline" size="sm">Add Media File</Button>
+    <h1 class="pt-[9px] pb-1 me-[5px] text-admin-title font-normal text-wa-heading">{t("Media Library")}</h1>
+    <Button as="a" href={`${LIBRARY}/new`} variant="outline" size="sm">{t("Add Media File")}</Button>
   </div>
   {notice && (
     <Alert variant={notice.kind === "success" ? "success" : "destructive"} role="status" class="mb-2">
-      <AlertDescription>{notice.message}</AlertDescription>
+      <AlertDescription>{t(notice.message)}</AlertDescription>
     </Alert>
   )}
   {errors.length > 0 && (
@@ -54,52 +55,52 @@ const views = [
       <form method="get" action={LIBRARY} class="flex items-center gap-1.5">
         {state.mode === "list" && <input type="hidden" name="mode" value="list" />}
         {state.s && <input type="hidden" name="s" value={state.s} />}
-        <label for="media-type" class="sr-only">Filter by type</label>
+        <label for="media-type" class="sr-only">{t("Filter by type")}</label>
         <NativeSelect id="media-type" name="type" size="sm" class="w-44">
           {TYPE_FILTERS.map((option) => (
-            <NativeSelectOption value={option.value} selected={option.value === state.type}>{option.label}</NativeSelectOption>
+            <NativeSelectOption value={option.value} selected={option.value === state.type}>{t(option.label)}</NativeSelectOption>
           ))}
         </NativeSelect>
-        <label for="media-month" class="sr-only">Filter by date</label>
+        <label for="media-month" class="sr-only">{t("Filter by date")}</label>
         <NativeSelect id="media-month" name="m" size="sm" class="w-40">
-          <NativeSelectOption value="">All dates</NativeSelectOption>
+          <NativeSelectOption value="">{t("All dates")}</NativeSelectOption>
           {screen.months.map((month) => (
             <NativeSelectOption value={month.value} selected={month.value === state.m}>{month.label}</NativeSelectOption>
           ))}
         </NativeSelect>
-        <Button type="submit" variant="outline" size="sm">Filter</Button>
+        <Button type="submit" variant="outline" size="sm">{t("Filter")}</Button>
       </form>
     </div>
     <form method="get" action={LIBRARY} role="search" class="flex items-center gap-1.5">
       {state.mode === "list" && <input type="hidden" name="mode" value="list" />}
       {state.type && <input type="hidden" name="type" value={state.type} />}
       {state.m && <input type="hidden" name="m" value={state.m} />}
-      <label for="media-search" class="sr-only">Search media</label>
-      <Input id="media-search" type="search" name="s" value={state.s} size="sm" class="w-[193px]" placeholder="Search media" />
-      <Button type="submit" variant="outline" size="sm">Search Media</Button>
+      <label for="media-search" class="sr-only">{t("Search media")}</label>
+      <Input id="media-search" type="search" name="s" value={state.s} size="sm" class="w-[193px]" placeholder={t("Search media")} />
+      <Button type="submit" variant="outline" size="sm">{t("Search Media")}</Button>
     </form>
   </div>
 
   <form method="post" action={libraryHref(state)} data-wa-list-table class="mt-2 flex flex-col gap-2">
     <div class="flex h-8 items-center justify-between gap-2">
       <div class="flex items-center gap-1">
-        <label for="bulk-action" class="sr-only">Select bulk action</label>
+        <label for="bulk-action" class="sr-only">{t("Select bulk action")}</label>
         <NativeSelect id="bulk-action" name="action" size="sm" class="w-44">
-          <NativeSelectOption value="">Bulk actions</NativeSelectOption>
-          <NativeSelectOption value="delete">Delete permanently</NativeSelectOption>
+          <NativeSelectOption value="">{t("Bulk actions")}</NativeSelectOption>
+          <NativeSelectOption value="delete">{t("Delete permanently")}</NativeSelectOption>
         </NativeSelect>
-        <Button type="submit" variant="outline" name="bulk" value="apply">Apply</Button>
+        <Button type="submit" variant="outline" name="bulk" value="apply">{t("Apply")}</Button>
       </div>
-      <span class="text-admin text-muted-foreground">{result.total} {result.total === 1 ? "item" : "items"}</span>
+      <span class="text-admin text-muted-foreground">{t("{count, plural, one {# item} other {# items}}", { count: result.total })}</span>
     </div>
     <MediaItems items={result.items} mode={state.mode} />
   </form>
 
   {result.pages > 1 && (
-    <nav aria-label="Pagination" class="mt-3 flex items-center justify-end gap-2 text-admin">
-      {result.page > 1 && <a href={libraryHref(state, { page: result.page - 1 })} class="text-primary">Previous page</a>}
-      <span>Page {result.page} of {result.pages}</span>
-      {result.page < result.pages && <a href={libraryHref(state, { page: result.page + 1 })} class="text-primary">Next page</a>}
+    <nav aria-label={t("Pagination")} class="mt-3 flex items-center justify-end gap-2 text-admin">
+      {result.page > 1 && <a href={libraryHref(state, { page: result.page - 1 })} class="text-primary">{t("Previous page")}</a>}
+      <span>{t("Page {page} of {pages}", { page: result.page, pages: result.pages })}</span>
+      {result.page < result.pages && <a href={libraryHref(state, { page: result.page + 1 })} class="text-primary">{t("Next page")}</a>}
     </nav>
   )}
 </AdminLayout>

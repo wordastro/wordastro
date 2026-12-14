@@ -15,6 +15,7 @@ import {
 import { and, count, eq, exists, inArray, notInArray } from "drizzle-orm"
 import { alias } from "drizzle-orm/sqlite-core"
 import { z } from "zod"
+import { msg } from "../msg.ts"
 import { notFound, parseInput, requireCan, type ServiceContext, ServiceError } from "./context.ts"
 import { assertGrantable, loadUser, roleName, userIdSchema } from "./users.ts"
 
@@ -35,7 +36,7 @@ export type UserRoleInput = z.input<typeof userRoleSchema>
 export type UserDeleteInput = z.input<typeof userDeleteSchema>
 
 const lastAdmin = () =>
-  new ServiceError(409, "LAST_ADMINISTRATOR", "The site needs at least one administrator.")
+  new ServiceError(409, "LAST_ADMINISTRATOR", msg("The site needs at least one administrator."))
 
 /** True while an administrator outside `ids` remains; used in the write itself against races. */
 function otherAdminExists(ctx: ServiceContext, ids: string[]) {
@@ -64,7 +65,7 @@ export async function changeUserRoles(
   const actor = requireCan(ctx, "users:promote")
   const { ids, role } = parseInput(userRoleSchema, input)
   if (ids.includes(actor.id)) {
-    throw new ServiceError(409, "OWN_ROLE", "You cannot change your own role.")
+    throw new ServiceError(409, "OWN_ROLE", msg("You cannot change your own role."))
   }
   await assertGrantable(ctx, role)
   if (role !== ADMIN && (await adminsOutside(ctx, ids)) === 0) throw lastAdmin()
@@ -88,7 +89,7 @@ export async function deleteUsers(
   const { ids: list, reassignTo } = parseInput(userDeleteSchema, input)
   const ids = [...new Set(list)]
   if (ids.includes(actor.id)) {
-    throw new ServiceError(409, "CANNOT_DELETE_SELF", "You cannot delete your own account.")
+    throw new ServiceError(409, "CANNOT_DELETE_SELF", msg("You cannot delete your own account."))
   }
   const db = ctx.platform.db.client
   const targets = await db
@@ -99,15 +100,15 @@ export async function deleteUsers(
   const invalid = (message: string) =>
     new ServiceError(422, "VALIDATION_ERROR", message, { reassignTo: message })
   if (reassignTo) {
-    if (ids.includes(reassignTo)) throw invalid("Attribute the content to a user who stays.")
+    if (ids.includes(reassignTo)) throw invalid(msg("Attribute the content to a user who stays."))
     const [heir] = await db.select({ id: user.id }).from(user).where(eq(user.id, reassignTo))
-    if (!heir) throw invalid("Choose an existing user.")
+    if (!heir) throw invalid(msg("Choose an existing user."))
   } else {
     const [owned] = await db
       .select({ total: count() })
       .from(entries)
       .where(inArray(entries.authorId, ids))
-    if ((owned?.total ?? 0) > 0) throw invalid("Choose a user to attribute the content to.")
+    if ((owned?.total ?? 0) > 0) throw invalid(msg("Choose a user to attribute the content to."))
   }
   if (targets.some((row) => row.role === ADMIN) && (await adminsOutside(ctx, ids)) === 0) {
     throw lastAdmin()

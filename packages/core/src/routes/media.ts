@@ -5,6 +5,7 @@ import { z } from "zod"
 import { requireCapability } from "../auth/guard.ts"
 import type { AuthEnv } from "../auth/runtime.ts"
 import type { HookEngine } from "../hooks/engine.ts"
+import { msg } from "../msg.ts"
 import { fail, ok } from "../responses.ts"
 import {
   deleteMedia,
@@ -19,7 +20,9 @@ import {
 import { invalidInput, serviceContext } from "./service-context.ts"
 
 const idParam = z.object({ id: z.string().min(1).max(64) })
-const uploadForm = z.object({ file: z.instanceof(File, { message: "Choose a file to upload." }) })
+const uploadForm = z.object({
+  file: z.instanceof(File, { message: msg("Choose a file to upload.") }),
+})
 
 /** Stops reading the body past the upload limit (plus room for multipart framing). */
 const uploadLimit: MiddlewareHandler<AuthEnv> = async (c, next) => {
@@ -29,7 +32,7 @@ const uploadLimit: MiddlewareHandler<AuthEnv> = async (c, next) => {
     onError: (c) =>
       fail(c, 413, {
         code: "PAYLOAD_TOO_LARGE",
-        message: "The file exceeds the maximum upload size.",
+        message: msg("The file exceeds the maximum upload size."),
       }),
   })
   return limit(c, next)

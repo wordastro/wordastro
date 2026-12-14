@@ -7,14 +7,33 @@ msgstr ""
 "X-Generator: @lingui/cli\n"
 "Language: tr\n"
 
+#: ../../apps/web/src/components/admin/MenuLocations.astro
+msgid "— Select a Menu —"
+msgstr "— Menü seçin —"
+
+#: ../../apps/web/src/lib/media-screen.ts
+msgid "“{name}” has failed to upload."
+msgstr "“{name}” yüklenemedi."
+
+#: ../../apps/web/src/components/admin/EntryEditor.astro
+msgid "(no parent)"
+msgstr "(üst öğe yok)"
+
 #: ../../apps/web/src/components/admin/CommentRows.astro
+#: ../../apps/web/src/components/admin/EntryEditor.astro
 #: ../../apps/web/src/lib/entries-screen.ts
+#: ../../apps/web/src/lib/menu-sources.ts
+#: ../../apps/web/src/pages/wa-admin/comments/[id].astro
 msgid "(no title)"
 msgstr "(başlıksız)"
 
 #: ../../apps/web/src/components/admin/CommentRows.astro
 msgid "{count, plural, one {# approved comment} other {# approved comments}}"
 msgstr "{count, plural, one {# onaylı yorum} other {# onaylı yorum}}"
+
+#: ../../apps/web/src/pages/wa-admin/tools/import.astro
+msgid "{count, plural, one {# collection} other {# collections}}"
+msgstr "{count, plural, one {# koleksiyon} other {# koleksiyon}}"
 
 #: ../../apps/web/src/lib/comments-screen.ts
 msgid "{count, plural, one {# comment approved.} other {# comments approved.}}"
@@ -44,15 +63,32 @@ msgstr "{count, plural, one {# yorumun onayı kaldırıldı.} other {# yorumun o
 msgid "{count, plural, one {# Comment} other {# Comments}}"
 msgstr "{count, plural, one {# Yorum} other {# Yorum}}"
 
+#: ../../apps/web/src/pages/wa-admin/tools/import.astro
+msgid "{count, plural, one {# entry} other {# entries}}"
+msgstr "{count, plural, one {# içerik} other {# içerik}}"
+
+#: ../../apps/web/src/lib/media-screen.ts
+msgid "{count, plural, one {# file uploaded.} other {# files uploaded.}}"
+msgstr "{count, plural, one {# dosya yüklendi.} other {# dosya yüklendi.}}"
+
+#: ../../apps/web/src/lib/taxonomy-screen.ts
+msgid "{count, plural, one {# item deleted.} other {# items deleted.}}"
+msgstr "{count, plural, one {# öğe silindi.} other {# öğe silindi.}}"
+
 #: ../../apps/web/src/lib/entries-screen.ts
 msgid "{count, plural, one {# item moved to the Trash.} other {# items moved to the Trash.}}"
 msgstr "{count, plural, one {# öge çöpe taşındı.} other {# öge çöpe taşındı.}}"
+
+#: ../../apps/web/src/pages/wa-admin/tools/site-health.astro
+msgid "{count, plural, one {# item needs attention.} other {# items need attention.}}"
+msgstr "{count, plural, one {# öğe ilgi bekliyor.} other {# öğe ilgi bekliyor.}}"
 
 #: ../../apps/web/src/lib/entries-screen.ts
 msgid "{count, plural, one {# item restored from the Trash.} other {# items restored from the Trash.}}"
 msgstr "{count, plural, one {# öge çöpten geri yüklendi.} other {# öge çöpten geri yüklendi.}}"
 
 #: ../../apps/web/src/pages/wa-admin/comments/index.astro
+#: ../../apps/web/src/pages/wa-admin/media/index.astro
 #: ../../apps/web/src/pages/wa-admin/users/index.astro
 #: ../admin/src/WaListPagination.astro
 msgid "{count, plural, one {# item} other {# items}}"
@@ -62,6 +98,22 @@ msgstr "{count, plural, one {# öge} other {# öge}}"
 msgid "{count, plural, one {# item} other {# items}} pending"
 msgstr "{count, plural, one {# öge} other {# öge}} bekliyor"
 
+#: ../../apps/web/src/lib/tools-screen.ts
+msgid "{count, plural, one {# job deleted.} other {# jobs deleted.}}"
+msgstr "{count, plural, one {# görev silindi.} other {# görev silindi.}}"
+
+#: ../../apps/web/src/pages/wa-admin/tools/site-health.astro
+msgid "{count, plural, one {# job failed.} other {# jobs failed.}}"
+msgstr "{count, plural, one {# görev başarısız oldu.} other {# görev başarısız oldu.}}"
+
+#: ../../apps/web/src/lib/media-screen.ts
+msgid "{count, plural, one {# media file permanently deleted.} other {# media files permanently deleted.}}"
+msgstr "{count, plural, one {# ortam dosyası kalıcı olarak silindi.} other {# ortam dosyası kalıcı olarak silindi.}}"
+
+#: ../../apps/web/src/pages/wa-admin/tools/site-health.astro
+msgid "{count, plural, one {# migration is pending.} other {# migrations are pending.}}"
+msgstr "{count, plural, one {# geçiş bekliyor.} other {# geçiş bekliyor.}}"
+
 #: ../../apps/web/src/components/admin/AtAGlance.astro
 msgid "{count, plural, one {# Page} other {# Pages}}"
 msgstr "{count, plural, one {# Sayfa} other {# Sayfa}}"
@@ -70,17 +122,66 @@ msgstr "{count, plural, one {# Sayfa} other {# Sayfa}}"
 msgid "{count, plural, one {# Post} other {# Posts}}"
 msgstr "{count, plural, one {# Yazı} other {# Yazı}}"
 
+#: ../../apps/web/src/pages/wa-admin/tools/import.astro
+msgid "{count, plural, one {# taxonomy} other {# taxonomies}}"
+msgstr "{count, plural, one {# sınıflandırma} other {# sınıflandırma}}"
+
+#: ../../apps/web/src/pages/wa-admin/tools/import.astro
+msgid "{count, plural, one {# term} other {# terms}}"
+msgstr "{count, plural, one {# terim} other {# terim}}"
+
 #: ../../apps/web/src/lib/users-screen.ts
 msgid "{count, plural, one {User deleted.} other {# users deleted.}}"
 msgstr "{count, plural, one {Kullanıcı silindi.} other {# kullanıcı silindi.}}"
+
+#: ../../apps/web/src/components/admin/MenuLocations.astro
+msgid "{count, plural, one {Your theme supports # menu.} other {Your theme supports # menus.}} Select which menu appears in each location."
+msgstr "{count, plural, one {Temanız # menüyü destekliyor.} other {Temanız # menüyü destekliyor.}} Her konumda hangi menünün görüneceğini seçin."
 
 #: ../../apps/web/src/components/admin/AtAGlance.astro
 msgid "{count} in moderation"
 msgstr "{count} denetim bekliyor"
 
+#: ../../apps/web/src/pages/wa-admin/tools/import.astro
+msgid "{count} items already exist by slug and will be skipped:"
+msgstr "{count} öğe aynı kısa adla zaten var ve atlanacak:"
+
+#: ../../apps/web/src/components/admin/EntryPublishBox.astro
+msgid "{count} min"
+msgstr "{count} dk"
+
 #: ../../apps/web/src/lib/comments-screen.ts
 msgid "{date} at {time}"
 msgstr "{date}, {time}"
+
+#: ../../apps/web/src/lib/tools-screen.ts
+msgid "{hook} failed: {error}"
+msgstr "{hook} başarısız oldu: {error}"
+
+#: ../../apps/web/src/lib/taxonomy-screen.ts
+msgid "{name} added."
+msgstr "{name} eklendi."
+
+#: ../../apps/web/src/lib/entry-edit.ts
+msgid "{name} draft saved."
+msgstr "{name} taslağı kaydedildi."
+
+#: src/errors.ts
+msgid "{name} not found"
+msgstr "{name} bulunamadı"
+
+#: ../../apps/web/src/lib/entry-edit.ts
+msgid "{name} published."
+msgstr "{name} yayımlandı."
+
+#: ../../apps/web/src/components/admin/EntryEditor.astro
+msgid "{name} settings"
+msgstr "{name} ayarları"
+
+#: ../../apps/web/src/lib/entry-edit.ts
+#: ../../apps/web/src/lib/taxonomy-screen.ts
+msgid "{name} updated."
+msgstr "{name} güncellendi."
 
 #: ../../apps/web/src/pages/wa-admin/comments/index.astro
 #: ../../apps/web/src/pages/wa-admin/users/index.astro
@@ -88,9 +189,37 @@ msgstr "{date}, {time}"
 msgid "{page} of {pages}"
 msgstr "{page} / {pages}"
 
+#: ../../apps/web/src/pages/wa-admin/media/[id].astro
+msgid "{width} by {height} pixels"
+msgstr "{width} × {height} piksel"
+
+#: ../core/src/services/collections.ts
+msgid "A collection with this slug already exists"
+msgstr "Bu kısa ada sahip bir koleksiyon zaten var"
+
+#: ../core/src/services/menus.ts
+msgid "A menu with this name already exists"
+msgstr "Bu ada sahip bir menü zaten var"
+
+#: ../core/src/services/menu-structure.ts
+msgid "A parent belongs to another menu."
+msgstr "Üst öğelerden biri başka bir menüye ait."
+
+#: ../core/src/services/entry-status.ts
+msgid "A plugin kept this entry"
+msgstr "Bir eklenti bu içeriği korudu"
+
 #: ../../apps/web/src/lib/reading-settings.ts
 msgid "A static page"
 msgstr "Sabit bir sayfa"
+
+#: ../core/src/services/taxonomies.ts
+msgid "A taxonomy with this name already exists"
+msgstr "Bu ada sahip bir sınıflandırma zaten var"
+
+#: ../core/src/services/taxonomies.ts
+msgid "A term with this slug already exists"
+msgstr "Bu kısa ada sahip bir terim zaten var"
 
 #: ../../apps/web/src/pages/wa-admin/index.astro
 msgid "A title is required"
@@ -112,15 +241,38 @@ msgstr "Erişim engellendi"
 msgid "Account"
 msgstr "Hesap"
 
+#: ../core/src/auth/new-users.ts
+msgid "Account is disabled"
+msgstr "Hesap devre dışı"
+
 #: ../../apps/web/src/pages/wa-admin/profile.astro
 msgid "Account Management"
 msgstr "Hesap yönetimi"
 
+#: ../../apps/web/src/pages/wa-admin/tools/site-health.astro
+msgid "Active plugins"
+msgstr "Etkin eklentiler"
+
+#: ../../apps/web/src/components/admin/EntryEditor.astro
+msgid "Add an excerpt…"
+msgstr "Özet ekleyin…"
+
+#: ../../apps/web/src/pages/wa-admin/media/index.astro
 #: src/labels.ts
 msgid "Add Media File"
 msgstr "Ortam dosyası ekle"
 
+#: ../../apps/web/src/components/admin/MenuAddItems.astro
+msgid "Add menu items"
+msgstr "Menü öğeleri ekle"
+
+#: ../../apps/web/src/components/admin/MenuEditor.astro
+msgid "Add menu items from the Add menu items column."
+msgstr "Menü öğelerini Menü öğeleri ekle sütunundan ekleyin."
+
 #: ../../apps/web/src/components/admin/EntriesScreen.astro
+#: ../../apps/web/src/lib/entry-edit.ts
+#: ../../apps/web/src/pages/wa-admin/taxonomy/[taxonomy]/index.astro
 msgid "Add New {name}"
 msgstr "Yeni {name} ekle"
 
@@ -136,10 +288,20 @@ msgstr "Yeni sayfa ekle"
 msgid "Add New Post"
 msgstr "Yeni yazı ekle"
 
+#: ../../apps/web/src/pages/wa-admin/users/[id].astro
 #: ../../apps/web/src/pages/wa-admin/users/index.astro
+#: ../../apps/web/src/pages/wa-admin/users/new.astro
 #: src/labels.ts
 msgid "Add New User"
 msgstr "Yeni kullanıcı ekle"
+
+#: ../../apps/web/src/components/admin/EntryEditor.astro
+msgid "Add title"
+msgstr "Başlık ekleyin"
+
+#: ../../apps/web/src/components/admin/MenuAddItems.astro
+msgid "Add to Menu"
+msgstr "Menüye ekle"
 
 #: ../../apps/web/src/components/admin/UserFields.astro
 msgid "Admin Color Scheme"
@@ -155,6 +317,8 @@ msgstr "Yönetici"
 
 #: ../../apps/web/src/lib/comments-screen.ts
 #: ../../apps/web/src/lib/entries-screen.ts
+#: ../../apps/web/src/lib/tools-screen.ts
+#: ../../apps/web/src/pages/wa-admin/tools/export.astro
 #: ../../apps/web/src/pages/wa-admin/users/index.astro
 msgid "All"
 msgstr "Tümü"
@@ -162,6 +326,22 @@ msgstr "Tümü"
 #: ../../apps/web/src/lib/comments-screen.ts
 msgid "All comment types"
 msgstr "Tüm yorum türleri"
+
+#: ../../apps/web/src/pages/wa-admin/tools/export.astro
+msgid "All content"
+msgstr "Tüm içerik"
+
+#: ../../apps/web/src/pages/wa-admin/media/index.astro
+msgid "All dates"
+msgstr "Tüm tarihler"
+
+#: ../../apps/web/src/lib/media-screen.ts
+msgid "All media items"
+msgstr "Tüm ortam öğeleri"
+
+#: ../core/src/services/site-health.ts
+msgid "All migrations are applied."
+msgstr "Tüm geçişler uygulandı."
 
 #: src/labels.ts
 msgid "All Pages"
@@ -175,6 +355,14 @@ msgstr "Tüm yazılar"
 msgid "All Users"
 msgstr "Tüm kullanıcılar"
 
+#: ../core/src/services/settings.ts
+msgid "Allow 'unsafe-eval' only when administrators may add scripts."
+msgstr "'unsafe-eval' iznini yalnızca yöneticiler betik ekleyebiliyorsa verin."
+
+#: ../../apps/web/src/components/admin/EntryEditor.astro
+msgid "Allow comments"
+msgstr "Yorumlara izin ver"
+
 #: ../../apps/web/src/lib/discussion-settings.ts
 msgid "Allow link notifications from other blogs"
 msgstr "Diğer bloglardan gelen bağlantı bildirimlerine izin ver"
@@ -187,13 +375,33 @@ msgstr "Yeni yazılara yorum yapılmasına izin ver"
 msgid "Allow users to switch editors"
 msgstr "Kullanıcıların düzenleyici değiştirmesine izin ver"
 
+#: ../../apps/web/src/pages/wa-admin/media/[id].astro
+msgid "Alternative Text"
+msgstr "Alternatif metin"
+
 #: ../../apps/web/src/lib/permalinks-settings.ts
 msgid "Always"
 msgstr "Her zaman"
 
+#: ../core/src/services/site-health.ts
+msgid "An encryption key is set."
+msgstr "Bir şifreleme anahtarı ayarlı."
+
+#: ../core/src/services/entry-input.ts
+msgid "An entry with this slug already exists"
+msgstr "Bu kısa ada sahip bir içerik zaten var"
+
+#: ../core/src/services/menu-structure.ts
+msgid "An item is listed twice."
+msgstr "Bir öğe iki kez listelenmiş."
+
 #: ../../apps/web/src/components/admin/CommentRows.astro
 msgid "Anonymous"
 msgstr "Anonim"
+
+#: ../core/src/routes/api-tokens.ts
+msgid "API tokens are managed from a session"
+msgstr "API anahtarları bir oturumdan yönetilir"
 
 #: src/labels.ts
 msgid "Appearance"
@@ -216,6 +424,7 @@ msgid "Application passwords allow authentication via non-interactive systems, s
 msgstr "Uygulama parolaları, gerçek parolanızı vermeden REST API gibi etkileşimsiz sistemlerle kimlik doğrulamaya olanak tanır. İstediğiniz zaman iptal edilebilirler."
 
 #: ../../apps/web/src/pages/wa-admin/comments/index.astro
+#: ../../apps/web/src/pages/wa-admin/media/index.astro
 #: ../../apps/web/src/pages/wa-admin/users/index.astro
 #: ../admin/src/WaListTable.astro
 msgid "Apply"
@@ -226,6 +435,7 @@ msgid "Approve"
 msgstr "Onayla"
 
 #: ../../apps/web/src/lib/comments-screen.ts
+#: ../../apps/web/src/pages/wa-admin/comments/[id].astro
 msgid "Approved"
 msgstr "Onaylı"
 
@@ -233,26 +443,79 @@ msgstr "Onaylı"
 msgid "Arabic"
 msgstr "Arapça"
 
+#: ../../apps/web/src/lib/menus-screen.ts
+msgid "Archive"
+msgstr "Arşiv"
+
+#: ../../apps/web/src/pages/wa-admin/tools/export.astro
+msgid "Archived"
+msgstr "Arşivlendi"
+
+#: ../../apps/web/src/lib/media-screen.ts
+msgid "Archives"
+msgstr "Arşivler"
+
+#: ../../apps/web/src/components/admin/EntryEditor.astro
 #: ../../apps/web/src/lib/writing-settings.ts
 msgid "Aside"
 msgstr "Not"
+
+#: ../../apps/web/src/components/admin/MenuLocations.astro
+msgid "Assigned Menu"
+msgstr "Atanan menü"
 
 #: ../../apps/web/src/components/admin/AtAGlance.astro
 msgid "At a Glance"
 msgstr "Bir bakışta"
 
+#: ../../apps/web/src/pages/wa-admin/media/[id].astro
+msgid "Attachment details"
+msgstr "Ek ayrıntıları"
+
 #: ../../apps/web/src/lib/discussion-settings.ts
 msgid "Attempt to notify any blogs linked to from the post"
 msgstr "Yazıda bağlantı verilen blogları bilgilendirmeyi dene"
 
+#: ../../apps/web/src/pages/wa-admin/tools/scheduled-actions.astro
+msgid "Attempts"
+msgstr "Denemeler"
+
+#: ../../apps/web/src/pages/wa-admin/users/[id]/delete.astro
+msgid "Attribute all content to:"
+msgstr "Tüm içeriği şu kullanıcıya aktar:"
+
+#: ../core/src/services/user-admin.ts
+msgid "Attribute the content to a user who stays."
+msgstr "İçeriği kalan bir kullanıcıya aktarın."
+
+#: ../../apps/web/src/components/admin/EntryEditor.astro
+#: ../../apps/web/src/lib/media-screen.ts
 #: ../../apps/web/src/lib/writing-settings.ts
 msgid "Audio"
 msgstr "Ses"
 
 #: ../../apps/web/src/components/admin/CommentRows.astro
+#: ../../apps/web/src/components/admin/EntryEditor.astro
+#: ../../apps/web/src/pages/wa-admin/comments/[id].astro
 #: src/labels.ts
 msgid "Author"
 msgstr "Yazar"
+
+#: ../../apps/web/src/pages/wa-admin/tools/export.astro
+msgid "Authors"
+msgstr "Yazarlar"
+
+#: ../../apps/web/src/components/admin/MenuEditor.astro
+msgid "Auto add pages"
+msgstr "Sayfaları otomatik ekle"
+
+#: ../../apps/web/src/pages/wa-admin/media/optimization.astro
+msgid "Automatic optimization"
+msgstr "Otomatik iyileştirme"
+
+#: ../../apps/web/src/components/admin/MenuEditor.astro
+msgid "Automatically add new top-level pages to this menu"
+msgstr "Yeni üst düzey sayfaları bu menüye otomatik ekle"
 
 #: ../../apps/web/src/lib/discussion-settings.ts
 msgid "Automatically close comments on old posts"
@@ -265,6 +528,22 @@ msgstr "Kullanılabilir araçlar"
 #: ../../apps/web/src/lib/media-settings.ts
 msgid "AVIF for all uploads"
 msgstr "Tüm yüklemeler için AVIF"
+
+#: ../../apps/web/src/pages/wa-admin/taxonomy/[taxonomy]/[termId].astro
+msgid "Back to {name}"
+msgstr "{name} sayfasına dön"
+
+#: ../../apps/web/src/pages/wa-admin/comments/[id].astro
+msgid "Back to Comments"
+msgstr "Yorumlara dön"
+
+#: ../../apps/web/src/pages/wa-admin/media/[id].astro
+msgid "Back to Media Library"
+msgstr "Ortam kitaplığına dön"
+
+#: ../../apps/web/src/pages/wa-admin/users/[id].astro
+msgid "Back to Users"
+msgstr "Kullanıcılara dön"
 
 #: ../../apps/web/src/components/admin/AppPasswords.astro
 msgid "Be sure to save this in a safe location. You will not be able to retrieve it."
@@ -295,18 +574,33 @@ msgid "Break comments into pages"
 msgstr "Yorumları sayfalara böl"
 
 #: ../../apps/web/src/pages/wa-admin/comments/index.astro
+#: ../../apps/web/src/pages/wa-admin/media/index.astro
 #: ../../apps/web/src/pages/wa-admin/users/index.astro
 #: ../admin/src/WaListTable.astro
 msgid "Bulk actions"
 msgstr "Toplu işlemler"
 
+#: ../../apps/web/src/pages/wa-admin/tools/site-health.astro
 #: src/labels.ts
 msgid "Cache"
 msgstr "Önbellek"
 
+#: ../../apps/web/src/pages/wa-admin/tools/import.astro
+#: ../../apps/web/src/pages/wa-admin/users/[id]/delete.astro
+msgid "Cancel"
+msgstr "İptal"
+
+#: ../../apps/web/src/pages/wa-admin/media/[id].astro
+msgid "Caption"
+msgstr "Alt yazı"
+
 #: src/labels.ts
 msgid "Categories"
 msgstr "Kategoriler"
+
+#: src/labels.ts
+msgid "Category"
+msgstr "Kategori"
 
 #: ../../apps/web/src/lib/permalinks-settings.ts
 msgid "Category base"
@@ -332,9 +626,14 @@ msgstr "Gizlilik politikası sayfanızı değiştirin"
 msgid "Changed roles."
 msgstr "Roller değiştirildi."
 
+#: ../../apps/web/src/components/admin/EntryEditor.astro
 #: ../../apps/web/src/lib/writing-settings.ts
 msgid "Chat"
 msgstr "Sohbet"
+
+#: ../../apps/web/src/pages/wa-admin/tools/index.astro
+msgid "Check the configuration and see information about this site."
+msgstr "Yapılandırmayı denetleyin ve bu site hakkındaki bilgileri görün."
 
 #: ../../apps/web/src/lib/general-settings.ts
 msgid "Chinese (Simplified)"
@@ -342,6 +641,8 @@ msgstr "Çince (Basitleştirilmiş)"
 
 #: ../../apps/web/src/lib/comments-screen.ts
 #: ../../apps/web/src/lib/entries-screen.ts
+#: ../../apps/web/src/lib/media-screen.ts
+#: ../../apps/web/src/lib/taxonomy-screen.ts
 msgid "Choose a bulk action"
 msgstr "Bir toplu işlem seçin"
 
@@ -357,11 +658,21 @@ msgstr "Bir tarih biçimi seçin."
 msgid "Choose a day."
 msgstr "Bir gün seçin."
 
+#: ../../apps/web/src/pages/wa-admin/tools/import.astro
+msgid "Choose a file from your computer"
+msgstr "Bilgisayarınızdan bir dosya seçin"
+
+#: ../../apps/web/src/pages/wa-admin/tools/import.astro
+#: ../core/src/routes/media.ts
+msgid "Choose a file to upload."
+msgstr "Yüklenecek bir dosya seçin."
+
 #: ../../apps/web/src/lib/general-settings.ts
 msgid "Choose a language."
 msgstr "Bir dil seçin."
 
 #: ../../apps/web/src/lib/users-screen.ts
+#: ../core/src/services/users.ts
 msgid "Choose a role."
 msgstr "Bir rol seçin."
 
@@ -370,12 +681,69 @@ msgid "Choose a time format."
 msgstr "Bir saat biçimi seçin."
 
 #: ../../apps/web/src/lib/general-settings.ts
+#: ../core/src/services/settings.ts
 msgid "Choose a timezone."
 msgstr "Bir saat dilimi seçin."
+
+#: ../core/src/services/user-admin.ts
+msgid "Choose a user to attribute the content to."
+msgstr "İçeriğin aktarılacağı kullanıcıyı seçin."
+
+#: src/errors.ts
+msgid "Choose a valid option."
+msgstr "Geçerli bir seçenek seçin."
+
+#: ../../apps/web/src/lib/tools-screen.ts
+msgid "Choose an action and at least one job."
+msgstr "Bir işlem ve en az bir görev seçin."
+
+#: ../core/src/services/menu-locations.ts
+msgid "Choose an existing menu."
+msgstr "Var olan bir menü seçin."
+
+#: ../core/src/services/user-admin.ts
+msgid "Choose an existing user."
+msgstr "Var olan bir kullanıcı seçin."
+
+#: ../core/src/services/entry-columns.ts
+msgid "Choose another entry of this collection as the parent"
+msgstr "Üst öğe olarak bu koleksiyondan başka bir içerik seçin"
+
+#: ../core/src/services/taxonomies.ts
+msgid "Choose another term of this taxonomy as the parent"
+msgstr "Üst öğe olarak bu sınıflandırmadan başka bir terim seçin"
+
+#: src/errors.ts
+msgid "Choose at least {count} items."
+msgstr "En az {count} öğe seçin."
+
+#: ../../apps/web/src/lib/media-screen.ts
+msgid "Choose at least one file to upload."
+msgstr "Yüklemek için en az bir dosya seçin."
 
 #: ../../apps/web/src/lib/profile-screen.ts
 msgid "Choose at least one scope."
 msgstr "En az bir kapsam seçin."
+
+#: src/errors.ts
+msgid "Choose at most {count} items."
+msgstr "En fazla {count} öğe seçin."
+
+#: ../../apps/web/src/pages/wa-admin/tools/export.astro
+msgid "Choose what to export"
+msgstr "Neyin dışa aktarılacağını seçin"
+
+#: ../core/src/services/menu-items.ts
+msgid "Choose what to link to."
+msgstr "Neye bağlantı verileceğini seçin."
+
+#: ../../apps/web/src/pages/wa-admin/tools/index.astro
+msgid "Clean up old revisions"
+msgstr "Eski sürümleri temizle"
+
+#: ../../apps/web/src/lib/tools-screen.ts
+msgid "Cleanup failed."
+msgstr "Temizleme başarısız oldu."
 
 #: ../../apps/web/src/lib/discussion-settings.ts
 msgid "Close comments when post is how many days old"
@@ -389,7 +757,14 @@ msgstr "Kahve"
 msgid "Collapse Menu"
 msgstr "Menüyü daralt"
 
+#: ../../apps/web/src/pages/wa-admin/tools/import.astro
+#: src/errors.ts
+msgid "Collection"
+msgstr "Koleksiyon"
+
 #: ../../apps/web/src/components/admin/CommentRows.astro
+#: ../../apps/web/src/pages/wa-admin/comments/[id].astro
+#: src/errors.ts
 msgid "Comment"
 msgstr "Yorum"
 
@@ -409,11 +784,23 @@ msgstr "Yorum denetimi"
 msgid "Comment must be manually approved"
 msgstr "Yorum elle onaylanmalı"
 
+#: ../../apps/web/src/pages/wa-admin/comments/[id].astro
+msgid "Comment updated."
+msgstr "Yorum güncellendi."
+
 #: ../../apps/web/src/lib/comments-screen.ts
 #: ../../apps/web/src/pages/wa-admin/comments/index.astro
 #: src/labels.ts
 msgid "Comments"
 msgstr "Yorumlar"
+
+#: ../core/src/services/comment-submit.ts
+msgid "Comments are closed on protected content."
+msgstr "Korumalı içerikte yorumlar kapalı."
+
+#: ../core/src/services/comment-submit.ts
+msgid "Comments are closed."
+msgstr "Yorumlar kapalı."
 
 #: ../../apps/web/src/lib/discussion-settings.ts
 msgid "Comments page to display by default"
@@ -427,10 +814,19 @@ msgstr "Her sayfanın başında gösterilecek yorumlar"
 msgid "Common Settings"
 msgstr "Genel ayarlar"
 
+#: ../../apps/web/src/pages/wa-admin/users/[id]/delete.astro
+msgid "Confirm Deletion"
+msgstr "Silmeyi onayla"
+
+#: ../../apps/web/src/pages/wa-admin/reset-password.astro
+msgid "Confirm New Password"
+msgstr "Yeni parolayı onaylayın"
+
 #: ../../apps/web/src/components/admin/UserFields.astro
 msgid "Contact Info"
 msgstr "İletişim bilgileri"
 
+#: ../../apps/web/src/components/admin/EntryEditor.astro
 #: ../../apps/web/src/components/admin/QuickDraft.astro
 #: src/labels.ts
 msgid "Content"
@@ -440,13 +836,57 @@ msgstr "İçerik"
 msgid "Contributor"
 msgstr "Katkıda bulunan"
 
+#: ../../apps/web/src/pages/wa-admin/media/[id].astro
+msgid "Copied!"
+msgstr "Kopyalandı!"
+
+#: ../../apps/web/src/pages/wa-admin/tools/site-health.astro
+msgid "Copied."
+msgstr "Kopyalandı."
+
+#: ../../apps/web/src/pages/wa-admin/tools/site-health.astro
+msgid "Copy failed; select the table text instead."
+msgstr "Kopyalanamadı; bunun yerine tablo metnini seçin."
+
+#: ../../apps/web/src/pages/wa-admin/tools/site-health.astro
+msgid "Copy report"
+msgstr "Raporu kopyala"
+
+#: ../../apps/web/src/pages/wa-admin/media/[id].astro
+msgid "Copy URL to clipboard"
+msgstr "Adresi panoya kopyala"
+
+#: ../../apps/web/src/lib/taxonomy-screen.ts
+msgid "Count"
+msgstr "Sayı"
+
+#: ../../apps/web/src/pages/wa-admin/users/new.astro
+msgid "Create a brand new user and add them to this site."
+msgstr "Yepyeni bir kullanıcı oluşturun ve bu siteye ekleyin."
+
+#: ../../apps/web/src/components/admin/MenuEditor.astro
+msgid "create a new menu"
+msgstr "yeni bir menü oluşturun"
+
+#: ../../apps/web/src/components/admin/MenuEditor.astro
+msgid "Create Menu"
+msgstr "Menü oluştur"
+
 #: ../../apps/web/src/components/admin/AppPasswords.astro
 msgid "Created"
 msgstr "Oluşturulma"
 
+#: ../../apps/web/src/pages/wa-admin/tools/site-health.astro
+msgid "Critical"
+msgstr "Kritik"
+
 #: ../../apps/web/src/lib/media-settings.ts
 msgid "Crop thumbnail to exact dimensions"
 msgstr "Küçük resmi tam boyutlara kırp"
+
+#: ../../apps/web/src/components/admin/MenuItemRow.astro
+msgid "CSS Classes (optional)"
+msgstr "CSS sınıfları (isteğe bağlı)"
 
 #: ../../apps/web/src/pages/wa-admin/profile.astro
 msgid "Current Password"
@@ -455,6 +895,14 @@ msgstr "Mevcut parola"
 #: ../../apps/web/src/lib/general-settings.ts
 msgid "Custom Date Format"
 msgstr "Özel tarih biçimi"
+
+#: ../../apps/web/src/lib/menus-screen.ts
+msgid "Custom Link"
+msgstr "Özel bağlantı"
+
+#: ../../apps/web/src/lib/menu-sources.ts
+msgid "Custom Links"
+msgstr "Özel bağlantılar"
 
 #: ../../apps/web/src/lib/permalinks-settings.ts
 msgid "Custom Structure"
@@ -473,6 +921,15 @@ msgstr "Koyu logo"
 msgid "Dashboard"
 msgstr "Başlangıç"
 
+#: ../../apps/web/src/pages/wa-admin/tools/site-health.astro
+msgid "Database"
+msgstr "Veritabanı"
+
+#: ../core/src/services/site-health.ts
+msgid "Database migrations"
+msgstr "Veritabanı geçişleri"
+
+#: ../../apps/web/src/components/admin/MediaItems.astro
 #: ../../apps/web/src/lib/entries-screen.ts
 msgid "Date"
 msgstr "Tarih"
@@ -513,22 +970,60 @@ msgstr "Varsayılan yazı biçimi"
 msgid "Default social image"
 msgstr "Varsayılan sosyal medya görseli"
 
+#: ../../apps/web/src/components/admin/EntryEditor.astro
+msgid "Default template"
+msgstr "Varsayılan şablon"
+
 #: ../../apps/web/src/components/admin/UserRows.astro
+#: ../../apps/web/src/lib/taxonomy-screen.ts
+#: ../../apps/web/src/lib/tools-screen.ts
+#: ../../apps/web/src/pages/wa-admin/taxonomy/[taxonomy]/[termId].astro
+#: ../../apps/web/src/pages/wa-admin/taxonomy/[taxonomy]/index.astro
+#: ../../apps/web/src/pages/wa-admin/tools/scheduled-actions.astro
 #: ../../apps/web/src/pages/wa-admin/users/index.astro
 msgid "Delete"
 msgstr "Sil"
 
+#: ../../apps/web/src/components/admin/MenuEditor.astro
+msgid "Delete Menu"
+msgstr "Menüyü sil"
+
 #: ../../apps/web/src/lib/comments-screen.ts
+#: ../../apps/web/src/pages/wa-admin/media/[id].astro
+#: ../../apps/web/src/pages/wa-admin/media/index.astro
 msgid "Delete permanently"
 msgstr "Kalıcı olarak sil"
 
+#: ../../apps/web/src/components/admin/MediaItems.astro
 #: ../../apps/web/src/lib/comments-screen.ts
 msgid "Delete Permanently"
 msgstr "Kalıcı olarak sil"
 
+#: ../core/src/services/collections.ts
+msgid "Delete the collection's entries first"
+msgstr "Önce koleksiyonun içeriklerini silin"
+
+#: ../../apps/web/src/pages/wa-admin/users/[id]/delete.astro
+msgid "Delete Users"
+msgstr "Kullanıcıları sil"
+
+#: ../../apps/web/src/components/admin/TermForm.astro
+#: ../../apps/web/src/lib/taxonomy-screen.ts
+#: ../../apps/web/src/pages/wa-admin/media/[id].astro
+msgid "Description"
+msgstr "Açıklama"
+
+#: ../../apps/web/src/components/admin/MenuItemRow.astro
+msgid "Description (optional)"
+msgstr "Açıklama (isteğe bağlı)"
+
 #: ../../apps/web/src/pages/wa-admin/profile.astro
 msgid "Did you lose your phone or leave your account logged in at a public computer?"
 msgstr "Telefonunuzu mu kaybettiniz ya da hesabınızı ortak bir bilgisayarda açık mı bıraktınız?"
+
+#: ../../apps/web/src/pages/wa-admin/media/[id].astro
+msgid "Dimensions"
+msgstr "Boyutlar"
 
 #: ../../apps/web/src/lib/discussion-settings.ts
 msgid "Disallowed Comment Keys"
@@ -542,11 +1037,41 @@ msgstr "Tartışma"
 msgid "Discussion Settings"
 msgstr "Tartışma ayarları"
 
+#: ../../apps/web/src/components/admin/MenuEditor.astro
+msgid "Display location"
+msgstr "Görüntülenme konumu"
+
 #: ../../apps/web/src/components/admin/UserFields.astro
 msgid "Display name publicly as"
 msgstr "Herkese açık görünen ad"
 
+#: ../core/src/services/user-password.ts
+msgid "Do not use your username, name or email address in the password."
+msgstr "Parolada kullanıcı adınızı, adınızı ya da e-posta adresinizi kullanmayın."
+
+#: ../../apps/web/src/lib/media-screen.ts
+msgid "Documents"
+msgstr "Belgeler"
+
+#: ../../apps/web/src/lib/tools-screen.ts
+msgid "Done"
+msgstr "Tamamlandı"
+
+#: ../../apps/web/src/lib/menus-screen.ts
+msgid "Down one"
+msgstr "Bir aşağı"
+
+#: ../../apps/web/src/pages/wa-admin/tools/export.astro
+msgid "Download Export File"
+msgstr "Dışa aktarma dosyasını indir"
+
+#: ../../apps/web/src/pages/wa-admin/tools/index.astro
+msgid "Download your content as a seed JSON file."
+msgstr "İçeriğinizi bir tohum JSON dosyası olarak indirin."
+
+#: ../../apps/web/src/components/admin/EntryPublishBox.astro
 #: ../../apps/web/src/lib/entries-screen.ts
+#: ../../apps/web/src/pages/wa-admin/tools/export.astro
 msgid "Draft"
 msgstr "Taslak"
 
@@ -558,6 +1083,14 @@ msgstr "Taslak kaydedildi."
 msgid "Drafts"
 msgstr "Taslaklar"
 
+#: ../../apps/web/src/components/admin/MediaUploadForm.astro
+msgid "Drop files to upload"
+msgstr "Yüklemek için dosyaları bırakın"
+
+#: ../../apps/web/src/pages/wa-admin/tools/import.astro
+msgid "Dry run"
+msgstr "Deneme çalıştırması"
+
 #: ../../apps/web/src/lib/general-settings.ts
 msgid "Dutch"
 msgstr "Felemenkçe"
@@ -567,20 +1100,45 @@ msgid "Ectoplasm"
 msgstr "Ektoplazma"
 
 #: ../../apps/web/src/components/admin/CommentRows.astro
+#: ../../apps/web/src/components/admin/MediaItems.astro
 #: ../../apps/web/src/components/admin/UserRows.astro
 #: ../../apps/web/src/lib/entries-screen.ts
+#: ../../apps/web/src/lib/taxonomy-screen.ts
 msgid "Edit"
 msgstr "Düzenle"
+
+#: ../../apps/web/src/lib/entry-edit.ts
+#: ../../apps/web/src/pages/wa-admin/taxonomy/[taxonomy]/[termId].astro
+msgid "Edit {name}"
+msgstr "{name} düzenle"
+
+#: ../../apps/web/src/pages/wa-admin/comments/[id].astro
+msgid "Edit Comment"
+msgstr "Yorumu düzenle"
+
+#: ../../apps/web/src/pages/wa-admin/media/[id].astro
+msgid "Edit Media"
+msgstr "Ortamı düzenle"
+
+#: ../../apps/web/src/pages/wa-admin/nav-menus/index.astro
+msgid "Edit Menus"
+msgstr "Menüleri düzenle"
+
+#: ../../apps/web/src/pages/wa-admin/users/[id].astro
+msgid "Edit User {name}"
+msgstr "{name} kullanıcısını düzenle"
 
 #: src/labels.ts
 msgid "Editor"
 msgstr "Editör"
 
 #: ../../apps/web/src/components/admin/UserRows.astro
+#: ../../apps/web/src/pages/wa-admin/comments/[id].astro
 msgid "Email"
 msgstr "E-posta"
 
 #: ../../apps/web/src/components/admin/UserFields.astro
+#: ../../apps/web/src/pages/wa-admin/users/new.astro
 msgid "Email (required)"
 msgstr "E-posta (gerekli)"
 
@@ -599,6 +1157,14 @@ msgstr "Biri yorum yaptığında bana e-posta gönder"
 #: ../../apps/web/src/lib/discussion-settings.ts
 msgid "Enable threaded (nested) comments"
 msgstr "Zincirleme (iç içe) yorumları etkinleştir"
+
+#: ../core/src/services/site-health.ts
+msgid "Encryption key"
+msgstr "Şifreleme anahtarı"
+
+#: ../../apps/web/src/pages/wa-admin/tools/export.astro
+msgid "End date"
+msgstr "Bitiş tarihi"
 
 #: ../../apps/web/src/lib/security-settings.ts
 msgid "Enforce"
@@ -621,33 +1187,120 @@ msgstr "Özel bir yapı girin."
 msgid "Enter a custom time format."
 msgstr "Özel bir saat biçimi girin."
 
+#: ../core/src/services/user-write.ts
+msgid "Enter a display name."
+msgstr "Bir görünen ad girin."
+
+#: ../core/src/services/menus.ts
+msgid "Enter a menu name."
+msgstr "Bir menü adı girin."
+
+#: ../core/src/services/menu-items.ts
+msgid "Enter a URL."
+msgstr "Bir adres girin."
+
+#: ../core/src/services/user-write.ts
+msgid "Enter a username."
+msgstr "Bir kullanıcı adı girin."
+
 #: ../../apps/web/src/lib/general-settings.ts
+#: ../core/src/services/user-write.ts
+#: src/errors.ts
 msgid "Enter a valid email address."
 msgstr "Geçerli bir e-posta adresi girin."
+
+#: src/errors.ts
+msgid "Enter a valid URL."
+msgstr "Geçerli bir adres girin."
+
+#: src/errors.ts
+msgid "Enter a valid value."
+msgstr "Geçerli bir değer girin."
+
+#: src/errors.ts
+msgid "Enter a value of at least {min}."
+msgstr "En az {min} olan bir değer girin."
+
+#: src/errors.ts
+msgid "Enter a value of at most {max}."
+msgstr "En fazla {max} olan bir değer girin."
+
+#: ../../apps/web/src/lib/tools-screen.ts
+msgid "Enter a whole number (0 keeps every revision)."
+msgstr "Bir tam sayı girin (0 tüm sürümleri saklar)."
+
+#: ../../apps/web/src/pages/wa-admin/media/optimization.astro
+msgid "Enter a whole number from 1 to 100."
+msgstr "1 ile 100 arasında bir tam sayı girin."
 
 #: ../../apps/web/src/lib/profile-screen.ts
 msgid "Enter an application name."
 msgstr "Bir uygulama adı girin."
 
+#: ../core/src/services/comment-submit.ts
+msgid "Enter your email address."
+msgstr "E-posta adresinizi girin."
+
+#: ../core/src/services/comment-submit.ts
+msgid "Enter your name."
+msgstr "Adınızı girin."
+
+#: ../../apps/web/src/pages/wa-admin/tools/import.astro
+#: src/errors.ts
+msgid "Entry"
+msgstr "İçerik"
+
+#: ../../apps/web/src/components/admin/EntryEditor.astro
 #: ../../apps/web/src/lib/reading-settings.ts
 msgid "Excerpt"
 msgstr "Özet"
 
+#: ../../apps/web/src/pages/wa-admin/tools/export.astro
+#: ../../apps/web/src/pages/wa-admin/tools/index.astro
 #: src/labels.ts
 msgid "Export"
 msgstr "Dışa aktar"
+
+#: ../../apps/web/src/lib/tools-screen.ts
+msgid "Failed"
+msgstr "Başarısız"
 
 #: ../../apps/web/src/lib/site-settings.ts
 msgid "Favicon"
 msgstr "Site simgesi (favicon)"
 
+#: ../../apps/web/src/components/admin/MediaItems.astro
+msgid "File"
+msgstr "Dosya"
+
+#: ../../apps/web/src/pages/wa-admin/media/[id].astro
+msgid "File name"
+msgstr "Dosya adı"
+
+#: ../../apps/web/src/pages/wa-admin/media/[id].astro
+msgid "File size"
+msgstr "Dosya boyutu"
+
+#: ../../apps/web/src/pages/wa-admin/media/[id].astro
+msgid "File type"
+msgstr "Dosya türü"
+
+#: ../../apps/web/src/pages/wa-admin/media/[id].astro
+msgid "File URL"
+msgstr "Dosya adresi"
+
 #: ../../apps/web/src/pages/wa-admin/comments/index.astro
+#: ../../apps/web/src/pages/wa-admin/media/index.astro
 msgid "Filter"
 msgstr "Süz"
 
 #: ../../apps/web/src/pages/wa-admin/comments/index.astro
 msgid "Filter by comment type"
 msgstr "Yorum türüne göre süz"
+
+#: ../../apps/web/src/pages/wa-admin/media/index.astro
+msgid "Filter by date"
+msgstr "Tarihe göre süz"
 
 #: ../../apps/web/src/pages/wa-admin/users/index.astro
 msgid "Filter by role"
@@ -658,7 +1311,12 @@ msgstr "Role göre süz"
 msgid "Filter by status"
 msgstr "Duruma göre süz"
 
+#: ../../apps/web/src/pages/wa-admin/media/index.astro
+msgid "Filter by type"
+msgstr "Türe göre süz"
+
 #: ../../apps/web/src/components/admin/UserFields.astro
+#: ../../apps/web/src/pages/wa-admin/users/new.astro
 msgid "First Name"
 msgstr "Ad"
 
@@ -666,9 +1324,17 @@ msgstr "Ad"
 msgid "First page"
 msgstr "İlk sayfa"
 
+#: ../core/src/services/menu-locations.ts
+msgid "Footer Menu"
+msgstr "Alt bilgi menüsü"
+
 #: ../../apps/web/src/lib/reading-settings.ts
 msgid "For each post in a feed, include"
 msgstr "Beslemedeki her yazı için şunu ekle"
+
+#: ../../apps/web/src/components/admin/EntryEditor.astro
+msgid "Format"
+msgstr "Biçim"
 
 #: ../../apps/web/src/lib/general-settings.ts
 msgid "French"
@@ -682,6 +1348,22 @@ msgstr "Taze"
 msgid "Friday"
 msgstr "Cuma"
 
+#: ../../apps/web/src/pages/wa-admin/media/optimization.astro
+msgid "From 1 (smallest file) to 100 (best quality)."
+msgstr "1 (en küçük dosya) ile 100 (en iyi kalite) arası."
+
+#: ../../apps/web/src/components/admin/EntryEditor.astro
+msgid "From the title"
+msgstr "Başlıktan"
+
+#: ../core/src/services/site-health.ts
+msgid "FTS5 is available."
+msgstr "FTS5 kullanılabilir."
+
+#: ../core/src/services/site-health.ts
+msgid "FTS5 is not available; search will not work."
+msgstr "FTS5 kullanılamıyor; arama çalışmayacak."
+
 #: ../../apps/web/src/components/admin/AppPasswords.astro
 msgid "Full access"
 msgstr "Tam erişim"
@@ -690,10 +1372,15 @@ msgstr "Tam erişim"
 msgid "Full text"
 msgstr "Tam metin"
 
+#: ../core/src/services/site-health.ts
+msgid "Full-text search (FTS5)"
+msgstr "Tam metin arama (FTS5)"
+
 #: ../../apps/web/src/lib/discussion-settings.ts
 msgid "G"
 msgstr "G"
 
+#: ../../apps/web/src/components/admin/EntryEditor.astro
 #: ../../apps/web/src/lib/writing-settings.ts
 msgid "Gallery"
 msgstr "Galeri"
@@ -706,6 +1393,10 @@ msgstr "Genel"
 msgid "General Settings"
 msgstr "Genel ayarlar"
 
+#: ../../apps/web/src/pages/wa-admin/users/new.astro
+msgid "Generate password"
+msgstr "Parola oluştur"
+
 #: ../../apps/web/src/lib/general-settings.ts
 msgid "German"
 msgstr "Almanca"
@@ -714,9 +1405,21 @@ msgstr "Almanca"
 msgid "Go to site"
 msgstr "Siteye git"
 
+#: ../../apps/web/src/pages/wa-admin/tools/site-health.astro
+msgid "Good"
+msgstr "İyi"
+
 #: ../../apps/web/src/lib/discussion-settings.ts
 msgid "Gravatar Logo"
 msgstr "Gravatar logosu"
+
+#: ../../apps/web/src/pages/wa-admin/tools/site-health.astro
+msgid "Great job! Everything is running smoothly."
+msgstr "Harika! Her şey sorunsuz çalışıyor."
+
+#: ../../apps/web/src/pages/wa-admin/media/index.astro
+msgid "Grid view"
+msgstr "Izgara görünümü"
 
 #: ../../apps/web/src/lib/general-settings.ts
 msgid "Hindi"
@@ -726,14 +1429,31 @@ msgstr "Hintçe"
 msgid "Homepage"
 msgstr "Ana sayfa"
 
+#: ../../apps/web/src/pages/wa-admin/tools/scheduled-actions.astro
+msgid "Hook"
+msgstr "Kanca"
+
+#: ../../apps/web/src/pages/wa-admin/tools/index.astro
+msgid "How many revisions to keep per entry; 0 keeps every revision."
+msgstr "Her içerik için kaç sürüm saklanacağı; 0 tüm sürümleri saklar."
+
 #: ../admin/src/AdminBar.astro
 msgid "Howdy, {name}"
 msgstr "Merhaba, {name}"
+
+#: ../core/src/services/site-health.ts
+msgid "HTTPS and site URL"
+msgstr "HTTPS ve site adresi"
+
+#: ../../apps/web/src/pages/wa-admin/users/[id]/delete.astro
+msgid "ID #{id}: {name}"
+msgstr "Kimlik #{id}: {name}"
 
 #: ../../apps/web/src/lib/discussion-settings.ts
 msgid "Identicon"
 msgstr "Identicon"
 
+#: ../../apps/web/src/components/admin/EntryEditor.astro
 #: ../../apps/web/src/lib/writing-settings.ts
 msgid "Image"
 msgstr "Görsel"
@@ -742,9 +1462,19 @@ msgstr "Görsel"
 msgid "Image output format"
 msgstr "Görsel çıktı biçimi"
 
+#: ../../apps/web/src/lib/media-screen.ts
+msgid "Images"
+msgstr "Görseller"
+
+#: ../../apps/web/src/pages/wa-admin/tools/import.astro
+#: ../../apps/web/src/pages/wa-admin/tools/index.astro
 #: src/labels.ts
 msgid "Import"
 msgstr "İçe aktar"
+
+#: ../../apps/web/src/pages/wa-admin/tools/import.astro
+msgid "Import finished: {counts}; {skipped} existing items skipped."
+msgstr "İçe aktarma bitti: {counts}; var olan {skipped} öğe atlandı."
 
 #: ../../apps/web/src/lib/general-settings.ts
 msgid "In a few words, explain what this site is about."
@@ -754,31 +1484,90 @@ msgstr "Bu sitenin ne hakkında olduğunu birkaç kelimeyle açıklayın."
 msgid "In reply to"
 msgstr "Yanıtlanan:"
 
+#: ../../apps/web/src/pages/wa-admin/comments/[id].astro
+msgid "In reply to:"
+msgstr "Yanıtlanan:"
+
 #: ../../apps/web/src/components/admin/CommentRows.astro
 msgid "In response to"
 msgstr "Yanıt verilen"
+
+#: ../../apps/web/src/pages/wa-admin/comments/[id].astro
+msgid "In response to:"
+msgstr "Yanıt verilen içerik:"
+
+#: ../../apps/web/src/pages/wa-admin/tools/site-health.astro
+msgid "Info"
+msgstr "Bilgi"
 
 #: ../../apps/web/src/lib/discussion-settings.ts
 msgid "Initials (Generated)"
 msgstr "Baş harfler (oluşturulan)"
 
+#: ../core/src/app.ts
+msgid "Internal server error"
+msgstr "Sunucu hatası"
+
+#: ../core/src/services/validate-data.ts
+msgid "Invalid entry data"
+msgstr "Geçersiz içerik verisi"
+
+#: ../core/src/services/menu-structure.ts
+msgid "Invalid menu structure"
+msgstr "Geçersiz menü yapısı"
+
+#: ../core/src/routes/api-tokens.ts
+#: ../core/src/routes/search.ts
+#: ../core/src/routes/service-context.ts
+#: ../core/src/services/context.ts
+#: ../core/src/services/menu-items.ts
+#: ../core/src/services/menu-locations.ts
+#: ../core/src/services/users.ts
+msgid "Invalid request"
+msgstr "Geçersiz istek"
+
 #: ../../apps/web/src/lib/general-settings.ts
 msgid "Italian"
 msgstr "İtalyanca"
+
+#: ../../apps/web/src/pages/wa-admin/tools/site-health.astro
+msgid "Item"
+msgstr "Öğe"
+
+#: ../core/src/services/menu-structure.ts
+msgid "Items cannot nest in a loop."
+msgstr "Öğeler döngü oluşturacak biçimde iç içe olamaz."
 
 #: ../../apps/web/src/lib/general-settings.ts
 msgid "Japanese"
 msgstr "Japonca"
 
+#: src/errors.ts
+msgid "Job"
+msgstr "Görev"
+
+#: ../../apps/web/src/lib/tools-screen.ts
+msgid "Job deleted."
+msgstr "Görev silindi."
+
 #: ../../apps/web/src/lib/media-settings.ts
 msgid "JPEG sizes for WebP uploads"
 msgstr "WebP yüklemeleri için JPEG boyutları"
+
+#: ../../apps/web/src/pages/wa-admin/media/optimization.astro
+msgid "Keep only the optimized file"
+msgstr "Yalnızca iyileştirilmiş dosyayı sakla"
+
+#: ../../apps/web/src/pages/wa-admin/media/optimization.astro
+msgid "Keep the original and store the optimized copy next to it"
+msgstr "Özgün dosyayı sakla, iyileştirilmiş kopyayı yanında tut"
 
 #: ../../apps/web/src/lib/general-settings.ts
 msgid "Korean"
 msgstr "Korece"
 
 #: ../../apps/web/src/components/admin/UserFields.astro
+#: ../../apps/web/src/pages/wa-admin/users/new.astro
 msgid "Language"
 msgstr "Dil"
 
@@ -790,6 +1579,10 @@ msgstr "Büyük boyut en fazla yükseklik"
 msgid "Large Max Width"
 msgstr "Büyük boyut en fazla genişlik"
 
+#: ../../apps/web/src/pages/wa-admin/tools/scheduled-actions.astro
+msgid "Last error"
+msgstr "Son hata"
+
 #: ../../apps/web/src/components/admin/AppPasswords.astro
 msgid "Last IP"
 msgstr "Son IP"
@@ -799,6 +1592,7 @@ msgid "Last Modified {date}"
 msgstr "Son değişiklik {date}"
 
 #: ../../apps/web/src/components/admin/UserFields.astro
+#: ../../apps/web/src/pages/wa-admin/users/new.astro
 msgid "Last Name"
 msgstr "Soyad"
 
@@ -809,6 +1603,14 @@ msgstr "Son sayfa"
 #: ../../apps/web/src/components/admin/AppPasswords.astro
 msgid "Last Used"
 msgstr "Son kullanım"
+
+#: ../../apps/web/src/lib/tools-screen.ts
+msgid "Last: {date}"
+msgstr "Son: {date}"
+
+#: ../../apps/web/src/components/admin/EntryPublishBox.astro
+msgid "Leave empty to publish immediately."
+msgstr "Hemen yayımlamak için boş bırakın."
 
 #: ../../apps/web/src/pages/wa-admin/profile.astro
 msgid "Leave the password fields empty to keep your current password."
@@ -826,9 +1628,34 @@ msgstr "Kitaplık"
 msgid "Light"
 msgstr "Açık"
 
+#: ../../apps/web/src/components/admin/EntryEditor.astro
 #: ../../apps/web/src/lib/writing-settings.ts
 msgid "Link"
 msgstr "Bağlantı"
+
+#: ../../apps/web/src/components/admin/MenuItemRow.astro
+msgid "Link Relationship (XFN) (optional)"
+msgstr "Bağlantı ilişkisi (XFN) (isteğe bağlı)"
+
+#: ../../apps/web/src/components/admin/MenuAddItems.astro
+msgid "Link Text"
+msgstr "Bağlantı metni"
+
+#: ../../apps/web/src/pages/wa-admin/media/index.astro
+msgid "List view"
+msgstr "Liste görünümü"
+
+#: ../../apps/web/src/pages/wa-admin/tools/index.astro
+msgid "Load content from a seed JSON file."
+msgstr "İçeriği bir tohum JSON dosyasından yükleyin."
+
+#: ../core/src/services/site-health.ts
+msgid "Local disk or S3"
+msgstr "Yerel disk ya da S3"
+
+#: ../../apps/web/src/pages/wa-admin/reset-password.astro
+msgid "Log in"
+msgstr "Giriş yap"
 
 #: ../../apps/web/src/pages/wa-admin/login.astro
 msgid "Log In"
@@ -842,9 +1669,17 @@ msgstr "Diğer her yerde oturumu kapat"
 msgid "Logo"
 msgstr "Logo"
 
+#: ../core/src/routes/auth.ts
+msgid "Magic link sign-in needs a configured mail provider"
+msgstr "Sihirli bağlantıyla giriş için bir e-posta sağlayıcısı yapılandırılmalı"
+
 #: ../admin/src/AdminMenu.astro
 msgid "Main menu"
 msgstr "Ana menü"
+
+#: ../../apps/web/src/pages/wa-admin/nav-menus/index.astro
+msgid "Manage Locations"
+msgstr "Konumları yönet"
 
 #: ../../apps/web/src/lib/comments-screen.ts
 msgid "Mark as spam"
@@ -854,17 +1689,46 @@ msgstr "İstenmeyen olarak işaretle"
 msgid "Markdown"
 msgstr "Markdown"
 
+#: ../../apps/web/src/pages/wa-admin/tools/import.astro
+msgid "Markdown folder (.zip): coming later"
+msgstr "Markdown klasörü (.zip): daha sonra gelecek"
+
 #: ../../apps/web/src/lib/discussion-settings.ts
 msgid "Maximum Rating"
 msgstr "En yüksek derecelendirme"
 
+#: ../../apps/web/src/components/admin/MediaUploadForm.astro
+msgid "Maximum upload file size: {size}."
+msgstr "En büyük yükleme dosyası boyutu: {size}."
+
+#: src/errors.ts
 #: src/labels.ts
 msgid "Media"
 msgstr "Ortam"
 
+#: ../../apps/web/src/pages/wa-admin/media/[id].astro
+msgid "Media file updated."
+msgstr "Ortam dosyası güncellendi."
+
+#: ../../apps/web/src/components/admin/MediaItems.astro
+msgid "Media items"
+msgstr "Ortam öğeleri"
+
+#: ../../apps/web/src/pages/wa-admin/media/index.astro
+msgid "Media Library"
+msgstr "Ortam kitaplığı"
+
+#: ../../apps/web/src/pages/wa-admin/media/optimization.astro
+msgid "Media Optimization"
+msgstr "Ortam iyileştirme"
+
 #: ../../apps/web/src/pages/wa-admin/settings/media.astro
 msgid "Media Settings"
 msgstr "Ortam ayarları"
+
+#: ../core/src/services/site-health.ts
+msgid "Media storage"
+msgstr "Ortam depolama"
 
 #: ../../apps/web/src/lib/site-settings.ts
 msgid "Media URL or attachment ID."
@@ -878,17 +1742,75 @@ msgstr "Orta boyut en fazla yükseklik"
 msgid "Medium Max Width"
 msgstr "Orta boyut en fazla genişlik"
 
+#: ../core/src/services/site-health.ts
+msgid "Memory or SQLite"
+msgstr "Bellek ya da SQLite"
+
+#: src/errors.ts
+msgid "Menu"
+msgstr "Menü"
+
+#: ../../apps/web/src/lib/menus-screen.ts
+msgid "Menu created."
+msgstr "Menü oluşturuldu."
+
+#: src/errors.ts
+msgid "Menu item"
+msgstr "Menü öğesi"
+
+#: ../../apps/web/src/components/admin/MenuEditor.astro
+msgid "Menu items"
+msgstr "Menü öğeleri"
+
+#: ../../apps/web/src/lib/menus-screen.ts
+msgid "Menu items added."
+msgstr "Menü öğeleri eklendi."
+
+#: ../../apps/web/src/lib/menus-screen.ts
+msgid "Menu locations updated."
+msgstr "Menü konumları güncellendi."
+
+#: ../../apps/web/src/components/admin/MenuEditor.astro
+msgid "Menu Name"
+msgstr "Menü adı"
+
+#: ../../apps/web/src/lib/menus-screen.ts
+msgid "Menu saved."
+msgstr "Menü kaydedildi."
+
+#: ../../apps/web/src/pages/wa-admin/nav-menus/index.astro
+msgid "Menu screens"
+msgstr "Menü ekranları"
+
+#: ../../apps/web/src/components/admin/MenuEditor.astro
+msgid "Menu Settings"
+msgstr "Menü ayarları"
+
+#: ../../apps/web/src/components/admin/MenuEditor.astro
+msgid "Menu Structure"
+msgstr "Menü yapısı"
+
+#: ../../apps/web/src/pages/wa-admin/nav-menus/index.astro
 #: src/labels.ts
 msgid "Menus"
 msgstr "Menüler"
+
+#: ../core/src/app.ts
+msgid "Method not allowed"
+msgstr "Yönteme izin verilmiyor"
 
 #: src/labels.ts
 msgid "Midnight"
 msgstr "Gece yarısı"
 
 #: ../../apps/web/src/lib/comments-screen.ts
+#: ../../apps/web/src/lib/media-screen.ts
 msgid "Mine"
 msgstr "Benimkiler"
+
+#: ../core/src/services/media.ts
+msgid "Missing capability: media:edit_others"
+msgstr "Eksik yetki: media:edit_others"
 
 #: ../../apps/web/src/lib/general-settings.ts
 msgid "Monday"
@@ -902,8 +1824,18 @@ msgstr "MonsterID"
 msgid "Month and name"
 msgstr "Ay ve isim"
 
+#: ../../apps/web/src/components/admin/MenuAddItems.astro
+msgid "Most Recent"
+msgstr "En yeniler"
+
+#: ../../apps/web/src/components/admin/MenuItemRow.astro
+msgid "Move"
+msgstr "Taşı"
+
+#: ../../apps/web/src/components/admin/EntryPublishBox.astro
 #: ../../apps/web/src/lib/comments-screen.ts
 #: ../../apps/web/src/lib/entries-screen.ts
+#: ../../apps/web/src/pages/wa-admin/comments/[id].astro
 msgid "Move to Trash"
 msgstr "Çöpe taşı"
 
@@ -912,10 +1844,17 @@ msgid "Mystery Person"
 msgstr "Gizemli kişi"
 
 #: ../../apps/web/src/components/admin/AppPasswords.astro
+#: ../../apps/web/src/components/admin/TermForm.astro
 #: ../../apps/web/src/components/admin/UserFields.astro
 #: ../../apps/web/src/components/admin/UserRows.astro
+#: ../../apps/web/src/lib/taxonomy-screen.ts
+#: ../../apps/web/src/pages/wa-admin/comments/[id].astro
 msgid "Name"
 msgstr "Ad"
+
+#: ../../apps/web/src/components/admin/MenuItemRow.astro
+msgid "Navigation Label"
+msgstr "Gezinme etiketi"
 
 #: ../../apps/web/src/lib/permalinks-settings.ts
 msgid "Never"
@@ -934,6 +1873,7 @@ msgid "New Application Password Name"
 msgstr "Yeni uygulama parolası adı"
 
 #: ../../apps/web/src/pages/wa-admin/profile.astro
+#: ../../apps/web/src/pages/wa-admin/reset-password.astro
 msgid "New Password"
 msgstr "Yeni parola"
 
@@ -945,10 +1885,19 @@ msgstr "Yeni kullanıcı oluşturuldu."
 msgid "Newer"
 msgstr "Daha yeni"
 
+#: ../../apps/web/src/pages/wa-admin/tools/scheduled-actions.astro
+msgid "Next / last run"
+msgstr "Sonraki / son çalışma"
+
 #: ../../apps/web/src/pages/wa-admin/comments/index.astro
+#: ../../apps/web/src/pages/wa-admin/media/index.astro
 #: ../../apps/web/src/pages/wa-admin/users/index.astro
 msgid "Next page"
 msgstr "Sonraki sayfa"
+
+#: ../../apps/web/src/lib/tools-screen.ts
+msgid "Next: {date}"
+msgstr "Sonraki: {date}"
 
 #: ../../apps/web/src/components/admin/UserFields.astro
 msgid "Nickname"
@@ -959,24 +1908,70 @@ msgid "No {name} found in Trash."
 msgstr "Çöpte hiç kayıt bulunamadı."
 
 #: ../../apps/web/src/components/admin/EntriesScreen.astro
+#: ../../apps/web/src/pages/wa-admin/taxonomy/[taxonomy]/index.astro
 msgid "No {name} found."
 msgstr "Hiç kayıt bulunamadı."
+
+#: ../../apps/web/src/components/admin/TermBox.astro
+msgid "No {name} yet."
+msgstr "Henüz {name} yok."
+
+#: ../../apps/web/src/pages/wa-admin/tools/scheduled-actions.astro
+msgid "No actions found."
+msgstr "İşlem bulunamadı."
 
 #: ../../apps/web/src/components/admin/CommentRows.astro
 msgid "No comments found."
 msgstr "Hiç yorum bulunamadı."
 
+#: ../../apps/web/src/pages/wa-admin/tools/import.astro
+msgid "No conflicts: nothing with the same slug exists yet."
+msgstr "Çakışma yok: aynı kısa ada sahip bir şey henüz yok."
+
+#: ../core/src/services/site-health.ts
+msgid "No failed jobs."
+msgstr "Başarısız görev yok."
+
+#: ../../apps/web/src/components/admin/MenuAddItems.astro
+msgid "No items."
+msgstr "Öğe yok."
+
 #: ../../apps/web/src/lib/users-screen.ts
 msgid "No mail provider is configured. Give the user this one-time link:"
 msgstr "Bir e-posta sağlayıcısı yapılandırılmamış. Kullanıcıya bu tek kullanımlık bağlantıyı verin:"
+
+#: ../../apps/web/src/components/admin/MediaItems.astro
+msgid "No media files found."
+msgstr "Ortam dosyası bulunamadı."
+
+#: ../core/src/services/site-health.ts
+msgid "No object storage is configured; uploads will fail."
+msgstr "Nesne depolama yapılandırılmamış; yüklemeler başarısız olacak."
+
+#: ../core/src/services/site-health.ts
+msgid "No site URL is configured; links follow the request origin."
+msgstr "Site adresi yapılandırılmamış; bağlantılar isteğin kaynağını izler."
 
 #: ../../apps/web/src/components/admin/UserRows.astro
 msgid "No users found."
 msgstr "Hiç kullanıcı bulunamadı."
 
+#: ../../apps/web/src/lib/tools-screen.ts
+msgid "Non-repeating"
+msgstr "Tekrarlanmayan"
+
+#: ../../apps/web/src/components/admin/TermForm.astro
 #: ../../apps/web/src/lib/reading-settings.ts
 msgid "None"
 msgstr "Hiçbiri"
+
+#: ../core/src/app.ts
+msgid "Not found"
+msgstr "Bulunamadı"
+
+#: ../../apps/web/src/components/admin/EntryPublishBox.astro
+msgid "Not protected"
+msgstr "Korumasız"
 
 #: ../../apps/web/src/lib/comments-screen.ts
 msgid "Not spam"
@@ -1006,6 +2001,10 @@ msgstr "Arşiv sayfası başına yazı sayısı."
 msgid "Numeric"
 msgstr "Sayısal"
 
+#: ../core/src/services/site-health.ts
+msgid "Object storage is configured."
+msgstr "Nesne depolama yapılandırılmış."
+
 #: src/labels.ts
 msgid "Ocean"
 msgstr "Okyanus"
@@ -1013,6 +2012,10 @@ msgstr "Okyanus"
 #: ../../apps/web/src/lib/security-settings.ts
 msgid "Off"
 msgstr "Kapalı"
+
+#: ../../apps/web/src/lib/tools-screen.ts
+msgid "Old revisions cleaned up."
+msgstr "Eski sürümler temizlendi."
 
 #: ../../apps/web/src/lib/discussion-settings.ts
 msgid "Older"
@@ -1038,17 +2041,67 @@ msgstr "Her satıra bir kelime ya da ifade; eşleşen yorumlar denetim bekler."
 msgid "Only a hash of the IP address is stored"
 msgstr "IP adresinin yalnızca özeti saklanır"
 
+#: ../core/src/routes/profile.ts
+msgid "Only a signed-in browser session may do this"
+msgstr "Bunu yalnızca oturum açılmış bir tarayıcı yapabilir"
+
+#: ../core/src/services/menu-items.ts
+msgid "Only custom links have a URL."
+msgstr "Yalnızca özel bağlantıların adresi olur."
+
+#: ../core/src/services/jobs.ts
+msgid "Only failed jobs can be retried"
+msgstr "Yalnızca başarısız görevler yeniden denenebilir"
+
+#: ../core/src/services/comment-moderation.ts
+msgid "Only spam or trashed comments can be deleted permanently."
+msgstr "Yalnızca istenmeyen ya da çöpteki yorumlar kalıcı olarak silinebilir."
+
+#: ../../apps/web/src/components/admin/MenuItemRow.astro
+msgid "Open link in a new tab"
+msgstr "Bağlantıyı yeni sekmede aç"
+
+#: ../../apps/web/src/pages/wa-admin/media/optimization.astro
 #: src/labels.ts
 msgid "Optimization"
 msgstr "Optimizasyon"
+
+#: ../../apps/web/src/pages/wa-admin/media/optimization.astro
+msgid "Optimize images when they are uploaded."
+msgstr "Görselleri yüklenirken iyileştir."
+
+#: ../../apps/web/src/components/admin/MediaUploadForm.astro
+#: ../../apps/web/src/components/admin/MenuEditor.astro
+msgid "or"
+msgstr "ya da"
+
+#: ../../apps/web/src/components/admin/EntryEditor.astro
+msgid "Order"
+msgstr "Sıra"
 
 #: ../../apps/web/src/lib/media-settings.ts
 msgid "Organize uploads into month/year folders"
 msgstr "Yüklemeleri ay/yıl klasörlerinde düzenle"
 
+#: ../../apps/web/src/pages/wa-admin/media/optimization.astro
+msgid "Original file"
+msgstr "Özgün dosya"
+
+#: ../../apps/web/src/pages/wa-admin/tools/import.astro
+msgid "Other formats"
+msgstr "Diğer biçimler"
+
+#: ../../apps/web/src/lib/menus-screen.ts
+msgid "Out from under {name}"
+msgstr "{name} altından çıkar"
+
 #: src/labels.ts
 msgid "Page"
 msgstr "Sayfa"
+
+#: ../../apps/web/src/pages/wa-admin/media/index.astro
+msgid "Page {page} of {pages}"
+msgstr "Sayfa {page} / {pages}"
 
 #: ../../apps/web/src/lib/privacy-settings.ts
 msgid "Page ID; the page picker arrives with the Privacy Policy draft flow."
@@ -1058,7 +2111,21 @@ msgstr "Sayfa kimliği; sayfa seçici, gizlilik politikası taslak akışıyla g
 msgid "Pages"
 msgstr "Sayfalar"
 
+#: ../../apps/web/src/pages/wa-admin/media/index.astro
+msgid "Pagination"
+msgstr "Sayfalama"
+
+#: ../../apps/web/src/components/admin/EntryEditor.astro
+msgid "Parent"
+msgstr "Üst öğe"
+
+#: ../../apps/web/src/components/admin/TermForm.astro
+msgid "Parent {name}"
+msgstr "Üst {name}"
+
+#: ../../apps/web/src/components/admin/EntryPublishBox.astro
 #: ../../apps/web/src/pages/wa-admin/login.astro
+#: ../../apps/web/src/pages/wa-admin/users/new.astro
 msgid "Password"
 msgstr "Parola"
 
@@ -1066,14 +2133,25 @@ msgstr "Parola"
 msgid "Password reset link sent."
 msgstr "Parola sıfırlama bağlantısı gönderildi."
 
+#: ../../apps/web/src/components/admin/EntryPublishBox.astro
 #: ../../apps/web/src/lib/comments-screen.ts
 #: ../../apps/web/src/lib/entries-screen.ts
+#: ../../apps/web/src/pages/wa-admin/comments/[id].astro
+#: ../../apps/web/src/pages/wa-admin/tools/export.astro
 msgid "Pending"
 msgstr "Bekleyen"
+
+#: ../../apps/web/src/pages/wa-admin/tools/site-health.astro
+msgid "Performance"
+msgstr "Performans"
 
 #: ../../apps/web/src/pages/wa-admin/settings/permalinks.astro
 msgid "Permalink Settings"
 msgstr "Kalıcı bağlantı ayarları"
+
+#: ../../apps/web/src/components/admin/EntryEditor.astro
+msgid "Permalink:"
+msgstr "Kalıcı bağlantı:"
 
 #: src/labels.ts
 msgid "Permalinks"
@@ -1102,6 +2180,10 @@ msgstr "Geri bildirimler"
 #: ../../apps/web/src/lib/permalinks-settings.ts
 msgid "Plain"
 msgstr "Düz"
+
+#: ../../apps/web/src/pages/wa-admin/tools/site-health.astro
+msgid "Platform profile"
+msgstr "Platform profili"
 
 #: src/labels.ts
 msgid "Plugins"
@@ -1132,10 +2214,23 @@ msgstr "Yazılar"
 msgid "Posts page"
 msgstr "Yazılar sayfası"
 
+#: ../../apps/web/src/pages/wa-admin/media/[id].astro
+msgid "Press Ctrl+C to copy."
+msgstr "Kopyalamak için Ctrl+C tuşlarına basın."
+
+#: ../../apps/web/src/components/admin/EntryPublishBox.astro
+msgid "Preview"
+msgstr "Önizle"
+
 #: ../../apps/web/src/pages/wa-admin/comments/index.astro
+#: ../../apps/web/src/pages/wa-admin/media/index.astro
 #: ../../apps/web/src/pages/wa-admin/users/index.astro
 msgid "Previous page"
 msgstr "Önceki sayfa"
+
+#: ../core/src/services/menu-locations.ts
+msgid "Primary Menu"
+msgstr "Ana menü"
 
 #: src/labels.ts
 msgid "Privacy"
@@ -1145,7 +2240,9 @@ msgstr "Gizlilik"
 msgid "Privacy Settings"
 msgstr "Gizlilik ayarları"
 
+#: ../../apps/web/src/components/admin/EntryPublishBox.astro
 #: ../../apps/web/src/lib/entries-screen.ts
+#: ../../apps/web/src/pages/wa-admin/tools/export.astro
 msgid "Private"
 msgstr "Özel"
 
@@ -1159,7 +2256,17 @@ msgstr "Profil"
 msgid "Profile updated."
 msgstr "Profil güncellendi."
 
+#: ../../apps/web/src/components/admin/EntryPublishBox.astro
+msgid "Publish"
+msgstr "Yayımla"
+
+#: ../../apps/web/src/components/admin/EntryPublishBox.astro
+msgid "Publish date (UTC)"
+msgstr "Yayım tarihi (UTC)"
+
+#: ../../apps/web/src/components/admin/EntryPublishBox.astro
 #: ../../apps/web/src/lib/entries-screen.ts
+#: ../../apps/web/src/pages/wa-admin/tools/export.astro
 msgid "Published"
 msgstr "Yayımlandı"
 
@@ -1167,10 +2274,19 @@ msgstr "Yayımlandı"
 msgid "Published {date}"
 msgstr "Yayımlandı {date}"
 
+#: ../../apps/web/src/pages/wa-admin/media/optimization.astro
+msgid "Quality"
+msgstr "Kalite"
+
+#: ../../apps/web/src/lib/tools-screen.ts
+msgid "Queued"
+msgstr "Sırada"
+
 #: ../../apps/web/src/components/admin/QuickDraft.astro
 msgid "Quick Draft"
 msgstr "Hızlı taslak"
 
+#: ../../apps/web/src/components/admin/EntryEditor.astro
 #: ../../apps/web/src/lib/writing-settings.ts
 msgid "Quote"
 msgstr "Alıntı"
@@ -1178,6 +2294,10 @@ msgstr "Alıntı"
 #: ../../apps/web/src/lib/discussion-settings.ts
 msgid "R"
 msgstr "R"
+
+#: ../../apps/web/src/lib/tools-screen.ts
+msgid "Ran {hook}."
+msgstr "{hook} çalıştırıldı."
 
 #: src/labels.ts
 msgid "Reading"
@@ -1187,9 +2307,33 @@ msgstr "Okuma"
 msgid "Reading Settings"
 msgstr "Okuma ayarları"
 
+#: ../../apps/web/src/components/admin/EntryPublishBox.astro
+msgid "Reading time"
+msgstr "Okuma süresi"
+
+#: ../../apps/web/src/pages/wa-admin/tools/site-health.astro
+msgid "Recommended"
+msgstr "Önerilen"
+
+#: ../../apps/web/src/pages/wa-admin/tools/scheduled-actions.astro
+msgid "Recurrence"
+msgstr "Yineleme"
+
+#: ../core/src/auth/new-users.ts
+msgid "Registration is closed"
+msgstr "Kayıt kapalı"
+
+#: ../../apps/web/src/components/admin/MenuItemRow.astro
+msgid "Remove"
+msgstr "Kaldır"
+
 #: ../../apps/web/src/lib/media-settings.ts
 msgid "Remove location and camera data"
 msgstr "Konum ve kamera verilerini kaldır"
+
+#: ../../apps/web/src/components/admin/EntryPublishBox.astro
+msgid "Remove password"
+msgstr "Parolayı kaldır"
 
 #: ../../apps/web/src/pages/wa-admin/profile.astro
 msgid "Repeat New Password"
@@ -1215,6 +2359,14 @@ msgstr "Yalnızca raporla"
 msgid "Required before 'unsafe-eval' may appear in any source list."
 msgstr "Herhangi bir kaynak listesinde 'unsafe-eval' kullanılmadan önce gereklidir."
 
+#: ../core/src/services/collections.ts
+msgid "Reserved collection name"
+msgstr "Ayrılmış koleksiyon adı"
+
+#: ../../apps/web/src/pages/wa-admin/reset-password.astro
+msgid "Reset Password"
+msgstr "Parolayı sıfırla"
+
 #: ../../apps/web/src/lib/comments-screen.ts
 #: ../../apps/web/src/lib/entries-screen.ts
 msgid "Restore"
@@ -1223,6 +2375,19 @@ msgstr "Geri yükle"
 #: ../../apps/web/src/lib/discussion-settings.ts
 msgid "Retro"
 msgstr "Retro"
+
+#: ../../apps/web/src/lib/tools-screen.ts
+msgid "Retry"
+msgstr "Yeniden dene"
+
+#: ../../apps/web/src/components/admin/EntryPublishBox.astro
+#: ../../apps/web/src/pages/wa-admin/tools/index.astro
+msgid "Revisions"
+msgstr "Sürümler"
+
+#: ../../apps/web/src/pages/wa-admin/tools/index.astro
+msgid "Revisions to keep per post"
+msgstr "Yazı başına saklanacak sürüm"
 
 #: ../../apps/web/src/components/admin/AppPasswords.astro
 msgid "Revoke"
@@ -1234,12 +2399,29 @@ msgstr "{name} parolasını iptal et"
 
 #: ../../apps/web/src/components/admin/UserFields.astro
 #: ../../apps/web/src/components/admin/UserRows.astro
+#: ../../apps/web/src/pages/wa-admin/users/new.astro
 msgid "Role"
 msgstr "Rol"
+
+#: ../../apps/web/src/pages/wa-admin/tools/import.astro
+msgid "Run import"
+msgstr "İçe aktarmayı çalıştır"
+
+#: ../../apps/web/src/lib/tools-screen.ts
+msgid "Run now"
+msgstr "Şimdi çalıştır"
 
 #: ../../apps/web/src/lib/security-settings.ts
 msgid "Run scripts that administrators added to content"
 msgstr "Yöneticilerin içeriğe eklediği betikleri çalıştır"
+
+#: ../../apps/web/src/lib/tools-screen.ts
+msgid "Running"
+msgstr "Çalışıyor"
+
+#: ../../apps/web/src/pages/wa-admin/tools/site-health.astro
+msgid "Runtime"
+msgstr "Çalışma ortamı"
 
 #: ../../apps/web/src/lib/general-settings.ts
 msgid "Russian"
@@ -1249,18 +2431,40 @@ msgstr "Rusça"
 msgid "Saturday"
 msgstr "Cumartesi"
 
+#: ../../apps/web/src/components/admin/EntryPublishBox.astro
+#: ../../apps/web/src/pages/wa-admin/comments/[id].astro
+msgid "Save"
+msgstr "Kaydet"
+
+#: ../../apps/web/src/components/admin/MenuLocations.astro
 #: ../admin/src/WaSettingsForm.astro
 msgid "Save Changes"
 msgstr "Değişiklikleri kaydet"
 
+#: ../../apps/web/src/components/admin/EntryPublishBox.astro
 #: ../../apps/web/src/components/admin/QuickDraft.astro
 msgid "Save Draft"
 msgstr "Taslağı kaydet"
 
+#: ../../apps/web/src/components/admin/MenuEditor.astro
+msgid "Save Menu"
+msgstr "Menüyü kaydet"
+
+#: ../../apps/web/src/pages/wa-admin/reset-password.astro
+msgid "Save Password"
+msgstr "Parolayı kaydet"
+
 #: ../../apps/web/src/lib/entries-screen.ts
+#: ../../apps/web/src/pages/wa-admin/tools/export.astro
 msgid "Scheduled"
 msgstr "Zamanlanmış"
 
+#: ../core/src/services/site-health.ts
+msgid "Scheduled actions"
+msgstr "Zamanlanmış işlemler"
+
+#: ../../apps/web/src/pages/wa-admin/tools/index.astro
+#: ../../apps/web/src/pages/wa-admin/tools/scheduled-actions.astro
 #: src/labels.ts
 msgid "Scheduled Actions"
 msgstr "Zamanlanmış işlemler"
@@ -1273,7 +2477,13 @@ msgstr "Kapsamlar"
 msgid "Script Content Security Policy"
 msgstr "Betik İçerik Güvenliği Politikası"
 
+#: ../../apps/web/src/components/admin/MenuAddItems.astro
+msgid "Search"
+msgstr "Ara"
+
 #: ../../apps/web/src/components/admin/EntriesScreen.astro
+#: ../../apps/web/src/components/admin/MenuAddItems.astro
+#: ../../apps/web/src/pages/wa-admin/taxonomy/[taxonomy]/index.astro
 msgid "Search {name}"
 msgstr "{name} içinde ara"
 
@@ -1282,21 +2492,52 @@ msgid "Search Comments"
 msgstr "Yorumlarda ara"
 
 #: ../../apps/web/src/lib/reading-settings.ts
+#: ../core/src/services/site-health.ts
 msgid "Search engine visibility"
 msgstr "Arama motoru görünürlüğü"
+
+#: ../core/src/services/site-health.ts
+msgid "Search engines are asked not to index this site."
+msgstr "Arama motorlarından bu siteyi dizine eklememeleri isteniyor."
 
 #: ../../apps/web/src/components/admin/AtAGlance.astro
 msgid "Search engines discouraged."
 msgstr "Arama motorlarının dizinlemesi engellendi."
 
+#: ../core/src/services/site-health.ts
+msgid "Search engines may index this site."
+msgstr "Arama motorları bu siteyi dizine ekleyebilir."
+
+#: ../../apps/web/src/pages/wa-admin/tools/scheduled-actions.astro
+msgid "Search hook"
+msgstr "Arama kancası"
+
+#: ../../apps/web/src/pages/wa-admin/media/index.astro
+msgid "Search media"
+msgstr "Ortamda ara"
+
+#: ../../apps/web/src/pages/wa-admin/media/index.astro
+msgid "Search Media"
+msgstr "Ortamda ara"
+
+#: ../../apps/web/src/components/admin/MenuAddItems.astro
+msgid "Search Results"
+msgstr "Arama sonuçları"
+
 #: ../../apps/web/src/components/admin/EntriesScreen.astro
 msgid "Search results for:"
 msgstr "Arama sonuçları:"
 
+#: ../../apps/web/src/pages/wa-admin/users/[id]/delete.astro
 #: ../../apps/web/src/pages/wa-admin/users/index.astro
 msgid "Search Users"
 msgstr "Kullanıcılarda ara"
 
+#: ../../apps/web/src/pages/wa-admin/users/[id]/delete.astro
+msgid "Search users to attribute the content to"
+msgstr "İçeriğin aktarılacağı kullanıcıları arayın"
+
+#: ../../apps/web/src/pages/wa-admin/tools/site-health.astro
 #: src/labels.ts
 msgid "Security"
 msgstr "Güvenlik"
@@ -1305,16 +2546,37 @@ msgstr "Güvenlik"
 msgid "Security Settings"
 msgstr "Güvenlik ayarları"
 
+#: ../../apps/web/src/pages/wa-admin/tools/index.astro
+msgid "See, run, retry and delete background jobs."
+msgstr "Arka plan görevlerini görün, çalıştırın, yeniden deneyin ve silin."
+
+#: ../../apps/web/src/components/admin/MediaItems.astro
+#: ../../apps/web/src/components/admin/MenuEditor.astro
+msgid "Select"
+msgstr "Seç"
+
+#: ../../apps/web/src/components/admin/MediaItems.astro
+msgid "Select {name}"
+msgstr "{name} seç"
+
 #: ../../apps/web/src/components/admin/UserRows.astro
 #: ../admin/src/WaListTable.astro
 msgid "Select {title}"
 msgstr "{title} seç"
+
+#: ../../apps/web/src/components/admin/MenuEditor.astro
+msgid "Select a menu to edit:"
+msgstr "Düzenlenecek menüyü seçin:"
 
 #: ../../apps/web/src/components/admin/CommentRows.astro
 #: ../../apps/web/src/components/admin/UserRows.astro
 #: ../admin/src/WaListTable.astro
 msgid "Select all"
 msgstr "Tümünü seç"
+
+#: ../../apps/web/src/lib/menus-screen.ts
+msgid "Select an item to add"
+msgstr "Eklenecek bir öğe seçin"
 
 #: ../../apps/web/src/lib/comments-screen.ts
 msgid "Select at least one comment"
@@ -1325,10 +2587,13 @@ msgid "Select at least one user."
 msgstr "En az bir kullanıcı seçin."
 
 #: ../../apps/web/src/lib/entries-screen.ts
+#: ../../apps/web/src/lib/media-screen.ts
+#: ../../apps/web/src/lib/taxonomy-screen.ts
 msgid "Select between 1 and 100 items"
 msgstr "1 ile 100 arasında öge seçin"
 
 #: ../../apps/web/src/pages/wa-admin/comments/index.astro
+#: ../../apps/web/src/pages/wa-admin/media/index.astro
 #: ../../apps/web/src/pages/wa-admin/users/index.astro
 #: ../admin/src/WaListTable.astro
 msgid "Select bulk action"
@@ -1338,6 +2603,10 @@ msgstr "Toplu işlem seçin"
 msgid "Select comment by {name}"
 msgstr "{name} adlı kişinin yorumunu seç"
 
+#: ../../apps/web/src/components/admin/MediaUploadForm.astro
+msgid "Select Files"
+msgstr "Dosyaları seç"
+
 #: ../../apps/web/src/components/admin/UserRows.astro
 msgid "Send password reset"
 msgstr "Parola sıfırlama gönder"
@@ -1345,6 +2614,10 @@ msgstr "Parola sıfırlama gönder"
 #: src/labels.ts
 msgid "SEO"
 msgstr "SEO"
+
+#: ../../apps/web/src/components/admin/TermBox.astro
+msgid "Separate {name} with commas."
+msgstr "{name} öğelerini virgülle ayırın."
 
 #: ../../apps/web/src/pages/wa-admin/profile.astro
 msgid "Sessions"
@@ -1356,11 +2629,18 @@ msgstr "Ayarlar"
 
 #: ../../apps/web/src/lib/permalinks-settings.ts
 #: ../../apps/web/src/lib/settings-page.ts
+#: ../../apps/web/src/lib/tools-screen.ts
+#: ../../apps/web/src/pages/wa-admin/media/optimization.astro
 msgid "Settings saved."
 msgstr "Ayarlar kaydedildi."
 
+#: ../../apps/web/src/lib/tools-screen.ts
+msgid "Settings were not saved."
+msgstr "Ayarlar kaydedilmedi."
+
 #: ../../apps/web/src/lib/permalinks-settings.ts
 #: ../../apps/web/src/lib/settings-page.ts
+#: ../../apps/web/src/pages/wa-admin/media/optimization.astro
 msgid "Settings were not saved. Check the highlighted fields."
 msgstr "Ayarlar kaydedilmedi. İşaretli alanları kontrol edin."
 
@@ -1380,6 +2660,13 @@ msgstr "Yorum çerezleri için onay kutusunu göster"
 msgid "Show Toolbar when viewing site"
 msgstr "Siteyi görüntülerken araç çubuğunu göster"
 
+#: ../core/src/auth/guard.ts
+#: ../core/src/services/context.ts
+#: ../core/src/services/manifest.ts
+#: ../core/src/services/user-write.ts
+msgid "Sign in required"
+msgstr "Giriş yapmanız gerekiyor"
+
 #: ../../apps/web/src/pages/wa-admin/forbidden.astro
 #: ../admin/src/AdminBar.astro
 msgid "Sign out"
@@ -1393,6 +2680,8 @@ msgstr "Site"
 msgid "Site Default"
 msgstr "Site varsayılanı"
 
+#: ../../apps/web/src/pages/wa-admin/tools/index.astro
+#: ../../apps/web/src/pages/wa-admin/tools/site-health.astro
 #: src/labels.ts
 msgid "Site Health"
 msgstr "Site sağlığı"
@@ -1413,11 +2702,26 @@ msgstr "Site ayarları"
 msgid "Site Title"
 msgstr "Site başlığı"
 
+#: ../../apps/web/src/components/admin/MediaItems.astro
+msgid "Size"
+msgstr "Boyut"
+
+#: ../../apps/web/src/components/admin/EntryEditor.astro
+#: ../../apps/web/src/components/admin/TermForm.astro
+#: ../../apps/web/src/lib/taxonomy-screen.ts
+msgid "Slug"
+msgstr "Kısa ad"
+
+#: ../../apps/web/src/lib/entry-edit.ts
+msgid "Someone else changed this entry while you were editing. Review the current version and save again."
+msgstr "Siz düzenlerken bu içeriği başka biri değiştirdi. Güncel sürümü gözden geçirip yeniden kaydedin."
+
 #: ../../apps/web/src/pages/wa-admin/forbidden.astro
 msgid "Sorry, you are not allowed to access this page."
 msgstr "Üzgünüz, bu sayfaya erişim izniniz yok."
 
 #: ../../apps/web/src/lib/comments-screen.ts
+#: ../../apps/web/src/pages/wa-admin/comments/[id].astro
 msgid "Spam"
 msgstr "İstenmeyen"
 
@@ -1425,18 +2729,41 @@ msgstr "İstenmeyen"
 msgid "Spanish"
 msgstr "İspanyolca"
 
+#: ../../apps/web/src/lib/media-screen.ts
+msgid "Spreadsheets"
+msgstr "Hesap tabloları"
+
+#: ../core/src/services/site-health.ts
+msgid "SQLite (libSQL)"
+msgstr "SQLite (libSQL)"
+
 #: ../../apps/web/src/lib/site-settings.ts
 msgid "Square image, 512 pixels; used by PWA and app icons."
 msgstr "Kare görsel, 512 piksel; PWA ve uygulama simgelerinde kullanılır."
 
+#: ../../apps/web/src/components/admin/EntryEditor.astro
 #: ../../apps/web/src/lib/writing-settings.ts
 msgid "Standard"
 msgstr "Standart"
 
+#: ../../apps/web/src/pages/wa-admin/tools/export.astro
+msgid "Start date"
+msgstr "Başlangıç tarihi"
+
+#: ../../apps/web/src/components/admin/EntryEditor.astro
+#: ../../apps/web/src/components/admin/EntryPublishBox.astro
 #: ../../apps/web/src/lib/entries-screen.ts
 #: ../../apps/web/src/lib/writing-settings.ts
+#: ../../apps/web/src/pages/wa-admin/comments/[id].astro
+#: ../../apps/web/src/pages/wa-admin/tools/export.astro
+#: ../../apps/web/src/pages/wa-admin/tools/scheduled-actions.astro
+#: ../../apps/web/src/pages/wa-admin/tools/site-health.astro
 msgid "Status"
 msgstr "Durum"
+
+#: ../../apps/web/src/pages/wa-admin/tools/site-health.astro
+msgid "Storage"
+msgstr "Depolama"
 
 #: ../../apps/web/src/components/admin/CommentRows.astro
 msgid "Submit Reply"
@@ -1445,6 +2772,14 @@ msgstr "Yanıtı gönder"
 #: ../../apps/web/src/components/admin/CommentRows.astro
 msgid "Submitted on"
 msgstr "Gönderilme tarihi"
+
+#: ../../apps/web/src/pages/wa-admin/comments/[id].astro
+msgid "Submitted on (UTC)"
+msgstr "Gönderilme tarihi (UTC)"
+
+#: ../../apps/web/src/pages/wa-admin/comments/[id].astro
+msgid "Submitted on {date}"
+msgstr "Gönderilme: {date}"
 
 #: src/labels.ts
 msgid "Subscriber"
@@ -1462,6 +2797,10 @@ msgstr "Gün doğumu"
 msgid "Syndication feeds show the most recent"
 msgstr "Beslemelerde gösterilecek en yeni öge sayısı"
 
+#: src/labels.ts
+msgid "Tag"
+msgstr "Etiket"
+
 #: ../../apps/web/src/lib/permalinks-settings.ts
 msgid "Tag base"
 msgstr "Etiket öneki"
@@ -1478,9 +2817,39 @@ msgstr "Etiketler"
 msgid "Tags: %year%, %monthnum%, %day%, %hour%, %minute%, %second%, %post_id%, %postname%, %category%, %author%."
 msgstr "Etiketler: %year%, %monthnum%, %day%, %hour%, %minute%, %second%, %post_id%, %postname%, %category%, %author%."
 
+#: ../../apps/web/src/pages/wa-admin/tools/import.astro
+#: src/errors.ts
+msgid "Taxonomy"
+msgstr "Sınıflandırma"
+
+#: ../../apps/web/src/components/admin/EntryEditor.astro
+msgid "Template"
+msgstr "Şablon"
+
+#: ../../apps/web/src/pages/wa-admin/tools/import.astro
+#: src/errors.ts
+msgid "Term"
+msgstr "Terim"
+
+#: ../../apps/web/src/lib/taxonomy-screen.ts
+msgid "Term not found"
+msgstr "Terim bulunamadı"
+
 #: ../admin/src/AdminLayout.astro
 msgid "Thank you for creating with WordAstro."
 msgstr "WordAstro ile ürettiğiniz için teşekkürler."
+
+#: ../core/src/services/comment-submit.ts
+msgid "The comment you reply to was not found."
+msgstr "Yanıtladığınız yorum bulunamadı."
+
+#: ../core/src/routes/profile.ts
+msgid "The current password is incorrect."
+msgstr "Geçerli parola yanlış."
+
+#: ../core/src/services/term-delete.ts
+msgid "The default category cannot be deleted"
+msgstr "Varsayılan kategori silinemez"
 
 #: ../../apps/web/src/lib/writing-settings.ts
 msgid "The editor mode a new post starts in."
@@ -1490,13 +2859,92 @@ msgstr "Yeni bir yazının başladığı düzenleyici kipi."
 msgid "The email address or password is incorrect."
 msgstr "E-posta adresi ya da parola hatalı."
 
+#: ../core/src/services/entries.ts
+#: ../core/src/services/entry-access.ts
+msgid "The entry was changed by someone else"
+msgstr "İçerik başka biri tarafından değiştirildi"
+
+#: ../core/src/services/media.ts
+msgid "The file content does not match its type."
+msgstr "Dosya içeriği türüyle uyuşmuyor."
+
+#: ../core/src/routes/media.ts
+#: ../core/src/services/media.ts
+msgid "The file exceeds the maximum upload size."
+msgstr "Dosya en büyük yükleme boyutunu aşıyor."
+
+#: ../../apps/web/src/pages/wa-admin/tools/import.astro
+msgid "The file holds {counts}."
+msgstr "Dosyada {counts} var."
+
+#: ../core/src/services/media.ts
+msgid "The file is empty."
+msgstr "Dosya boş."
+
+#: ../../apps/web/src/pages/wa-admin/tools/import.astro
+msgid "The file is larger than 10 MB"
+msgstr "Dosya 10 MB'tan büyük"
+
+#: ../core/src/services/site-import.ts
+msgid "The file is not a valid seed JSON file."
+msgstr "Dosya geçerli bir tohum JSON dosyası değil."
+
+#: ../core/src/services/site-import.ts
+msgid "The file is not valid JSON."
+msgstr "Dosya geçerli bir JSON değil."
+
+#: ../../apps/web/src/lib/tools-screen.ts
+msgid "The job is queued again."
+msgstr "Görev yeniden sıraya alındı."
+
+#: ../core/src/services/jobs.ts
+msgid "The job is running"
+msgstr "Görev çalışıyor"
+
 #: ../../apps/web/src/components/admin/UserFields.astro
 msgid "The language of the admin screens; Site Default uses the site language."
 msgstr "Yönetim ekranlarının dili; Site varsayılanı sitenin dilini kullanır."
 
+#: ../core/src/services/menu-structure.ts
+msgid "The list must hold every item of this menu."
+msgstr "Liste bu menünün tüm öğelerini içermeli."
+
+#: ../../apps/web/src/lib/menus-screen.ts
+msgid "The menu has been deleted."
+msgstr "Menü silindi."
+
+#: ../../apps/web/src/components/admin/TermForm.astro
+msgid "The name is how it appears on your site."
+msgstr "Ad, sitenizde göründüğü biçimdir."
+
 #: ../../apps/web/src/lib/profile-screen.ts
+#: ../../apps/web/src/pages/wa-admin/reset-password.astro
 msgid "The passwords do not match."
 msgstr "Parolalar eşleşmiyor."
+
+#: ../core/src/services/user-admin.ts
+msgid "The site needs at least one administrator."
+msgstr "Sitede en az bir yönetici olmalı."
+
+#: ../core/src/services/site-health.ts
+msgid "The site URL is a local address without HTTPS."
+msgstr "Site adresi HTTPS kullanmayan yerel bir adres."
+
+#: ../core/src/services/site-health.ts
+msgid "The site URL uses HTTPS."
+msgstr "Site adresi HTTPS kullanıyor."
+
+#: ../../apps/web/src/lib/media-screen.ts
+msgid "The upload is too large (100 MB per request at most)."
+msgstr "Yükleme çok büyük (istek başına en fazla 100 MB)."
+
+#: ../../apps/web/src/components/admin/TermForm.astro
+msgid "The URL-friendly version of the name: lowercase letters, numbers and hyphens."
+msgstr "Adın adrese uygun biçimi: küçük harfler, rakamlar ve kısa çizgiler."
+
+#: ../../apps/web/src/components/admin/MenuLocations.astro
+msgid "Theme Location"
+msgstr "Tema konumu"
 
 #: src/labels.ts
 msgid "Themes"
@@ -1505,6 +2953,38 @@ msgstr "Temalar"
 #: ../../apps/web/src/lib/general-settings.ts
 msgid "This address is used for admin purposes."
 msgstr "Bu adres yönetim amaçlı kullanılır."
+
+#: ../core/src/services/user-write.ts
+msgid "This email address is already registered."
+msgstr "Bu e-posta adresi zaten kayıtlı."
+
+#: ../../apps/web/src/components/admin/EntryEditor.astro
+msgid "This entry uses blocks; it opens in the block editor."
+msgstr "Bu içerik blok kullanıyor; blok düzenleyicide açılır."
+
+#: src/errors.ts
+msgid "This field is required."
+msgstr "Bu alan zorunludur."
+
+#: ../core/src/services/media.ts
+msgid "This file type is not allowed."
+msgstr "Bu dosya türüne izin verilmiyor."
+
+#: ../core/src/services/user-password.ts
+msgid "This password is too common. Choose another one."
+msgstr "Bu parola çok yaygın. Başka bir parola seçin."
+
+#: ../../apps/web/src/pages/wa-admin/reset-password.astro
+msgid "This password reset link is invalid or has expired."
+msgstr "Bu parola sıfırlama bağlantısı geçersiz ya da süresi dolmuş."
+
+#: ../../apps/web/src/pages/wa-admin/reset-password.astro
+msgid "This password reset link is invalid."
+msgstr "Bu parola sıfırlama bağlantısı geçersiz."
+
+#: ../core/src/services/user-write.ts
+msgid "This username is already taken."
+msgstr "Bu kullanıcı adı zaten alınmış."
 
 #: ../../apps/web/src/lib/media-settings.ts
 msgid "Thumbnail Height"
@@ -1526,14 +3006,36 @@ msgstr "Saat biçimi"
 msgid "Timezone"
 msgstr "Saat dilimi"
 
+#: ../../apps/web/src/components/admin/EntryEditor.astro
 #: ../../apps/web/src/components/admin/QuickDraft.astro
 #: ../../apps/web/src/lib/entries-screen.ts
+#: ../../apps/web/src/pages/wa-admin/media/[id].astro
 msgid "Title"
 msgstr "Başlık"
+
+#: ../core/src/services/entry-input.ts
+msgid "Title and excerpt must be text"
+msgstr "Başlık ve özet metin olmalı"
+
+#: ../../apps/web/src/components/admin/MenuItemRow.astro
+msgid "Title Attribute"
+msgstr "Başlık niteliği"
 
 #: ../../apps/web/src/lib/site-settings.ts
 msgid "Title separator"
 msgstr "Başlık ayırıcı"
+
+#: ../../apps/web/src/lib/menus-screen.ts
+msgid "To the top"
+msgstr "En üste"
+
+#: ../core/src/routes/api-tokens.ts
+msgid "Token not found"
+msgstr "Anahtar bulunamadı"
+
+#: ../core/src/auth/rate-limit.ts
+msgid "Too many requests, try again later"
+msgstr "Çok fazla istek; daha sonra yeniden deneyin"
 
 #: ../../apps/web/src/pages/wa-admin/login.astro
 msgid "Too many sign-in attempts. Try again in a minute."
@@ -1544,6 +3046,7 @@ msgstr "Çok fazla giriş denemesi. Bir dakika sonra yeniden deneyin."
 msgid "Toolbar"
 msgstr "Araç çubuğu"
 
+#: ../../apps/web/src/pages/wa-admin/tools/index.astro
 #: src/labels.ts
 msgid "Tools"
 msgstr "Araçlar"
@@ -1558,6 +3061,7 @@ msgstr "Sondaki eğik çizgi"
 
 #: ../../apps/web/src/lib/comments-screen.ts
 #: ../../apps/web/src/lib/entries-screen.ts
+#: ../../apps/web/src/pages/wa-admin/comments/[id].astro
 msgid "Trash"
 msgstr "Çöp"
 
@@ -1570,13 +3074,65 @@ msgstr "Salı"
 msgid "Turkish"
 msgstr "Türkçe"
 
+#: ../../apps/web/src/components/admin/MediaItems.astro
+msgid "Type"
+msgstr "Tür"
+
+#: ../core/src/services/comment-moderation.ts
+#: ../core/src/services/comment-submit.ts
+msgid "Type a comment."
+msgstr "Bir yorum yazın."
+
 #: ../../apps/web/src/lib/comments-screen.ts
 msgid "Unapprove"
 msgstr "Onayı kaldır"
 
+#: ../../apps/web/src/lib/media-screen.ts
+msgid "Unattached"
+msgstr "Eklenmemiş"
+
 #: ../../apps/web/src/lib/writing-settings.ts
 msgid "Uncategorized"
 msgstr "Kategorisiz"
+
+#: ../../apps/web/src/components/admin/EntryPublishBox.astro
+msgid "Unchanged"
+msgstr "Değişmedi"
+
+#: ../../apps/web/src/lib/menus-screen.ts
+msgid "Under {name}"
+msgstr "{name} altına"
+
+#: ../../apps/web/src/pages/wa-admin/media/[id].astro
+msgid "Unknown"
+msgstr "Bilinmiyor"
+
+#: ../core/src/services/entry-columns.ts
+msgid "Unknown author"
+msgstr "Bilinmeyen yazar"
+
+#: ../../apps/web/src/lib/tools-screen.ts
+msgid "unknown error"
+msgstr "bilinmeyen hata"
+
+#: ../core/src/services/settings.ts
+msgid "Unknown setting."
+msgstr "Bilinmeyen ayar."
+
+#: ../core/src/services/entry-terms.ts
+msgid "Unknown term"
+msgstr "Bilinmeyen terim"
+
+#: ../../apps/web/src/lib/menus-screen.ts
+msgid "Up one"
+msgstr "Bir yukarı"
+
+#: ../../apps/web/src/components/admin/EntryPublishBox.astro
+#: ../../apps/web/src/pages/wa-admin/comments/[id].astro
+#: ../../apps/web/src/pages/wa-admin/media/[id].astro
+#: ../../apps/web/src/pages/wa-admin/taxonomy/[taxonomy]/[termId].astro
+msgid "Update"
+msgstr "Güncelle"
 
 #: ../../apps/web/src/pages/wa-admin/profile.astro
 msgid "Update Profile"
@@ -1586,9 +3142,67 @@ msgstr "Profili güncelle"
 msgid "Update Services"
 msgstr "Güncelleme servisleri"
 
+#: ../../apps/web/src/pages/wa-admin/users/[id].astro
+msgid "Update User"
+msgstr "Kullanıcıyı güncelle"
+
+#: ../../apps/web/src/components/admin/MediaUploadForm.astro
+msgid "Upload"
+msgstr "Yükle"
+
+#: ../../apps/web/src/pages/wa-admin/tools/import.astro
+msgid "Upload a seed JSON file (up to 10 MB). You will see a summary before anything is imported."
+msgstr "Bir tohum JSON dosyası yükleyin (en fazla 10 MB). İçe aktarmadan önce bir özet göreceksiniz."
+
+#: ../../apps/web/src/pages/wa-admin/tools/import.astro
+msgid "Upload file and preview"
+msgstr "Dosyayı yükle ve önizle"
+
+#: ../../apps/web/src/pages/wa-admin/media/new.astro
+msgid "Upload New Media"
+msgstr "Yeni ortam yükle"
+
+#: ../../apps/web/src/pages/wa-admin/media/[id].astro
+msgid "Uploaded by"
+msgstr "Yükleyen"
+
+#: ../../apps/web/src/pages/wa-admin/media/[id].astro
+msgid "Uploaded on"
+msgstr "Yüklenme tarihi"
+
+#: ../../apps/web/src/components/admin/MenuAddItems.astro
+#: ../../apps/web/src/components/admin/MenuItemRow.astro
+#: ../../apps/web/src/pages/wa-admin/comments/[id].astro
+msgid "URL"
+msgstr "Adres"
+
+#: ../core/src/services/user-password.ts
+msgid "Use 16 or more characters, or mix upper case, lower case, digits and symbols."
+msgstr "16 ya da daha fazla karakter kullanın veya büyük harf, küçük harf, rakam ve simgeleri karıştırın."
+
+#: ../core/src/services/menu-items.ts
+msgid "Use an http, https, mailto, tel or relative URL."
+msgstr "http, https, mailto, tel ya da göreli bir adres kullanın."
+
+#: src/errors.ts
+msgid "Use at least {count} characters."
+msgstr "En az {count} karakter kullanın."
+
+#: ../core/src/services/user-password.ts
+msgid "Use at least 8 characters."
+msgstr "En az 8 karakter kullanın."
+
+#: src/errors.ts
+msgid "Use at most {count} characters."
+msgstr "En fazla {count} karakter kullanın."
+
 #: ../../apps/web/src/lib/general-settings.ts
 msgid "Use at most 100 characters."
 msgstr "En fazla 100 karakter kullanın."
+
+#: ../core/src/services/user-password.ts
+msgid "Use at most 128 characters."
+msgstr "En fazla 128 karakter kullanın."
 
 #: ../../apps/web/src/lib/general-settings.ts
 msgid "Use at most 200 characters."
@@ -1598,14 +3212,42 @@ msgstr "En fazla 200 karakter kullanın."
 msgid "Use at most 500 characters."
 msgstr "En fazla 500 karakter kullanın."
 
+#: ../core/src/services/user-write.ts
+msgid "Use only letters, numbers, and . _ - @."
+msgstr "Yalnızca harf, rakam ve . _ - @ kullanın."
+
+#: ../core/src/services/menu-items.ts
+msgid "Use space-separated link relationship words."
+msgstr "Boşlukla ayrılmış bağlantı ilişkisi sözcükleri kullanın."
+
+#: ../core/src/services/menu-items.ts
+msgid "Use Tailwind class names only."
+msgstr "Yalnızca Tailwind sınıf adları kullanın."
+
+#: ../core/src/services/settings.ts
+msgid "Use the listed structure tags."
+msgstr "Listelenen yapı etiketlerini kullanın."
+
 #: ../../apps/web/src/lib/site-settings.ts
 msgid "Used as the Open Graph image when an entry has none."
 msgstr "Bir içeriğin görseli yoksa Open Graph görseli olarak kullanılır."
+
+#: src/errors.ts
+msgid "User"
+msgstr "Kullanıcı"
+
+#: ../../apps/web/src/pages/wa-admin/users/[id].astro
+msgid "User updated."
+msgstr "Kullanıcı güncellendi."
 
 #: ../../apps/web/src/components/admin/UserFields.astro
 #: ../../apps/web/src/components/admin/UserRows.astro
 msgid "Username"
 msgstr "Kullanıcı adı"
+
+#: ../../apps/web/src/pages/wa-admin/users/new.astro
+msgid "Username (required)"
+msgstr "Kullanıcı adı (zorunlu)"
 
 #: ../../apps/web/src/components/admin/UserFields.astro
 msgid "Usernames cannot be changed."
@@ -1620,13 +3262,28 @@ msgstr "Kullanıcılar"
 msgid "Users must be registered and logged in to comment"
 msgstr "Kullanıcılar yorum yapmak için kayıtlı ve oturum açmış olmalı"
 
+#: ../../apps/web/src/pages/wa-admin/tools/site-health.astro
+msgid "Value"
+msgstr "Değer"
+
+#: ../../apps/web/src/components/admin/EntryEditor.astro
+#: ../../apps/web/src/lib/media-screen.ts
 #: ../../apps/web/src/lib/writing-settings.ts
 msgid "Video"
 msgstr "Video"
 
+#: ../../apps/web/src/components/admin/MediaItems.astro
 #: ../../apps/web/src/lib/entries-screen.ts
 msgid "View"
 msgstr "Görüntüle"
+
+#: ../../apps/web/src/pages/wa-admin/media/[id].astro
+msgid "View media file"
+msgstr "Ortam dosyasını görüntüle"
+
+#: ../core/src/services/site-health.ts
+msgid "WA_ENCRYPTION_KEY is not set."
+msgstr "WA_ENCRYPTION_KEY ayarlı değil."
 
 #: ../../apps/web/src/lib/discussion-settings.ts
 msgid "Wavatar"
@@ -1641,6 +3298,7 @@ msgid "WebP sizes for WebP uploads"
 msgstr "WebP yüklemeleri için WebP boyutları"
 
 #: ../../apps/web/src/components/admin/UserFields.astro
+#: ../../apps/web/src/pages/wa-admin/users/new.astro
 msgid "Website"
 msgstr "Web sitesi"
 
@@ -1660,9 +3318,25 @@ msgstr "Aklınızda ne var?"
 msgid "When unchecked, search engines are asked not to index the site."
 msgstr "İşaretli değilse arama motorlarından siteyi dizinlememeleri istenir."
 
+#: ../../apps/web/src/pages/wa-admin/tools/export.astro
+msgid "When you click the button below WordAstro creates a seed JSON file for you to save to your computer."
+msgstr "Aşağıdaki düğmeye tıkladığınızda WordAstro, bilgisayarınıza kaydetmeniz için bir tohum JSON dosyası oluşturur."
+
 #: src/labels.ts
 msgid "Widgets"
 msgstr "Bileşenler"
+
+#: ../../apps/web/src/pages/wa-admin/tools/import.astro
+msgid "WordAstro site package (.zip): coming later"
+msgstr "WordAstro site paketi (.zip): daha sonra gelecek"
+
+#: ../../apps/web/src/pages/wa-admin/tools/site-health.astro
+msgid "WordAstro version"
+msgstr "WordAstro sürümü"
+
+#: ../../apps/web/src/components/admin/EntryPublishBox.astro
+msgid "Words"
+msgstr "Sözcükler"
 
 #: src/labels.ts
 msgid "Writing"
@@ -1672,13 +3346,45 @@ msgstr "Yazma"
 msgid "Writing Settings"
 msgstr "Yazma ayarları"
 
+#: ../../apps/web/src/pages/wa-admin/tools/import.astro
+msgid "WXR export files (.xml): coming later"
+msgstr "WXR dışa aktarma dosyaları (.xml): daha sonra gelecek"
+
+#: ../../apps/web/src/pages/wa-admin/tools/export.astro
+msgid "WXR, site packages with media and Markdown are coming later."
+msgstr "WXR, ortam içeren site paketleri ve Markdown daha sonra gelecek."
+
 #: ../../apps/web/src/lib/discussion-settings.ts
 msgid "X"
 msgstr "X"
 
+#: ../../apps/web/src/components/admin/MenuEditor.astro
+msgid "You are about to permanently delete this menu."
+msgstr "Bu menüyü kalıcı olarak silmek üzeresiniz."
+
 #: ../../apps/web/src/lib/profile-screen.ts
 msgid "You are now logged out everywhere else."
 msgstr "Artık diğer her yerde oturumunuz kapatıldı."
+
+#: ../core/src/services/user-admin.ts
+msgid "You cannot change your own role."
+msgstr "Kendi rolünüzü değiştiremezsiniz."
+
+#: ../core/src/services/user-admin.ts
+msgid "You cannot delete your own account."
+msgstr "Kendi hesabınızı silemezsiniz."
+
+#: ../core/src/services/users.ts
+msgid "You cannot grant a role above your own."
+msgstr "Kendinizden yüksek bir rol veremezsiniz."
+
+#: ../../apps/web/src/pages/wa-admin/users/[id]/delete.astro
+msgid "You have specified these users for deletion:"
+msgstr "Silinmek üzere şu kullanıcıları seçtiniz:"
+
+#: ../../apps/web/src/pages/wa-admin/users/[id]/delete.astro
+msgid "You have specified this user for deletion:"
+msgstr "Silinmek üzere şu kullanıcıyı seçtiniz:"
 
 #: ../../apps/web/src/pages/wa-admin/forbidden.astro
 msgid "Your account does not have access to the dashboard."
@@ -1695,3 +3401,11 @@ msgstr "Son yazılarınız"
 #: ../../apps/web/src/components/admin/AppPasswords.astro
 msgid "Your new password for {name} is:"
 msgstr "{name} için yeni parolanız:"
+
+#: ../../apps/web/src/pages/wa-admin/reset-password.astro
+msgid "Your password has been reset."
+msgstr "Parolanız sıfırlandı."
+
+#: ../core/src/services/site-health.ts
+msgid "Your website does not use HTTPS."
+msgstr "Web siteniz HTTPS kullanmıyor."

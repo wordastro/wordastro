@@ -40,6 +40,11 @@ const ARBITRARY_COLOR =
   /\b[a-z-]+-\[(?:#|(?:rgba?|hsla?|oklch|oklab|lab|lch|hwb|color)\(|color:)[^\]]*\]/gi
 const STYLE_BLOCK = /<style\b/i
 const STYLE_ATTR = /(?:^|[\s<])style\s*=\s*["'{]/
+// Physical left/right utilities break right-to-left layouts; use the logical ones (ms/me, ps/pe,
+// start/end, text-start/end, border-s/e, rounded-s/e). A line ending in this comment is allowed.
+const PHYSICAL =
+  /(?<=^|[\s"'`{:!])-?(?:(?:m|p|scroll-m|scroll-p)[lr]-[\w./[\]-]+|(?:left|right)-[\w./[\]-]+|(?:text|float|clear)-(?:left|right)|(?:border|rounded)-(?:[lr]|[tb][lr])(?:-[\w./[\]-]+)?)(?=!?(?:$|[\s"'`}]))/g
+const PHYSICAL_ALLOW = "admin-ui-allow-physical"
 
 /** `@melt-ui/` matches the scope; `flowbite` also matches `flowbite/x` but not `flowbite-svelte`. */
 function matchesPackage(spec, entry) {
@@ -86,6 +91,14 @@ export function scanText(text) {
     }
     if (STYLE_BLOCK.test(line)) hits.push({ line: lineNo, reason: "<style> block" })
     if (STYLE_ATTR.test(line)) hits.push({ line: lineNo, reason: "style= attribute" })
+    if (!line.includes(PHYSICAL_ALLOW)) {
+      for (const match of line.matchAll(PHYSICAL)) {
+        hits.push({
+          line: lineNo,
+          reason: `physical direction class "${match[0]}" (use start/end)`,
+        })
+      }
+    }
   })
   return hits
 }

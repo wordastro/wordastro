@@ -19,6 +19,7 @@ import {
   updateMenu,
   updateMenuItem,
 } from "@wa/core"
+import { msg } from "@wa/i18n"
 import type { AstroGlobal } from "astro"
 import { type AdminContext, requireAdmin } from "./admin"
 import { type SourcePanel, sourcePanels } from "./menu-sources"
@@ -42,11 +43,11 @@ export interface MenusScreen {
 }
 
 const DONE: Record<string, string> = {
-  created: "Menu created.",
-  deleted: "The menu has been deleted.",
-  added: "Menu items added.",
-  saved: "Menu saved.",
-  locations: "Menu locations updated.",
+  created: msg("Menu created."),
+  deleted: msg("The menu has been deleted."),
+  added: msg("Menu items added."),
+  saved: msg("Menu saved."),
+  locations: msg("Menu locations updated."),
 }
 
 const text = (form: FormData, key: string) => String(form.get(key) ?? "").trim()
@@ -113,7 +114,7 @@ async function applyPost(admin: AdminContext, form: FormData, menuId: string): P
     } else {
       const refs = form.getAll("ref").map(String)
       if (refs.length === 0)
-        throw new ServiceError(422, "VALIDATION_ERROR", "Select an item to add")
+        throw new ServiceError(422, "VALIDATION_ERROR", msg("Select an item to add"))
       for (const ref of refs) await addMenuItem(ctx, menu.id, { kind, ref })
     }
     return `menu=${menu.id}&done=added`
@@ -157,8 +158,8 @@ export async function loadMenusScreen(Astro: AstroGlobal): Promise<MenusScreen |
 export interface ItemRow {
   item: MenuDetail["items"][number]
   depth: number
-  /** Move buttons that apply, with their visible labels. */
-  moves: { move: MenuMove; label: string }[]
+  /** Move buttons that apply: English label ids, `name` fills `{name}`. */
+  moves: { move: MenuMove; label: string; name?: string }[]
 }
 
 /** Items in tree order with depth and the Move buttons each one offers. */
@@ -168,21 +169,22 @@ export function itemRows(items: MenuDetail["items"]): ItemRow[] {
     return siblings.flatMap((item, at) => {
       const previous = siblings[at - 1]
       const moves: ItemRow["moves"] = []
-      if (previous) moves.push({ move: "up", label: "Up one" })
-      if (at < siblings.length - 1) moves.push({ move: "down", label: "Down one" })
-      if (previous) moves.push({ move: "under", label: `Under ${previous.label}` })
-      if (parent) moves.push({ move: "out", label: `Out from under ${parent.label}` })
-      if (at > 1) moves.push({ move: "top", label: "To the top" })
+      if (previous) moves.push({ move: "up", label: msg("Up one") })
+      if (at < siblings.length - 1) moves.push({ move: "down", label: msg("Down one") })
+      if (previous) moves.push({ move: "under", label: msg("Under {name}"), name: previous.label })
+      if (parent)
+        moves.push({ move: "out", label: msg("Out from under {name}"), name: parent.label })
+      if (at > 1) moves.push({ move: "top", label: msg("To the top") })
       return [{ item, depth, moves }, ...walk(item, depth + 1)]
     })
   }
   return walk(undefined, 0)
 }
 
-/** "Custom Link", "Page", "Category"… shown next to the item title. */
+/** "Custom Link", "Page", "Category"… shown next to the item title (English, translated at render). */
 export function itemType(item: ItemRow["item"], panels: SourcePanel[]): string {
-  if (item.kind === "custom") return "Custom Link"
-  if (item.kind === "archive") return "Archive"
+  if (item.kind === "custom") return msg("Custom Link")
+  if (item.kind === "archive") return msg("Archive")
   const key = item.kind === "entry" ? `entry:${item.collection}` : `term:${item.taxonomy}`
   return panels.find((panel) => panel.key === key)?.label ?? item.kind
 }

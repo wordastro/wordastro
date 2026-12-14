@@ -18,6 +18,7 @@ export const prerender = false
 
 const admin = await requireAdmin(Astro, "users:delete")
 if (admin instanceof Response) return admin
+const { t } = admin.i18n
 const ids = [...new Set((Astro.params.id ?? "").split(",").filter(Boolean))].slice(0, 100)
 
 let error: string | null = null
@@ -52,27 +53,27 @@ const heirs = (await listUsers(admin.ctx, { s: q || undefined, perPage: 100 })).
 const self = admin.state.user.id
 ---
 
-<AdminLayout manifest={admin.manifest} title="Delete Users" current={USERS}>
-  <h1 class="pt-[9px] pb-1 text-admin-title font-normal text-wa-heading">Delete Users</h1>
+<AdminLayout manifest={admin.manifest} title={t("Delete Users")} current={USERS}>
+  <h1 class="pt-[9px] pb-1 text-admin-title font-normal text-wa-heading">{t("Delete Users")}</h1>
   {error && (
     <Alert variant="destructive" role="status" class="mt-[13px] mb-[15px] px-3 py-2">
-      <AlertDescription>{error}</AlertDescription>
+      <AlertDescription>{t(error)}</AlertDescription>
     </Alert>
   )}
   <form method="post" class="flex flex-col gap-3 text-admin-lg">
-    <p>{targets.length === 1 ? "You have specified this user for deletion:" : "You have specified these users for deletion:"}</p>
+    <p>{targets.length === 1 ? t("You have specified this user for deletion:") : t("You have specified these users for deletion:")}</p>
     <ul class="flex flex-col gap-1 ps-4">
-      {targets.map((user) => <li>ID #{user.id}: {user.username}</li>)}
+      {targets.map((user) => <li>{t("ID #{id}: {name}", { id: user.id, name: user.username })}</li>)}
     </ul>
     <div class="flex flex-col gap-1">
-      <Label for="heir-search">Search users to attribute the content to</Label>
+      <Label for="heir-search">{t("Search users to attribute the content to")}</Label>
       <div class="flex items-center gap-1.5">
         <Input id="heir-search" type="search" name="q" value={q} size="sm" class="w-[193px]" />
         <Button type="submit" variant="outline" formmethod="get" formaction={Astro.url.pathname}>
-          Search Users
+          {t("Search Users")}
         </Button>
       </div>
-      <Label for="reassign_user">Attribute all content to:</Label>
+      <Label for="reassign_user">{t("Attribute all content to:")}</Label>
       <NativeSelect id="reassign_user" name="reassign_user" class="w-[350px] max-w-full">
         {heirs.map((user) => (
           <NativeSelectOption value={user.id} selected={user.id === self}>
@@ -82,8 +83,8 @@ const self = admin.state.user.id
       </NativeSelect>
     </div>
     <div class="flex items-center gap-3">
-      <Button type="submit">Confirm Deletion</Button>
-      <a href={USERS} class="text-primary">Cancel</a>
+      <Button type="submit">{t("Confirm Deletion")}</Button>
+      <a href={USERS} class="text-primary">{t("Cancel")}</a>
     </div>
   </form>
 </AdminLayout>

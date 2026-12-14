@@ -13,6 +13,7 @@ import {
   updateTerm,
 } from "@wa/core"
 import type { Taxonomy, Term } from "@wa/db"
+import { i18nOf, msg } from "@wa/i18n"
 import type { AstroGlobal } from "astro"
 import { type AdminContext, requireAdmin } from "./admin"
 import { indent, termTree } from "./term-tree"
@@ -20,10 +21,10 @@ import { indent, termTree } from "./term-tree"
 export type Notice = { kind: "success" | "error"; message: string } | null
 
 export const TERM_COLUMNS: ListColumn[] = [
-  { key: "name", label: "Name" },
-  { key: "description", label: "Description" },
-  { key: "slug", label: "Slug" },
-  { key: "count", label: "Count" },
+  { key: "name", label: msg("Name") },
+  { key: "description", label: msg("Description") },
+  { key: "slug", label: msg("Slug") },
+  { key: "count", label: msg("Count") },
 ]
 
 interface Base {
@@ -60,8 +61,10 @@ function termInput(form: FormData, taxonomy: Taxonomy) {
 function errorNotice(Astro: AstroGlobal, error: unknown): Notice {
   if (!(error instanceof ServiceError)) throw error
   Astro.response.status = error.status
-  const detail = error.fields ? `: ${Object.values(error.fields).join(" ")}` : ""
-  return { kind: "error", message: `${error.message}${detail}` }
+  const { t } = i18nOf(Astro.locals)
+  const fields = Object.values(error.fields ?? {}).map((text) => t(text))
+  const detail = fields.length ? `: ${fields.join(" ")}` : ""
+  return { kind: "error", message: `${t(error.message)}${detail}` }
 }
 
 async function base(Astro: AstroGlobal, name: string): Promise<Omit<Base, "notice"> | Response> {
@@ -81,11 +84,11 @@ async function base(Astro: AstroGlobal, name: string): Promise<Omit<Base, "notic
 /** Deletes terms of this taxonomy only. */
 async function deleteTerms(admin: AdminContext, taxonomy: string, ids: string[]) {
   if (ids.length === 0 || ids.length > 100) {
-    throw new ServiceError(422, "VALIDATION_ERROR", "Select between 1 and 100 items")
+    throw new ServiceError(422, "VALIDATION_ERROR", msg("Select between 1 and 100 items"))
   }
   for (const id of ids) {
     if ((await getTerm(admin.ctx, id)).taxonomy !== taxonomy)
-      throw new ServiceError(404, "NOT_FOUND", "Term not found")
+      throw new ServiceError(404, "NOT_FOUND", msg("Term not found"))
     await deleteTerm(admin.ctx, id)
   }
 }
@@ -107,7 +110,7 @@ export async function loadTaxonomyScreen(
       }
       const [rowAction, rowId] = field(form, "row_action").split(":")
       if ((rowAction || field(form, "action")) !== "delete") {
-        throw new ServiceError(422, "VALIDATION_ERROR", "Choose a bulk action")
+        throw new ServiceError(422, "VALIDATION_ERROR", msg("Choose a bulk action"))
       }
       const ids = rowAction ? [rowId ?? ""] : form.getAll("ids").map(String)
       await deleteTerms(admin, name, ids)
@@ -118,11 +121,15 @@ export async function loadTaxonomyScreen(
   }
   const params = Astro.url.searchParams
   const deleted = Number(params.get("deleted"))
+  const { t } = admin.i18n
   if (!notice && params.get("added") === "1") {
-    notice = { kind: "success", message: `${taxonomy.labelSingular} added.` }
+    notice = { kind: "success", message: t("{name} added.", { name: t(taxonomy.labelSingular) }) }
   }
   if (!notice && deleted > 0) {
-    notice = { kind: "success", message: `${deleted} ${deleted === 1 ? "item" : "items"} deleted.` }
+    const message = t("{count, plural, one {# item deleted.} other {# items deleted.}}", {
+      count: deleted,
+    })
+    notice = { kind: "success", message }
   }
 
   const state = readListState(params, [])
@@ -136,10 +143,10 @@ export async function loadTaxonomyScreen(
     href: `${path}/${term.id}`,
     cells: { description: term.description ?? "", slug: term.slug, count: String(term.count) },
     actions: [
-      { label: "Edit", href: `${path}/${term.id}` },
+      { label: msg("Edit"), href: `${path}/${term.id}` },
       ...(term.id === loaded.defaultId
         ? []
-        : [{ label: "Delete", submit: `delete:${term.id}`, destructive: true }]),
+        : [{ label: msg("Delete"), submit: `delete:${term.id}`, destructive: true }]),
     ],
   }))
   return { ...loaded, notice, state, rows }
@@ -170,7 +177,8 @@ export async function loadTermEditScreen(
     }
   }
   if (!notice && Astro.url.searchParams.get("updated") === "1") {
-    notice = { kind: "success", message: `${taxonomy.labelSingular} updated.` }
+    const { t } = admin.i18n
+    notice = { kind: "success", message: t("{name} updated.", { name: t(taxonomy.labelSingular) }) }
   }
   return { ...loaded, notice, term }
 }

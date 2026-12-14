@@ -2,6 +2,7 @@ import { zValidator } from "@hono/zod-validator"
 import { type Context, Hono } from "hono"
 import type { AuthEnv } from "../auth/runtime.ts"
 import type { HookEngine } from "../hooks/engine.ts"
+import { msg } from "../msg.ts"
 import { fail, ok } from "../responses.ts"
 import type { ServiceContext } from "../services/context.ts"
 import { searchEntries, searchInputSchema } from "../services/search.ts"
@@ -18,7 +19,7 @@ function invalidSearch(
   for (const issue of result.error?.issues ?? []) {
     fields[issue.path.map(String).join(".") || "_"] = issue.message
   }
-  return fail(c, 400, { code: "VALIDATION_ERROR", message: "Invalid request", fields })
+  return fail(c, 400, { code: "VALIDATION_ERROR", message: msg("Invalid request"), fields })
 }
 
 /** Public `GET /search` (docs/13 §3); no authentication and no draft results. */

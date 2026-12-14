@@ -4,6 +4,7 @@ import { type I18n, setupI18n } from "@lingui/core"
 import { messages as en } from "../locales/en/messages.ts"
 import { messages as tr } from "../locales/tr/messages.ts"
 import { LOCALES, SOURCE_LOCALE } from "../locales.ts"
+import { translateBuiltIn } from "./errors.ts"
 
 export { ENABLED_LOCALES, LOCALES, type LocaleDef, SOURCE_LOCALE } from "../locales.ts"
 export { matchLocale, parseAcceptLanguage, resolveLocale } from "./resolve.ts"
@@ -14,7 +15,10 @@ export interface WaI18n {
   locale: string
   dir: "ltr" | "rtl"
   dateLocale: string
-  /** Translates English source text; ICU placeholders such as `{count}` take `values`. */
+  /**
+   * Translates English source text; ICU placeholders such as `{count}` take `values`. Service and
+   * zod validation messages outside the catalog go through the built-in error templates.
+   */
   t: (message: string, values?: MessageValues) => string
 }
 
@@ -28,8 +32,7 @@ const fill = (message: string, values?: MessageValues) =>
       )
     : message
 
-/** Marks text for extraction without translating it (labels kept in data, translated at render). */
-export const msg = (message: string): string => message
+export { msg } from "./msg.ts"
 
 /** An i18n instance for `locale`; unknown codes get English. Instances are cached and stateless. */
 export function createI18n(locale: string): WaI18n {
@@ -47,8 +50,10 @@ export function createI18n(locale: string): WaI18n {
     dateLocale: def.dateLocale,
     // Text outside the catalog (labels from data, not yet extracted) is returned as is,
     // so Lingui never compiles or warns about it at runtime.
-    t: (message, values) =>
-      Object.hasOwn(catalog, message) ? i18n._(message, values) : fill(message, values),
+    t: (message, values) => {
+      if (Object.hasOwn(catalog, message)) return i18n._(message, values)
+      return (!values && translateBuiltIn(message, made.t)) || fill(message, values)
+    },
   }
   cache.set(def.code, made)
   return made

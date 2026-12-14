@@ -1,4 +1,5 @@
 ---
+import { i18nOf, msg } from "@wa/i18n"
 import { Button, Checkbox, Input, Label, Textarea } from "@wa/ui"
 import type { ItemRow } from "@/lib/menus-screen"
 
@@ -9,15 +10,16 @@ interface Props {
 
 const { row, type } = Astro.props
 const { item } = row
+const { t } = i18nOf(Astro.locals)
 // Static classes so Tailwind keeps them; six levels at most (docs/06 §6.4).
 const INDENT = ["", "ms-6", "ms-12", "ms-18", "ms-24", "ms-30"]
 const id = (name: string) => `item-${item.id}-${name}`
 const fields = [
-  ...(item.kind === "custom" ? [{ name: "url", label: "URL", value: item.url }] : []),
-  { name: "label", label: "Navigation Label", value: item.label },
-  { name: "title", label: "Title Attribute", value: item.titleAttr },
-  { name: "classes", label: "CSS Classes (optional)", value: item.cssClasses },
-  { name: "rel", label: "Link Relationship (XFN) (optional)", value: item.rel },
+  ...(item.kind === "custom" ? [{ name: "url", label: msg("URL"), value: item.url }] : []),
+  { name: "label", label: msg("Navigation Label"), value: item.label },
+  { name: "title", label: msg("Title Attribute"), value: item.titleAttr },
+  { name: "classes", label: msg("CSS Classes (optional)"), value: item.cssClasses },
+  { name: "rel", label: msg("Link Relationship (XFN) (optional)"), value: item.rel },
 ]
 ---
 
@@ -30,27 +32,27 @@ const fields = [
     <div class="flex flex-col gap-2 border-t border-border p-3">
       {fields.map((field) => (
         <div class="flex flex-col gap-1">
-          <Label for={id(field.name)}>{field.label}</Label>
+          <Label for={id(field.name)}>{t(field.label)}</Label>
           <Input id={id(field.name)} name={`${field.name}.${item.id}`} value={field.value ?? ""} size="sm" />
         </div>
       ))}
       <Checkbox id={id("blank")} name={`blank.${item.id}`} value="1" checked={item.target === "_blank"}>
-        <span>Open link in a new tab</span>
+        <span>{t("Open link in a new tab")}</span>
       </Checkbox>
       <div class="flex flex-col gap-1">
-        <Label for={id("description")}>Description (optional)</Label>
+        <Label for={id("description")}>{t("Description (optional)")}</Label>
         <Textarea id={id("description")} name={`description.${item.id}`} value={item.description ?? ""} rows={2} />
       </div>
       {row.moves.length > 0 && (
         <div class="flex flex-wrap items-center gap-1">
-          <span>Move</span>
+          <span>{t("Move")}</span>
           {row.moves.map((move) => (
-            <Button type="submit" variant="link" size="sm" name="move" value={`${item.id}:${move.move}`}>{move.label}</Button>
+            <Button type="submit" variant="link" size="sm" name="move" value={`${item.id}:${move.move}`}>{t(move.label, move.name === undefined ? undefined : { name: move.name })}</Button>
           ))}
         </div>
       )}
       <div>
-        <Button type="submit" variant="link" size="sm" name="remove" value={item.id} class="text-wa-link-delete">Remove</Button>
+        <Button type="submit" variant="link" size="sm" name="remove" value={item.id} class="text-wa-link-delete">{t("Remove")}</Button>
       </div>
     </div>
   </details>

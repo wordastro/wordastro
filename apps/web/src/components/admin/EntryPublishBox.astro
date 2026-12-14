@@ -1,4 +1,5 @@
 ---
+import { msg } from "@wa/i18n"
 import {
   Button,
   Card,
@@ -20,13 +21,14 @@ interface Props {
 
 const { screen } = Astro.props
 const { entry, canPublish } = screen
+const { t } = screen.admin.i18n
 const status = entry?.status ?? "draft"
 const published = status === "published"
 const statuses = [
-  { value: "draft", label: "Draft" },
-  { value: "pending", label: "Pending" },
-  ...(canPublish || status === "private" ? [{ value: "private", label: "Private" }] : []),
-  ...(published ? [{ value: "published", label: "Published" }] : []),
+  { value: "draft", label: msg("Draft") },
+  { value: "pending", label: msg("Pending") },
+  ...(canPublish || status === "private" ? [{ value: "private", label: msg("Private") }] : []),
+  ...(published ? [{ value: "published", label: msg("Published") }] : []),
 ]
 // About 200 words a minute.
 const minutes = Math.max(1, Math.ceil(screen.words / 200))
@@ -34,64 +36,64 @@ const minutes = Math.max(1, Math.ceil(screen.words / 200))
 
 <Card class="gap-2 py-3">
   <CardHeader class="px-3">
-    <CardTitle class="text-admin-lg">Publish</CardTitle>
+    <CardTitle class="text-admin-lg">{t("Publish")}</CardTitle>
   </CardHeader>
   <CardContent class="flex flex-col gap-3 px-3 text-admin">
     <div class="flex items-center justify-between gap-2">
-      {!published && <Button type="submit" name="do" value="save" variant="outline">Save Draft</Button>}
+      {!published && <Button type="submit" name="do" value="save" variant="outline">{t("Save Draft")}</Button>}
       {screen.previewUrl && (
-        <Button as="a" href={screen.previewUrl} target="_blank" rel="noopener" variant="outline">Preview</Button>
+        <Button as="a" href={screen.previewUrl} target="_blank" rel="noopener" variant="outline">{t("Preview")}</Button>
       )}
     </div>
     <div class="flex flex-col gap-1">
-      <Label for="entry-status">Status</Label>
+      <Label for="entry-status">{t("Status")}</Label>
       <NativeSelect id="entry-status" name="status" size="sm">
         {statuses.map((option) => (
-          <NativeSelectOption value={option.value} selected={option.value === status}>{option.label}</NativeSelectOption>
+          <NativeSelectOption value={option.value} selected={option.value === status}>{t(option.label)}</NativeSelectOption>
         ))}
       </NativeSelect>
     </div>
     <div class="flex flex-col gap-1">
-      <Label for="entry-password">Password</Label>
+      <Label for="entry-password">{t("Password")}</Label>
       <Input
         id="entry-password"
         name="password"
         type="password"
         autocomplete="new-password"
-        placeholder={entry?.hasPassword ? "Unchanged" : "Not protected"}
+        placeholder={entry?.hasPassword ? t("Unchanged") : t("Not protected")}
         size="sm"
       />
       {entry?.hasPassword && (
         <Checkbox id="entry-clear-password" name="clear_password" value="1">
-          <span>Remove password</span>
+          <span>{t("Remove password")}</span>
         </Checkbox>
       )}
     </div>
     <div class="flex flex-col gap-1">
-      <Label for="entry-date">Publish date (UTC)</Label>
+      <Label for="entry-date">{t("Publish date (UTC)")}</Label>
       <Input id="entry-date" name="published_at" type="datetime-local" value={toLocalInput(entry?.publishedAt)} size="sm" />
-      <span class="text-muted-foreground">Leave empty to publish immediately.</span>
+      <span class="text-muted-foreground">{t("Leave empty to publish immediately.")}</span>
     </div>
     <dl class="grid grid-cols-2 gap-x-2 gap-y-1 text-muted-foreground">
-      <dt>Words</dt>
+      <dt>{t("Words")}</dt>
       <dd data-testid="word-count">{screen.words}</dd>
-      <dt>Reading time</dt>
-      <dd>{minutes} min</dd>
-      <dt>Revisions</dt>
+      <dt>{t("Reading time")}</dt>
+      <dd>{t("{count} min", { count: minutes })}</dd>
+      <dt>{t("Revisions")}</dt>
       <dd>{screen.revisions}</dd>
     </dl>
     <div class="flex items-center justify-between gap-2 border-t border-border pt-3">
       {entry ? (
-        <Button type="submit" name="do" value="trash" variant="destructive" formnovalidate>Move to Trash</Button>
+        <Button type="submit" name="do" value="trash" variant="destructive" formnovalidate>{t("Move to Trash")}</Button>
       ) : (
         <span></span>
       )}
       {published ? (
-        <Button type="submit" name="do" value="save">Update</Button>
+        <Button type="submit" name="do" value="save">{t("Update")}</Button>
       ) : canPublish ? (
-        <Button type="submit" name="do" value="publish">Publish</Button>
+        <Button type="submit" name="do" value="publish">{t("Publish")}</Button>
       ) : (
-        <Button type="submit" name="do" value="save">Save</Button>
+        <Button type="submit" name="do" value="save">{t("Save")}</Button>
       )}
     </div>
   </CardContent>

@@ -3,6 +3,7 @@ import { collections, comments, entries, nowIso, options, ulid, user } from "@wa
 import { and, eq } from "drizzle-orm"
 import { z } from "zod"
 import { can } from "../auth/capabilities.ts"
+import { msg } from "../msg.ts"
 import { COMMENT_MAX_LENGTH } from "./comments.ts"
 import { notFound, parseInput, type ServiceContext, ServiceError } from "./context.ts"
 
@@ -10,7 +11,7 @@ export const commentSubmitSchema = z.object({
   authorName: z.string().trim().max(245).optional(),
   authorEmail: z.union([z.literal(""), z.email().max(100)]).optional(),
   authorUrl: z.union([z.literal(""), z.url().max(200)]).optional(),
-  content: z.string().trim().min(1, "Type a comment.").max(COMMENT_MAX_LENGTH),
+  content: z.string().trim().min(1, msg("Type a comment.")).max(COMMENT_MAX_LENGTH),
   parentId: z.string().min(1).max(64).optional(),
   /** Honeypot: hidden from people, so only bots fill it in. */
   phone: z.string().max(200).optional(),
@@ -66,10 +67,10 @@ export async function submitComment(
   if (!row || row.entry.deletedAt !== null || row.entry.status !== "published") {
     throw notFound("Entry")
   }
-  if (row.entry.password !== null) throw closed("Comments are closed on protected content.")
+  if (row.entry.password !== null) throw closed(msg("Comments are closed on protected content."))
   // Core collections declare comments in `supports`; others use the `comments_enabled` flag.
   const enabled = row.commentsEnabled || (row.supports ?? []).includes("comments")
-  if (!enabled || row.entry.commentStatus !== "open") throw closed("Comments are closed.")
+  if (!enabled || row.entry.commentStatus !== "open") throw closed(msg("Comments are closed."))
   // Silently dropped: the bot sees the same answer as a person.
   if (data.phone) return { id: ulid(), status: "pending" }
 
@@ -84,7 +85,7 @@ export async function submitComment(
           eq(comments.status, "approved"),
         ),
       )
-    if (!parent) throw invalid("parentId", "The comment you reply to was not found.")
+    if (!parent) throw invalid("parentId", msg("The comment you reply to was not found."))
   }
 
   let author = {
@@ -99,8 +100,8 @@ export async function submitComment(
       .where(eq(user.id, ctx.user.id))
     author = { ...author, authorName: account?.name ?? null, authorEmail: account?.email ?? null }
   } else if (await nameEmailRequired(ctx)) {
-    if (!author.authorName) throw invalid("authorName", "Enter your name.")
-    if (!author.authorEmail) throw invalid("authorEmail", "Enter your email address.")
+    if (!author.authorName) throw invalid("authorName", msg("Enter your name."))
+    if (!author.authorEmail) throw invalid("authorEmail", msg("Enter your email address."))
   }
 
   const id = ulid()

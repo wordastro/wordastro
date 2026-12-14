@@ -1,6 +1,7 @@
 import { type Collection, collections, entries, type Field, fields, nowIso, ulid } from "@wa/db"
 import { asc, count, eq } from "drizzle-orm"
 import { z } from "zod"
+import { msg } from "../msg.ts"
 import {
   invalidate,
   isUniqueViolation,
@@ -34,7 +35,7 @@ export const collectionCreateSchema = z.object({
   slug: z
     .string()
     .regex(/^[a-z][a-z0-9_]{0,62}$/)
-    .refine((slug) => !RESERVED.has(slug), "Reserved collection name"),
+    .refine((slug) => !RESERVED.has(slug), msg("Reserved collection name")),
   ...collectionFields,
   fields: z.array(fieldInput).max(200).optional(),
 })
@@ -102,7 +103,7 @@ export async function createCollection(
     })
   } catch (error) {
     if (!isUniqueViolation(error)) throw error
-    throw new ServiceError(409, "SLUG_CONFLICT", "A collection with this slug already exists")
+    throw new ServiceError(409, "SLUG_CONFLICT", msg("A collection with this slug already exists"))
   }
   for (const [index, field] of (data.fields ?? []).entries()) {
     await db.insert(fields).values({
@@ -150,7 +151,11 @@ export async function deleteCollection(ctx: ServiceContext, slug: string): Promi
     .from(entries)
     .where(eq(entries.collection, slug))
   if ((usage?.total ?? 0) > 0) {
-    throw new ServiceError(409, "COLLECTION_NOT_EMPTY", "Delete the collection's entries first")
+    throw new ServiceError(
+      409,
+      "COLLECTION_NOT_EMPTY",
+      msg("Delete the collection's entries first"),
+    )
   }
   await db.delete(collections).where(eq(collections.id, found.id))
   await invalidate(ctx, [`wa:collection:${slug}`])

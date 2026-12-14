@@ -1,6 +1,7 @@
 ---
 import AdminLayout from "@wa/admin/AdminLayout.astro"
 import { createUser, listRoles, ServiceError } from "@wa/core"
+import { msg } from "@wa/i18n"
 import {
   Alert,
   AlertDescription,
@@ -19,6 +20,7 @@ export const prerender = false
 
 const admin = await requireAdmin(Astro, "users:create")
 if (admin instanceof Response) return admin
+const { t } = admin.i18n
 const catalogue = await listRoles(admin.ctx)
 const own = catalogue.find((role) => role.name === admin.state.user.role)?.level ?? 0
 const roles = catalogue.filter((role) => role.level <= own)
@@ -53,30 +55,30 @@ if (Astro.request.method === "POST") {
   }
 }
 const fields = [
-  { name: "user_login", label: "Username (required)", type: "text", required: true },
-  { name: "email", label: "Email (required)", type: "email", required: true },
-  { name: "first_name", label: "First Name", type: "text", required: false },
-  { name: "last_name", label: "Last Name", type: "text", required: false },
-  { name: "url", label: "Website", type: "url", required: false },
-  { name: "locale", label: "Language", type: "text", required: false },
+  { name: "user_login", label: msg("Username (required)"), type: "text", required: true },
+  { name: "email", label: msg("Email (required)"), type: "email", required: true },
+  { name: "first_name", label: msg("First Name"), type: "text", required: false },
+  { name: "last_name", label: msg("Last Name"), type: "text", required: false },
+  { name: "url", label: msg("Website"), type: "url", required: false },
+  { name: "locale", label: msg("Language"), type: "text", required: false },
 ] as const
 const row = "flex flex-col sm:flex-row"
 const labelCell = "w-[210px] shrink-0 py-4 pe-2.5"
 const inputCell = "flex flex-col gap-1 px-2.5 py-3 text-admin-lg"
 ---
 
-<AdminLayout manifest={admin.manifest} title="Add New User" current={`${USERS}/new`}>
-  <h1 class="pt-[9px] pb-1 text-admin-title font-normal text-wa-heading">Add New User</h1>
-  <p class="text-admin-lg">Create a brand new user and add them to this site.</p>
+<AdminLayout manifest={admin.manifest} title={t("Add New User")} current={`${USERS}/new`}>
+  <h1 class="pt-[9px] pb-1 text-admin-title font-normal text-wa-heading">{t("Add New User")}</h1>
+  <p class="text-admin-lg">{t("Create a brand new user and add them to this site.")}</p>
   {message && (
     <Alert variant="destructive" role="status" class="mt-[13px] mb-[15px] px-3 py-2">
-      <AlertDescription>{message}</AlertDescription>
+      <AlertDescription>{t(message)}</AlertDescription>
     </Alert>
   )}
   <form method="post" class="flex flex-col">
     {fields.map((field) => (
       <div class={row}>
-        <div class={labelCell}><Label for={field.name}>{field.label}</Label></div>
+        <div class={labelCell}><Label for={field.name}>{t(field.label)}</Label></div>
         <div class={inputCell}>
           <Input
             id={field.name}
@@ -87,34 +89,34 @@ const inputCell = "flex flex-col gap-1 px-2.5 py-3 text-admin-lg"
             aria-invalid={errors[field.name] ? "true" : undefined}
             class="w-[350px] max-w-full"
           />
-          {errors[field.name] && <FieldDescription class="text-destructive">{errors[field.name]}</FieldDescription>}
+          {errors[field.name] && <FieldDescription class="text-destructive">{t(errors[field.name] ?? "")}</FieldDescription>}
         </div>
       </div>
     ))}
     <div class={row}>
-      <div class={labelCell}><Label for="pass1">Password</Label></div>
+      <div class={labelCell}><Label for="pass1">{t("Password")}</Label></div>
       <div class={inputCell}>
         <div class="flex gap-1.5">
           <Input id="pass1" name="pass1" type="password" required maxlength={128} autocomplete="new-password" aria-invalid={errors.pass1 ? "true" : undefined} class="w-[350px] max-w-full" />
-          <Button type="button" variant="outline" data-generate-password>Generate password</Button>
+          <Button type="button" variant="outline" data-generate-password>{t("Generate password")}</Button>
         </div>
         <FieldDescription class={errors.pass1 ? "text-destructive" : undefined}>
-          {errors.pass1 ?? "At least 8 characters; under 16 characters, mix upper case, lower case, digits and symbols."}
+          {t(errors.pass1 ?? "At least 8 characters; under 16 characters, mix upper case, lower case, digits and symbols.")}
         </FieldDescription>
       </div>
     </div>
     <div class={row}>
-      <div class={labelCell}><Label for="role">Role</Label></div>
+      <div class={labelCell}><Label for="role">{t("Role")}</Label></div>
       <div class={inputCell}>
         <NativeSelect id="role" name="role">
           {roles.map((role) => (
-            <NativeSelectOption value={role.name} selected={role.name === values.role}>{role.label}</NativeSelectOption>
+            <NativeSelectOption value={role.name} selected={role.name === values.role}>{t(role.label)}</NativeSelectOption>
           ))}
         </NativeSelect>
       </div>
     </div>
     <div class="py-2.5">
-      <Button type="submit" size="lg">Add New User</Button>
+      <Button type="submit" size="lg">{t("Add New User")}</Button>
     </div>
   </form>
 </AdminLayout>

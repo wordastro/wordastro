@@ -4,6 +4,7 @@ import type { Platform } from "@wa/platform"
 import { and, count, desc, eq, inArray, like, notExists, or, type SQL, sql } from "drizzle-orm"
 import { z } from "zod"
 import { can } from "../auth/capabilities.ts"
+import { msg } from "../msg.ts"
 import { notFound, parseInput, requireCan, type ServiceContext, ServiceError } from "./context.ts"
 import {
   extensionOf,
@@ -79,16 +80,21 @@ export async function uploadMedia(ctx: ServiceContext, file: File): Promise<Medi
   const actor = requireCan(ctx, "media:upload")
   const filename = sanitizeFilename(file.name)
   const type = MEDIA_TYPES[extensionOf(filename)]
-  if (!type) throw invalid("This file type is not allowed.")
-  if (file.size === 0) throw invalid("The file is empty.")
+  if (!type) throw invalid(msg("This file type is not allowed."))
+  if (file.size === 0) throw invalid(msg("The file is empty."))
   const limit = await maxUploadSize(ctx.platform)
   if (file.size > limit) {
-    throw new ServiceError(413, "PAYLOAD_TOO_LARGE", "The file exceeds the maximum upload size.")
+    throw new ServiceError(
+      413,
+      "PAYLOAD_TOO_LARGE",
+      msg("The file exceeds the maximum upload size."),
+    )
   }
   const data = new Uint8Array(await file.arrayBuffer())
   let size: { width: number; height: number } | null = null
   if (type.group === "images") {
-    if (sniffImage(data) !== type.mime) throw invalid("The file content does not match its type.")
+    if (sniffImage(data) !== type.mime)
+      throw invalid(msg("The file content does not match its type."))
     size = imageSize(data, type.mime)
   }
   const id = ulid()
@@ -189,7 +195,7 @@ export async function getMedia(ctx: ServiceContext, id: string): Promise<MediaDe
 async function editable(ctx: ServiceContext, id: string): Promise<MediaDetail> {
   const item = await getMedia(ctx, id)
   if (item.authorId !== ctx.user?.id && !can(ctx.user, "media:edit_others")) {
-    throw new ServiceError(403, "FORBIDDEN", "Missing capability: media:edit_others")
+    throw new ServiceError(403, "FORBIDDEN", msg("Missing capability: media:edit_others"))
   }
   return item
 }

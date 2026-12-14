@@ -3,6 +3,7 @@ import AdminLayout from "@wa/admin/AdminLayout.astro"
 import type { SettingsNotice } from "@wa/admin/form-types"
 import WaSettingsForm from "@wa/admin/WaSettingsForm.astro"
 import { can, revisionsKeep } from "@wa/core"
+import { msg } from "@wa/i18n"
 import { Button, Card, CardContent, CardDescription, CardHeader, CardTitle } from "@wa/ui"
 import { requireAdmin } from "@/lib/admin"
 import { applyRevisionsPost, SCHEDULED, TOOLS } from "@/lib/tools-screen"
@@ -12,6 +13,7 @@ export const prerender = false
 const admin = await requireAdmin(Astro, "settings:manage")
 if (admin instanceof Response) return admin
 const { ctx } = admin
+const { t } = admin.i18n
 
 let notice: SettingsNotice | null = null
 let errors: Record<string, string> = {}
@@ -24,30 +26,30 @@ if (Astro.request.method === "POST") {
 const keep = await revisionsKeep(ctx)
 const cards = [
   can(ctx.user, "tools:import") && {
-    title: "Import",
-    text: "Load content from a seed JSON file.",
+    title: t("Import"),
+    text: t("Load content from a seed JSON file."),
     href: `${TOOLS}/import`,
   },
   can(ctx.user, "tools:export") && {
-    title: "Export",
-    text: "Download your content as a seed JSON file.",
+    title: t("Export"),
+    text: t("Download your content as a seed JSON file."),
     href: `${TOOLS}/export`,
   },
   {
-    title: "Site Health",
-    text: "Check the configuration and see information about this site.",
+    title: t("Site Health"),
+    text: t("Check the configuration and see information about this site."),
     href: `${TOOLS}/site-health`,
   },
   {
-    title: "Scheduled Actions",
-    text: "See, run, retry and delete background jobs.",
+    title: t("Scheduled Actions"),
+    text: t("See, run, retry and delete background jobs."),
     href: SCHEDULED,
   },
 ].filter((card) => card !== false)
 ---
 
 <AdminLayout manifest={admin.manifest} title="Tools" current={TOOLS}>
-  <h1 class="pt-[9px] pb-1 text-admin-title font-normal text-wa-heading">Tools</h1>
+  <h1 class="pt-[9px] pb-1 text-admin-title font-normal text-wa-heading">{t("Tools")}</h1>
   <div class="mt-3 grid max-w-4xl gap-3 sm:grid-cols-2">
     {cards.map((card) => (
       <Card>
@@ -61,18 +63,18 @@ const cards = [
 
   <Card class="mt-4 max-w-4xl" data-testid="revisions-card">
     <CardHeader>
-      <CardTitle>Revisions</CardTitle>
-      <CardDescription>How many revisions to keep per entry; 0 keeps every revision.</CardDescription>
+      <CardTitle>{t("Revisions")}</CardTitle>
+      <CardDescription>{t("How many revisions to keep per entry; 0 keeps every revision.")}</CardDescription>
     </CardHeader>
     <CardContent class="flex flex-col gap-2">
       <WaSettingsForm
-        fields={[{ name: "revisions_keep", label: "Revisions to keep per post", type: "text", value: keep }]}
+        fields={[{ name: "revisions_keep", label: msg("Revisions to keep per post"), type: "text", value: keep }]}
         notice={notice}
         errors={errors}
       />
       <form method="post">
         <input type="hidden" name="cleanup" value="1" />
-        <Button type="submit" variant="outline" disabled={keep === 0}>Clean up old revisions</Button>
+        <Button type="submit" variant="outline" disabled={keep === 0}>{t("Clean up old revisions")}</Button>
       </form>
     </CardContent>
   </Card>

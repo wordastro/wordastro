@@ -2,6 +2,7 @@
 import { collections, entries, type MenuItem, menuItems, nowIso, terms, ulid } from "@wa/db"
 import { and, eq, isNull } from "drizzle-orm"
 import { z } from "zod"
+import { msg } from "../msg.ts"
 import { notFound, parseInput, requireCan, type ServiceContext, ServiceError } from "./context.ts"
 import { loadMenu, MENU_CAPABILITY, touched } from "./menus.ts"
 
@@ -9,13 +10,13 @@ import { loadMenu, MENU_CAPABILITY, touched } from "./menus.ts"
 export const menuUrl = z
   .string()
   .trim()
-  .min(1, "Enter a URL.")
+  .min(1, msg("Enter a URL."))
   .max(2000)
   .refine(
     (url) =>
       !/[\p{Cc}\\]/u.test(url) &&
       (!/^[a-z][a-z0-9+.-]*:/i.test(url) || /^(https?|mailto|tel):/i.test(url)),
-    "Use an http, https, mailto, tel or relative URL.",
+    msg("Use an http, https, mailto, tel or relative URL."),
   )
 
 /** Space-separated Tailwind-like class tokens only (docs/08). */
@@ -23,7 +24,10 @@ const cssClasses = z
   .string()
   .trim()
   .max(500)
-  .regex(/^(?:[a-z0-9:_\-/[\].%]+(?:\s+[a-z0-9:_\-/[\].%]+)*)?$/, "Use Tailwind class names only.")
+  .regex(
+    /^(?:[a-z0-9:_\-/[\].%]+(?:\s+[a-z0-9:_\-/[\].%]+)*)?$/,
+    msg("Use Tailwind class names only."),
+  )
 
 const itemFields = z.object({
   label: z.string().trim().max(200),
@@ -34,7 +38,7 @@ const itemFields = z.object({
     .string()
     .trim()
     .max(200)
-    .regex(/^[a-z -]*$/, "Use space-separated link relationship words."),
+    .regex(/^[a-z -]*$/, msg("Use space-separated link relationship words.")),
   description: z.string().trim().max(2000),
 })
 
@@ -50,7 +54,7 @@ export const menuItemCreateSchema = itemFields.partial().extend({
 export const menuItemUpdateSchema = itemFields.extend({ url: menuUrl }).partial().strict()
 
 const missing = (field: string, message: string) =>
-  new ServiceError(422, "VALIDATION_ERROR", "Invalid request", { [field]: message })
+  new ServiceError(422, "VALIDATION_ERROR", msg("Invalid request"), { [field]: message })
 
 type Target = Pick<MenuItem, "url" | "refGroup" | "collection" | "taxonomy" | "label">
 
@@ -63,10 +67,10 @@ async function itemTarget(
 ): Promise<Target> {
   const none = { url: null, refGroup: null, collection: null, taxonomy: null }
   if (kind === "custom") {
-    if (!url) throw missing("url", "Enter a URL.")
+    if (!url) throw missing("url", msg("Enter a URL."))
     return { ...none, url, label: url }
   }
-  if (!ref) throw missing("ref", "Choose what to link to.")
+  if (!ref) throw missing("ref", msg("Choose what to link to."))
   const db = ctx.platform.db.client
   if (kind === "entry") {
     const [row] = await db
@@ -149,7 +153,7 @@ export async function updateMenuItem(
   const data = parseInput(menuItemUpdateSchema, input)
   const row = await loadItem(ctx, menuId, id)
   if (data.url !== undefined && row.kind !== "custom") {
-    throw missing("url", "Only custom links have a URL.")
+    throw missing("url", msg("Only custom links have a URL."))
   }
   if (data.label === "") data.label = row.label
   const [saved] = await ctx.platform.db.client

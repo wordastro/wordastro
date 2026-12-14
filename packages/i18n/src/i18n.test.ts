@@ -52,3 +52,28 @@ describe("extractCalls", () => {
     expect(extractCalls(code).map((call) => call.id)).toEqual(["One", "Two", "Three", "Five"])
   })
 })
+
+describe("error messages", () => {
+  const tr = createI18n("tr")
+
+  it("translates a service error message", () => {
+    expect(tr.t("You cannot delete your own account.")).toBe(
+      "Kendi hesab\u0131n\u0131z\u0131 silemezsiniz.",
+    )
+  })
+
+  it("maps zod built-in messages to translated templates", () => {
+    expect(tr.t("Invalid input: expected string, received undefined")).toBe("Bu alan zorunludur.")
+    expect(tr.t("Too big: expected string to have <=200 characters")).toBe(
+      "En fazla 200 karakter kullan\u0131n.",
+    )
+    expect(tr.t("Entry not found")).toBe("\u0130\u00e7erik bulunamad\u0131")
+  })
+
+  it("keeps unknown messages in English", () => {
+    expect(tr.t("Something only a plugin says.")).toBe("Something only a plugin says.")
+    expect(createI18n("en").t("Invalid input: expected string, received undefined")).toBe(
+      "This field is required.",
+    )
+  })
+})

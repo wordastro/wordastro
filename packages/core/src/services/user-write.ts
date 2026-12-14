@@ -3,6 +3,7 @@ import { account, nowIso, ulid, user, userMeta } from "@wa/db"
 import { hashPassword } from "better-auth/crypto"
 import { and, eq, ne, sql } from "drizzle-orm"
 import { z } from "zod"
+import { msg } from "../msg.ts"
 import {
   isUniqueViolation,
   parseInput,
@@ -23,7 +24,12 @@ import {
 } from "./users.ts"
 
 const line = z.string().trim().max(100)
-const email = z.string().trim().toLowerCase().max(254).pipe(z.email("Enter a valid email address."))
+const email = z
+  .string()
+  .trim()
+  .toLowerCase()
+  .max(254)
+  .pipe(z.email(msg("Enter a valid email address.")))
 const website = z.union([z.literal(""), z.url({ protocol: /^https?$/ }).max(500)])
 const locale = z.union([z.literal(""), z.string().regex(/^[a-z]{2,3}(?:[_-][A-Za-z0-9]{2,8})*$/)])
 
@@ -31,7 +37,7 @@ const profileFields = {
   firstName: line,
   lastName: line,
   nickname: line,
-  displayName: z.string().trim().min(1, "Enter a display name.").max(200),
+  displayName: z.string().trim().min(1, msg("Enter a display name.")).max(200),
   email,
   url: website,
   bio: z.string().trim().max(5000),
@@ -50,9 +56,9 @@ export const userCreateSchema = z.object({
     .string()
     .trim()
     .toLowerCase()
-    .min(1, "Enter a username.")
+    .min(1, msg("Enter a username."))
     .max(60)
-    .regex(/^[a-z0-9._@-]+$/, "Use only letters, numbers, and . _ - @."),
+    .regex(/^[a-z0-9._@-]+$/, msg("Use only letters, numbers, and . _ - @.")),
   email,
   firstName: line.default(""),
   lastName: line.default(""),
@@ -68,8 +74,8 @@ export type UserCreateInput = z.input<typeof userCreateSchema>
 
 const conflict = (field: string, message: string) =>
   new ServiceError(409, `${field.toUpperCase()}_TAKEN`, message, { [field]: message })
-const emailTaken = () => conflict("email", "This email address is already registered.")
-const usernameConflict = () => conflict("username", "This username is already taken.")
+const emailTaken = () => conflict("email", msg("This email address is already registered."))
+const usernameConflict = () => conflict("username", msg("This username is already taken."))
 
 /** Every message in the cause chain; the driver nests the SQLite error differently per platform. */
 function uniqueMessage(error: unknown): string {
@@ -195,12 +201,12 @@ async function saveProfile(ctx: ServiceContext, id: string, input: ProfileInput)
 
 /** The caller's own profile (any signed-in role). */
 export async function getProfile(ctx: ServiceContext): Promise<UserView> {
-  if (!ctx.user) throw new ServiceError(401, "UNAUTHENTICATED", "Sign in required")
+  if (!ctx.user) throw new ServiceError(401, "UNAUTHENTICATED", msg("Sign in required"))
   return loadUser(ctx, ctx.user.id)
 }
 
 export async function updateProfile(ctx: ServiceContext, input: ProfileInput): Promise<UserView> {
-  if (!ctx.user) throw new ServiceError(401, "UNAUTHENTICATED", "Sign in required")
+  if (!ctx.user) throw new ServiceError(401, "UNAUTHENTICATED", msg("Sign in required"))
   return saveProfile(ctx, ctx.user.id, parseInput(profileSchema, input))
 }
 

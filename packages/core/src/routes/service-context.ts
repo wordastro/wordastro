@@ -2,6 +2,7 @@ import type { Context } from "hono"
 import { resolveAuth } from "../auth/resolve.ts"
 import type { AuthEnv } from "../auth/runtime.ts"
 import type { HookEngine } from "../hooks/engine.ts"
+import { msg } from "../msg.ts"
 import { fail } from "../responses.ts"
 import type { ServiceContext } from "../services/context.ts"
 
@@ -31,5 +32,5 @@ export function invalidInput(
   for (const issue of result.error?.issues ?? []) {
     fields[issue.path.map(String).join(".") || "_"] = issue.message
   }
-  return fail(c, 422, { code: "VALIDATION_ERROR", message: "Invalid request", fields })
+  return fail(c, 422, { code: "VALIDATION_ERROR", message: msg("Invalid request"), fields })
 }

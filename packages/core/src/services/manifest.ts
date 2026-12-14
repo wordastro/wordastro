@@ -1,6 +1,7 @@
 import { collections, options, type Taxonomy, taxonomies } from "@wa/db"
 import { asc, eq } from "drizzle-orm"
 import { can } from "../auth/capabilities.ts"
+import { msg } from "../msg.ts"
 import { pendingCommentCount } from "./comments.ts"
 import { type ServiceContext, ServiceError } from "./context.ts"
 
@@ -244,7 +245,7 @@ function filterMenu(defs: MenuDef[], allowed: (capability: string) => boolean): 
 
 /** The admin shell manifest (docs/06 §0): menu, "+ New" items, caller and site name. */
 export async function getManifest(ctx: ServiceContext, user: ManifestUser): Promise<AdminManifest> {
-  if (!ctx.user) throw new ServiceError(401, "UNAUTHENTICATED", "Sign in required")
+  if (!ctx.user) throw new ServiceError(401, "UNAUTHENTICATED", msg("Sign in required"))
   const subject = ctx.user
   const allowed = (capability: string) => can(subject, capability)
   const db = ctx.platform.db.client

@@ -24,7 +24,7 @@ const iconOnly = !text
   {...rest}
   aria-label={ariaLabel}
   size={size ?? (iconOnly ? "icon" : "default")}
-  class={cn(!iconOnly && "pr-2!", className)}
+  class={cn(!iconOnly && "pe-2!", className)}
 >
   {iconOnly ? null : <span class="hidden sm:block">{text}</span>}
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" data-icon="inline-end"

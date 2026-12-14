@@ -7,14 +7,33 @@ msgstr ""
 "X-Generator: @lingui/cli\n"
 "Language: en\n"
 
+#: ../../apps/web/src/components/admin/MenuLocations.astro
+msgid "— Select a Menu —"
+msgstr "— Select a Menu —"
+
+#: ../../apps/web/src/lib/media-screen.ts
+msgid "“{name}” has failed to upload."
+msgstr "“{name}” has failed to upload."
+
+#: ../../apps/web/src/components/admin/EntryEditor.astro
+msgid "(no parent)"
+msgstr "(no parent)"
+
 #: ../../apps/web/src/components/admin/CommentRows.astro
+#: ../../apps/web/src/components/admin/EntryEditor.astro
 #: ../../apps/web/src/lib/entries-screen.ts
+#: ../../apps/web/src/lib/menu-sources.ts
+#: ../../apps/web/src/pages/wa-admin/comments/[id].astro
 msgid "(no title)"
 msgstr "(no title)"
 
 #: ../../apps/web/src/components/admin/CommentRows.astro
 msgid "{count, plural, one {# approved comment} other {# approved comments}}"
 msgstr "{count, plural, one {# approved comment} other {# approved comments}}"
+
+#: ../../apps/web/src/pages/wa-admin/tools/import.astro
+msgid "{count, plural, one {# collection} other {# collections}}"
+msgstr "{count, plural, one {# collection} other {# collections}}"
 
 #: ../../apps/web/src/lib/comments-screen.ts
 msgid "{count, plural, one {# comment approved.} other {# comments approved.}}"
@@ -44,15 +63,32 @@ msgstr "{count, plural, one {# comment unapproved.} other {# comments unapproved
 msgid "{count, plural, one {# Comment} other {# Comments}}"
 msgstr "{count, plural, one {# Comment} other {# Comments}}"
 
+#: ../../apps/web/src/pages/wa-admin/tools/import.astro
+msgid "{count, plural, one {# entry} other {# entries}}"
+msgstr "{count, plural, one {# entry} other {# entries}}"
+
+#: ../../apps/web/src/lib/media-screen.ts
+msgid "{count, plural, one {# file uploaded.} other {# files uploaded.}}"
+msgstr "{count, plural, one {# file uploaded.} other {# files uploaded.}}"
+
+#: ../../apps/web/src/lib/taxonomy-screen.ts
+msgid "{count, plural, one {# item deleted.} other {# items deleted.}}"
+msgstr "{count, plural, one {# item deleted.} other {# items deleted.}}"
+
 #: ../../apps/web/src/lib/entries-screen.ts
 msgid "{count, plural, one {# item moved to the Trash.} other {# items moved to the Trash.}}"
 msgstr "{count, plural, one {# item moved to the Trash.} other {# items moved to the Trash.}}"
+
+#: ../../apps/web/src/pages/wa-admin/tools/site-health.astro
+msgid "{count, plural, one {# item needs attention.} other {# items need attention.}}"
+msgstr "{count, plural, one {# item needs attention.} other {# items need attention.}}"
 
 #: ../../apps/web/src/lib/entries-screen.ts
 msgid "{count, plural, one {# item restored from the Trash.} other {# items restored from the Trash.}}"
 msgstr "{count, plural, one {# item restored from the Trash.} other {# items restored from the Trash.}}"
 
 #: ../../apps/web/src/pages/wa-admin/comments/index.astro
+#: ../../apps/web/src/pages/wa-admin/media/index.astro
 #: ../../apps/web/src/pages/wa-admin/users/index.astro
 #: ../admin/src/WaListPagination.astro
 msgid "{count, plural, one {# item} other {# items}}"
@@ -62,6 +98,22 @@ msgstr "{count, plural, one {# item} other {# items}}"
 msgid "{count, plural, one {# item} other {# items}} pending"
 msgstr "{count, plural, one {# item} other {# items}} pending"
 
+#: ../../apps/web/src/lib/tools-screen.ts
+msgid "{count, plural, one {# job deleted.} other {# jobs deleted.}}"
+msgstr "{count, plural, one {# job deleted.} other {# jobs deleted.}}"
+
+#: ../../apps/web/src/pages/wa-admin/tools/site-health.astro
+msgid "{count, plural, one {# job failed.} other {# jobs failed.}}"
+msgstr "{count, plural, one {# job failed.} other {# jobs failed.}}"
+
+#: ../../apps/web/src/lib/media-screen.ts
+msgid "{count, plural, one {# media file permanently deleted.} other {# media files permanently deleted.}}"
+msgstr "{count, plural, one {# media file permanently deleted.} other {# media files permanently deleted.}}"
+
+#: ../../apps/web/src/pages/wa-admin/tools/site-health.astro
+msgid "{count, plural, one {# migration is pending.} other {# migrations are pending.}}"
+msgstr "{count, plural, one {# migration is pending.} other {# migrations are pending.}}"
+
 #: ../../apps/web/src/components/admin/AtAGlance.astro
 msgid "{count, plural, one {# Page} other {# Pages}}"
 msgstr "{count, plural, one {# Page} other {# Pages}}"
@@ -70,17 +122,66 @@ msgstr "{count, plural, one {# Page} other {# Pages}}"
 msgid "{count, plural, one {# Post} other {# Posts}}"
 msgstr "{count, plural, one {# Post} other {# Posts}}"
 
+#: ../../apps/web/src/pages/wa-admin/tools/import.astro
+msgid "{count, plural, one {# taxonomy} other {# taxonomies}}"
+msgstr "{count, plural, one {# taxonomy} other {# taxonomies}}"
+
+#: ../../apps/web/src/pages/wa-admin/tools/import.astro
+msgid "{count, plural, one {# term} other {# terms}}"
+msgstr "{count, plural, one {# term} other {# terms}}"
+
 #: ../../apps/web/src/lib/users-screen.ts
 msgid "{count, plural, one {User deleted.} other {# users deleted.}}"
 msgstr "{count, plural, one {User deleted.} other {# users deleted.}}"
+
+#: ../../apps/web/src/components/admin/MenuLocations.astro
+msgid "{count, plural, one {Your theme supports # menu.} other {Your theme supports # menus.}} Select which menu appears in each location."
+msgstr "{count, plural, one {Your theme supports # menu.} other {Your theme supports # menus.}} Select which menu appears in each location."
 
 #: ../../apps/web/src/components/admin/AtAGlance.astro
 msgid "{count} in moderation"
 msgstr "{count} in moderation"
 
+#: ../../apps/web/src/pages/wa-admin/tools/import.astro
+msgid "{count} items already exist by slug and will be skipped:"
+msgstr "{count} items already exist by slug and will be skipped:"
+
+#: ../../apps/web/src/components/admin/EntryPublishBox.astro
+msgid "{count} min"
+msgstr "{count} min"
+
 #: ../../apps/web/src/lib/comments-screen.ts
 msgid "{date} at {time}"
 msgstr "{date} at {time}"
+
+#: ../../apps/web/src/lib/tools-screen.ts
+msgid "{hook} failed: {error}"
+msgstr "{hook} failed: {error}"
+
+#: ../../apps/web/src/lib/taxonomy-screen.ts
+msgid "{name} added."
+msgstr "{name} added."
+
+#: ../../apps/web/src/lib/entry-edit.ts
+msgid "{name} draft saved."
+msgstr "{name} draft saved."
+
+#: src/errors.ts
+msgid "{name} not found"
+msgstr "{name} not found"
+
+#: ../../apps/web/src/lib/entry-edit.ts
+msgid "{name} published."
+msgstr "{name} published."
+
+#: ../../apps/web/src/components/admin/EntryEditor.astro
+msgid "{name} settings"
+msgstr "{name} settings"
+
+#: ../../apps/web/src/lib/entry-edit.ts
+#: ../../apps/web/src/lib/taxonomy-screen.ts
+msgid "{name} updated."
+msgstr "{name} updated."
 
 #: ../../apps/web/src/pages/wa-admin/comments/index.astro
 #: ../../apps/web/src/pages/wa-admin/users/index.astro
@@ -88,9 +189,37 @@ msgstr "{date} at {time}"
 msgid "{page} of {pages}"
 msgstr "{page} of {pages}"
 
+#: ../../apps/web/src/pages/wa-admin/media/[id].astro
+msgid "{width} by {height} pixels"
+msgstr "{width} by {height} pixels"
+
+#: ../core/src/services/collections.ts
+msgid "A collection with this slug already exists"
+msgstr "A collection with this slug already exists"
+
+#: ../core/src/services/menus.ts
+msgid "A menu with this name already exists"
+msgstr "A menu with this name already exists"
+
+#: ../core/src/services/menu-structure.ts
+msgid "A parent belongs to another menu."
+msgstr "A parent belongs to another menu."
+
+#: ../core/src/services/entry-status.ts
+msgid "A plugin kept this entry"
+msgstr "A plugin kept this entry"
+
 #: ../../apps/web/src/lib/reading-settings.ts
 msgid "A static page"
 msgstr "A static page"
+
+#: ../core/src/services/taxonomies.ts
+msgid "A taxonomy with this name already exists"
+msgstr "A taxonomy with this name already exists"
+
+#: ../core/src/services/taxonomies.ts
+msgid "A term with this slug already exists"
+msgstr "A term with this slug already exists"
 
 #: ../../apps/web/src/pages/wa-admin/index.astro
 msgid "A title is required"
@@ -112,15 +241,38 @@ msgstr "Access denied"
 msgid "Account"
 msgstr "Account"
 
+#: ../core/src/auth/new-users.ts
+msgid "Account is disabled"
+msgstr "Account is disabled"
+
 #: ../../apps/web/src/pages/wa-admin/profile.astro
 msgid "Account Management"
 msgstr "Account Management"
 
+#: ../../apps/web/src/pages/wa-admin/tools/site-health.astro
+msgid "Active plugins"
+msgstr "Active plugins"
+
+#: ../../apps/web/src/components/admin/EntryEditor.astro
+msgid "Add an excerpt…"
+msgstr "Add an excerpt…"
+
+#: ../../apps/web/src/pages/wa-admin/media/index.astro
 #: src/labels.ts
 msgid "Add Media File"
 msgstr "Add Media File"
 
+#: ../../apps/web/src/components/admin/MenuAddItems.astro
+msgid "Add menu items"
+msgstr "Add menu items"
+
+#: ../../apps/web/src/components/admin/MenuEditor.astro
+msgid "Add menu items from the Add menu items column."
+msgstr "Add menu items from the Add menu items column."
+
 #: ../../apps/web/src/components/admin/EntriesScreen.astro
+#: ../../apps/web/src/lib/entry-edit.ts
+#: ../../apps/web/src/pages/wa-admin/taxonomy/[taxonomy]/index.astro
 msgid "Add New {name}"
 msgstr "Add New {name}"
 
@@ -136,10 +288,20 @@ msgstr "Add New Page"
 msgid "Add New Post"
 msgstr "Add New Post"
 
+#: ../../apps/web/src/pages/wa-admin/users/[id].astro
 #: ../../apps/web/src/pages/wa-admin/users/index.astro
+#: ../../apps/web/src/pages/wa-admin/users/new.astro
 #: src/labels.ts
 msgid "Add New User"
 msgstr "Add New User"
+
+#: ../../apps/web/src/components/admin/EntryEditor.astro
+msgid "Add title"
+msgstr "Add title"
+
+#: ../../apps/web/src/components/admin/MenuAddItems.astro
+msgid "Add to Menu"
+msgstr "Add to Menu"
 
 #: ../../apps/web/src/components/admin/UserFields.astro
 msgid "Admin Color Scheme"
@@ -155,6 +317,8 @@ msgstr "Administrator"
 
 #: ../../apps/web/src/lib/comments-screen.ts
 #: ../../apps/web/src/lib/entries-screen.ts
+#: ../../apps/web/src/lib/tools-screen.ts
+#: ../../apps/web/src/pages/wa-admin/tools/export.astro
 #: ../../apps/web/src/pages/wa-admin/users/index.astro
 msgid "All"
 msgstr "All"
@@ -162,6 +326,22 @@ msgstr "All"
 #: ../../apps/web/src/lib/comments-screen.ts
 msgid "All comment types"
 msgstr "All comment types"
+
+#: ../../apps/web/src/pages/wa-admin/tools/export.astro
+msgid "All content"
+msgstr "All content"
+
+#: ../../apps/web/src/pages/wa-admin/media/index.astro
+msgid "All dates"
+msgstr "All dates"
+
+#: ../../apps/web/src/lib/media-screen.ts
+msgid "All media items"
+msgstr "All media items"
+
+#: ../core/src/services/site-health.ts
+msgid "All migrations are applied."
+msgstr "All migrations are applied."
 
 #: src/labels.ts
 msgid "All Pages"
@@ -175,6 +355,14 @@ msgstr "All Posts"
 msgid "All Users"
 msgstr "All Users"
 
+#: ../core/src/services/settings.ts
+msgid "Allow 'unsafe-eval' only when administrators may add scripts."
+msgstr "Allow 'unsafe-eval' only when administrators may add scripts."
+
+#: ../../apps/web/src/components/admin/EntryEditor.astro
+msgid "Allow comments"
+msgstr "Allow comments"
+
 #: ../../apps/web/src/lib/discussion-settings.ts
 msgid "Allow link notifications from other blogs"
 msgstr "Allow link notifications from other blogs"
@@ -187,13 +375,33 @@ msgstr "Allow people to submit comments on new posts"
 msgid "Allow users to switch editors"
 msgstr "Allow users to switch editors"
 
+#: ../../apps/web/src/pages/wa-admin/media/[id].astro
+msgid "Alternative Text"
+msgstr "Alternative Text"
+
 #: ../../apps/web/src/lib/permalinks-settings.ts
 msgid "Always"
 msgstr "Always"
 
+#: ../core/src/services/site-health.ts
+msgid "An encryption key is set."
+msgstr "An encryption key is set."
+
+#: ../core/src/services/entry-input.ts
+msgid "An entry with this slug already exists"
+msgstr "An entry with this slug already exists"
+
+#: ../core/src/services/menu-structure.ts
+msgid "An item is listed twice."
+msgstr "An item is listed twice."
+
 #: ../../apps/web/src/components/admin/CommentRows.astro
 msgid "Anonymous"
 msgstr "Anonymous"
+
+#: ../core/src/routes/api-tokens.ts
+msgid "API tokens are managed from a session"
+msgstr "API tokens are managed from a session"
 
 #: src/labels.ts
 msgid "Appearance"
@@ -216,6 +424,7 @@ msgid "Application passwords allow authentication via non-interactive systems, s
 msgstr "Application passwords allow authentication via non-interactive systems, such as the REST API, without providing your actual password. They can be revoked at any time."
 
 #: ../../apps/web/src/pages/wa-admin/comments/index.astro
+#: ../../apps/web/src/pages/wa-admin/media/index.astro
 #: ../../apps/web/src/pages/wa-admin/users/index.astro
 #: ../admin/src/WaListTable.astro
 msgid "Apply"
@@ -226,6 +435,7 @@ msgid "Approve"
 msgstr "Approve"
 
 #: ../../apps/web/src/lib/comments-screen.ts
+#: ../../apps/web/src/pages/wa-admin/comments/[id].astro
 msgid "Approved"
 msgstr "Approved"
 
@@ -233,26 +443,79 @@ msgstr "Approved"
 msgid "Arabic"
 msgstr "Arabic"
 
+#: ../../apps/web/src/lib/menus-screen.ts
+msgid "Archive"
+msgstr "Archive"
+
+#: ../../apps/web/src/pages/wa-admin/tools/export.astro
+msgid "Archived"
+msgstr "Archived"
+
+#: ../../apps/web/src/lib/media-screen.ts
+msgid "Archives"
+msgstr "Archives"
+
+#: ../../apps/web/src/components/admin/EntryEditor.astro
 #: ../../apps/web/src/lib/writing-settings.ts
 msgid "Aside"
 msgstr "Aside"
+
+#: ../../apps/web/src/components/admin/MenuLocations.astro
+msgid "Assigned Menu"
+msgstr "Assigned Menu"
 
 #: ../../apps/web/src/components/admin/AtAGlance.astro
 msgid "At a Glance"
 msgstr "At a Glance"
 
+#: ../../apps/web/src/pages/wa-admin/media/[id].astro
+msgid "Attachment details"
+msgstr "Attachment details"
+
 #: ../../apps/web/src/lib/discussion-settings.ts
 msgid "Attempt to notify any blogs linked to from the post"
 msgstr "Attempt to notify any blogs linked to from the post"
 
+#: ../../apps/web/src/pages/wa-admin/tools/scheduled-actions.astro
+msgid "Attempts"
+msgstr "Attempts"
+
+#: ../../apps/web/src/pages/wa-admin/users/[id]/delete.astro
+msgid "Attribute all content to:"
+msgstr "Attribute all content to:"
+
+#: ../core/src/services/user-admin.ts
+msgid "Attribute the content to a user who stays."
+msgstr "Attribute the content to a user who stays."
+
+#: ../../apps/web/src/components/admin/EntryEditor.astro
+#: ../../apps/web/src/lib/media-screen.ts
 #: ../../apps/web/src/lib/writing-settings.ts
 msgid "Audio"
 msgstr "Audio"
 
 #: ../../apps/web/src/components/admin/CommentRows.astro
+#: ../../apps/web/src/components/admin/EntryEditor.astro
+#: ../../apps/web/src/pages/wa-admin/comments/[id].astro
 #: src/labels.ts
 msgid "Author"
 msgstr "Author"
+
+#: ../../apps/web/src/pages/wa-admin/tools/export.astro
+msgid "Authors"
+msgstr "Authors"
+
+#: ../../apps/web/src/components/admin/MenuEditor.astro
+msgid "Auto add pages"
+msgstr "Auto add pages"
+
+#: ../../apps/web/src/pages/wa-admin/media/optimization.astro
+msgid "Automatic optimization"
+msgstr "Automatic optimization"
+
+#: ../../apps/web/src/components/admin/MenuEditor.astro
+msgid "Automatically add new top-level pages to this menu"
+msgstr "Automatically add new top-level pages to this menu"
 
 #: ../../apps/web/src/lib/discussion-settings.ts
 msgid "Automatically close comments on old posts"
@@ -265,6 +528,22 @@ msgstr "Available Tools"
 #: ../../apps/web/src/lib/media-settings.ts
 msgid "AVIF for all uploads"
 msgstr "AVIF for all uploads"
+
+#: ../../apps/web/src/pages/wa-admin/taxonomy/[taxonomy]/[termId].astro
+msgid "Back to {name}"
+msgstr "Back to {name}"
+
+#: ../../apps/web/src/pages/wa-admin/comments/[id].astro
+msgid "Back to Comments"
+msgstr "Back to Comments"
+
+#: ../../apps/web/src/pages/wa-admin/media/[id].astro
+msgid "Back to Media Library"
+msgstr "Back to Media Library"
+
+#: ../../apps/web/src/pages/wa-admin/users/[id].astro
+msgid "Back to Users"
+msgstr "Back to Users"
 
 #: ../../apps/web/src/components/admin/AppPasswords.astro
 msgid "Be sure to save this in a safe location. You will not be able to retrieve it."
@@ -295,18 +574,33 @@ msgid "Break comments into pages"
 msgstr "Break comments into pages"
 
 #: ../../apps/web/src/pages/wa-admin/comments/index.astro
+#: ../../apps/web/src/pages/wa-admin/media/index.astro
 #: ../../apps/web/src/pages/wa-admin/users/index.astro
 #: ../admin/src/WaListTable.astro
 msgid "Bulk actions"
 msgstr "Bulk actions"
 
+#: ../../apps/web/src/pages/wa-admin/tools/site-health.astro
 #: src/labels.ts
 msgid "Cache"
 msgstr "Cache"
 
+#: ../../apps/web/src/pages/wa-admin/tools/import.astro
+#: ../../apps/web/src/pages/wa-admin/users/[id]/delete.astro
+msgid "Cancel"
+msgstr "Cancel"
+
+#: ../../apps/web/src/pages/wa-admin/media/[id].astro
+msgid "Caption"
+msgstr "Caption"
+
 #: src/labels.ts
 msgid "Categories"
 msgstr "Categories"
+
+#: src/labels.ts
+msgid "Category"
+msgstr "Category"
 
 #: ../../apps/web/src/lib/permalinks-settings.ts
 msgid "Category base"
@@ -332,9 +626,14 @@ msgstr "Change your Privacy Policy page"
 msgid "Changed roles."
 msgstr "Changed roles."
 
+#: ../../apps/web/src/components/admin/EntryEditor.astro
 #: ../../apps/web/src/lib/writing-settings.ts
 msgid "Chat"
 msgstr "Chat"
+
+#: ../../apps/web/src/pages/wa-admin/tools/index.astro
+msgid "Check the configuration and see information about this site."
+msgstr "Check the configuration and see information about this site."
 
 #: ../../apps/web/src/lib/general-settings.ts
 msgid "Chinese (Simplified)"
@@ -342,6 +641,8 @@ msgstr "Chinese (Simplified)"
 
 #: ../../apps/web/src/lib/comments-screen.ts
 #: ../../apps/web/src/lib/entries-screen.ts
+#: ../../apps/web/src/lib/media-screen.ts
+#: ../../apps/web/src/lib/taxonomy-screen.ts
 msgid "Choose a bulk action"
 msgstr "Choose a bulk action"
 
@@ -357,11 +658,21 @@ msgstr "Choose a date format."
 msgid "Choose a day."
 msgstr "Choose a day."
 
+#: ../../apps/web/src/pages/wa-admin/tools/import.astro
+msgid "Choose a file from your computer"
+msgstr "Choose a file from your computer"
+
+#: ../../apps/web/src/pages/wa-admin/tools/import.astro
+#: ../core/src/routes/media.ts
+msgid "Choose a file to upload."
+msgstr "Choose a file to upload."
+
 #: ../../apps/web/src/lib/general-settings.ts
 msgid "Choose a language."
 msgstr "Choose a language."
 
 #: ../../apps/web/src/lib/users-screen.ts
+#: ../core/src/services/users.ts
 msgid "Choose a role."
 msgstr "Choose a role."
 
@@ -370,12 +681,69 @@ msgid "Choose a time format."
 msgstr "Choose a time format."
 
 #: ../../apps/web/src/lib/general-settings.ts
+#: ../core/src/services/settings.ts
 msgid "Choose a timezone."
 msgstr "Choose a timezone."
+
+#: ../core/src/services/user-admin.ts
+msgid "Choose a user to attribute the content to."
+msgstr "Choose a user to attribute the content to."
+
+#: src/errors.ts
+msgid "Choose a valid option."
+msgstr "Choose a valid option."
+
+#: ../../apps/web/src/lib/tools-screen.ts
+msgid "Choose an action and at least one job."
+msgstr "Choose an action and at least one job."
+
+#: ../core/src/services/menu-locations.ts
+msgid "Choose an existing menu."
+msgstr "Choose an existing menu."
+
+#: ../core/src/services/user-admin.ts
+msgid "Choose an existing user."
+msgstr "Choose an existing user."
+
+#: ../core/src/services/entry-columns.ts
+msgid "Choose another entry of this collection as the parent"
+msgstr "Choose another entry of this collection as the parent"
+
+#: ../core/src/services/taxonomies.ts
+msgid "Choose another term of this taxonomy as the parent"
+msgstr "Choose another term of this taxonomy as the parent"
+
+#: src/errors.ts
+msgid "Choose at least {count} items."
+msgstr "Choose at least {count} items."
+
+#: ../../apps/web/src/lib/media-screen.ts
+msgid "Choose at least one file to upload."
+msgstr "Choose at least one file to upload."
 
 #: ../../apps/web/src/lib/profile-screen.ts
 msgid "Choose at least one scope."
 msgstr "Choose at least one scope."
+
+#: src/errors.ts
+msgid "Choose at most {count} items."
+msgstr "Choose at most {count} items."
+
+#: ../../apps/web/src/pages/wa-admin/tools/export.astro
+msgid "Choose what to export"
+msgstr "Choose what to export"
+
+#: ../core/src/services/menu-items.ts
+msgid "Choose what to link to."
+msgstr "Choose what to link to."
+
+#: ../../apps/web/src/pages/wa-admin/tools/index.astro
+msgid "Clean up old revisions"
+msgstr "Clean up old revisions"
+
+#: ../../apps/web/src/lib/tools-screen.ts
+msgid "Cleanup failed."
+msgstr "Cleanup failed."
 
 #: ../../apps/web/src/lib/discussion-settings.ts
 msgid "Close comments when post is how many days old"
@@ -389,7 +757,14 @@ msgstr "Coffee"
 msgid "Collapse Menu"
 msgstr "Collapse Menu"
 
+#: ../../apps/web/src/pages/wa-admin/tools/import.astro
+#: src/errors.ts
+msgid "Collection"
+msgstr "Collection"
+
 #: ../../apps/web/src/components/admin/CommentRows.astro
+#: ../../apps/web/src/pages/wa-admin/comments/[id].astro
+#: src/errors.ts
 msgid "Comment"
 msgstr "Comment"
 
@@ -409,11 +784,23 @@ msgstr "Comment Moderation"
 msgid "Comment must be manually approved"
 msgstr "Comment must be manually approved"
 
+#: ../../apps/web/src/pages/wa-admin/comments/[id].astro
+msgid "Comment updated."
+msgstr "Comment updated."
+
 #: ../../apps/web/src/lib/comments-screen.ts
 #: ../../apps/web/src/pages/wa-admin/comments/index.astro
 #: src/labels.ts
 msgid "Comments"
 msgstr "Comments"
+
+#: ../core/src/services/comment-submit.ts
+msgid "Comments are closed on protected content."
+msgstr "Comments are closed on protected content."
+
+#: ../core/src/services/comment-submit.ts
+msgid "Comments are closed."
+msgstr "Comments are closed."
 
 #: ../../apps/web/src/lib/discussion-settings.ts
 msgid "Comments page to display by default"
@@ -427,10 +814,19 @@ msgstr "Comments to display at the top of each page"
 msgid "Common Settings"
 msgstr "Common Settings"
 
+#: ../../apps/web/src/pages/wa-admin/users/[id]/delete.astro
+msgid "Confirm Deletion"
+msgstr "Confirm Deletion"
+
+#: ../../apps/web/src/pages/wa-admin/reset-password.astro
+msgid "Confirm New Password"
+msgstr "Confirm New Password"
+
 #: ../../apps/web/src/components/admin/UserFields.astro
 msgid "Contact Info"
 msgstr "Contact Info"
 
+#: ../../apps/web/src/components/admin/EntryEditor.astro
 #: ../../apps/web/src/components/admin/QuickDraft.astro
 #: src/labels.ts
 msgid "Content"
@@ -440,13 +836,57 @@ msgstr "Content"
 msgid "Contributor"
 msgstr "Contributor"
 
+#: ../../apps/web/src/pages/wa-admin/media/[id].astro
+msgid "Copied!"
+msgstr "Copied!"
+
+#: ../../apps/web/src/pages/wa-admin/tools/site-health.astro
+msgid "Copied."
+msgstr "Copied."
+
+#: ../../apps/web/src/pages/wa-admin/tools/site-health.astro
+msgid "Copy failed; select the table text instead."
+msgstr "Copy failed; select the table text instead."
+
+#: ../../apps/web/src/pages/wa-admin/tools/site-health.astro
+msgid "Copy report"
+msgstr "Copy report"
+
+#: ../../apps/web/src/pages/wa-admin/media/[id].astro
+msgid "Copy URL to clipboard"
+msgstr "Copy URL to clipboard"
+
+#: ../../apps/web/src/lib/taxonomy-screen.ts
+msgid "Count"
+msgstr "Count"
+
+#: ../../apps/web/src/pages/wa-admin/users/new.astro
+msgid "Create a brand new user and add them to this site."
+msgstr "Create a brand new user and add them to this site."
+
+#: ../../apps/web/src/components/admin/MenuEditor.astro
+msgid "create a new menu"
+msgstr "create a new menu"
+
+#: ../../apps/web/src/components/admin/MenuEditor.astro
+msgid "Create Menu"
+msgstr "Create Menu"
+
 #: ../../apps/web/src/components/admin/AppPasswords.astro
 msgid "Created"
 msgstr "Created"
 
+#: ../../apps/web/src/pages/wa-admin/tools/site-health.astro
+msgid "Critical"
+msgstr "Critical"
+
 #: ../../apps/web/src/lib/media-settings.ts
 msgid "Crop thumbnail to exact dimensions"
 msgstr "Crop thumbnail to exact dimensions"
+
+#: ../../apps/web/src/components/admin/MenuItemRow.astro
+msgid "CSS Classes (optional)"
+msgstr "CSS Classes (optional)"
 
 #: ../../apps/web/src/pages/wa-admin/profile.astro
 msgid "Current Password"
@@ -455,6 +895,14 @@ msgstr "Current Password"
 #: ../../apps/web/src/lib/general-settings.ts
 msgid "Custom Date Format"
 msgstr "Custom Date Format"
+
+#: ../../apps/web/src/lib/menus-screen.ts
+msgid "Custom Link"
+msgstr "Custom Link"
+
+#: ../../apps/web/src/lib/menu-sources.ts
+msgid "Custom Links"
+msgstr "Custom Links"
 
 #: ../../apps/web/src/lib/permalinks-settings.ts
 msgid "Custom Structure"
@@ -473,6 +921,15 @@ msgstr "Dark Logo"
 msgid "Dashboard"
 msgstr "Dashboard"
 
+#: ../../apps/web/src/pages/wa-admin/tools/site-health.astro
+msgid "Database"
+msgstr "Database"
+
+#: ../core/src/services/site-health.ts
+msgid "Database migrations"
+msgstr "Database migrations"
+
+#: ../../apps/web/src/components/admin/MediaItems.astro
 #: ../../apps/web/src/lib/entries-screen.ts
 msgid "Date"
 msgstr "Date"
@@ -513,22 +970,60 @@ msgstr "Default Post Format"
 msgid "Default social image"
 msgstr "Default social image"
 
+#: ../../apps/web/src/components/admin/EntryEditor.astro
+msgid "Default template"
+msgstr "Default template"
+
 #: ../../apps/web/src/components/admin/UserRows.astro
+#: ../../apps/web/src/lib/taxonomy-screen.ts
+#: ../../apps/web/src/lib/tools-screen.ts
+#: ../../apps/web/src/pages/wa-admin/taxonomy/[taxonomy]/[termId].astro
+#: ../../apps/web/src/pages/wa-admin/taxonomy/[taxonomy]/index.astro
+#: ../../apps/web/src/pages/wa-admin/tools/scheduled-actions.astro
 #: ../../apps/web/src/pages/wa-admin/users/index.astro
 msgid "Delete"
 msgstr "Delete"
 
+#: ../../apps/web/src/components/admin/MenuEditor.astro
+msgid "Delete Menu"
+msgstr "Delete Menu"
+
 #: ../../apps/web/src/lib/comments-screen.ts
+#: ../../apps/web/src/pages/wa-admin/media/[id].astro
+#: ../../apps/web/src/pages/wa-admin/media/index.astro
 msgid "Delete permanently"
 msgstr "Delete permanently"
 
+#: ../../apps/web/src/components/admin/MediaItems.astro
 #: ../../apps/web/src/lib/comments-screen.ts
 msgid "Delete Permanently"
 msgstr "Delete Permanently"
 
+#: ../core/src/services/collections.ts
+msgid "Delete the collection's entries first"
+msgstr "Delete the collection's entries first"
+
+#: ../../apps/web/src/pages/wa-admin/users/[id]/delete.astro
+msgid "Delete Users"
+msgstr "Delete Users"
+
+#: ../../apps/web/src/components/admin/TermForm.astro
+#: ../../apps/web/src/lib/taxonomy-screen.ts
+#: ../../apps/web/src/pages/wa-admin/media/[id].astro
+msgid "Description"
+msgstr "Description"
+
+#: ../../apps/web/src/components/admin/MenuItemRow.astro
+msgid "Description (optional)"
+msgstr "Description (optional)"
+
 #: ../../apps/web/src/pages/wa-admin/profile.astro
 msgid "Did you lose your phone or leave your account logged in at a public computer?"
 msgstr "Did you lose your phone or leave your account logged in at a public computer?"
+
+#: ../../apps/web/src/pages/wa-admin/media/[id].astro
+msgid "Dimensions"
+msgstr "Dimensions"
 
 #: ../../apps/web/src/lib/discussion-settings.ts
 msgid "Disallowed Comment Keys"
@@ -542,11 +1037,41 @@ msgstr "Discussion"
 msgid "Discussion Settings"
 msgstr "Discussion Settings"
 
+#: ../../apps/web/src/components/admin/MenuEditor.astro
+msgid "Display location"
+msgstr "Display location"
+
 #: ../../apps/web/src/components/admin/UserFields.astro
 msgid "Display name publicly as"
 msgstr "Display name publicly as"
 
+#: ../core/src/services/user-password.ts
+msgid "Do not use your username, name or email address in the password."
+msgstr "Do not use your username, name or email address in the password."
+
+#: ../../apps/web/src/lib/media-screen.ts
+msgid "Documents"
+msgstr "Documents"
+
+#: ../../apps/web/src/lib/tools-screen.ts
+msgid "Done"
+msgstr "Done"
+
+#: ../../apps/web/src/lib/menus-screen.ts
+msgid "Down one"
+msgstr "Down one"
+
+#: ../../apps/web/src/pages/wa-admin/tools/export.astro
+msgid "Download Export File"
+msgstr "Download Export File"
+
+#: ../../apps/web/src/pages/wa-admin/tools/index.astro
+msgid "Download your content as a seed JSON file."
+msgstr "Download your content as a seed JSON file."
+
+#: ../../apps/web/src/components/admin/EntryPublishBox.astro
 #: ../../apps/web/src/lib/entries-screen.ts
+#: ../../apps/web/src/pages/wa-admin/tools/export.astro
 msgid "Draft"
 msgstr "Draft"
 
@@ -558,6 +1083,14 @@ msgstr "Draft saved."
 msgid "Drafts"
 msgstr "Drafts"
 
+#: ../../apps/web/src/components/admin/MediaUploadForm.astro
+msgid "Drop files to upload"
+msgstr "Drop files to upload"
+
+#: ../../apps/web/src/pages/wa-admin/tools/import.astro
+msgid "Dry run"
+msgstr "Dry run"
+
 #: ../../apps/web/src/lib/general-settings.ts
 msgid "Dutch"
 msgstr "Dutch"
@@ -567,20 +1100,45 @@ msgid "Ectoplasm"
 msgstr "Ectoplasm"
 
 #: ../../apps/web/src/components/admin/CommentRows.astro
+#: ../../apps/web/src/components/admin/MediaItems.astro
 #: ../../apps/web/src/components/admin/UserRows.astro
 #: ../../apps/web/src/lib/entries-screen.ts
+#: ../../apps/web/src/lib/taxonomy-screen.ts
 msgid "Edit"
 msgstr "Edit"
+
+#: ../../apps/web/src/lib/entry-edit.ts
+#: ../../apps/web/src/pages/wa-admin/taxonomy/[taxonomy]/[termId].astro
+msgid "Edit {name}"
+msgstr "Edit {name}"
+
+#: ../../apps/web/src/pages/wa-admin/comments/[id].astro
+msgid "Edit Comment"
+msgstr "Edit Comment"
+
+#: ../../apps/web/src/pages/wa-admin/media/[id].astro
+msgid "Edit Media"
+msgstr "Edit Media"
+
+#: ../../apps/web/src/pages/wa-admin/nav-menus/index.astro
+msgid "Edit Menus"
+msgstr "Edit Menus"
+
+#: ../../apps/web/src/pages/wa-admin/users/[id].astro
+msgid "Edit User {name}"
+msgstr "Edit User {name}"
 
 #: src/labels.ts
 msgid "Editor"
 msgstr "Editor"
 
 #: ../../apps/web/src/components/admin/UserRows.astro
+#: ../../apps/web/src/pages/wa-admin/comments/[id].astro
 msgid "Email"
 msgstr "Email"
 
 #: ../../apps/web/src/components/admin/UserFields.astro
+#: ../../apps/web/src/pages/wa-admin/users/new.astro
 msgid "Email (required)"
 msgstr "Email (required)"
 
@@ -599,6 +1157,14 @@ msgstr "Email me whenever anyone posts a comment"
 #: ../../apps/web/src/lib/discussion-settings.ts
 msgid "Enable threaded (nested) comments"
 msgstr "Enable threaded (nested) comments"
+
+#: ../core/src/services/site-health.ts
+msgid "Encryption key"
+msgstr "Encryption key"
+
+#: ../../apps/web/src/pages/wa-admin/tools/export.astro
+msgid "End date"
+msgstr "End date"
 
 #: ../../apps/web/src/lib/security-settings.ts
 msgid "Enforce"
@@ -621,33 +1187,120 @@ msgstr "Enter a custom structure."
 msgid "Enter a custom time format."
 msgstr "Enter a custom time format."
 
+#: ../core/src/services/user-write.ts
+msgid "Enter a display name."
+msgstr "Enter a display name."
+
+#: ../core/src/services/menus.ts
+msgid "Enter a menu name."
+msgstr "Enter a menu name."
+
+#: ../core/src/services/menu-items.ts
+msgid "Enter a URL."
+msgstr "Enter a URL."
+
+#: ../core/src/services/user-write.ts
+msgid "Enter a username."
+msgstr "Enter a username."
+
 #: ../../apps/web/src/lib/general-settings.ts
+#: ../core/src/services/user-write.ts
+#: src/errors.ts
 msgid "Enter a valid email address."
 msgstr "Enter a valid email address."
+
+#: src/errors.ts
+msgid "Enter a valid URL."
+msgstr "Enter a valid URL."
+
+#: src/errors.ts
+msgid "Enter a valid value."
+msgstr "Enter a valid value."
+
+#: src/errors.ts
+msgid "Enter a value of at least {min}."
+msgstr "Enter a value of at least {min}."
+
+#: src/errors.ts
+msgid "Enter a value of at most {max}."
+msgstr "Enter a value of at most {max}."
+
+#: ../../apps/web/src/lib/tools-screen.ts
+msgid "Enter a whole number (0 keeps every revision)."
+msgstr "Enter a whole number (0 keeps every revision)."
+
+#: ../../apps/web/src/pages/wa-admin/media/optimization.astro
+msgid "Enter a whole number from 1 to 100."
+msgstr "Enter a whole number from 1 to 100."
 
 #: ../../apps/web/src/lib/profile-screen.ts
 msgid "Enter an application name."
 msgstr "Enter an application name."
 
+#: ../core/src/services/comment-submit.ts
+msgid "Enter your email address."
+msgstr "Enter your email address."
+
+#: ../core/src/services/comment-submit.ts
+msgid "Enter your name."
+msgstr "Enter your name."
+
+#: ../../apps/web/src/pages/wa-admin/tools/import.astro
+#: src/errors.ts
+msgid "Entry"
+msgstr "Entry"
+
+#: ../../apps/web/src/components/admin/EntryEditor.astro
 #: ../../apps/web/src/lib/reading-settings.ts
 msgid "Excerpt"
 msgstr "Excerpt"
 
+#: ../../apps/web/src/pages/wa-admin/tools/export.astro
+#: ../../apps/web/src/pages/wa-admin/tools/index.astro
 #: src/labels.ts
 msgid "Export"
 msgstr "Export"
+
+#: ../../apps/web/src/lib/tools-screen.ts
+msgid "Failed"
+msgstr "Failed"
 
 #: ../../apps/web/src/lib/site-settings.ts
 msgid "Favicon"
 msgstr "Favicon"
 
+#: ../../apps/web/src/components/admin/MediaItems.astro
+msgid "File"
+msgstr "File"
+
+#: ../../apps/web/src/pages/wa-admin/media/[id].astro
+msgid "File name"
+msgstr "File name"
+
+#: ../../apps/web/src/pages/wa-admin/media/[id].astro
+msgid "File size"
+msgstr "File size"
+
+#: ../../apps/web/src/pages/wa-admin/media/[id].astro
+msgid "File type"
+msgstr "File type"
+
+#: ../../apps/web/src/pages/wa-admin/media/[id].astro
+msgid "File URL"
+msgstr "File URL"
+
 #: ../../apps/web/src/pages/wa-admin/comments/index.astro
+#: ../../apps/web/src/pages/wa-admin/media/index.astro
 msgid "Filter"
 msgstr "Filter"
 
 #: ../../apps/web/src/pages/wa-admin/comments/index.astro
 msgid "Filter by comment type"
 msgstr "Filter by comment type"
+
+#: ../../apps/web/src/pages/wa-admin/media/index.astro
+msgid "Filter by date"
+msgstr "Filter by date"
 
 #: ../../apps/web/src/pages/wa-admin/users/index.astro
 msgid "Filter by role"
@@ -658,7 +1311,12 @@ msgstr "Filter by role"
 msgid "Filter by status"
 msgstr "Filter by status"
 
+#: ../../apps/web/src/pages/wa-admin/media/index.astro
+msgid "Filter by type"
+msgstr "Filter by type"
+
 #: ../../apps/web/src/components/admin/UserFields.astro
+#: ../../apps/web/src/pages/wa-admin/users/new.astro
 msgid "First Name"
 msgstr "First Name"
 
@@ -666,9 +1324,17 @@ msgstr "First Name"
 msgid "First page"
 msgstr "First page"
 
+#: ../core/src/services/menu-locations.ts
+msgid "Footer Menu"
+msgstr "Footer Menu"
+
 #: ../../apps/web/src/lib/reading-settings.ts
 msgid "For each post in a feed, include"
 msgstr "For each post in a feed, include"
+
+#: ../../apps/web/src/components/admin/EntryEditor.astro
+msgid "Format"
+msgstr "Format"
 
 #: ../../apps/web/src/lib/general-settings.ts
 msgid "French"
@@ -682,6 +1348,22 @@ msgstr "Fresh"
 msgid "Friday"
 msgstr "Friday"
 
+#: ../../apps/web/src/pages/wa-admin/media/optimization.astro
+msgid "From 1 (smallest file) to 100 (best quality)."
+msgstr "From 1 (smallest file) to 100 (best quality)."
+
+#: ../../apps/web/src/components/admin/EntryEditor.astro
+msgid "From the title"
+msgstr "From the title"
+
+#: ../core/src/services/site-health.ts
+msgid "FTS5 is available."
+msgstr "FTS5 is available."
+
+#: ../core/src/services/site-health.ts
+msgid "FTS5 is not available; search will not work."
+msgstr "FTS5 is not available; search will not work."
+
 #: ../../apps/web/src/components/admin/AppPasswords.astro
 msgid "Full access"
 msgstr "Full access"
@@ -690,10 +1372,15 @@ msgstr "Full access"
 msgid "Full text"
 msgstr "Full text"
 
+#: ../core/src/services/site-health.ts
+msgid "Full-text search (FTS5)"
+msgstr "Full-text search (FTS5)"
+
 #: ../../apps/web/src/lib/discussion-settings.ts
 msgid "G"
 msgstr "G"
 
+#: ../../apps/web/src/components/admin/EntryEditor.astro
 #: ../../apps/web/src/lib/writing-settings.ts
 msgid "Gallery"
 msgstr "Gallery"
@@ -706,6 +1393,10 @@ msgstr "General"
 msgid "General Settings"
 msgstr "General Settings"
 
+#: ../../apps/web/src/pages/wa-admin/users/new.astro
+msgid "Generate password"
+msgstr "Generate password"
+
 #: ../../apps/web/src/lib/general-settings.ts
 msgid "German"
 msgstr "German"
@@ -714,9 +1405,21 @@ msgstr "German"
 msgid "Go to site"
 msgstr "Go to site"
 
+#: ../../apps/web/src/pages/wa-admin/tools/site-health.astro
+msgid "Good"
+msgstr "Good"
+
 #: ../../apps/web/src/lib/discussion-settings.ts
 msgid "Gravatar Logo"
 msgstr "Gravatar Logo"
+
+#: ../../apps/web/src/pages/wa-admin/tools/site-health.astro
+msgid "Great job! Everything is running smoothly."
+msgstr "Great job! Everything is running smoothly."
+
+#: ../../apps/web/src/pages/wa-admin/media/index.astro
+msgid "Grid view"
+msgstr "Grid view"
 
 #: ../../apps/web/src/lib/general-settings.ts
 msgid "Hindi"
@@ -726,14 +1429,31 @@ msgstr "Hindi"
 msgid "Homepage"
 msgstr "Homepage"
 
+#: ../../apps/web/src/pages/wa-admin/tools/scheduled-actions.astro
+msgid "Hook"
+msgstr "Hook"
+
+#: ../../apps/web/src/pages/wa-admin/tools/index.astro
+msgid "How many revisions to keep per entry; 0 keeps every revision."
+msgstr "How many revisions to keep per entry; 0 keeps every revision."
+
 #: ../admin/src/AdminBar.astro
 msgid "Howdy, {name}"
 msgstr "Howdy, {name}"
+
+#: ../core/src/services/site-health.ts
+msgid "HTTPS and site URL"
+msgstr "HTTPS and site URL"
+
+#: ../../apps/web/src/pages/wa-admin/users/[id]/delete.astro
+msgid "ID #{id}: {name}"
+msgstr "ID #{id}: {name}"
 
 #: ../../apps/web/src/lib/discussion-settings.ts
 msgid "Identicon"
 msgstr "Identicon"
 
+#: ../../apps/web/src/components/admin/EntryEditor.astro
 #: ../../apps/web/src/lib/writing-settings.ts
 msgid "Image"
 msgstr "Image"
@@ -742,9 +1462,19 @@ msgstr "Image"
 msgid "Image output format"
 msgstr "Image output format"
 
+#: ../../apps/web/src/lib/media-screen.ts
+msgid "Images"
+msgstr "Images"
+
+#: ../../apps/web/src/pages/wa-admin/tools/import.astro
+#: ../../apps/web/src/pages/wa-admin/tools/index.astro
 #: src/labels.ts
 msgid "Import"
 msgstr "Import"
+
+#: ../../apps/web/src/pages/wa-admin/tools/import.astro
+msgid "Import finished: {counts}; {skipped} existing items skipped."
+msgstr "Import finished: {counts}; {skipped} existing items skipped."
 
 #: ../../apps/web/src/lib/general-settings.ts
 msgid "In a few words, explain what this site is about."
@@ -754,31 +1484,90 @@ msgstr "In a few words, explain what this site is about."
 msgid "In reply to"
 msgstr "In reply to"
 
+#: ../../apps/web/src/pages/wa-admin/comments/[id].astro
+msgid "In reply to:"
+msgstr "In reply to:"
+
 #: ../../apps/web/src/components/admin/CommentRows.astro
 msgid "In response to"
 msgstr "In response to"
+
+#: ../../apps/web/src/pages/wa-admin/comments/[id].astro
+msgid "In response to:"
+msgstr "In response to:"
+
+#: ../../apps/web/src/pages/wa-admin/tools/site-health.astro
+msgid "Info"
+msgstr "Info"
 
 #: ../../apps/web/src/lib/discussion-settings.ts
 msgid "Initials (Generated)"
 msgstr "Initials (Generated)"
 
+#: ../core/src/app.ts
+msgid "Internal server error"
+msgstr "Internal server error"
+
+#: ../core/src/services/validate-data.ts
+msgid "Invalid entry data"
+msgstr "Invalid entry data"
+
+#: ../core/src/services/menu-structure.ts
+msgid "Invalid menu structure"
+msgstr "Invalid menu structure"
+
+#: ../core/src/routes/api-tokens.ts
+#: ../core/src/routes/search.ts
+#: ../core/src/routes/service-context.ts
+#: ../core/src/services/context.ts
+#: ../core/src/services/menu-items.ts
+#: ../core/src/services/menu-locations.ts
+#: ../core/src/services/users.ts
+msgid "Invalid request"
+msgstr "Invalid request"
+
 #: ../../apps/web/src/lib/general-settings.ts
 msgid "Italian"
 msgstr "Italian"
+
+#: ../../apps/web/src/pages/wa-admin/tools/site-health.astro
+msgid "Item"
+msgstr "Item"
+
+#: ../core/src/services/menu-structure.ts
+msgid "Items cannot nest in a loop."
+msgstr "Items cannot nest in a loop."
 
 #: ../../apps/web/src/lib/general-settings.ts
 msgid "Japanese"
 msgstr "Japanese"
 
+#: src/errors.ts
+msgid "Job"
+msgstr "Job"
+
+#: ../../apps/web/src/lib/tools-screen.ts
+msgid "Job deleted."
+msgstr "Job deleted."
+
 #: ../../apps/web/src/lib/media-settings.ts
 msgid "JPEG sizes for WebP uploads"
 msgstr "JPEG sizes for WebP uploads"
+
+#: ../../apps/web/src/pages/wa-admin/media/optimization.astro
+msgid "Keep only the optimized file"
+msgstr "Keep only the optimized file"
+
+#: ../../apps/web/src/pages/wa-admin/media/optimization.astro
+msgid "Keep the original and store the optimized copy next to it"
+msgstr "Keep the original and store the optimized copy next to it"
 
 #: ../../apps/web/src/lib/general-settings.ts
 msgid "Korean"
 msgstr "Korean"
 
 #: ../../apps/web/src/components/admin/UserFields.astro
+#: ../../apps/web/src/pages/wa-admin/users/new.astro
 msgid "Language"
 msgstr "Language"
 
@@ -790,6 +1579,10 @@ msgstr "Large Max Height"
 msgid "Large Max Width"
 msgstr "Large Max Width"
 
+#: ../../apps/web/src/pages/wa-admin/tools/scheduled-actions.astro
+msgid "Last error"
+msgstr "Last error"
+
 #: ../../apps/web/src/components/admin/AppPasswords.astro
 msgid "Last IP"
 msgstr "Last IP"
@@ -799,6 +1592,7 @@ msgid "Last Modified {date}"
 msgstr "Last Modified {date}"
 
 #: ../../apps/web/src/components/admin/UserFields.astro
+#: ../../apps/web/src/pages/wa-admin/users/new.astro
 msgid "Last Name"
 msgstr "Last Name"
 
@@ -809,6 +1603,14 @@ msgstr "Last page"
 #: ../../apps/web/src/components/admin/AppPasswords.astro
 msgid "Last Used"
 msgstr "Last Used"
+
+#: ../../apps/web/src/lib/tools-screen.ts
+msgid "Last: {date}"
+msgstr "Last: {date}"
+
+#: ../../apps/web/src/components/admin/EntryPublishBox.astro
+msgid "Leave empty to publish immediately."
+msgstr "Leave empty to publish immediately."
 
 #: ../../apps/web/src/pages/wa-admin/profile.astro
 msgid "Leave the password fields empty to keep your current password."
@@ -826,9 +1628,34 @@ msgstr "Library"
 msgid "Light"
 msgstr "Light"
 
+#: ../../apps/web/src/components/admin/EntryEditor.astro
 #: ../../apps/web/src/lib/writing-settings.ts
 msgid "Link"
 msgstr "Link"
+
+#: ../../apps/web/src/components/admin/MenuItemRow.astro
+msgid "Link Relationship (XFN) (optional)"
+msgstr "Link Relationship (XFN) (optional)"
+
+#: ../../apps/web/src/components/admin/MenuAddItems.astro
+msgid "Link Text"
+msgstr "Link Text"
+
+#: ../../apps/web/src/pages/wa-admin/media/index.astro
+msgid "List view"
+msgstr "List view"
+
+#: ../../apps/web/src/pages/wa-admin/tools/index.astro
+msgid "Load content from a seed JSON file."
+msgstr "Load content from a seed JSON file."
+
+#: ../core/src/services/site-health.ts
+msgid "Local disk or S3"
+msgstr "Local disk or S3"
+
+#: ../../apps/web/src/pages/wa-admin/reset-password.astro
+msgid "Log in"
+msgstr "Log in"
 
 #: ../../apps/web/src/pages/wa-admin/login.astro
 msgid "Log In"
@@ -842,9 +1669,17 @@ msgstr "Log Out Everywhere Else"
 msgid "Logo"
 msgstr "Logo"
 
+#: ../core/src/routes/auth.ts
+msgid "Magic link sign-in needs a configured mail provider"
+msgstr "Magic link sign-in needs a configured mail provider"
+
 #: ../admin/src/AdminMenu.astro
 msgid "Main menu"
 msgstr "Main menu"
+
+#: ../../apps/web/src/pages/wa-admin/nav-menus/index.astro
+msgid "Manage Locations"
+msgstr "Manage Locations"
 
 #: ../../apps/web/src/lib/comments-screen.ts
 msgid "Mark as spam"
@@ -854,17 +1689,46 @@ msgstr "Mark as spam"
 msgid "Markdown"
 msgstr "Markdown"
 
+#: ../../apps/web/src/pages/wa-admin/tools/import.astro
+msgid "Markdown folder (.zip): coming later"
+msgstr "Markdown folder (.zip): coming later"
+
 #: ../../apps/web/src/lib/discussion-settings.ts
 msgid "Maximum Rating"
 msgstr "Maximum Rating"
 
+#: ../../apps/web/src/components/admin/MediaUploadForm.astro
+msgid "Maximum upload file size: {size}."
+msgstr "Maximum upload file size: {size}."
+
+#: src/errors.ts
 #: src/labels.ts
 msgid "Media"
 msgstr "Media"
 
+#: ../../apps/web/src/pages/wa-admin/media/[id].astro
+msgid "Media file updated."
+msgstr "Media file updated."
+
+#: ../../apps/web/src/components/admin/MediaItems.astro
+msgid "Media items"
+msgstr "Media items"
+
+#: ../../apps/web/src/pages/wa-admin/media/index.astro
+msgid "Media Library"
+msgstr "Media Library"
+
+#: ../../apps/web/src/pages/wa-admin/media/optimization.astro
+msgid "Media Optimization"
+msgstr "Media Optimization"
+
 #: ../../apps/web/src/pages/wa-admin/settings/media.astro
 msgid "Media Settings"
 msgstr "Media Settings"
+
+#: ../core/src/services/site-health.ts
+msgid "Media storage"
+msgstr "Media storage"
 
 #: ../../apps/web/src/lib/site-settings.ts
 msgid "Media URL or attachment ID."
@@ -878,17 +1742,75 @@ msgstr "Medium Max Height"
 msgid "Medium Max Width"
 msgstr "Medium Max Width"
 
+#: ../core/src/services/site-health.ts
+msgid "Memory or SQLite"
+msgstr "Memory or SQLite"
+
+#: src/errors.ts
+msgid "Menu"
+msgstr "Menu"
+
+#: ../../apps/web/src/lib/menus-screen.ts
+msgid "Menu created."
+msgstr "Menu created."
+
+#: src/errors.ts
+msgid "Menu item"
+msgstr "Menu item"
+
+#: ../../apps/web/src/components/admin/MenuEditor.astro
+msgid "Menu items"
+msgstr "Menu items"
+
+#: ../../apps/web/src/lib/menus-screen.ts
+msgid "Menu items added."
+msgstr "Menu items added."
+
+#: ../../apps/web/src/lib/menus-screen.ts
+msgid "Menu locations updated."
+msgstr "Menu locations updated."
+
+#: ../../apps/web/src/components/admin/MenuEditor.astro
+msgid "Menu Name"
+msgstr "Menu Name"
+
+#: ../../apps/web/src/lib/menus-screen.ts
+msgid "Menu saved."
+msgstr "Menu saved."
+
+#: ../../apps/web/src/pages/wa-admin/nav-menus/index.astro
+msgid "Menu screens"
+msgstr "Menu screens"
+
+#: ../../apps/web/src/components/admin/MenuEditor.astro
+msgid "Menu Settings"
+msgstr "Menu Settings"
+
+#: ../../apps/web/src/components/admin/MenuEditor.astro
+msgid "Menu Structure"
+msgstr "Menu Structure"
+
+#: ../../apps/web/src/pages/wa-admin/nav-menus/index.astro
 #: src/labels.ts
 msgid "Menus"
 msgstr "Menus"
+
+#: ../core/src/app.ts
+msgid "Method not allowed"
+msgstr "Method not allowed"
 
 #: src/labels.ts
 msgid "Midnight"
 msgstr "Midnight"
 
 #: ../../apps/web/src/lib/comments-screen.ts
+#: ../../apps/web/src/lib/media-screen.ts
 msgid "Mine"
 msgstr "Mine"
+
+#: ../core/src/services/media.ts
+msgid "Missing capability: media:edit_others"
+msgstr "Missing capability: media:edit_others"
 
 #: ../../apps/web/src/lib/general-settings.ts
 msgid "Monday"
@@ -902,8 +1824,18 @@ msgstr "MonsterID"
 msgid "Month and name"
 msgstr "Month and name"
 
+#: ../../apps/web/src/components/admin/MenuAddItems.astro
+msgid "Most Recent"
+msgstr "Most Recent"
+
+#: ../../apps/web/src/components/admin/MenuItemRow.astro
+msgid "Move"
+msgstr "Move"
+
+#: ../../apps/web/src/components/admin/EntryPublishBox.astro
 #: ../../apps/web/src/lib/comments-screen.ts
 #: ../../apps/web/src/lib/entries-screen.ts
+#: ../../apps/web/src/pages/wa-admin/comments/[id].astro
 msgid "Move to Trash"
 msgstr "Move to Trash"
 
@@ -912,10 +1844,17 @@ msgid "Mystery Person"
 msgstr "Mystery Person"
 
 #: ../../apps/web/src/components/admin/AppPasswords.astro
+#: ../../apps/web/src/components/admin/TermForm.astro
 #: ../../apps/web/src/components/admin/UserFields.astro
 #: ../../apps/web/src/components/admin/UserRows.astro
+#: ../../apps/web/src/lib/taxonomy-screen.ts
+#: ../../apps/web/src/pages/wa-admin/comments/[id].astro
 msgid "Name"
 msgstr "Name"
+
+#: ../../apps/web/src/components/admin/MenuItemRow.astro
+msgid "Navigation Label"
+msgstr "Navigation Label"
 
 #: ../../apps/web/src/lib/permalinks-settings.ts
 msgid "Never"
@@ -934,6 +1873,7 @@ msgid "New Application Password Name"
 msgstr "New Application Password Name"
 
 #: ../../apps/web/src/pages/wa-admin/profile.astro
+#: ../../apps/web/src/pages/wa-admin/reset-password.astro
 msgid "New Password"
 msgstr "New Password"
 
@@ -945,10 +1885,19 @@ msgstr "New user created."
 msgid "Newer"
 msgstr "Newer"
 
+#: ../../apps/web/src/pages/wa-admin/tools/scheduled-actions.astro
+msgid "Next / last run"
+msgstr "Next / last run"
+
 #: ../../apps/web/src/pages/wa-admin/comments/index.astro
+#: ../../apps/web/src/pages/wa-admin/media/index.astro
 #: ../../apps/web/src/pages/wa-admin/users/index.astro
 msgid "Next page"
 msgstr "Next page"
+
+#: ../../apps/web/src/lib/tools-screen.ts
+msgid "Next: {date}"
+msgstr "Next: {date}"
 
 #: ../../apps/web/src/components/admin/UserFields.astro
 msgid "Nickname"
@@ -959,24 +1908,70 @@ msgid "No {name} found in Trash."
 msgstr "No {name} found in Trash."
 
 #: ../../apps/web/src/components/admin/EntriesScreen.astro
+#: ../../apps/web/src/pages/wa-admin/taxonomy/[taxonomy]/index.astro
 msgid "No {name} found."
 msgstr "No {name} found."
+
+#: ../../apps/web/src/components/admin/TermBox.astro
+msgid "No {name} yet."
+msgstr "No {name} yet."
+
+#: ../../apps/web/src/pages/wa-admin/tools/scheduled-actions.astro
+msgid "No actions found."
+msgstr "No actions found."
 
 #: ../../apps/web/src/components/admin/CommentRows.astro
 msgid "No comments found."
 msgstr "No comments found."
 
+#: ../../apps/web/src/pages/wa-admin/tools/import.astro
+msgid "No conflicts: nothing with the same slug exists yet."
+msgstr "No conflicts: nothing with the same slug exists yet."
+
+#: ../core/src/services/site-health.ts
+msgid "No failed jobs."
+msgstr "No failed jobs."
+
+#: ../../apps/web/src/components/admin/MenuAddItems.astro
+msgid "No items."
+msgstr "No items."
+
 #: ../../apps/web/src/lib/users-screen.ts
 msgid "No mail provider is configured. Give the user this one-time link:"
 msgstr "No mail provider is configured. Give the user this one-time link:"
+
+#: ../../apps/web/src/components/admin/MediaItems.astro
+msgid "No media files found."
+msgstr "No media files found."
+
+#: ../core/src/services/site-health.ts
+msgid "No object storage is configured; uploads will fail."
+msgstr "No object storage is configured; uploads will fail."
+
+#: ../core/src/services/site-health.ts
+msgid "No site URL is configured; links follow the request origin."
+msgstr "No site URL is configured; links follow the request origin."
 
 #: ../../apps/web/src/components/admin/UserRows.astro
 msgid "No users found."
 msgstr "No users found."
 
+#: ../../apps/web/src/lib/tools-screen.ts
+msgid "Non-repeating"
+msgstr "Non-repeating"
+
+#: ../../apps/web/src/components/admin/TermForm.astro
 #: ../../apps/web/src/lib/reading-settings.ts
 msgid "None"
 msgstr "None"
+
+#: ../core/src/app.ts
+msgid "Not found"
+msgstr "Not found"
+
+#: ../../apps/web/src/components/admin/EntryPublishBox.astro
+msgid "Not protected"
+msgstr "Not protected"
 
 #: ../../apps/web/src/lib/comments-screen.ts
 msgid "Not spam"
@@ -1006,6 +2001,10 @@ msgstr "Number of posts per archive page."
 msgid "Numeric"
 msgstr "Numeric"
 
+#: ../core/src/services/site-health.ts
+msgid "Object storage is configured."
+msgstr "Object storage is configured."
+
 #: src/labels.ts
 msgid "Ocean"
 msgstr "Ocean"
@@ -1013,6 +2012,10 @@ msgstr "Ocean"
 #: ../../apps/web/src/lib/security-settings.ts
 msgid "Off"
 msgstr "Off"
+
+#: ../../apps/web/src/lib/tools-screen.ts
+msgid "Old revisions cleaned up."
+msgstr "Old revisions cleaned up."
 
 #: ../../apps/web/src/lib/discussion-settings.ts
 msgid "Older"
@@ -1038,17 +2041,67 @@ msgstr "One word or phrase per line; matching comments wait for moderation."
 msgid "Only a hash of the IP address is stored"
 msgstr "Only a hash of the IP address is stored"
 
+#: ../core/src/routes/profile.ts
+msgid "Only a signed-in browser session may do this"
+msgstr "Only a signed-in browser session may do this"
+
+#: ../core/src/services/menu-items.ts
+msgid "Only custom links have a URL."
+msgstr "Only custom links have a URL."
+
+#: ../core/src/services/jobs.ts
+msgid "Only failed jobs can be retried"
+msgstr "Only failed jobs can be retried"
+
+#: ../core/src/services/comment-moderation.ts
+msgid "Only spam or trashed comments can be deleted permanently."
+msgstr "Only spam or trashed comments can be deleted permanently."
+
+#: ../../apps/web/src/components/admin/MenuItemRow.astro
+msgid "Open link in a new tab"
+msgstr "Open link in a new tab"
+
+#: ../../apps/web/src/pages/wa-admin/media/optimization.astro
 #: src/labels.ts
 msgid "Optimization"
 msgstr "Optimization"
+
+#: ../../apps/web/src/pages/wa-admin/media/optimization.astro
+msgid "Optimize images when they are uploaded."
+msgstr "Optimize images when they are uploaded."
+
+#: ../../apps/web/src/components/admin/MediaUploadForm.astro
+#: ../../apps/web/src/components/admin/MenuEditor.astro
+msgid "or"
+msgstr "or"
+
+#: ../../apps/web/src/components/admin/EntryEditor.astro
+msgid "Order"
+msgstr "Order"
 
 #: ../../apps/web/src/lib/media-settings.ts
 msgid "Organize uploads into month/year folders"
 msgstr "Organize uploads into month/year folders"
 
+#: ../../apps/web/src/pages/wa-admin/media/optimization.astro
+msgid "Original file"
+msgstr "Original file"
+
+#: ../../apps/web/src/pages/wa-admin/tools/import.astro
+msgid "Other formats"
+msgstr "Other formats"
+
+#: ../../apps/web/src/lib/menus-screen.ts
+msgid "Out from under {name}"
+msgstr "Out from under {name}"
+
 #: src/labels.ts
 msgid "Page"
 msgstr "Page"
+
+#: ../../apps/web/src/pages/wa-admin/media/index.astro
+msgid "Page {page} of {pages}"
+msgstr "Page {page} of {pages}"
 
 #: ../../apps/web/src/lib/privacy-settings.ts
 msgid "Page ID; the page picker arrives with the Privacy Policy draft flow."
@@ -1058,7 +2111,21 @@ msgstr "Page ID; the page picker arrives with the Privacy Policy draft flow."
 msgid "Pages"
 msgstr "Pages"
 
+#: ../../apps/web/src/pages/wa-admin/media/index.astro
+msgid "Pagination"
+msgstr "Pagination"
+
+#: ../../apps/web/src/components/admin/EntryEditor.astro
+msgid "Parent"
+msgstr "Parent"
+
+#: ../../apps/web/src/components/admin/TermForm.astro
+msgid "Parent {name}"
+msgstr "Parent {name}"
+
+#: ../../apps/web/src/components/admin/EntryPublishBox.astro
 #: ../../apps/web/src/pages/wa-admin/login.astro
+#: ../../apps/web/src/pages/wa-admin/users/new.astro
 msgid "Password"
 msgstr "Password"
 
@@ -1066,14 +2133,25 @@ msgstr "Password"
 msgid "Password reset link sent."
 msgstr "Password reset link sent."
 
+#: ../../apps/web/src/components/admin/EntryPublishBox.astro
 #: ../../apps/web/src/lib/comments-screen.ts
 #: ../../apps/web/src/lib/entries-screen.ts
+#: ../../apps/web/src/pages/wa-admin/comments/[id].astro
+#: ../../apps/web/src/pages/wa-admin/tools/export.astro
 msgid "Pending"
 msgstr "Pending"
+
+#: ../../apps/web/src/pages/wa-admin/tools/site-health.astro
+msgid "Performance"
+msgstr "Performance"
 
 #: ../../apps/web/src/pages/wa-admin/settings/permalinks.astro
 msgid "Permalink Settings"
 msgstr "Permalink Settings"
+
+#: ../../apps/web/src/components/admin/EntryEditor.astro
+msgid "Permalink:"
+msgstr "Permalink:"
 
 #: src/labels.ts
 msgid "Permalinks"
@@ -1102,6 +2180,10 @@ msgstr "Pings"
 #: ../../apps/web/src/lib/permalinks-settings.ts
 msgid "Plain"
 msgstr "Plain"
+
+#: ../../apps/web/src/pages/wa-admin/tools/site-health.astro
+msgid "Platform profile"
+msgstr "Platform profile"
 
 #: src/labels.ts
 msgid "Plugins"
@@ -1132,10 +2214,23 @@ msgstr "Posts"
 msgid "Posts page"
 msgstr "Posts page"
 
+#: ../../apps/web/src/pages/wa-admin/media/[id].astro
+msgid "Press Ctrl+C to copy."
+msgstr "Press Ctrl+C to copy."
+
+#: ../../apps/web/src/components/admin/EntryPublishBox.astro
+msgid "Preview"
+msgstr "Preview"
+
 #: ../../apps/web/src/pages/wa-admin/comments/index.astro
+#: ../../apps/web/src/pages/wa-admin/media/index.astro
 #: ../../apps/web/src/pages/wa-admin/users/index.astro
 msgid "Previous page"
 msgstr "Previous page"
+
+#: ../core/src/services/menu-locations.ts
+msgid "Primary Menu"
+msgstr "Primary Menu"
 
 #: src/labels.ts
 msgid "Privacy"
@@ -1145,7 +2240,9 @@ msgstr "Privacy"
 msgid "Privacy Settings"
 msgstr "Privacy Settings"
 
+#: ../../apps/web/src/components/admin/EntryPublishBox.astro
 #: ../../apps/web/src/lib/entries-screen.ts
+#: ../../apps/web/src/pages/wa-admin/tools/export.astro
 msgid "Private"
 msgstr "Private"
 
@@ -1159,7 +2256,17 @@ msgstr "Profile"
 msgid "Profile updated."
 msgstr "Profile updated."
 
+#: ../../apps/web/src/components/admin/EntryPublishBox.astro
+msgid "Publish"
+msgstr "Publish"
+
+#: ../../apps/web/src/components/admin/EntryPublishBox.astro
+msgid "Publish date (UTC)"
+msgstr "Publish date (UTC)"
+
+#: ../../apps/web/src/components/admin/EntryPublishBox.astro
 #: ../../apps/web/src/lib/entries-screen.ts
+#: ../../apps/web/src/pages/wa-admin/tools/export.astro
 msgid "Published"
 msgstr "Published"
 
@@ -1167,10 +2274,19 @@ msgstr "Published"
 msgid "Published {date}"
 msgstr "Published {date}"
 
+#: ../../apps/web/src/pages/wa-admin/media/optimization.astro
+msgid "Quality"
+msgstr "Quality"
+
+#: ../../apps/web/src/lib/tools-screen.ts
+msgid "Queued"
+msgstr "Queued"
+
 #: ../../apps/web/src/components/admin/QuickDraft.astro
 msgid "Quick Draft"
 msgstr "Quick Draft"
 
+#: ../../apps/web/src/components/admin/EntryEditor.astro
 #: ../../apps/web/src/lib/writing-settings.ts
 msgid "Quote"
 msgstr "Quote"
@@ -1178,6 +2294,10 @@ msgstr "Quote"
 #: ../../apps/web/src/lib/discussion-settings.ts
 msgid "R"
 msgstr "R"
+
+#: ../../apps/web/src/lib/tools-screen.ts
+msgid "Ran {hook}."
+msgstr "Ran {hook}."
 
 #: src/labels.ts
 msgid "Reading"
@@ -1187,9 +2307,33 @@ msgstr "Reading"
 msgid "Reading Settings"
 msgstr "Reading Settings"
 
+#: ../../apps/web/src/components/admin/EntryPublishBox.astro
+msgid "Reading time"
+msgstr "Reading time"
+
+#: ../../apps/web/src/pages/wa-admin/tools/site-health.astro
+msgid "Recommended"
+msgstr "Recommended"
+
+#: ../../apps/web/src/pages/wa-admin/tools/scheduled-actions.astro
+msgid "Recurrence"
+msgstr "Recurrence"
+
+#: ../core/src/auth/new-users.ts
+msgid "Registration is closed"
+msgstr "Registration is closed"
+
+#: ../../apps/web/src/components/admin/MenuItemRow.astro
+msgid "Remove"
+msgstr "Remove"
+
 #: ../../apps/web/src/lib/media-settings.ts
 msgid "Remove location and camera data"
 msgstr "Remove location and camera data"
+
+#: ../../apps/web/src/components/admin/EntryPublishBox.astro
+msgid "Remove password"
+msgstr "Remove password"
 
 #: ../../apps/web/src/pages/wa-admin/profile.astro
 msgid "Repeat New Password"
@@ -1215,6 +2359,14 @@ msgstr "Report only"
 msgid "Required before 'unsafe-eval' may appear in any source list."
 msgstr "Required before 'unsafe-eval' may appear in any source list."
 
+#: ../core/src/services/collections.ts
+msgid "Reserved collection name"
+msgstr "Reserved collection name"
+
+#: ../../apps/web/src/pages/wa-admin/reset-password.astro
+msgid "Reset Password"
+msgstr "Reset Password"
+
 #: ../../apps/web/src/lib/comments-screen.ts
 #: ../../apps/web/src/lib/entries-screen.ts
 msgid "Restore"
@@ -1223,6 +2375,19 @@ msgstr "Restore"
 #: ../../apps/web/src/lib/discussion-settings.ts
 msgid "Retro"
 msgstr "Retro"
+
+#: ../../apps/web/src/lib/tools-screen.ts
+msgid "Retry"
+msgstr "Retry"
+
+#: ../../apps/web/src/components/admin/EntryPublishBox.astro
+#: ../../apps/web/src/pages/wa-admin/tools/index.astro
+msgid "Revisions"
+msgstr "Revisions"
+
+#: ../../apps/web/src/pages/wa-admin/tools/index.astro
+msgid "Revisions to keep per post"
+msgstr "Revisions to keep per post"
 
 #: ../../apps/web/src/components/admin/AppPasswords.astro
 msgid "Revoke"
@@ -1234,12 +2399,29 @@ msgstr "Revoke {name}"
 
 #: ../../apps/web/src/components/admin/UserFields.astro
 #: ../../apps/web/src/components/admin/UserRows.astro
+#: ../../apps/web/src/pages/wa-admin/users/new.astro
 msgid "Role"
 msgstr "Role"
+
+#: ../../apps/web/src/pages/wa-admin/tools/import.astro
+msgid "Run import"
+msgstr "Run import"
+
+#: ../../apps/web/src/lib/tools-screen.ts
+msgid "Run now"
+msgstr "Run now"
 
 #: ../../apps/web/src/lib/security-settings.ts
 msgid "Run scripts that administrators added to content"
 msgstr "Run scripts that administrators added to content"
+
+#: ../../apps/web/src/lib/tools-screen.ts
+msgid "Running"
+msgstr "Running"
+
+#: ../../apps/web/src/pages/wa-admin/tools/site-health.astro
+msgid "Runtime"
+msgstr "Runtime"
 
 #: ../../apps/web/src/lib/general-settings.ts
 msgid "Russian"
@@ -1249,18 +2431,40 @@ msgstr "Russian"
 msgid "Saturday"
 msgstr "Saturday"
 
+#: ../../apps/web/src/components/admin/EntryPublishBox.astro
+#: ../../apps/web/src/pages/wa-admin/comments/[id].astro
+msgid "Save"
+msgstr "Save"
+
+#: ../../apps/web/src/components/admin/MenuLocations.astro
 #: ../admin/src/WaSettingsForm.astro
 msgid "Save Changes"
 msgstr "Save Changes"
 
+#: ../../apps/web/src/components/admin/EntryPublishBox.astro
 #: ../../apps/web/src/components/admin/QuickDraft.astro
 msgid "Save Draft"
 msgstr "Save Draft"
 
+#: ../../apps/web/src/components/admin/MenuEditor.astro
+msgid "Save Menu"
+msgstr "Save Menu"
+
+#: ../../apps/web/src/pages/wa-admin/reset-password.astro
+msgid "Save Password"
+msgstr "Save Password"
+
 #: ../../apps/web/src/lib/entries-screen.ts
+#: ../../apps/web/src/pages/wa-admin/tools/export.astro
 msgid "Scheduled"
 msgstr "Scheduled"
 
+#: ../core/src/services/site-health.ts
+msgid "Scheduled actions"
+msgstr "Scheduled actions"
+
+#: ../../apps/web/src/pages/wa-admin/tools/index.astro
+#: ../../apps/web/src/pages/wa-admin/tools/scheduled-actions.astro
 #: src/labels.ts
 msgid "Scheduled Actions"
 msgstr "Scheduled Actions"
@@ -1273,7 +2477,13 @@ msgstr "Scopes"
 msgid "Script Content Security Policy"
 msgstr "Script Content Security Policy"
 
+#: ../../apps/web/src/components/admin/MenuAddItems.astro
+msgid "Search"
+msgstr "Search"
+
 #: ../../apps/web/src/components/admin/EntriesScreen.astro
+#: ../../apps/web/src/components/admin/MenuAddItems.astro
+#: ../../apps/web/src/pages/wa-admin/taxonomy/[taxonomy]/index.astro
 msgid "Search {name}"
 msgstr "Search {name}"
 
@@ -1282,21 +2492,52 @@ msgid "Search Comments"
 msgstr "Search Comments"
 
 #: ../../apps/web/src/lib/reading-settings.ts
+#: ../core/src/services/site-health.ts
 msgid "Search engine visibility"
 msgstr "Search engine visibility"
+
+#: ../core/src/services/site-health.ts
+msgid "Search engines are asked not to index this site."
+msgstr "Search engines are asked not to index this site."
 
 #: ../../apps/web/src/components/admin/AtAGlance.astro
 msgid "Search engines discouraged."
 msgstr "Search engines discouraged."
 
+#: ../core/src/services/site-health.ts
+msgid "Search engines may index this site."
+msgstr "Search engines may index this site."
+
+#: ../../apps/web/src/pages/wa-admin/tools/scheduled-actions.astro
+msgid "Search hook"
+msgstr "Search hook"
+
+#: ../../apps/web/src/pages/wa-admin/media/index.astro
+msgid "Search media"
+msgstr "Search media"
+
+#: ../../apps/web/src/pages/wa-admin/media/index.astro
+msgid "Search Media"
+msgstr "Search Media"
+
+#: ../../apps/web/src/components/admin/MenuAddItems.astro
+msgid "Search Results"
+msgstr "Search Results"
+
 #: ../../apps/web/src/components/admin/EntriesScreen.astro
 msgid "Search results for:"
 msgstr "Search results for:"
 
+#: ../../apps/web/src/pages/wa-admin/users/[id]/delete.astro
 #: ../../apps/web/src/pages/wa-admin/users/index.astro
 msgid "Search Users"
 msgstr "Search Users"
 
+#: ../../apps/web/src/pages/wa-admin/users/[id]/delete.astro
+msgid "Search users to attribute the content to"
+msgstr "Search users to attribute the content to"
+
+#: ../../apps/web/src/pages/wa-admin/tools/site-health.astro
 #: src/labels.ts
 msgid "Security"
 msgstr "Security"
@@ -1305,16 +2546,37 @@ msgstr "Security"
 msgid "Security Settings"
 msgstr "Security Settings"
 
+#: ../../apps/web/src/pages/wa-admin/tools/index.astro
+msgid "See, run, retry and delete background jobs."
+msgstr "See, run, retry and delete background jobs."
+
+#: ../../apps/web/src/components/admin/MediaItems.astro
+#: ../../apps/web/src/components/admin/MenuEditor.astro
+msgid "Select"
+msgstr "Select"
+
+#: ../../apps/web/src/components/admin/MediaItems.astro
+msgid "Select {name}"
+msgstr "Select {name}"
+
 #: ../../apps/web/src/components/admin/UserRows.astro
 #: ../admin/src/WaListTable.astro
 msgid "Select {title}"
 msgstr "Select {title}"
+
+#: ../../apps/web/src/components/admin/MenuEditor.astro
+msgid "Select a menu to edit:"
+msgstr "Select a menu to edit:"
 
 #: ../../apps/web/src/components/admin/CommentRows.astro
 #: ../../apps/web/src/components/admin/UserRows.astro
 #: ../admin/src/WaListTable.astro
 msgid "Select all"
 msgstr "Select all"
+
+#: ../../apps/web/src/lib/menus-screen.ts
+msgid "Select an item to add"
+msgstr "Select an item to add"
 
 #: ../../apps/web/src/lib/comments-screen.ts
 msgid "Select at least one comment"
@@ -1325,10 +2587,13 @@ msgid "Select at least one user."
 msgstr "Select at least one user."
 
 #: ../../apps/web/src/lib/entries-screen.ts
+#: ../../apps/web/src/lib/media-screen.ts
+#: ../../apps/web/src/lib/taxonomy-screen.ts
 msgid "Select between 1 and 100 items"
 msgstr "Select between 1 and 100 items"
 
 #: ../../apps/web/src/pages/wa-admin/comments/index.astro
+#: ../../apps/web/src/pages/wa-admin/media/index.astro
 #: ../../apps/web/src/pages/wa-admin/users/index.astro
 #: ../admin/src/WaListTable.astro
 msgid "Select bulk action"
@@ -1338,6 +2603,10 @@ msgstr "Select bulk action"
 msgid "Select comment by {name}"
 msgstr "Select comment by {name}"
 
+#: ../../apps/web/src/components/admin/MediaUploadForm.astro
+msgid "Select Files"
+msgstr "Select Files"
+
 #: ../../apps/web/src/components/admin/UserRows.astro
 msgid "Send password reset"
 msgstr "Send password reset"
@@ -1345,6 +2614,10 @@ msgstr "Send password reset"
 #: src/labels.ts
 msgid "SEO"
 msgstr "SEO"
+
+#: ../../apps/web/src/components/admin/TermBox.astro
+msgid "Separate {name} with commas."
+msgstr "Separate {name} with commas."
 
 #: ../../apps/web/src/pages/wa-admin/profile.astro
 msgid "Sessions"
@@ -1356,11 +2629,18 @@ msgstr "Settings"
 
 #: ../../apps/web/src/lib/permalinks-settings.ts
 #: ../../apps/web/src/lib/settings-page.ts
+#: ../../apps/web/src/lib/tools-screen.ts
+#: ../../apps/web/src/pages/wa-admin/media/optimization.astro
 msgid "Settings saved."
 msgstr "Settings saved."
 
+#: ../../apps/web/src/lib/tools-screen.ts
+msgid "Settings were not saved."
+msgstr "Settings were not saved."
+
 #: ../../apps/web/src/lib/permalinks-settings.ts
 #: ../../apps/web/src/lib/settings-page.ts
+#: ../../apps/web/src/pages/wa-admin/media/optimization.astro
 msgid "Settings were not saved. Check the highlighted fields."
 msgstr "Settings were not saved. Check the highlighted fields."
 
@@ -1380,6 +2660,13 @@ msgstr "Show comments cookies opt-in checkbox"
 msgid "Show Toolbar when viewing site"
 msgstr "Show Toolbar when viewing site"
 
+#: ../core/src/auth/guard.ts
+#: ../core/src/services/context.ts
+#: ../core/src/services/manifest.ts
+#: ../core/src/services/user-write.ts
+msgid "Sign in required"
+msgstr "Sign in required"
+
 #: ../../apps/web/src/pages/wa-admin/forbidden.astro
 #: ../admin/src/AdminBar.astro
 msgid "Sign out"
@@ -1393,6 +2680,8 @@ msgstr "Site"
 msgid "Site Default"
 msgstr "Site Default"
 
+#: ../../apps/web/src/pages/wa-admin/tools/index.astro
+#: ../../apps/web/src/pages/wa-admin/tools/site-health.astro
 #: src/labels.ts
 msgid "Site Health"
 msgstr "Site Health"
@@ -1413,11 +2702,26 @@ msgstr "Site Settings"
 msgid "Site Title"
 msgstr "Site Title"
 
+#: ../../apps/web/src/components/admin/MediaItems.astro
+msgid "Size"
+msgstr "Size"
+
+#: ../../apps/web/src/components/admin/EntryEditor.astro
+#: ../../apps/web/src/components/admin/TermForm.astro
+#: ../../apps/web/src/lib/taxonomy-screen.ts
+msgid "Slug"
+msgstr "Slug"
+
+#: ../../apps/web/src/lib/entry-edit.ts
+msgid "Someone else changed this entry while you were editing. Review the current version and save again."
+msgstr "Someone else changed this entry while you were editing. Review the current version and save again."
+
 #: ../../apps/web/src/pages/wa-admin/forbidden.astro
 msgid "Sorry, you are not allowed to access this page."
 msgstr "Sorry, you are not allowed to access this page."
 
 #: ../../apps/web/src/lib/comments-screen.ts
+#: ../../apps/web/src/pages/wa-admin/comments/[id].astro
 msgid "Spam"
 msgstr "Spam"
 
@@ -1425,18 +2729,41 @@ msgstr "Spam"
 msgid "Spanish"
 msgstr "Spanish"
 
+#: ../../apps/web/src/lib/media-screen.ts
+msgid "Spreadsheets"
+msgstr "Spreadsheets"
+
+#: ../core/src/services/site-health.ts
+msgid "SQLite (libSQL)"
+msgstr "SQLite (libSQL)"
+
 #: ../../apps/web/src/lib/site-settings.ts
 msgid "Square image, 512 pixels; used by PWA and app icons."
 msgstr "Square image, 512 pixels; used by PWA and app icons."
 
+#: ../../apps/web/src/components/admin/EntryEditor.astro
 #: ../../apps/web/src/lib/writing-settings.ts
 msgid "Standard"
 msgstr "Standard"
 
+#: ../../apps/web/src/pages/wa-admin/tools/export.astro
+msgid "Start date"
+msgstr "Start date"
+
+#: ../../apps/web/src/components/admin/EntryEditor.astro
+#: ../../apps/web/src/components/admin/EntryPublishBox.astro
 #: ../../apps/web/src/lib/entries-screen.ts
 #: ../../apps/web/src/lib/writing-settings.ts
+#: ../../apps/web/src/pages/wa-admin/comments/[id].astro
+#: ../../apps/web/src/pages/wa-admin/tools/export.astro
+#: ../../apps/web/src/pages/wa-admin/tools/scheduled-actions.astro
+#: ../../apps/web/src/pages/wa-admin/tools/site-health.astro
 msgid "Status"
 msgstr "Status"
+
+#: ../../apps/web/src/pages/wa-admin/tools/site-health.astro
+msgid "Storage"
+msgstr "Storage"
 
 #: ../../apps/web/src/components/admin/CommentRows.astro
 msgid "Submit Reply"
@@ -1445,6 +2772,14 @@ msgstr "Submit Reply"
 #: ../../apps/web/src/components/admin/CommentRows.astro
 msgid "Submitted on"
 msgstr "Submitted on"
+
+#: ../../apps/web/src/pages/wa-admin/comments/[id].astro
+msgid "Submitted on (UTC)"
+msgstr "Submitted on (UTC)"
+
+#: ../../apps/web/src/pages/wa-admin/comments/[id].astro
+msgid "Submitted on {date}"
+msgstr "Submitted on {date}"
 
 #: src/labels.ts
 msgid "Subscriber"
@@ -1462,6 +2797,10 @@ msgstr "Sunrise"
 msgid "Syndication feeds show the most recent"
 msgstr "Syndication feeds show the most recent"
 
+#: src/labels.ts
+msgid "Tag"
+msgstr "Tag"
+
 #: ../../apps/web/src/lib/permalinks-settings.ts
 msgid "Tag base"
 msgstr "Tag base"
@@ -1478,9 +2817,39 @@ msgstr "Tags"
 msgid "Tags: %year%, %monthnum%, %day%, %hour%, %minute%, %second%, %post_id%, %postname%, %category%, %author%."
 msgstr "Tags: %year%, %monthnum%, %day%, %hour%, %minute%, %second%, %post_id%, %postname%, %category%, %author%."
 
+#: ../../apps/web/src/pages/wa-admin/tools/import.astro
+#: src/errors.ts
+msgid "Taxonomy"
+msgstr "Taxonomy"
+
+#: ../../apps/web/src/components/admin/EntryEditor.astro
+msgid "Template"
+msgstr "Template"
+
+#: ../../apps/web/src/pages/wa-admin/tools/import.astro
+#: src/errors.ts
+msgid "Term"
+msgstr "Term"
+
+#: ../../apps/web/src/lib/taxonomy-screen.ts
+msgid "Term not found"
+msgstr "Term not found"
+
 #: ../admin/src/AdminLayout.astro
 msgid "Thank you for creating with WordAstro."
 msgstr "Thank you for creating with WordAstro."
+
+#: ../core/src/services/comment-submit.ts
+msgid "The comment you reply to was not found."
+msgstr "The comment you reply to was not found."
+
+#: ../core/src/routes/profile.ts
+msgid "The current password is incorrect."
+msgstr "The current password is incorrect."
+
+#: ../core/src/services/term-delete.ts
+msgid "The default category cannot be deleted"
+msgstr "The default category cannot be deleted"
 
 #: ../../apps/web/src/lib/writing-settings.ts
 msgid "The editor mode a new post starts in."
@@ -1490,13 +2859,92 @@ msgstr "The editor mode a new post starts in."
 msgid "The email address or password is incorrect."
 msgstr "The email address or password is incorrect."
 
+#: ../core/src/services/entries.ts
+#: ../core/src/services/entry-access.ts
+msgid "The entry was changed by someone else"
+msgstr "The entry was changed by someone else"
+
+#: ../core/src/services/media.ts
+msgid "The file content does not match its type."
+msgstr "The file content does not match its type."
+
+#: ../core/src/routes/media.ts
+#: ../core/src/services/media.ts
+msgid "The file exceeds the maximum upload size."
+msgstr "The file exceeds the maximum upload size."
+
+#: ../../apps/web/src/pages/wa-admin/tools/import.astro
+msgid "The file holds {counts}."
+msgstr "The file holds {counts}."
+
+#: ../core/src/services/media.ts
+msgid "The file is empty."
+msgstr "The file is empty."
+
+#: ../../apps/web/src/pages/wa-admin/tools/import.astro
+msgid "The file is larger than 10 MB"
+msgstr "The file is larger than 10 MB"
+
+#: ../core/src/services/site-import.ts
+msgid "The file is not a valid seed JSON file."
+msgstr "The file is not a valid seed JSON file."
+
+#: ../core/src/services/site-import.ts
+msgid "The file is not valid JSON."
+msgstr "The file is not valid JSON."
+
+#: ../../apps/web/src/lib/tools-screen.ts
+msgid "The job is queued again."
+msgstr "The job is queued again."
+
+#: ../core/src/services/jobs.ts
+msgid "The job is running"
+msgstr "The job is running"
+
 #: ../../apps/web/src/components/admin/UserFields.astro
 msgid "The language of the admin screens; Site Default uses the site language."
 msgstr "The language of the admin screens; Site Default uses the site language."
 
+#: ../core/src/services/menu-structure.ts
+msgid "The list must hold every item of this menu."
+msgstr "The list must hold every item of this menu."
+
+#: ../../apps/web/src/lib/menus-screen.ts
+msgid "The menu has been deleted."
+msgstr "The menu has been deleted."
+
+#: ../../apps/web/src/components/admin/TermForm.astro
+msgid "The name is how it appears on your site."
+msgstr "The name is how it appears on your site."
+
 #: ../../apps/web/src/lib/profile-screen.ts
+#: ../../apps/web/src/pages/wa-admin/reset-password.astro
 msgid "The passwords do not match."
 msgstr "The passwords do not match."
+
+#: ../core/src/services/user-admin.ts
+msgid "The site needs at least one administrator."
+msgstr "The site needs at least one administrator."
+
+#: ../core/src/services/site-health.ts
+msgid "The site URL is a local address without HTTPS."
+msgstr "The site URL is a local address without HTTPS."
+
+#: ../core/src/services/site-health.ts
+msgid "The site URL uses HTTPS."
+msgstr "The site URL uses HTTPS."
+
+#: ../../apps/web/src/lib/media-screen.ts
+msgid "The upload is too large (100 MB per request at most)."
+msgstr "The upload is too large (100 MB per request at most)."
+
+#: ../../apps/web/src/components/admin/TermForm.astro
+msgid "The URL-friendly version of the name: lowercase letters, numbers and hyphens."
+msgstr "The URL-friendly version of the name: lowercase letters, numbers and hyphens."
+
+#: ../../apps/web/src/components/admin/MenuLocations.astro
+msgid "Theme Location"
+msgstr "Theme Location"
 
 #: src/labels.ts
 msgid "Themes"
@@ -1505,6 +2953,38 @@ msgstr "Themes"
 #: ../../apps/web/src/lib/general-settings.ts
 msgid "This address is used for admin purposes."
 msgstr "This address is used for admin purposes."
+
+#: ../core/src/services/user-write.ts
+msgid "This email address is already registered."
+msgstr "This email address is already registered."
+
+#: ../../apps/web/src/components/admin/EntryEditor.astro
+msgid "This entry uses blocks; it opens in the block editor."
+msgstr "This entry uses blocks; it opens in the block editor."
+
+#: src/errors.ts
+msgid "This field is required."
+msgstr "This field is required."
+
+#: ../core/src/services/media.ts
+msgid "This file type is not allowed."
+msgstr "This file type is not allowed."
+
+#: ../core/src/services/user-password.ts
+msgid "This password is too common. Choose another one."
+msgstr "This password is too common. Choose another one."
+
+#: ../../apps/web/src/pages/wa-admin/reset-password.astro
+msgid "This password reset link is invalid or has expired."
+msgstr "This password reset link is invalid or has expired."
+
+#: ../../apps/web/src/pages/wa-admin/reset-password.astro
+msgid "This password reset link is invalid."
+msgstr "This password reset link is invalid."
+
+#: ../core/src/services/user-write.ts
+msgid "This username is already taken."
+msgstr "This username is already taken."
 
 #: ../../apps/web/src/lib/media-settings.ts
 msgid "Thumbnail Height"
@@ -1526,14 +3006,36 @@ msgstr "Time Format"
 msgid "Timezone"
 msgstr "Timezone"
 
+#: ../../apps/web/src/components/admin/EntryEditor.astro
 #: ../../apps/web/src/components/admin/QuickDraft.astro
 #: ../../apps/web/src/lib/entries-screen.ts
+#: ../../apps/web/src/pages/wa-admin/media/[id].astro
 msgid "Title"
 msgstr "Title"
+
+#: ../core/src/services/entry-input.ts
+msgid "Title and excerpt must be text"
+msgstr "Title and excerpt must be text"
+
+#: ../../apps/web/src/components/admin/MenuItemRow.astro
+msgid "Title Attribute"
+msgstr "Title Attribute"
 
 #: ../../apps/web/src/lib/site-settings.ts
 msgid "Title separator"
 msgstr "Title separator"
+
+#: ../../apps/web/src/lib/menus-screen.ts
+msgid "To the top"
+msgstr "To the top"
+
+#: ../core/src/routes/api-tokens.ts
+msgid "Token not found"
+msgstr "Token not found"
+
+#: ../core/src/auth/rate-limit.ts
+msgid "Too many requests, try again later"
+msgstr "Too many requests, try again later"
 
 #: ../../apps/web/src/pages/wa-admin/login.astro
 msgid "Too many sign-in attempts. Try again in a minute."
@@ -1544,6 +3046,7 @@ msgstr "Too many sign-in attempts. Try again in a minute."
 msgid "Toolbar"
 msgstr "Toolbar"
 
+#: ../../apps/web/src/pages/wa-admin/tools/index.astro
 #: src/labels.ts
 msgid "Tools"
 msgstr "Tools"
@@ -1558,6 +3061,7 @@ msgstr "Trailing slash"
 
 #: ../../apps/web/src/lib/comments-screen.ts
 #: ../../apps/web/src/lib/entries-screen.ts
+#: ../../apps/web/src/pages/wa-admin/comments/[id].astro
 msgid "Trash"
 msgstr "Trash"
 
@@ -1570,13 +3074,65 @@ msgstr "Tuesday"
 msgid "Turkish"
 msgstr "Turkish"
 
+#: ../../apps/web/src/components/admin/MediaItems.astro
+msgid "Type"
+msgstr "Type"
+
+#: ../core/src/services/comment-moderation.ts
+#: ../core/src/services/comment-submit.ts
+msgid "Type a comment."
+msgstr "Type a comment."
+
 #: ../../apps/web/src/lib/comments-screen.ts
 msgid "Unapprove"
 msgstr "Unapprove"
 
+#: ../../apps/web/src/lib/media-screen.ts
+msgid "Unattached"
+msgstr "Unattached"
+
 #: ../../apps/web/src/lib/writing-settings.ts
 msgid "Uncategorized"
 msgstr "Uncategorized"
+
+#: ../../apps/web/src/components/admin/EntryPublishBox.astro
+msgid "Unchanged"
+msgstr "Unchanged"
+
+#: ../../apps/web/src/lib/menus-screen.ts
+msgid "Under {name}"
+msgstr "Under {name}"
+
+#: ../../apps/web/src/pages/wa-admin/media/[id].astro
+msgid "Unknown"
+msgstr "Unknown"
+
+#: ../core/src/services/entry-columns.ts
+msgid "Unknown author"
+msgstr "Unknown author"
+
+#: ../../apps/web/src/lib/tools-screen.ts
+msgid "unknown error"
+msgstr "unknown error"
+
+#: ../core/src/services/settings.ts
+msgid "Unknown setting."
+msgstr "Unknown setting."
+
+#: ../core/src/services/entry-terms.ts
+msgid "Unknown term"
+msgstr "Unknown term"
+
+#: ../../apps/web/src/lib/menus-screen.ts
+msgid "Up one"
+msgstr "Up one"
+
+#: ../../apps/web/src/components/admin/EntryPublishBox.astro
+#: ../../apps/web/src/pages/wa-admin/comments/[id].astro
+#: ../../apps/web/src/pages/wa-admin/media/[id].astro
+#: ../../apps/web/src/pages/wa-admin/taxonomy/[taxonomy]/[termId].astro
+msgid "Update"
+msgstr "Update"
 
 #: ../../apps/web/src/pages/wa-admin/profile.astro
 msgid "Update Profile"
@@ -1586,9 +3142,67 @@ msgstr "Update Profile"
 msgid "Update Services"
 msgstr "Update Services"
 
+#: ../../apps/web/src/pages/wa-admin/users/[id].astro
+msgid "Update User"
+msgstr "Update User"
+
+#: ../../apps/web/src/components/admin/MediaUploadForm.astro
+msgid "Upload"
+msgstr "Upload"
+
+#: ../../apps/web/src/pages/wa-admin/tools/import.astro
+msgid "Upload a seed JSON file (up to 10 MB). You will see a summary before anything is imported."
+msgstr "Upload a seed JSON file (up to 10 MB). You will see a summary before anything is imported."
+
+#: ../../apps/web/src/pages/wa-admin/tools/import.astro
+msgid "Upload file and preview"
+msgstr "Upload file and preview"
+
+#: ../../apps/web/src/pages/wa-admin/media/new.astro
+msgid "Upload New Media"
+msgstr "Upload New Media"
+
+#: ../../apps/web/src/pages/wa-admin/media/[id].astro
+msgid "Uploaded by"
+msgstr "Uploaded by"
+
+#: ../../apps/web/src/pages/wa-admin/media/[id].astro
+msgid "Uploaded on"
+msgstr "Uploaded on"
+
+#: ../../apps/web/src/components/admin/MenuAddItems.astro
+#: ../../apps/web/src/components/admin/MenuItemRow.astro
+#: ../../apps/web/src/pages/wa-admin/comments/[id].astro
+msgid "URL"
+msgstr "URL"
+
+#: ../core/src/services/user-password.ts
+msgid "Use 16 or more characters, or mix upper case, lower case, digits and symbols."
+msgstr "Use 16 or more characters, or mix upper case, lower case, digits and symbols."
+
+#: ../core/src/services/menu-items.ts
+msgid "Use an http, https, mailto, tel or relative URL."
+msgstr "Use an http, https, mailto, tel or relative URL."
+
+#: src/errors.ts
+msgid "Use at least {count} characters."
+msgstr "Use at least {count} characters."
+
+#: ../core/src/services/user-password.ts
+msgid "Use at least 8 characters."
+msgstr "Use at least 8 characters."
+
+#: src/errors.ts
+msgid "Use at most {count} characters."
+msgstr "Use at most {count} characters."
+
 #: ../../apps/web/src/lib/general-settings.ts
 msgid "Use at most 100 characters."
 msgstr "Use at most 100 characters."
+
+#: ../core/src/services/user-password.ts
+msgid "Use at most 128 characters."
+msgstr "Use at most 128 characters."
 
 #: ../../apps/web/src/lib/general-settings.ts
 msgid "Use at most 200 characters."
@@ -1598,14 +3212,42 @@ msgstr "Use at most 200 characters."
 msgid "Use at most 500 characters."
 msgstr "Use at most 500 characters."
 
+#: ../core/src/services/user-write.ts
+msgid "Use only letters, numbers, and . _ - @."
+msgstr "Use only letters, numbers, and . _ - @."
+
+#: ../core/src/services/menu-items.ts
+msgid "Use space-separated link relationship words."
+msgstr "Use space-separated link relationship words."
+
+#: ../core/src/services/menu-items.ts
+msgid "Use Tailwind class names only."
+msgstr "Use Tailwind class names only."
+
+#: ../core/src/services/settings.ts
+msgid "Use the listed structure tags."
+msgstr "Use the listed structure tags."
+
 #: ../../apps/web/src/lib/site-settings.ts
 msgid "Used as the Open Graph image when an entry has none."
 msgstr "Used as the Open Graph image when an entry has none."
+
+#: src/errors.ts
+msgid "User"
+msgstr "User"
+
+#: ../../apps/web/src/pages/wa-admin/users/[id].astro
+msgid "User updated."
+msgstr "User updated."
 
 #: ../../apps/web/src/components/admin/UserFields.astro
 #: ../../apps/web/src/components/admin/UserRows.astro
 msgid "Username"
 msgstr "Username"
+
+#: ../../apps/web/src/pages/wa-admin/users/new.astro
+msgid "Username (required)"
+msgstr "Username (required)"
 
 #: ../../apps/web/src/components/admin/UserFields.astro
 msgid "Usernames cannot be changed."
@@ -1620,13 +3262,28 @@ msgstr "Users"
 msgid "Users must be registered and logged in to comment"
 msgstr "Users must be registered and logged in to comment"
 
+#: ../../apps/web/src/pages/wa-admin/tools/site-health.astro
+msgid "Value"
+msgstr "Value"
+
+#: ../../apps/web/src/components/admin/EntryEditor.astro
+#: ../../apps/web/src/lib/media-screen.ts
 #: ../../apps/web/src/lib/writing-settings.ts
 msgid "Video"
 msgstr "Video"
 
+#: ../../apps/web/src/components/admin/MediaItems.astro
 #: ../../apps/web/src/lib/entries-screen.ts
 msgid "View"
 msgstr "View"
+
+#: ../../apps/web/src/pages/wa-admin/media/[id].astro
+msgid "View media file"
+msgstr "View media file"
+
+#: ../core/src/services/site-health.ts
+msgid "WA_ENCRYPTION_KEY is not set."
+msgstr "WA_ENCRYPTION_KEY is not set."
 
 #: ../../apps/web/src/lib/discussion-settings.ts
 msgid "Wavatar"
@@ -1641,6 +3298,7 @@ msgid "WebP sizes for WebP uploads"
 msgstr "WebP sizes for WebP uploads"
 
 #: ../../apps/web/src/components/admin/UserFields.astro
+#: ../../apps/web/src/pages/wa-admin/users/new.astro
 msgid "Website"
 msgstr "Website"
 
@@ -1660,9 +3318,25 @@ msgstr "What's on your mind?"
 msgid "When unchecked, search engines are asked not to index the site."
 msgstr "When unchecked, search engines are asked not to index the site."
 
+#: ../../apps/web/src/pages/wa-admin/tools/export.astro
+msgid "When you click the button below WordAstro creates a seed JSON file for you to save to your computer."
+msgstr "When you click the button below WordAstro creates a seed JSON file for you to save to your computer."
+
 #: src/labels.ts
 msgid "Widgets"
 msgstr "Widgets"
+
+#: ../../apps/web/src/pages/wa-admin/tools/import.astro
+msgid "WordAstro site package (.zip): coming later"
+msgstr "WordAstro site package (.zip): coming later"
+
+#: ../../apps/web/src/pages/wa-admin/tools/site-health.astro
+msgid "WordAstro version"
+msgstr "WordAstro version"
+
+#: ../../apps/web/src/components/admin/EntryPublishBox.astro
+msgid "Words"
+msgstr "Words"
 
 #: src/labels.ts
 msgid "Writing"
@@ -1672,13 +3346,45 @@ msgstr "Writing"
 msgid "Writing Settings"
 msgstr "Writing Settings"
 
+#: ../../apps/web/src/pages/wa-admin/tools/import.astro
+msgid "WXR export files (.xml): coming later"
+msgstr "WXR export files (.xml): coming later"
+
+#: ../../apps/web/src/pages/wa-admin/tools/export.astro
+msgid "WXR, site packages with media and Markdown are coming later."
+msgstr "WXR, site packages with media and Markdown are coming later."
+
 #: ../../apps/web/src/lib/discussion-settings.ts
 msgid "X"
 msgstr "X"
 
+#: ../../apps/web/src/components/admin/MenuEditor.astro
+msgid "You are about to permanently delete this menu."
+msgstr "You are about to permanently delete this menu."
+
 #: ../../apps/web/src/lib/profile-screen.ts
 msgid "You are now logged out everywhere else."
 msgstr "You are now logged out everywhere else."
+
+#: ../core/src/services/user-admin.ts
+msgid "You cannot change your own role."
+msgstr "You cannot change your own role."
+
+#: ../core/src/services/user-admin.ts
+msgid "You cannot delete your own account."
+msgstr "You cannot delete your own account."
+
+#: ../core/src/services/users.ts
+msgid "You cannot grant a role above your own."
+msgstr "You cannot grant a role above your own."
+
+#: ../../apps/web/src/pages/wa-admin/users/[id]/delete.astro
+msgid "You have specified these users for deletion:"
+msgstr "You have specified these users for deletion:"
+
+#: ../../apps/web/src/pages/wa-admin/users/[id]/delete.astro
+msgid "You have specified this user for deletion:"
+msgstr "You have specified this user for deletion:"
 
 #: ../../apps/web/src/pages/wa-admin/forbidden.astro
 msgid "Your account does not have access to the dashboard."
@@ -1695,3 +3401,11 @@ msgstr "Your latest posts"
 #: ../../apps/web/src/components/admin/AppPasswords.astro
 msgid "Your new password for {name} is:"
 msgstr "Your new password for {name} is:"
+
+#: ../../apps/web/src/pages/wa-admin/reset-password.astro
+msgid "Your password has been reset."
+msgstr "Your password has been reset."
+
+#: ../core/src/services/site-health.ts
+msgid "Your website does not use HTTPS."
+msgstr "Your website does not use HTTPS."

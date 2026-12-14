@@ -1,4 +1,5 @@
 ---
+import { i18nOf } from "@wa/i18n"
 import {
   Accordion,
   AccordionContent,
@@ -20,50 +21,51 @@ interface Props {
 }
 
 const { panels, menuId, open } = Astro.props
+const { t } = i18nOf(Astro.locals)
 const action = `${NAV_MENUS}?menu=${encodeURIComponent(menuId)}`
 const slug = (key: string) => key.replace(/[^a-z0-9]+/g, "-")
 ---
 
 <section aria-labelledby="add-menu-items" class="flex w-full flex-col gap-2 lg:w-72">
-  <h2 id="add-menu-items" class="text-admin-lg font-semibold">Add menu items</h2>
+  <h2 id="add-menu-items" class="text-admin-lg font-semibold">{t("Add menu items")}</h2>
   <Accordion defaultValue={open} class="border border-border bg-card text-admin">
     {panels.map((panel) => (
       <AccordionItem value={panel.key} class="border-b border-border px-3" data-testid={`panel-${slug(panel.key)}`}>
-        <AccordionTrigger class="py-2 text-admin">{panel.label}</AccordionTrigger>
+        <AccordionTrigger class="py-2 text-admin">{t(panel.label)}</AccordionTrigger>
         <AccordionContent class="flex flex-col gap-2 pb-3">
           {panel.kind === "custom" ? (
             <form method="post" action={action} class="flex flex-col gap-2">
               <input type="hidden" name="do" value="add" />
               <input type="hidden" name="kind" value="custom" />
-              <Label for="custom-url">URL</Label>
+              <Label for="custom-url">{t("URL")}</Label>
               <Input id="custom-url" name="url" type="text" placeholder="https://" size="sm" />
-              <Label for="custom-label">Link Text</Label>
+              <Label for="custom-label">{t("Link Text")}</Label>
               <Input id="custom-label" name="label" size="sm" />
-              <Button type="submit" variant="outline" class="self-end">Add to Menu</Button>
+              <Button type="submit" variant="outline" class="self-end">{t("Add to Menu")}</Button>
             </form>
           ) : (
             <>
               <form method="get" action={NAV_MENUS} role="search" class="flex items-center gap-1">
                 <input type="hidden" name="menu" value={menuId} />
                 <input type="hidden" name="source" value={panel.key} />
-                <label for={`search-${slug(panel.key)}`} class="sr-only">Search {panel.label}</label>
+                <label for={`search-${slug(panel.key)}`} class="sr-only">{t("Search {name}", { name: t(panel.label) })}</label>
                 <Input id={`search-${slug(panel.key)}`} type="search" name="s" value={panel.search} size="sm" />
-                <Button type="submit" variant="outline" size="sm">Search</Button>
+                <Button type="submit" variant="outline" size="sm">{t("Search")}</Button>
               </form>
               <form method="post" action={action} class="flex flex-col gap-2">
                 <input type="hidden" name="do" value="add" />
                 <input type="hidden" name="kind" value={panel.kind} />
-                <p class="text-muted-foreground">{panel.search ? "Search Results" : "Most Recent"}</p>
+                <p class="text-muted-foreground">{panel.search ? t("Search Results") : t("Most Recent")}</p>
                 <fieldset class="flex max-h-48 flex-col gap-1 overflow-auto">
-                  <legend class="sr-only">{panel.label}</legend>
+                  <legend class="sr-only">{t(panel.label)}</legend>
                   {panel.choices.map((choice) => (
                     <Checkbox id={`add-${slug(panel.key)}-${choice.ref}`} name="ref" value={choice.ref}>
-                      <span>{choice.label}</span>
+                      <span>{t(choice.label)}</span>
                     </Checkbox>
                   ))}
-                  {panel.choices.length === 0 && <p class="text-muted-foreground">No items.</p>}
+                  {panel.choices.length === 0 && <p class="text-muted-foreground">{t("No items.")}</p>}
                 </fieldset>
-                <Button type="submit" variant="outline" class="self-end">Add to Menu</Button>
+                <Button type="submit" variant="outline" class="self-end">{t("Add to Menu")}</Button>
               </form>
             </>
           )}

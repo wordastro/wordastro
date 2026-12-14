@@ -9,6 +9,7 @@ import {
   user,
 } from "@wa/db"
 import { and, eq, inArray } from "drizzle-orm"
+import { msg } from "../msg.ts"
 import { requireCan, type ServiceContext, ServiceError } from "./context.ts"
 
 /** Upload cap for an import file (10 MB). */
@@ -38,10 +39,10 @@ export function parseImportFile(text: string): SeedData {
   try {
     raw = JSON.parse(text)
   } catch {
-    throw invalid("The file is not valid JSON.")
+    throw invalid(msg("The file is not valid JSON."))
   }
   const parsed = seedSchema.safeParse(raw)
-  if (!parsed.success) throw invalid("The file is not a valid seed JSON file.")
+  if (!parsed.success) throw invalid(msg("The file is not a valid seed JSON file."))
   return parsed.data
 }
 

@@ -1,4 +1,5 @@
 import type { Context } from "hono"
+import { msg } from "../msg.ts"
 import { fail } from "../responses.ts"
 import type { AuthEnv } from "./runtime.ts"
 
@@ -42,5 +43,5 @@ export async function authRateLimit(
   c.header("RateLimit-Reset", String(resetSeconds))
   if (result.success) return null
   c.header("Retry-After", String(resetSeconds))
-  return fail(c, 429, { code: "RATE_LIMITED", message: "Too many requests, try again later" })
+  return fail(c, 429, { code: "RATE_LIMITED", message: msg("Too many requests, try again later") })
 }

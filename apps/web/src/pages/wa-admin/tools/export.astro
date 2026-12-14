@@ -8,6 +8,7 @@ import {
   listUsers,
   ServiceError,
 } from "@wa/core"
+import { msg } from "@wa/i18n"
 import {
   Alert,
   AlertDescription,
@@ -25,6 +26,7 @@ export const prerender = false
 const admin = await requireAdmin(Astro, "tools:export")
 if (admin instanceof Response) return admin
 const { ctx } = admin
+const { t } = admin.i18n
 
 let error: string | null = null
 if (Astro.request.method === "POST") {
@@ -53,56 +55,63 @@ if (Astro.request.method === "POST") {
 }
 const collections = (await listCollections(ctx)).filter((row) => row.active)
 const authors = can(ctx.user, "users:list") ? (await listUsers(ctx, { perPage: 100 })).items : []
-const statuses = ["published", "scheduled", "draft", "pending", "private", "archived"]
+const statuses = [
+  { value: "published", label: msg("Published") },
+  { value: "scheduled", label: msg("Scheduled") },
+  { value: "draft", label: msg("Draft") },
+  { value: "pending", label: msg("Pending") },
+  { value: "private", label: msg("Private") },
+  { value: "archived", label: msg("Archived") },
+]
 ---
 
-<AdminLayout manifest={admin.manifest} title="Export" current={`${TOOLS}/export`}>
-  <h1 class="pt-[9px] pb-1 text-admin-title font-normal text-wa-heading">Export</h1>
+<AdminLayout manifest={admin.manifest} title={t("Export")} current={`${TOOLS}/export`}>
+  <h1 class="pt-[9px] pb-1 text-admin-title font-normal text-wa-heading">{t("Export")}</h1>
   {error && (
-    <Alert variant="destructive" role="status" class="mb-2"><AlertDescription>{error}</AlertDescription></Alert>
+    <Alert variant="destructive" role="status" class="mb-2"><AlertDescription>{t(error)}</AlertDescription></Alert>
   )}
   <p class="text-admin">
-    When you click the button below WordAstro creates a seed JSON file for you to save to your computer.
+    {t("When you click the button below WordAstro creates a seed JSON file for you to save to your computer.")}
   </p>
   <p class="text-admin text-muted-foreground">
-    WXR, site packages with media and Markdown are coming later.
+    {t("WXR, site packages with media and Markdown are coming later.")}
   </p>
   <form method="post" class="mt-3 flex max-w-lg flex-col gap-3">
     <div class="flex flex-col gap-1">
-      <Label for="export-content">Choose what to export</Label>
+      <Label for="export-content">{t("Choose what to export")}</Label>
       <NativeSelect id="export-content" name="content">
-        <NativeSelectOption value="all">All content</NativeSelectOption>
-        {collections.map((row) => <NativeSelectOption value={row.slug}>{row.label}</NativeSelectOption>)}
+        <NativeSelectOption value="all">{t("All content")}</NativeSelectOption>
+        {collections.map((row) => <NativeSelectOption value={row.slug}>{t(row.label)}</NativeSelectOption>)}
       </NativeSelect>
     </div>
     <div class="flex flex-col gap-1">
-      <Label for="export-status">Status</Label>
+      <Label for="export-status">{t("Status")}</Label>
       <NativeSelect id="export-status" name="status">
-        <NativeSelectOption value="">All</NativeSelectOption>
+        <NativeSelectOption value="">{t("All")}</NativeSelectOption>
         {statuses.map((status) => (
-          <NativeSelectOption value={status}>{status.charAt(0).toUpperCase() + status.slice(1)}</NativeSelectOption>
+          <NativeSelectOption value={status.value}>{t(status.label)}</NativeSelectOption>
         ))}
       </NativeSelect>
     </div>
     {authors.length > 0 && (
       <div class="flex flex-col gap-1">
-        <Label for="export-author">Authors</Label>
+        <Label for="export-author">{t("Authors")}</Label>
         <NativeSelect id="export-author" name="author">
-          <NativeSelectOption value="">All</NativeSelectOption>
+          <NativeSelectOption value="">{t("All")}</NativeSelectOption>
           {authors.map((user) => <NativeSelectOption value={user.id}>{user.displayName}</NativeSelectOption>)}
         </NativeSelect>
       </div>
     )}
     <div class="flex gap-3">
       <div class="flex flex-col gap-1">
-        <Label for="export-start">Start date</Label>
+        <Label for="export-start">{t("Start date")}</Label>
         <Input id="export-start" type="month" name="start_date" />
       </div>
       <div class="flex flex-col gap-1">
-        <Label for="export-end">End date</Label>
+        <Label for="export-end">{t("End date")}</Label>
         <Input id="export-end" type="month" name="end_date" />
       </div>
     </div>
-    <div><Button type="submit" size="lg">Download Export File</Button></div>
+    <div><Button type="submit" size="lg">{t("Download Export File")}</Button></div>
   </form>
 </AdminLayout>

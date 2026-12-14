@@ -2,6 +2,7 @@
 import { entryTerms, nowIso, type Taxonomy, type Term, taxonomies, terms, ulid } from "@wa/db"
 import { and, eq, inArray, sql } from "drizzle-orm"
 import { z } from "zod"
+import { msg } from "../msg.ts"
 import { notFound, parseInput, requireCan, type ServiceContext, ServiceError } from "./context.ts"
 import { assertCanEdit, canRead, invalidateIfLive, loadEntry } from "./entry-access.ts"
 import { slugify } from "./entry-input.ts"
@@ -72,7 +73,9 @@ export async function setEntryTerms(
         .where(and(eq(terms.taxonomy, taxonomy), inArray(terms.id, ids)))
     : []
   if (chosen.length !== ids.length) {
-    throw new ServiceError(422, "VALIDATION_ERROR", "Unknown term", { termIds: "Unknown term" })
+    throw new ServiceError(422, "VALIDATION_ERROR", msg("Unknown term"), {
+      termIds: msg("Unknown term"),
+    })
   }
   const old = await db
     .select({ group: entryTerms.termGroup })

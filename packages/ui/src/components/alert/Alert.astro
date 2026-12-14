@@ -59,7 +59,7 @@ const { class: className = "", variant = "default", ...rest } = Astro.props as P
 
 const alertVariants = cva(
   // wa: 13px, 8px 12px, 4px left border, 0 radius
-  "group/alert relative grid w-full items-start gap-1 border-0 border-s-4 border-border bg-card px-3 py-2 text-left text-admin text-foreground has-data-[slot=alert-action]:relative has-data-[slot=alert-action]:pr-18 has-[>svg]:grid-cols-[auto_1fr] has-[>svg]:gap-x-2.5 [&>svg]:size-4 [&>svg]:translate-y-0.5 [&>svg]:text-current",
+  "group/alert relative grid w-full items-start gap-1 border-0 border-s-4 border-border bg-card px-3 py-2 text-start text-admin text-foreground has-data-[slot=alert-action]:relative has-data-[slot=alert-action]:pe-18 has-[>svg]:grid-cols-[auto_1fr] has-[>svg]:gap-x-2.5 [&>svg]:size-4 [&>svg]:translate-y-0.5 [&>svg]:text-current",
   {
     variants: {
       variant: {

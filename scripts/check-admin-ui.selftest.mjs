@@ -34,6 +34,9 @@ assert.ok(
 assert.ok(!has('raw color value "#1e293b"'), "a hex inside an arbitrary class is not counted twice")
 assert.ok(has("style= attribute"), "style= is caught")
 assert.ok(has("<style> block"), "<style> is caught")
+for (const name of ["ml-2", "pr-4", "text-left", "border-l", "rounded-r-md", "-left-1", "pl-2"]) {
+  assert.ok(has(`physical direction class "${name}"`), `${name} is caught`)
+}
 
 const { hits, fileCount } = checkDirs([fixtures])
 assert.equal(fileCount, 4, "*.test.ts is skipped; .svelte and .css are counted")

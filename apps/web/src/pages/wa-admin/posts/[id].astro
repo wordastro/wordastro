@@ -7,9 +7,8 @@ export const prerender = false
 
 const screen = await loadEntryEditor(Astro, "posts", Astro.params.id ?? "")
 if (screen instanceof Response) return screen
-const singular = screen.collection.labelSingular
 ---
 
-<AdminLayout manifest={screen.admin.manifest} title={screen.entry ? `Edit ${singular}` : `Add New ${singular}`}>
+<AdminLayout manifest={screen.admin.manifest} title={screen.heading}>
   <EntryEditor screen={screen} />
 </AdminLayout>

@@ -8,6 +8,7 @@ import {
   runImport,
   ServiceError,
 } from "@wa/core"
+import { msg } from "@wa/i18n"
 import { Alert, AlertDescription, Button, Input, Label } from "@wa/ui"
 import { requireAdmin } from "@/lib/admin"
 import { TOOLS } from "@/lib/tools-screen"
@@ -17,6 +18,7 @@ export const prerender = false
 const admin = await requireAdmin(Astro, "tools:import")
 if (admin instanceof Response) return admin
 const { ctx } = admin
+const { t } = admin.i18n
 
 let error: string | null = null
 let plan: ImportPlan | null = null
@@ -29,13 +31,13 @@ if (Astro.request.method === "POST") {
     const upload = form.get("import")
     if (upload instanceof File && upload.size > 0) {
       if (upload.size > IMPORT_MAX_BYTES) {
-        throw new ServiceError(413, "PAYLOAD_TOO_LARGE", "The file is larger than 10 MB")
+        throw new ServiceError(413, "PAYLOAD_TOO_LARGE", msg("The file is larger than 10 MB"))
       }
       text = await upload.text()
     } else {
       text = String(form.get("payload") ?? "")
     }
-    if (!text) throw new ServiceError(422, "VALIDATION_ERROR", "Choose a file to upload.")
+    if (!text) throw new ServiceError(422, "VALIDATION_ERROR", msg("Choose a file to upload."))
     if (form.get("run") === "1") result = await runImport(ctx, text)
     else plan = await planImport(ctx, text)
   } catch (caught) {
@@ -44,57 +46,69 @@ if (Astro.request.method === "POST") {
     Astro.response.status = caught.status
   }
 }
+const COUNTS: Record<string, string> = {
+  collections: msg("{count, plural, one {# collection} other {# collections}}"),
+  taxonomies: msg("{count, plural, one {# taxonomy} other {# taxonomies}}"),
+  terms: msg("{count, plural, one {# term} other {# terms}}"),
+  entries: msg("{count, plural, one {# entry} other {# entries}}"),
+}
 const label = (counts: Record<string, number>) =>
   Object.entries(counts)
-    .map(([key, value]) => `${value} ${key}`)
+    .map(([key, count]) => (COUNTS[key] ? t(COUNTS[key], { count }) : `${count} ${key}`))
     .join(", ")
+const KINDS: Record<string, string> = {
+  collection: msg("Collection"),
+  taxonomy: msg("Taxonomy"),
+  term: msg("Term"),
+  entry: msg("Entry"),
+}
 ---
 
-<AdminLayout manifest={admin.manifest} title="Import" current={`${TOOLS}/import`}>
-  <h1 class="pt-[9px] pb-1 text-admin-title font-normal text-wa-heading">Import</h1>
+<AdminLayout manifest={admin.manifest} title={t("Import")} current={`${TOOLS}/import`}>
+  <h1 class="pt-[9px] pb-1 text-admin-title font-normal text-wa-heading">{t("Import")}</h1>
   {error && (
-    <Alert variant="destructive" role="status" class="mb-2"><AlertDescription>{error}</AlertDescription></Alert>
+    <Alert variant="destructive" role="status" class="mb-2"><AlertDescription>{t(error)}</AlertDescription></Alert>
   )}
   {result && (
     <Alert variant="success" role="status" class="mb-2">
-      <AlertDescription>Import finished: {label(result.imported)}; {result.skipped} existing items skipped.</AlertDescription>
+      <AlertDescription>{t("Import finished: {counts}; {skipped} existing items skipped.", { counts: label(result.imported), skipped: result.skipped })}</AlertDescription>
     </Alert>
   )}
 
   {plan ? (
     <section class="flex max-w-3xl flex-col gap-2" data-testid="import-summary">
-      <h2 class="text-admin-lg font-semibold text-wa-heading">Dry run</h2>
-      <p class="text-admin">The file holds {label(plan.counts)}.</p>
+      <h2 class="text-admin-lg font-semibold text-wa-heading">{t("Dry run")}</h2>
+      <p class="text-admin">{t("The file holds {counts}.", { counts: label(plan.counts) })}</p>
       {plan.conflicts.length === 0 ? (
-        <p class="text-admin">No conflicts: nothing with the same slug exists yet.</p>
+        <p class="text-admin">{t("No conflicts: nothing with the same slug exists yet.")}</p>
       ) : (
         <div class="text-admin">
-          <p>{plan.conflicts.length} items already exist by slug and will be skipped:</p>
+          <p>{t("{count} items already exist by slug and will be skipped:", { count: plan.conflicts.length })}</p>
           <ul class="list-disc ps-5">
-            {plan.conflicts.slice(0, 50).map((item) => <li>{item.kind}: {item.key}</li>)}
+            {plan.conflicts.slice(0, 50).map((item) => <li>{t(KINDS[item.kind] ?? item.kind)}: {item.key}</li>)}
           </ul>
         </div>
       )}
       <form method="post" class="flex gap-2">
         <input type="hidden" name="payload" value={text} />
         <input type="hidden" name="run" value="1" />
-        <Button type="submit" size="lg">Run import</Button>
-        <Button as="a" href={`${TOOLS}/import`} variant="outline" size="lg">Cancel</Button>
+        <Button type="submit" size="lg">{t("Run import")}</Button>
+        <Button as="a" href={`${TOOLS}/import`} variant="outline" size="lg">{t("Cancel")}</Button>
       </form>
     </section>
   ) : (
     <section class="flex max-w-3xl flex-col gap-3">
-      <p class="text-admin">Upload a seed JSON file (up to 10 MB). You will see a summary before anything is imported.</p>
+      <p class="text-admin">{t("Upload a seed JSON file (up to 10 MB). You will see a summary before anything is imported.")}</p>
       <form method="post" enctype="multipart/form-data" class="flex flex-col gap-2">
-        <Label for="import-file">Choose a file from your computer</Label>
+        <Label for="import-file">{t("Choose a file from your computer")}</Label>
         <Input id="import-file" type="file" name="import" accept=".json,application/json" required />
-        <div><Button type="submit" variant="outline">Upload file and preview</Button></div>
+        <div><Button type="submit" variant="outline">{t("Upload file and preview")}</Button></div>
       </form>
-      <h2 class="mt-2 text-admin-lg font-semibold text-wa-heading">Other formats</h2>
+      <h2 class="mt-2 text-admin-lg font-semibold text-wa-heading">{t("Other formats")}</h2>
       <ul class="list-disc ps-5 text-admin text-muted-foreground">
-        <li>WXR export files (.xml): coming later</li>
-        <li>WordAstro site package (.zip): coming later</li>
-        <li>Markdown folder (.zip): coming later</li>
+        <li>{t("WXR export files (.xml): coming later")}</li>
+        <li>{t("WordAstro site package (.zip): coming later")}</li>
+        <li>{t("Markdown folder (.zip): coming later")}</li>
       </ul>
     </section>
   )}

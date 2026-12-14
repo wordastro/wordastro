@@ -14,22 +14,24 @@ const screen = await loadTermEditScreen(
 if (screen instanceof Response) return screen
 const { taxonomy, term } = screen
 const action = `${screen.path}/${term.id}`
+const { t } = screen.admin.i18n
+const heading = t("Edit {name}", { name: t(taxonomy.labelSingular) })
 ---
 
-<AdminLayout manifest={screen.admin.manifest} title={`Edit ${taxonomy.labelSingular}`}>
-  <h1 class="py-2 text-admin-title font-normal text-wa-heading">Edit {taxonomy.labelSingular}</h1>
+<AdminLayout manifest={screen.admin.manifest} title={heading}>
+  <h1 class="py-2 text-admin-title font-normal text-wa-heading">{heading}</h1>
   {screen.notice && (
     <Alert variant={screen.notice.kind === "success" ? "success" : "destructive"} role="status" class="mt-[13px] mb-[15px] px-3 py-2">
-      <AlertDescription>{screen.notice.message}</AlertDescription>
+      <AlertDescription>{t(screen.notice.message)}</AlertDescription>
     </Alert>
   )}
   <div class="flex max-w-xl flex-col gap-4">
-    <TermForm taxonomy={taxonomy} terms={screen.terms} term={term} action={action} submitLabel="Update" />
+    <TermForm taxonomy={taxonomy} terms={screen.terms} term={term} action={action} submitLabel={t("Update")} />
     {term.id !== screen.defaultId && (
       <form method="post" action={action}>
-        <Button type="submit" name="do" value="delete" variant="destructive">Delete</Button>
+        <Button type="submit" name="do" value="delete" variant="destructive">{t("Delete")}</Button>
       </form>
     )}
-    <a href={screen.path} class="text-admin text-primary">Back to {taxonomy.label}</a>
+    <a href={screen.path} class="text-admin text-primary">{t("Back to {name}", { name: t(taxonomy.label) })}</a>
   </div>
 </AdminLayout>

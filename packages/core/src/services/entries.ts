@@ -1,6 +1,7 @@
 import { type Entry, entries, nowIso, ulid } from "@wa/db"
 import { and, desc, eq, isNull, lt, or, type SQL } from "drizzle-orm"
 import { can } from "../auth/capabilities.ts"
+import { msg } from "../msg.ts"
 import { loadCollection } from "./collections.ts"
 import {
   actorOf,
@@ -135,7 +136,7 @@ export async function updateEntry(
   const row = await loadEntry(ctx, id)
   assertCanEdit(ctx, row)
   if (data.version !== undefined && data.version !== row.version) {
-    throw new ServiceError(409, "VERSION_CONFLICT", "The entry was changed by someone else")
+    throw new ServiceError(409, "VERSION_CONFLICT", msg("The entry was changed by someone else"))
   }
   const collection = await loadCollection(ctx, row.collection)
   if (!collection) throw notFound("Collection")

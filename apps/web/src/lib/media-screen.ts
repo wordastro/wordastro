@@ -10,6 +10,7 @@ import {
   ServiceError,
   uploadMedia,
 } from "@wa/core"
+import { msg } from "@wa/i18n"
 import type { AstroGlobal } from "astro"
 import { type AdminContext, requireAdmin } from "./admin"
 import { readUploadForm } from "./upload-form"
@@ -19,15 +20,15 @@ export { readUploadForm }
 export const LIBRARY = "/wa-admin/media"
 
 export const TYPE_FILTERS = [
-  { value: "", label: "All media items" },
-  { value: "images", label: "Images" },
-  { value: "audio", label: "Audio" },
-  { value: "video", label: "Video" },
-  { value: "documents", label: "Documents" },
-  { value: "spreadsheets", label: "Spreadsheets" },
-  { value: "archives", label: "Archives" },
-  { value: "unattached", label: "Unattached" },
-  { value: "mine", label: "Mine" },
+  { value: "", label: msg("All media items") },
+  { value: "images", label: msg("Images") },
+  { value: "audio", label: msg("Audio") },
+  { value: "video", label: msg("Video") },
+  { value: "documents", label: msg("Documents") },
+  { value: "spreadsheets", label: msg("Spreadsheets") },
+  { value: "archives", label: msg("Archives") },
+  { value: "unattached", label: msg("Unattached") },
+  { value: "mine", label: msg("Mine") },
 ]
 
 export interface LibraryState {
@@ -84,9 +85,9 @@ export function libraryHref(state: LibraryState, change: Partial<LibraryState> =
   return query ? `${LIBRARY}?${query}` : LIBRARY
 }
 
-export const TOO_LARGE = "The upload is too large (100 MB per request at most)."
+export const TOO_LARGE = msg("The upload is too large (100 MB per request at most).")
 
-/** Uploads every posted `file`; returns the count stored and one message per rejected file. */
+/** Uploads every posted `file`; returns the count stored and one translated message per rejected file. */
 export async function uploadFiles(
   admin: AdminContext,
   form: FormData,
@@ -94,7 +95,8 @@ export async function uploadFiles(
   const files = form
     .getAll("file")
     .filter((file): file is File => file instanceof File && file.size > 0)
-  if (files.length === 0) return { count: 0, errors: ["Choose at least one file to upload."] }
+  const { t } = admin.i18n
+  if (files.length === 0) return { count: 0, errors: [t("Choose at least one file to upload.")] }
   const errors: string[] = []
   let count = 0
   for (const file of files.slice(0, 20)) {
@@ -103,7 +105,7 @@ export async function uploadFiles(
       count += 1
     } catch (error) {
       if (!(error instanceof ServiceError)) throw error
-      errors.push(`“${file.name}” has failed to upload. ${error.message}`)
+      errors.push(`${t("“{name}” has failed to upload.", { name: file.name })} ${t(error.message)}`)
     }
   }
   return { count, errors }
@@ -113,16 +115,14 @@ function withParam(href: string, key: string, value: number): string {
   return `${href}${href.includes("?") ? "&" : "?"}${key}=${value}`
 }
 
-const plural = (count: number, word: string) => `${count} ${word}${count === 1 ? "" : "s"}`
-
 async function deleteSelected(admin: AdminContext, form: FormData): Promise<number> {
   const [rowAction, rowId] = String(form.get("row_action") ?? "").split(":")
   const ids = rowAction === "delete" ? [rowId ?? ""] : form.getAll("ids").map(String)
   if (!rowAction && form.get("action") !== "delete") {
-    throw new ServiceError(422, "VALIDATION_ERROR", "Choose a bulk action")
+    throw new ServiceError(422, "VALIDATION_ERROR", msg("Choose a bulk action"))
   }
   if (ids.length === 0 || ids.length > 100) {
-    throw new ServiceError(422, "VALIDATION_ERROR", "Select between 1 and 100 items")
+    throw new ServiceError(422, "VALIDATION_ERROR", msg("Select between 1 and 100 items"))
   }
   for (const id of ids) await deleteMedia(admin.ctx, id)
   return ids.length
@@ -135,12 +135,13 @@ export async function loadLibrary(Astro: AstroGlobal): Promise<LibraryScreen | R
   const state = readLibraryState(Astro.url.searchParams)
   let notice: Notice | null = null
   let errors: string[] = []
+  const { t, dateLocale } = admin.i18n
 
   if (Astro.request.method === "POST") {
     const form = await readUploadForm(Astro.request)
     try {
       if (!form) {
-        errors = [TOO_LARGE]
+        errors = [t(TOO_LARGE)]
         Astro.response.status = 413
       } else if (form.get("do") === "upload") {
         const result = await uploadFiles(admin, form)
@@ -160,10 +161,19 @@ export async function loadLibrary(Astro: AstroGlobal): Promise<LibraryScreen | R
     }
   }
   const uploaded = Number(Astro.url.searchParams.get("uploaded"))
-  if (uploaded > 0) notice = { kind: "success", message: `${plural(uploaded, "file")} uploaded.` }
+  if (uploaded > 0) {
+    const message = t("{count, plural, one {# file uploaded.} other {# files uploaded.}}", {
+      count: uploaded,
+    })
+    notice = { kind: "success", message }
+  }
   const deleted = Number(Astro.url.searchParams.get("deleted"))
   if (deleted > 0) {
-    notice = { kind: "success", message: `${plural(deleted, "media file")} permanently deleted.` }
+    const message = t(
+      "{count, plural, one {# media file permanently deleted.} other {# media files permanently deleted.}}",
+      { count: deleted },
+    )
+    notice = { kind: "success", message }
   }
 
   const input: MediaListInput = {
@@ -176,7 +186,7 @@ export async function loadLibrary(Astro: AstroGlobal): Promise<LibraryScreen | R
   const result = await listMedia(admin.ctx, input)
   const months = (await mediaMonths(admin.ctx)).map((month) => ({
     value: month.replace("-", ""),
-    label: new Date(`${month}-01T00:00:00Z`).toLocaleDateString("en-US", {
+    label: new Date(`${month}-01T00:00:00Z`).toLocaleDateString(dateLocale, {
       month: "long",
       year: "numeric",
       timeZone: "UTC",
@@ -186,9 +196,9 @@ export async function loadLibrary(Astro: AstroGlobal): Promise<LibraryScreen | R
   return { admin, state, result, months, notice, errors, maxSize }
 }
 
-/** `1.2 MB` style size for the detail and list views. */
-export function formatBytes(bytes: number): string {
-  if (bytes < 1024) return `${bytes} B`
+/** `1.2 MB` style size for the detail and list views, with `locale` digits. */
+export function formatBytes(bytes: number, locale = "en-US"): string {
+  if (bytes < 1024) return `${bytes.toLocaleString(locale)} B`
   const units = ["KB", "MB", "GB"]
   let value = bytes / 1024
   let unit = 0
@@ -196,5 +206,10 @@ export function formatBytes(bytes: number): string {
     value /= 1024
     unit += 1
   }
-  return `${value.toFixed(value < 10 ? 1 : 0)} ${units[unit]}`
+  const digits = value < 10 ? 1 : 0
+  const text = value.toLocaleString(locale, {
+    minimumFractionDigits: digits,
+    maximumFractionDigits: digits,
+  })
+  return `${text} ${units[unit]}`
 }

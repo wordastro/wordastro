@@ -5,6 +5,7 @@ import AdminLayout from "@wa/admin/AdminLayout.astro"
 import type { SettingsField, SettingsNotice } from "@wa/admin/form-types"
 import WaSettingsForm from "@wa/admin/WaSettingsForm.astro"
 import { getOptions, setOptions } from "@wa/core"
+import { msg } from "@wa/i18n"
 import { requireAdmin } from "@/lib/admin"
 
 export const prerender = false
@@ -32,45 +33,48 @@ if (Astro.request.method === "POST") {
     "site:media_quality": quality,
   }
   if (!/^\d+$/.test(rawQuality) || quality < 1 || quality > 100) {
-    errors = { quality: "Enter a whole number from 1 to 100." }
-    notice = { kind: "error", message: "Settings were not saved. Check the highlighted fields." }
+    errors = { quality: msg("Enter a whole number from 1 to 100.") }
+    notice = {
+      kind: "error",
+      message: msg("Settings were not saved. Check the highlighted fields."),
+    }
     values = { ...next, "site:media_quality": rawQuality }
     Astro.response.status = 422
   } else {
     values = { ...values, ...(await setOptions(admin.ctx, next)) }
-    notice = { kind: "success", message: "Settings saved." }
+    notice = { kind: "success", message: msg("Settings saved.") }
   }
 }
 
 const fields: SettingsField[] = [
   {
     name: "enabled",
-    label: "Automatic optimization",
+    label: msg("Automatic optimization"),
     type: "checkbox",
     value: values["site:media_optimize_enabled"] === true,
-    description: "Optimize images when they are uploaded.",
+    description: msg("Optimize images when they are uploaded."),
   },
   {
     name: "original",
-    label: "Original file",
+    label: msg("Original file"),
     type: "select",
     value: values["site:media_keep_original"] === false ? "optimized" : "keep",
     options: [
-      { value: "keep", label: "Keep the original and store the optimized copy next to it" },
-      { value: "optimized", label: "Keep only the optimized file" },
+      { value: "keep", label: msg("Keep the original and store the optimized copy next to it") },
+      { value: "optimized", label: msg("Keep only the optimized file") },
     ],
   },
   {
     name: "quality",
-    label: "Quality",
+    label: msg("Quality"),
     type: "text",
     value: values["site:media_quality"],
-    description: "From 1 (smallest file) to 100 (best quality).",
+    description: msg("From 1 (smallest file) to 100 (best quality)."),
   },
 ]
 ---
 
-<AdminLayout manifest={admin.manifest} title="Media Optimization">
-  <h1 class="pt-[9px] pb-1 me-[5px] text-admin-title font-normal text-wa-heading">Optimization</h1>
+<AdminLayout manifest={admin.manifest} title={admin.i18n.t("Media Optimization")}>
+  <h1 class="pt-[9px] pb-1 me-[5px] text-admin-title font-normal text-wa-heading">{admin.i18n.t("Optimization")}</h1>
   <WaSettingsForm fields={fields} notice={notice} errors={errors} />
 </AdminLayout>

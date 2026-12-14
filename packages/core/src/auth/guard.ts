@@ -1,4 +1,5 @@
 import type { Context, MiddlewareHandler } from "hono"
+import { msg } from "../msg.ts"
 import { fail } from "../responses.ts"
 import { can } from "./capabilities.ts"
 import { resolveAuth } from "./resolve.ts"
@@ -24,7 +25,7 @@ function guard(capability: string | null): MiddlewareHandler<AuthEnv> {
   // The name contains "auth" so scripts/check-api-routes.mjs sees the route as guarded.
   return async function authGuard(c, next) {
     const state = await resolveAuth(c)
-    if (!state) return fail(c, 401, { code: "UNAUTHENTICATED", message: "Sign in required" })
+    if (!state) return fail(c, 401, { code: "UNAUTHENTICATED", message: msg("Sign in required") })
     if (state.via === "session") {
       const csrf = csrfFailure(c)
       if (csrf) return fail(c, 403, { code: "CSRF_REJECTED", message: csrf })

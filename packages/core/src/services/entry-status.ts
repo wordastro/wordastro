@@ -1,6 +1,7 @@
 // Publication state and trash transitions of an entry (docs/13 §3 `entries`).
 import { type Entry, entries, nowIso, revisions, ulid } from "@wa/db"
 import { eq } from "drizzle-orm"
+import { msg } from "../msg.ts"
 import { actorOf, invalidate, requireCan, type ServiceContext, ServiceError } from "./context.ts"
 import {
   assertCanTrash,
@@ -65,7 +66,7 @@ export async function trashEntry(ctx: ServiceContext, id: string): Promise<Entry
   const row = await loadEntry(ctx, id)
   assertCanTrash(ctx, row)
   const allowed = await beforeDelete(ctx, { id, collection: row.collection, permanent: false })
-  if (!allowed) throw new ServiceError(409, "DELETE_REJECTED", "A plugin kept this entry")
+  if (!allowed) throw new ServiceError(409, "DELETE_REJECTED", msg("A plugin kept this entry"))
   const saved = await writeEntry(ctx, row, { deletedAt: nowIso() })
   await after(ctx, "content:afterDelete", { id, collection: row.collection, permanent: false })
   await invalidateIfLive(ctx, row)

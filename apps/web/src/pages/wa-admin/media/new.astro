@@ -10,11 +10,12 @@ export const prerender = false
 
 const admin = await requireAdmin(Astro, "media:upload")
 if (admin instanceof Response) return admin
+const { t } = admin.i18n
 
 let errors: string[] = []
 if (Astro.request.method === "POST") {
   const form = await readUploadForm(Astro.request)
-  const result = form ? await uploadFiles(admin, form) : { count: 0, errors: [TOO_LARGE] }
+  const result = form ? await uploadFiles(admin, form) : { count: 0, errors: [t(TOO_LARGE)] }
   if (result.errors.length === 0) return Astro.redirect(`${LIBRARY}?uploaded=${result.count}`, 303)
   errors = result.errors
   Astro.response.status = 422
@@ -22,8 +23,8 @@ if (Astro.request.method === "POST") {
 const maxSize = await maxUploadSize(admin.ctx.platform)
 ---
 
-<AdminLayout manifest={admin.manifest} title="Upload New Media">
-  <h1 class="pt-[9px] pb-1 text-admin-title font-normal text-wa-heading">Upload New Media</h1>
+<AdminLayout manifest={admin.manifest} title={t("Upload New Media")}>
+  <h1 class="pt-[9px] pb-1 text-admin-title font-normal text-wa-heading">{t("Upload New Media")}</h1>
   {errors.length > 0 && (
     <Alert variant="destructive" role="alert" class="mb-2">
       <AlertDescription>

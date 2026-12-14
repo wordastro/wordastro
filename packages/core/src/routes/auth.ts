@@ -3,6 +3,7 @@ import { CLIENT_IP_HEADER } from "../auth/better-auth.ts"
 import { csrfFailure } from "../auth/guard.ts"
 import { authRateLimit } from "../auth/rate-limit.ts"
 import type { AuthEnv } from "../auth/runtime.ts"
+import { msg } from "../msg.ts"
 import { fail } from "../responses.ts"
 
 const AUTH_PREFIX = "/wa-api/auth"
@@ -15,7 +16,7 @@ export function authRoutes() {
     if (path.startsWith("/sign-in/magic-link") && !runtime.platform.features.mail) {
       return fail(c, 503, {
         code: "FEATURE_DISABLED",
-        message: "Magic link sign-in needs a configured mail provider",
+        message: msg("Magic link sign-in needs a configured mail provider"),
       })
     }
     const csrf = csrfFailure(c)

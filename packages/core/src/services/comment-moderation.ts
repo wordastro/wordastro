@@ -2,6 +2,7 @@
 import { type Comment, comments, nowIso, ulid, user } from "@wa/db"
 import { eq } from "drizzle-orm"
 import { z } from "zod"
+import { msg } from "../msg.ts"
 import { COMMENT_MAX_LENGTH, COMMENT_STATUSES, type CommentView, getComment } from "./comments.ts"
 import { notFound, parseInput, requireCan, type ServiceContext, ServiceError } from "./context.ts"
 
@@ -20,7 +21,7 @@ export const commentBulkSchema = z.object({
   ids: z.array(z.string().min(1).max(64)).min(1).max(100),
 })
 
-const content = z.string().trim().min(1, "Type a comment.").max(COMMENT_MAX_LENGTH)
+const content = z.string().trim().min(1, msg("Type a comment.")).max(COMMENT_MAX_LENGTH)
 const optionalUrl = z.union([z.literal(""), z.url().max(200)])
 
 export const commentUpdateSchema = z
@@ -88,7 +89,7 @@ export async function moderateComments(
     throw new ServiceError(
       409,
       "CONFLICT",
-      "Only spam or trashed comments can be deleted permanently.",
+      msg("Only spam or trashed comments can be deleted permanently."),
     )
   }
   for (const row of rows) await applyAction(ctx, row, action)

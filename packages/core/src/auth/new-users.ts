@@ -2,6 +2,7 @@ import { options, user } from "@wa/db/schema"
 import type { Platform } from "@wa/platform"
 import { APIError } from "better-auth/api"
 import { and, count, eq, sql } from "drizzle-orm"
+import { msg } from "../msg.ts"
 
 /** Transient role of a user created while the site had no users; it carries no capabilities. */
 const FIRST_USER_CANDIDATE = "wa:first-user-candidate"
@@ -16,7 +17,7 @@ async function readOption(platform: Platform, key: string): Promise<unknown> {
 
 function registrationClosed(): APIError {
   return new APIError("FORBIDDEN", {
-    message: "Registration is closed",
+    message: msg("Registration is closed"),
     code: "REGISTRATION_CLOSED",
   })
 }
@@ -81,6 +82,9 @@ export async function assertUserEnabled(platform: Platform, userId: string): Pro
     .from(user)
     .where(eq(user.id, userId))
   if (row?.disabled) {
-    throw new APIError("FORBIDDEN", { message: "Account is disabled", code: "ACCOUNT_DISABLED" })
+    throw new APIError("FORBIDDEN", {
+      message: msg("Account is disabled"),
+      code: "ACCOUNT_DISABLED",
+    })
   }
 }

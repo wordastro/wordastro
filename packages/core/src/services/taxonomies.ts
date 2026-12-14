@@ -1,6 +1,7 @@
 import { nowIso, type Taxonomy, type Term, taxonomies, terms, ulid } from "@wa/db"
 import { asc, eq } from "drizzle-orm"
 import { z } from "zod"
+import { msg } from "../msg.ts"
 import {
   invalidate,
   isUniqueViolation,
@@ -38,7 +39,7 @@ export const termCreateSchema = z.object({
 export const termUpdateSchema = z.object(termFields).partial()
 
 const slugConflict = () =>
-  new ServiceError(409, "SLUG_CONFLICT", "A term with this slug already exists")
+  new ServiceError(409, "SLUG_CONFLICT", msg("A term with this slug already exists"))
 
 export async function listTaxonomies(ctx: ServiceContext): Promise<Taxonomy[]> {
   requireCan(ctx, "content:read")
@@ -71,7 +72,7 @@ export async function createTaxonomy(
     return row as Taxonomy
   } catch (error) {
     if (!isUniqueViolation(error)) throw error
-    throw new ServiceError(409, "SLUG_CONFLICT", "A taxonomy with this name already exists")
+    throw new ServiceError(409, "SLUG_CONFLICT", msg("A taxonomy with this name already exists"))
   }
 }
 
@@ -109,7 +110,7 @@ export async function getTerm(ctx: ServiceContext, id: string): Promise<Term> {
 async function assertParent(ctx: ServiceContext, taxonomy: string, parentId: string, id?: string) {
   const rows = await ctx.platform.db.client.select().from(terms).where(eq(terms.taxonomy, taxonomy))
   const byId = new Map(rows.map((row) => [row.id, row]))
-  const message = "Choose another term of this taxonomy as the parent"
+  const message = msg("Choose another term of this taxonomy as the parent")
   let at = byId.get(parentId)
   for (let steps = 0; at && at.id !== id && steps <= rows.length; steps += 1) {
     if (!at.parentId) return

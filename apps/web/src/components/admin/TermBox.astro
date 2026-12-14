@@ -1,4 +1,5 @@
 ---
+import { i18nOf } from "@wa/i18n"
 import {
   Card,
   CardContent,
@@ -18,6 +19,9 @@ interface Props {
 
 const { box } = Astro.props
 const { taxonomy } = box
+const { t, dateLocale } = i18nOf(Astro.locals)
+const label = t(taxonomy.label)
+const lower = label.toLocaleLowerCase(dateLocale)
 const selected = new Set(box.selected.map((term) => term.id))
 // Static classes so Tailwind keeps them; deeper levels share the last indent.
 const INDENT = ["", "ms-4", "ms-8", "ms-12"]
@@ -26,13 +30,13 @@ const inputId = `tags-${taxonomy.name}`
 
 <Card class="gap-2 py-3">
   <CardHeader class="px-3">
-    <CardTitle class="text-admin-lg">{taxonomy.label}</CardTitle>
+    <CardTitle class="text-admin-lg">{label}</CardTitle>
   </CardHeader>
   <CardContent class="flex flex-col gap-1 px-3 text-admin">
     <input type="hidden" name="taxonomy" value={taxonomy.name} />
     {taxonomy.hierarchical ? (
       <fieldset class="flex max-h-48 flex-col gap-1 overflow-auto">
-        <legend class="sr-only">{taxonomy.label}</legend>
+        <legend class="sr-only">{label}</legend>
         {termTree(box.terms).map(({ term, depth }) => (
           <div class={INDENT[Math.min(depth, INDENT.length - 1)]}>
             <Checkbox id={`term-${term.id}`} name={`terms:${taxonomy.name}`} value={term.id} checked={selected.has(term.id)}>
@@ -40,11 +44,11 @@ const inputId = `tags-${taxonomy.name}`
             </Checkbox>
           </div>
         ))}
-        {box.terms.length === 0 && <p class="text-muted-foreground">No {taxonomy.label.toLowerCase()} yet.</p>}
+        {box.terms.length === 0 && <p class="text-muted-foreground">{t("No {name} yet.", { name: lower })}</p>}
       </fieldset>
     ) : (
       <>
-        <Label for={inputId}>{taxonomy.label}</Label>
+        <Label for={inputId}>{label}</Label>
         <Input
           id={inputId}
           name={`tags:${taxonomy.name}`}
@@ -52,7 +56,7 @@ const inputId = `tags-${taxonomy.name}`
           aria-describedby={`${inputId}-help`}
         />
         <FieldDescription id={`${inputId}-help`} class="text-admin">
-          Separate {taxonomy.label.toLowerCase()} with commas.
+          {t("Separate {name} with commas.", { name: lower })}
         </FieldDescription>
       </>
     )}

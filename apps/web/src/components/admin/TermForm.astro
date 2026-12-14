@@ -1,5 +1,6 @@
 ---
 import type { Taxonomy, Term } from "@wa/db"
+import { i18nOf } from "@wa/i18n"
 import {
   Button,
   FieldDescription,
@@ -21,28 +22,29 @@ interface Props {
 }
 
 const { taxonomy, terms, term, action, submitLabel } = Astro.props
+const { t } = i18nOf(Astro.locals)
 const parents = termTree(terms.filter((candidate) => candidate.id !== term?.id))
 ---
 
 <form method="post" action={action} class="flex flex-col gap-4 text-admin-lg">
   <input type="hidden" name="do" value={term ? "update" : "add"} />
   <div class="flex flex-col gap-1">
-    <Label for="term-name">Name</Label>
+    <Label for="term-name">{t("Name")}</Label>
     <Input id="term-name" name="name" value={term?.label ?? ""} required maxlength={200} class="h-10" aria-describedby="term-name-help" />
-    <FieldDescription id="term-name-help" class="text-admin">The name is how it appears on your site.</FieldDescription>
+    <FieldDescription id="term-name-help" class="text-admin">{t("The name is how it appears on your site.")}</FieldDescription>
   </div>
   <div class="flex flex-col gap-1">
-    <Label for="term-slug">Slug</Label>
+    <Label for="term-slug">{t("Slug")}</Label>
     <Input id="term-slug" name="slug" value={term?.slug ?? ""} maxlength={200} class="h-10" aria-describedby="term-slug-help" />
     <FieldDescription id="term-slug-help" class="text-admin">
-      The URL-friendly version of the name: lowercase letters, numbers and hyphens.
+      {t("The URL-friendly version of the name: lowercase letters, numbers and hyphens.")}
     </FieldDescription>
   </div>
   {taxonomy.hierarchical && (
     <div class="flex flex-col gap-1">
-      <Label for="term-parent">Parent {taxonomy.labelSingular}</Label>
+      <Label for="term-parent">{t("Parent {name}", { name: t(taxonomy.labelSingular) })}</Label>
       <NativeSelect id="term-parent" name="parent">
-        <NativeSelectOption value="">None</NativeSelectOption>
+        <NativeSelectOption value="">{t("None")}</NativeSelectOption>
         {parents.map(({ term: option, depth }) => (
           <NativeSelectOption value={option.id} selected={option.id === term?.parentId}>
             {`${indent(depth)}${option.label}`}
@@ -52,7 +54,7 @@ const parents = termTree(terms.filter((candidate) => candidate.id !== term?.id))
     </div>
   )}
   <div class="flex flex-col gap-1">
-    <Label for="term-description">Description</Label>
+    <Label for="term-description">{t("Description")}</Label>
     <Textarea id="term-description" name="description" value={term?.description ?? ""} rows={4} maxlength={2000} />
   </div>
   <div>

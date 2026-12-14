@@ -48,8 +48,10 @@ export const MENU_LABELS = [
   msg("Turkish"),
 ]
 
-/** Built-in role names, token scopes and admin color schemes. */
+/** Built-in role names, taxonomy names, token scopes and admin color schemes. */
 export const OTHER_LABELS = [
+  msg("Category"),
+  msg("Tag"),
   msg("Subscriber"),
   msg("Contributor"),
   msg("Author"),

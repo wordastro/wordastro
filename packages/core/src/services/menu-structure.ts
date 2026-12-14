@@ -1,4 +1,6 @@
 // Menu tree rules (docs/06 §6.4): one ordered list of `{ id, parentId }`, checked and reordered.
+
+import { msg } from "../msg.ts"
 import { ServiceError } from "./context.ts"
 
 /** Deepest nesting a menu accepts; a top-level item is depth 1. */
@@ -13,24 +15,25 @@ export const MENU_MOVES = ["up", "down", "under", "out", "top"] as const
 export type MenuMove = (typeof MENU_MOVES)[number]
 
 const invalid = (message: string) =>
-  new ServiceError(422, "VALIDATION_ERROR", "Invalid menu structure", { items: message })
+  new ServiceError(422, "VALIDATION_ERROR", msg("Invalid menu structure"), { items: message })
 
 /** Throws unless `list` holds exactly `known`, parents stay inside the menu, no cycles, depth ≤ 6. */
 export function checkStructure(list: MenuNodeRef[], known: ReadonlySet<string>): void {
   const ids = new Set(list.map((item) => item.id))
-  if (ids.size !== list.length) throw invalid("An item is listed twice.")
+  if (ids.size !== list.length) throw invalid(msg("An item is listed twice."))
   if (ids.size !== known.size || [...ids].some((id) => !known.has(id))) {
-    throw invalid("The list must hold every item of this menu.")
+    throw invalid(msg("The list must hold every item of this menu."))
   }
   const parents = new Map(list.map((item) => [item.id, item.parentId]))
   for (const item of list) {
     if (item.parentId !== null && !ids.has(item.parentId)) {
-      throw invalid("A parent belongs to another menu.")
+      throw invalid(msg("A parent belongs to another menu."))
     }
     let depth = 1
     for (let at = item.parentId; at !== null; at = parents.get(at) ?? null) {
       depth += 1
-      if (at === item.id || depth > list.length + 1) throw invalid("Items cannot nest in a loop.")
+      if (at === item.id || depth > list.length + 1)
+        throw invalid(msg("Items cannot nest in a loop."))
     }
     if (depth > MENU_MAX_DEPTH) throw invalid(`Menus nest at most ${MENU_MAX_DEPTH} levels deep.`)
   }

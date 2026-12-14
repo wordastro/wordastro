@@ -1,4 +1,5 @@
 import type { Field } from "@wa/db/schema"
+import { msg } from "../msg.ts"
 import { ServiceError } from "./context.ts"
 
 type Check = (value: unknown, rules: Record<string, unknown>) => string | null
@@ -90,6 +91,6 @@ export function validateData(
     }
   }
   if (Object.keys(errors).length > 0) {
-    throw new ServiceError(422, "VALIDATION_ERROR", "Invalid entry data", errors)
+    throw new ServiceError(422, "VALIDATION_ERROR", msg("Invalid entry data"), errors)
   }
 }
