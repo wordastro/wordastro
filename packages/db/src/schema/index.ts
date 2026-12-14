@@ -1,6 +1,7 @@
 export * from "./ai.ts"
 export * from "./auth.ts"
 export * from "./comments.ts"
+export * from "./components.ts"
 export * from "./content.ts"
 export * from "./core-plugins.ts"
 export * from "./entries.ts"

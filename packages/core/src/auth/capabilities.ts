@@ -57,6 +57,7 @@ const administrator = [
   "plugins:manage",
   "plugins:install",
   "themes:manage",
+  "components:push",
   "tools:import",
   "tools:export",
   "tools:privacy",
@@ -129,7 +130,7 @@ export type TokenScope = (typeof TOKEN_SCOPES)[number]
 const SCOPE_PREFIXES: Record<Exclude<TokenScope, "full">, readonly string[]> = {
   content: ["content:", "taxonomies:", "comments:", "bylines:"],
   media: ["media:"],
-  appearance: ["menus:", "widgets:", "patterns:", "theme:", "themes:"],
+  appearance: ["menus:", "widgets:", "patterns:", "theme:", "themes:", "components:"],
   plugins: ["plugins:"],
   cache: ["cache:"],
   seo: ["seo:"],

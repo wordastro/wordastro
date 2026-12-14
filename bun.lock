@@ -164,6 +164,7 @@
         "@hono/zod-openapi": "^1.1.0",
         "@hono/zod-validator": "^0.7.0",
         "@wa/blocks": "workspace:*",
+        "@wa/component-template": "workspace:*",
         "@wa/db": "workspace:*",
         "@wa/platform": "workspace:*",
         "@wa/style": "workspace:*",

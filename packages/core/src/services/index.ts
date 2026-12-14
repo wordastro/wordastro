@@ -4,6 +4,7 @@ export * from "./collections.ts"
 export * from "./comment-moderation.ts"
 export * from "./comment-submit.ts"
 export * from "./comments.ts"
+export * from "./components.ts"
 export {
   actorOf,
   requireCan,

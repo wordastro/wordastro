@@ -10,7 +10,7 @@ now=$(date +%s)
 end=$(cat .orkestra/oto-devam-bitis 2>/dev/null || echo 0)
 if [ "$now" -ge "$end" ]; then
   rm -f .orkestra/oto-devam .orkestra/oto-devam-sayac .orkestra/oto-devam-bitis
-  echo '{"systemMessage":"Otomatik devam süresi doldu, durduruldu."}'
+  echo '{"systemMessage":"The automatic continuation deadline passed; stopping."}'
   exit 0
 fi
 # Background work wakes the session on completion, so let it idle meanwhile.
@@ -23,9 +23,9 @@ n=$(cat "$F" 2>/dev/null || echo 0)
 n=$((n + 1))
 if [ "$n" -gt "$MAX" ]; then
   rm -f .orkestra/oto-devam "$F" .orkestra/oto-devam-bitis
-  echo '{"systemMessage":"Otomatik devam sınırı doldu, durduruldu."}'
+  echo '{"systemMessage":"The automatic continuation limit was reached; stopping."}'
   exit 0
 fi
 echo "$n" > "$F"
 left=$(( (end - now) / 60 ))
-printf '{"decision":"block","reason":"Otomatik devam (%s, kalan ~%s dk). KULLANICIYA SORMA. .orkestra/kaldigim-yer.md ve docs/15-yol-haritasi.md sirasindaki bir sonraki ( ) maddeye gec; faz bitince sonraki faza gec. Basit kod OpenCode, zor/riskli kod opus-yazici; sen yonlendir ve denetle (diff, bun run ci, check:names, check:english, HEADED=1 Playwright e2e). Biten maddeye (+) koy, Ingilizce commit at, SKIP_CI=1 ile pushla (ci zaten calistiysa). Karar gerekiyorsa belgelere en uygun makul secenegi kendin sec ve docs/kararlar-oto.md dosyasina bir satir yaz. 2 turda cozulmeyen sorunu docs/kararlar-oto.md dosyasina not edip sonraki maddeye gec."}\n' "$n" "$left"
+printf '{"decision":"block","reason":"Auto-continue (%s, ~%s min left). Do not ask the user. Take the next open item in .orkestra/kaldigim-yer.md and docs/15-yol-haritasi.md; when a phase ends continue to the next phase. Delegate simple code and risky code per the orchestrator rules; review the diff and run bun run ci, check:names, check:english and HEADED=1 Playwright e2e. Mark finished items (+), make an English commit, and push with SKIP_CI=1 after CI ran. If a decision is needed pick the reasonable documented option and note it in docs/kararlar-oto.md. Note any blocker unresolved after two rounds in docs/kararlar-oto.md and move on."}\n' "$n" "$left"
