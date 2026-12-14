@@ -1,0 +1,15 @@
+{"path":"/wa-api/privacy-requests?kind=export","headers":{"Authorization":"Basic !"},"expect":{"status":401,"body":{"success":false,"error":{"code":"UNAUTHENTICATED"}}}}
+{"method":"POST","path":"/wa-api/privacy-requests","headers":{"Authorization":"Basic !"},"body":{"kind":"export","username_or_email":"someone@example.com","send_confirmation_email":false},"expect":{"status":401,"body":{"success":false,"error":{"code":"UNAUTHENTICATED"}}}}
+{"method":"POST","path":"/wa-api/privacy-requests/01ABC/resend","headers":{"Authorization":"Basic !"},"expect":{"status":401,"body":{"success":false,"error":{"code":"UNAUTHENTICATED"}}}}
+{"method":"POST","path":"/wa-api/privacy-requests/01ABC/complete","headers":{"Authorization":"Basic !"},"expect":{"status":401,"body":{"success":false,"error":{"code":"UNAUTHENTICATED"}}}}
+{"method":"POST","path":"/wa-api/privacy-requests/01ABC/run","headers":{"Authorization":"Basic !"},"expect":{"status":401,"body":{"success":false,"error":{"code":"UNAUTHENTICATED"}}}}
+{"path":"/wa-api/privacy-requests/01ABC/download","headers":{"Authorization":"Basic !"},"expect":{"status":401,"body":{"success":false,"error":{"code":"UNAUTHENTICATED"}}}}
+{"method":"DELETE","path":"/wa-api/privacy-requests/01ABC","headers":{"Authorization":"Basic !"},"expect":{"status":401,"body":{"success":false,"error":{"code":"UNAUTHENTICATED"}}}}
+{"path":"/wa-api/privacy/confirm","expect":{"status":422,"body":{"success":false,"error":{"code":"VALIDATION_ERROR"}}}}
+{"path":"/wa-api/privacy/confirm?token=not-a-token","expect":{"status":400,"body":{"success":false,"error":{"code":"INVALID_TOKEN"}}}}
+{"path":"/wa-api/privacy/download?token=forged.token","expect":{"status":404,"body":{"success":false,"error":{"code":"NOT_FOUND"}}}}
+{"method":"DELETE","path":"/wa-api/privacy-requests","expect":{"status":405,"body":{"success":false,"error":{"code":"METHOD_NOT_ALLOWED"}}}}
+{"path":"/wa-api/privacy/confirm?token=01ARZ3NDEKTSV4RRFFQ69G5FAV.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","expect":{"status":200}}
+{"method":"POST","path":"/wa-api/privacy/confirm","expect":{"status":422,"body":{"success":false,"error":{"code":"VALIDATION_ERROR"}}}}
+{"method":"POST","path":"/wa-api/privacy/confirm?token=not-a-token","expect":{"status":400,"body":{"success":false,"error":{"code":"INVALID_TOKEN"}}}}
+{"method":"PUT","path":"/wa-api/privacy/confirm","expect":{"status":405,"body":{"success":false,"error":{"code":"METHOD_NOT_ALLOWED"}}}}

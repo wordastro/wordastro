@@ -1,0 +1,11 @@
+---
+import PrivacyRequests from "@/components/admin/PrivacyRequests.astro"
+import { loadPrivacy } from "@/lib/privacy-screen"
+
+export const prerender = false
+
+const screen = await loadPrivacy(Astro, "export")
+if (screen instanceof Response) return screen
+---
+
+<PrivacyRequests screen={screen} />

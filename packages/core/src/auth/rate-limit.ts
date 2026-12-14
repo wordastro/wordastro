@@ -21,6 +21,8 @@ const RULES: Rule[] = [
   { name: "sign-up", match: (p) => p.startsWith("/sign-up/"), limit: 3, windowMs: 5 * MINUTE },
   // Public comment form (`POST /entries/:id/comments`), passed in as "/comments".
   { name: "comment", match: (p) => p === "/comments", limit: 10, windowMs: MINUTE },
+  // Public personal data confirmation (`POST /privacy/confirm`).
+  { name: "privacy-confirm", match: (p) => p === "/privacy/confirm", limit: 10, windowMs: MINUTE },
 ]
 
 /**

@@ -35,6 +35,16 @@ const cards = [
     text: t("Download your content as a seed JSON file."),
     href: `${TOOLS}/export`,
   },
+  can(ctx.user, "tools:privacy") && {
+    title: t("Export Personal Data"),
+    text: t("Send a user their personal data after they confirm the request."),
+    href: `${TOOLS}/export-personal-data`,
+  },
+  can(ctx.user, "tools:privacy") && {
+    title: t("Erase Personal Data"),
+    text: t("Anonymise a user's personal data after they confirm the request."),
+    href: `${TOOLS}/erase-personal-data`,
+  },
   {
     title: t("Site Health"),
     text: t("Check the configuration and see information about this site."),

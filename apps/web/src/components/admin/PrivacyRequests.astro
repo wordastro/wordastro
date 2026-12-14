@@ -1,0 +1,69 @@
+---
+// Shared body of Tools > Export / Erase Personal Data (docs/06 §10.7): add form and request list.
+import AdminLayout from "@wa/admin/AdminLayout.astro"
+import WaListTable from "@wa/admin/WaListTable.astro"
+import { msg } from "@wa/i18n"
+import { Alert, AlertDescription, Button, Checkbox, Input, Label } from "@wa/ui"
+import { PRIVACY_PATHS, type PrivacyScreen } from "@/lib/privacy-screen"
+
+interface Props {
+  screen: PrivacyScreen
+}
+
+const { screen } = Astro.props
+const { t } = screen.admin.i18n
+const path = PRIVACY_PATHS[screen.kind]
+const title = screen.kind === "export" ? msg("Export Personal Data") : msg("Erase Personal Data")
+const intro =
+  screen.kind === "export"
+    ? msg(
+        "An email will be sent to the user at this email address asking them to verify the request.",
+      )
+    : msg("The user is asked to confirm the request by email before their data is erased.")
+const columns = [
+  { key: "requester", label: msg("Requester") },
+  { key: "status", label: msg("Status") },
+  { key: "requested", label: msg("Requested") },
+  { key: "next", label: msg("Next steps") },
+]
+---
+
+<AdminLayout manifest={screen.admin.manifest} title={t(title)} current={path}>
+  <h1 class="pt-[9px] pb-1 text-admin-title font-normal text-wa-heading">{t(title)}</h1>
+  {screen.notice && (
+    <Alert variant={screen.notice.kind === "success" ? "success" : "destructive"} role="status" class="mb-2">
+      <AlertDescription>{t(screen.notice.message)}</AlertDescription>
+    </Alert>
+  )}
+  <h2 class="mt-2 text-admin-lg font-semibold text-wa-heading">{t("Add Data Request")}</h2>
+  <p class="text-admin text-muted-foreground">{t(intro)}</p>
+  <form method="post" action={path} class="mt-2 mb-4 flex max-w-lg flex-col gap-3" data-testid="privacy-form">
+    <div class="flex flex-col gap-1">
+      <Label for="username_or_email">{t("Username or email address")}</Label>
+      <Input
+        id="username_or_email"
+        name="username_or_email"
+        required
+        maxlength={254}
+        aria-invalid={screen.errors.username_or_email ? "true" : undefined}
+      />
+    </div>
+    <Checkbox id="send_confirmation_email" name="send_confirmation_email" value="1" checked>
+      <span>{t("Send personal data request confirmation email.")}</span>
+    </Checkbox>
+    <div><Button type="submit" variant="outline">{t("Send Request")}</Button></div>
+  </form>
+  <WaListTable
+    path={path}
+    state={screen.state}
+    tabs={screen.tabs}
+    columns={columns}
+    rows={screen.rows}
+    bulkActions={screen.bulkActions}
+    page={screen.page.page}
+    pages={screen.page.pages}
+    total={screen.page.total}
+    searchLabel={msg("Search Requests")}
+    emptyText={msg("No items found.")}
+  />
+</AdminLayout>

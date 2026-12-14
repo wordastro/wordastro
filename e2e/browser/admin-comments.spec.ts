@@ -1,12 +1,11 @@
-import { request as apiRequest, expect, test } from "@playwright/test"
+import { request as apiRequest } from "@playwright/test"
+import { expect, test } from "./admin-session.ts"
 
 // Comment moderation end to end: a visitor comments on a published post through the public
 // API, then the admin approves it, replies inline, edits it, marks it spam and deletes it.
-// The first admin may already exist (another spec ran first); signing up is then a no-op.
-const EMAIL = "first@example.com"
-const PASSWORD = "correct-horse-battery"
+// The admin session comes from admin.setup.ts.
 
-test("moderates a visitor comment from Pending to deleted", async ({ page, request }, testInfo) => {
+test("moderates a visitor comment from Pending to deleted", async ({ page }, testInfo) => {
   test.setTimeout(120_000)
   const origin = testInfo.project.use.baseURL
   if (typeof origin !== "string") throw new Error("the project needs a baseURL")
@@ -19,15 +18,7 @@ test("moderates a visitor comment from Pending to deleted", async ({ page, reque
   const text = `Wombats are great ${stamp}`
   const edited = `Wombats are very great ${stamp}`
 
-  await request.post("/wa-api/auth/sign-up/email", {
-    headers: { "X-WA-Request": "1", Origin: origin },
-    data: { email: EMAIL, password: PASSWORD, name: "First User" },
-  })
-  await page.goto("/wa-admin/login")
-  await page.getByLabel("Email Address").fill(EMAIL)
-  await page.getByLabel("Password").fill(PASSWORD)
-  await page.getByRole("button", { name: "Log In" }).click()
-  await expect(page).toHaveURL(/\/wa-admin$/)
+  await page.goto("/wa-admin")
 
   // A published post, created with the admin's session.
   const headers = { "X-WA-Request": "1", Origin: origin }

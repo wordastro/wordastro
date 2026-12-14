@@ -32,7 +32,10 @@ function requestedProjects(): Set<string> {
       names.push(arg.slice("--project=".length))
     }
   }
-  return new Set(names.length > 0 ? names : ["node", "cloudflare"])
+  // A setup project needs the server of its profile ("setup-node" → "node").
+  return new Set(
+    names.length > 0 ? names.map((name) => name.replace(/^setup-/, "")) : ["node", "cloudflare"],
+  )
 }
 
 const wanted = requestedProjects()
@@ -92,8 +95,19 @@ export default defineConfig({
     trace: "on-first-retry",
   },
   projects: [
-    { name: "node", use: { baseURL: "http://127.0.0.1:4410" } },
-    { name: "cloudflare", use: { baseURL: "http://127.0.0.1:4411" } },
+    // Signs the admin in once per profile (admin-session.ts); the profile projects depend on it.
+    { name: "setup-node", testMatch: "admin.setup.ts", use: { baseURL: "http://127.0.0.1:4410" } },
+    {
+      name: "setup-cloudflare",
+      testMatch: "admin.setup.ts",
+      use: { baseURL: "http://127.0.0.1:4411" },
+    },
+    { name: "node", dependencies: ["setup-node"], use: { baseURL: "http://127.0.0.1:4410" } },
+    {
+      name: "cloudflare",
+      dependencies: ["setup-cloudflare"],
+      use: { baseURL: "http://127.0.0.1:4411" },
+    },
   ],
   webServer: webServers,
 })

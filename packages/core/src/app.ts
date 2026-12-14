@@ -15,6 +15,7 @@ import { mediaRoutes } from "./routes/media.ts"
 import { menuRoutes } from "./routes/menus.ts"
 import { optionsRoutes } from "./routes/options.ts"
 import { previewRoutes } from "./routes/preview.ts"
+import { privacyRoutes } from "./routes/privacy.ts"
 import { profileRoutes } from "./routes/profile.ts"
 import { searchRoutes } from "./routes/search.ts"
 import { toolRoutes } from "./routes/tools.ts"
@@ -52,6 +53,9 @@ const routeTable: Record<string, ReadonlySet<string>> = {
   "/wa-api/me/sessions/revoke-others": new Set(["POST"]),
   "/wa-api/site-health": new Set(["GET", "HEAD"]),
   "/wa-api/jobs": new Set(["GET", "HEAD"]),
+  "/wa-api/privacy-requests": new Set(["GET", "HEAD", "POST"]),
+  "/wa-api/privacy/confirm": new Set(["GET", "HEAD", "POST"]),
+  "/wa-api/privacy/download": new Set(["GET", "HEAD"]),
 }
 
 export interface AppOptions {
@@ -103,6 +107,7 @@ function typedRoutes(
     .route("/", menuRoutes(hooks))
     .route("/", userRoutes(hooks))
     .route("/", profileRoutes(hooks))
+    .route("/", privacyRoutes(hooks))
     .route(
       "/",
       toolRoutes(hooks, () => resolveProfile(profile)),

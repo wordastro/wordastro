@@ -41,6 +41,8 @@ export interface RunOptions<N extends HookName> {
   onResult?: (result: HookResult<N> | undefined, pluginId: string) => void
   /** Hook-specific rule that beats `errorPolicy` (e.g. `content:beforeDelete` always continues). */
   errorPolicy?: ErrorPolicy
+  /** Logs only the error name, not its message (privacy hooks: the message may hold personal data). */
+  redactErrors?: boolean
 }
 
 export interface HookLogger {
@@ -128,7 +130,13 @@ export class HookEngine {
         }
         const policy = options.errorPolicy ?? entry.errorPolicy ?? defaultPolicy(name)
         const code = error instanceof TimeoutError ? "HOOK_TIMEOUT" : "CONTENT_HOOK_ERROR"
-        const message = error instanceof Error ? error.message : String(error)
+        const message = options.redactErrors
+          ? error instanceof Error
+            ? error.name
+            : typeof error
+          : error instanceof Error
+            ? error.message
+            : String(error)
         this.log.error(`[hooks] Plugin "${entry.pluginId}" ${name} failed (${code}): ${message}`)
         if (policy === "abort") throw new HookError(code, name, entry.pluginId, error)
         continue

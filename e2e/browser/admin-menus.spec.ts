@@ -1,15 +1,10 @@
-import { expect, test } from "@playwright/test"
+import { expect, test } from "./admin-session.ts"
 
 // Appearance → Menus end to end: create a menu, add a page and a custom link, nest the link
 // with the Move buttons, rename it, assign the Primary location, check Manage Locations and
-// delete the menu. The first admin may already exist (another spec ran first).
-const EMAIL = "first@example.com"
-const PASSWORD = "correct-horse-battery"
+// delete the menu. The admin session comes from admin.setup.ts.
 
-test("builds, nests, assigns and deletes a navigation menu", async ({
-  page,
-  request,
-}, testInfo) => {
+test("builds, nests, assigns and deletes a navigation menu", async ({ page }, testInfo) => {
   test.setTimeout(120_000)
   const origin = testInfo.project.use.baseURL
   if (typeof origin !== "string") throw new Error("the project needs a baseURL")
@@ -23,15 +18,7 @@ test("builds, nests, assigns and deletes a navigation menu", async ({
   const menuName = `Main ${stamp}`
   const pageTitle = `Menu page ${stamp}`
 
-  await request.post("/wa-api/auth/sign-up/email", {
-    headers: { "X-WA-Request": "1", Origin: origin },
-    data: { email: EMAIL, password: PASSWORD, name: "First User" },
-  })
-  await page.goto("/wa-admin/login")
-  await page.getByLabel("Email Address").fill(EMAIL)
-  await page.getByLabel("Password").fill(PASSWORD)
-  await page.getByRole("button", { name: "Log In" }).click()
-  await expect(page).toHaveURL(/\/wa-admin$/)
+  await page.goto("/wa-admin")
 
   const headers = { "X-WA-Request": "1", Origin: origin }
   const created = await page.request.post("/wa-api/entries", {

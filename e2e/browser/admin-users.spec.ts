@@ -1,11 +1,10 @@
-import { expect, test } from "@playwright/test"
+import { expect, test } from "./admin-session.ts"
 
 // Users end to end: add an author (generated password), find them under the Author tab, change
 // the role to Editor, edit the name, delete them with their post attributed to the admin; then
 // Profile: change the display name and create, see once and revoke an application password.
-// The first admin may already exist (another spec ran first); its password is never changed.
+// The admin session comes from admin.setup.ts; its password is never changed.
 const EMAIL = "first@example.com"
-const PASSWORD = "correct-horse-battery"
 
 test("manages users and the own profile", async ({ page, request }, testInfo) => {
   test.setTimeout(150_000)
@@ -21,15 +20,7 @@ test("manages users and the own profile", async ({ page, request }, testInfo) =>
   const email = `${username}@example.com`
   const headers = { "X-WA-Request": "1", Origin: origin }
 
-  await request.post("/wa-api/auth/sign-up/email", {
-    headers,
-    data: { email: EMAIL, password: PASSWORD, name: "First User" },
-  })
-  await page.goto("/wa-admin/login")
-  await page.getByLabel("Email Address").fill(EMAIL)
-  await page.getByLabel("Password").fill(PASSWORD)
-  await page.getByRole("button", { name: "Log In" }).click()
-  await expect(page).toHaveURL(/\/wa-admin$/)
+  await page.goto("/wa-admin")
   const me = await (await page.request.get("/wa-api/me")).json()
   const adminId = me.data.user.id as string
 

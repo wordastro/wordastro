@@ -1,37 +1,22 @@
-import { expect, test } from "@playwright/test"
+import { expect, test } from "./admin-session.ts"
 
 // Content screens end to end: a category in the taxonomy screen, then a post written,
 // published, read on the site, renamed and trashed from the edit screen.
-// The first admin may already exist (another spec ran first); signing up is then a no-op.
-const EMAIL = "first@example.com"
-const PASSWORD = "correct-horse-battery"
+// The admin session comes from admin.setup.ts.
 const CATEGORY = "Field Reports"
 const TITLE = "Wombat dispatch"
 const RENAMED = "Wombat dispatch revised"
 const BODY = "Wombats dig long burrows at night."
 
-test("creates a category, publishes, edits and trashes a post", async ({
-  page,
-  request,
-}, testInfo) => {
+test("creates a category, publishes, edits and trashes a post", async ({ page }) => {
   test.setTimeout(120_000)
-  const origin = testInfo.project.use.baseURL
-  if (typeof origin !== "string") throw new Error("the project needs a baseURL")
   const errors: string[] = []
   page.on("console", (message) => {
     if (message.type() === "error") errors.push(message.text())
   })
   page.on("pageerror", (error) => errors.push(error.message))
 
-  await request.post("/wa-api/auth/sign-up/email", {
-    headers: { "X-WA-Request": "1", Origin: origin },
-    data: { email: EMAIL, password: PASSWORD, name: "First User" },
-  })
-  await page.goto("/wa-admin/login")
-  await page.getByLabel("Email Address").fill(EMAIL)
-  await page.getByLabel("Password").fill(PASSWORD)
-  await page.getByRole("button", { name: "Log In" }).click()
-  await expect(page).toHaveURL(/\/wa-admin$/)
+  await page.goto("/wa-admin")
 
   // Core collections exist without any seed: Pages lists, even when empty.
   await page.goto("/wa-admin/pages")

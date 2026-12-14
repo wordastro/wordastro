@@ -1,9 +1,7 @@
-import { expect, test } from "@playwright/test"
+import { expect, test } from "./admin-session.ts"
 
 // Settings end to end: each page changes one field, saves, reloads and restores it.
-// The first admin may already exist (another spec ran first); its password is never changed.
-const EMAIL = "first@example.com"
-const PASSWORD = "correct-horse-battery"
+// The admin session comes from admin.setup.ts; its password is never changed.
 
 const PAGES = [
   { path: "writing", label: "Default Post Format", value: "quote" },
@@ -16,10 +14,7 @@ const PAGES = [
   { path: "site", label: "Title separator", value: "·" },
 ]
 
-test("saves every settings page and restores the original value", async ({
-  page,
-  request,
-}, testInfo) => {
+test("saves every settings page and restores the original value", async ({ page }, testInfo) => {
   test.setTimeout(150_000)
   const origin = testInfo.project.use.baseURL
   if (typeof origin !== "string") throw new Error("the project needs a baseURL")
@@ -29,15 +24,7 @@ test("saves every settings page and restores the original value", async ({
   })
   page.on("pageerror", (error) => errors.push(error.message))
 
-  await request.post("/wa-api/auth/sign-up/email", {
-    headers: { "X-WA-Request": "1", Origin: origin },
-    data: { email: EMAIL, password: PASSWORD, name: "First User" },
-  })
-  await page.goto("/wa-admin/login")
-  await page.getByLabel("Email Address").fill(EMAIL)
-  await page.getByLabel("Password").fill(PASSWORD)
-  await page.getByRole("button", { name: "Log In" }).click()
-  await expect(page).toHaveURL(/\/wa-admin$/)
+  await page.goto("/wa-admin")
 
   const menu = page.getByRole("navigation", { name: "Main menu" })
   await expect(menu.getByRole("link", { name: "Settings", exact: true })).toBeVisible()

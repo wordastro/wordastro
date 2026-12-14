@@ -1,11 +1,9 @@
-import { expect, test } from "@playwright/test"
+import { expect, test } from "./admin-session.ts"
 
 // Admin language end to end: the profile language switches the admin shell, the menu and a list
 // screen to Turkish with `<html lang="tr">`; switching back to Site Default restores English.
-// The first admin may already exist (another spec ran first); its password is never changed.
+// The admin session comes from admin.setup.ts; its password is never changed.
 // Turkish strings are written as escapes: repository text stays English (check:english).
-const EMAIL = "first@example.com"
-const PASSWORD = "correct-horse-battery"
 const TR = {
   profileUpdated: "Profil g\u00fcncellendi.",
   dashboard: "Ba\u015flang\u0131\u00e7",
@@ -22,21 +20,13 @@ const TR = {
   siteHealth: "Site sa\u011fl\u0131\u011f\u0131",
 }
 
-test("switches the admin language from the profile", async ({ page, request }, testInfo) => {
+test("switches the admin language from the profile", async ({ page }, testInfo) => {
   test.setTimeout(90_000)
   const origin = testInfo.project.use.baseURL
   if (typeof origin !== "string") throw new Error("the project needs a baseURL")
   const headers = { "X-WA-Request": "1", Origin: origin }
 
-  await request.post("/wa-api/auth/sign-up/email", {
-    headers,
-    data: { email: EMAIL, password: PASSWORD, name: "First User" },
-  })
-  await page.goto("/wa-admin/login")
-  await page.getByLabel("Email Address").fill(EMAIL)
-  await page.getByLabel("Password").fill(PASSWORD)
-  await page.getByRole("button", { name: "Log In" }).click()
-  await expect(page).toHaveURL(/\/wa-admin$/)
+  await page.goto("/wa-admin")
   await expect(page.locator("html")).toHaveAttribute("lang", "en")
 
   try {

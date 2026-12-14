@@ -44,6 +44,19 @@ export interface SandboxHookResult {
   error: { code: string; reason: string }
 }
 
+/** One section of a personal data export, e.g. "Comments" (docs/04 §7). */
+export interface PrivacyGroup {
+  id: string
+  label: string
+  items: Record<string, unknown>[]
+}
+
+/** Requester of a privacy request; `userId` is set when the email belongs to a user. */
+interface PrivacySubject {
+  email: string
+  userId: string | null
+}
+
 export interface HookEvents {
   "content:beforeSave": {
     /** Only the submitted fields on update. */
@@ -63,6 +76,10 @@ export interface HookEvents {
   "content:afterRestore": ContentEvent
   /** WA internal: cache tags to purge after a write (docs/05 §8). */
   "cache:invalidate": { tags: string[] }
+  /** Exporters push their groups into `groups` (docs/04 §7). */
+  "privacy:exporters": PrivacySubject & { groups: PrivacyGroup[] }
+  /** Erasers add to the counts and may explain kept data in `messages`. */
+  "privacy:erasers": PrivacySubject & { removed: number; retained: number; messages: string[] }
 }
 
 export type HookName = keyof HookEvents

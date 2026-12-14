@@ -1,20 +1,16 @@
-import { expect, test } from "@playwright/test"
+import { expect, test } from "./admin-session.ts"
 
 // Media library end to end: upload a PNG from the library, edit its alt text on the detail
 // screen, fetch the public file, then delete it permanently from the list view.
-// The first admin may already exist (another spec ran first); signing up is then a no-op.
-const EMAIL = "first@example.com"
-const PASSWORD = "correct-horse-battery"
+// The admin session comes from admin.setup.ts.
 // A valid 1x1 PNG.
 const PIXEL = Buffer.from(
   "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==",
   "base64",
 )
 
-test("uploads, edits, serves and deletes a media file", async ({ page, request }, testInfo) => {
+test("uploads, edits, serves and deletes a media file", async ({ page, request }) => {
   test.setTimeout(120_000)
-  const origin = testInfo.project.use.baseURL
-  if (typeof origin !== "string") throw new Error("the project needs a baseURL")
   const errors: string[] = []
   page.on("console", (message) => {
     if (message.type() === "error") errors.push(message.text())
@@ -22,15 +18,7 @@ test("uploads, edits, serves and deletes a media file", async ({ page, request }
   page.on("pageerror", (error) => errors.push(error.message))
   const title = `wombat-${Date.now()}`
 
-  await request.post("/wa-api/auth/sign-up/email", {
-    headers: { "X-WA-Request": "1", Origin: origin },
-    data: { email: EMAIL, password: PASSWORD, name: "First User" },
-  })
-  await page.goto("/wa-admin/login")
-  await page.getByLabel("Email Address").fill(EMAIL)
-  await page.getByLabel("Password").fill(PASSWORD)
-  await page.getByRole("button", { name: "Log In" }).click()
-  await expect(page).toHaveURL(/\/wa-admin$/)
+  await page.goto("/wa-admin")
 
   // Upload from the library's drop zone form.
   await page.goto("/wa-admin/media")

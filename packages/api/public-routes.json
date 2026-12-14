@@ -1,1 +1,8 @@
-["/wa-api/health", "/wa-api/auth/*", "/wa-api/search", "/wa-api/entries/:id/comments"]
+[
+  "/wa-api/health",
+  "/wa-api/auth/*",
+  "/wa-api/search",
+  "/wa-api/entries/:id/comments",
+  "/wa-api/privacy/confirm",
+  "/wa-api/privacy/download"
+]

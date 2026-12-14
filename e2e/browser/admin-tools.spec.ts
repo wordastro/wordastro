@@ -1,30 +1,18 @@
 import { readFile } from "node:fs/promises"
-import { expect, test } from "@playwright/test"
+import { expect, test } from "./admin-session.ts"
 
 // Tools end to end: the Tools index, Site Health (Status and Info tabs), Scheduled Actions,
-// an export download and a dry run import of that file. The first admin may already exist.
-const EMAIL = "first@example.com"
-const PASSWORD = "correct-horse-battery"
+// an export download and a dry run import of that file. The admin session comes from admin.setup.ts.
 
-test("uses the admin tools", async ({ page, request }, testInfo) => {
+test("uses the admin tools", async ({ page }, testInfo) => {
   test.setTimeout(120_000)
-  const origin = testInfo.project.use.baseURL
-  if (typeof origin !== "string") throw new Error("the project needs a baseURL")
   const errors: string[] = []
   page.on("console", (message) => {
     if (message.type() === "error") errors.push(message.text())
   })
   page.on("pageerror", (error) => errors.push(error.message))
 
-  await request.post("/wa-api/auth/sign-up/email", {
-    headers: { "X-WA-Request": "1", Origin: origin },
-    data: { email: EMAIL, password: PASSWORD, name: "First User" },
-  })
-  await page.goto("/wa-admin/login")
-  await page.getByLabel("Email Address").fill(EMAIL)
-  await page.getByLabel("Password").fill(PASSWORD)
-  await page.getByRole("button", { name: "Log In" }).click()
-  await expect(page).toHaveURL(/\/wa-admin$/)
+  await page.goto("/wa-admin")
 
   await page.goto("/wa-admin/tools")
   await expect(page.getByRole("heading", { name: "Tools", level: 1 })).toBeVisible()

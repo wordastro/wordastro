@@ -191,6 +191,18 @@ const coreTail: MenuDef[] = [
         capability: "tools:export",
       },
       {
+        id: "tools-export-personal-data",
+        label: "Export Personal Data",
+        href: "/wa-admin/tools/export-personal-data",
+        capability: "tools:privacy",
+      },
+      {
+        id: "tools-erase-personal-data",
+        label: "Erase Personal Data",
+        href: "/wa-admin/tools/erase-personal-data",
+        capability: "tools:privacy",
+      },
+      {
         id: "tools-site-health",
         label: "Site Health",
         href: "/wa-admin/tools/site-health",

@@ -122,6 +122,10 @@ msgstr "{count, plural, one {# Page} other {# Pages}}"
 msgid "{count, plural, one {# Post} other {# Posts}}"
 msgstr "{count, plural, one {# Post} other {# Posts}}"
 
+#: ../../apps/web/src/lib/privacy-screen.ts
+msgid "{count, plural, one {# request updated.} other {# requests updated.}}"
+msgstr "{count, plural, one {# request updated.} other {# requests updated.}}"
+
 #: ../../apps/web/src/pages/wa-admin/tools/import.astro
 msgid "{count, plural, one {# taxonomy} other {# taxonomies}}"
 msgstr "{count, plural, one {# taxonomy} other {# taxonomies}}"
@@ -209,6 +213,10 @@ msgstr "A parent belongs to another menu."
 msgid "A plugin kept this entry"
 msgstr "A plugin kept this entry"
 
+#: ../core/src/services/privacy.ts
+msgid "A request for this email address already exists."
+msgstr "A request for this email address already exists."
+
 #: ../../apps/web/src/lib/reading-settings.ts
 msgid "A static page"
 msgstr "A static page"
@@ -256,6 +264,10 @@ msgstr "Active plugins"
 #: ../../apps/web/src/components/admin/EntryEditor.astro
 msgid "Add an excerpt…"
 msgstr "Add an excerpt…"
+
+#: ../../apps/web/src/components/admin/PrivacyRequests.astro
+msgid "Add Data Request"
+msgstr "Add Data Request"
 
 #: ../../apps/web/src/pages/wa-admin/media/index.astro
 #: src/labels.ts
@@ -317,6 +329,7 @@ msgstr "Administrator"
 
 #: ../../apps/web/src/lib/comments-screen.ts
 #: ../../apps/web/src/lib/entries-screen.ts
+#: ../../apps/web/src/lib/privacy-screen.ts
 #: ../../apps/web/src/lib/tools-screen.ts
 #: ../../apps/web/src/pages/wa-admin/tools/export.astro
 #: ../../apps/web/src/pages/wa-admin/users/index.astro
@@ -383,6 +396,10 @@ msgstr "Alternative Text"
 msgid "Always"
 msgstr "Always"
 
+#: ../../apps/web/src/components/admin/PrivacyRequests.astro
+msgid "An email will be sent to the user at this email address asking them to verify the request."
+msgstr "An email will be sent to the user at this email address asking them to verify the request."
+
 #: ../core/src/services/site-health.ts
 msgid "An encryption key is set."
 msgstr "An encryption key is set."
@@ -394,6 +411,10 @@ msgstr "An entry with this slug already exists"
 #: ../core/src/services/menu-structure.ts
 msgid "An item is listed twice."
 msgstr "An item is listed twice."
+
+#: ../../apps/web/src/pages/wa-admin/tools/index.astro
+msgid "Anonymise a user's personal data after they confirm the request."
+msgstr "Anonymise a user's personal data after they confirm the request."
 
 #: ../../apps/web/src/components/admin/CommentRows.astro
 msgid "Anonymous"
@@ -697,6 +718,10 @@ msgstr "Choose a valid option."
 msgid "Choose an action and at least one job."
 msgstr "Choose an action and at least one job."
 
+#: ../../apps/web/src/lib/privacy-screen.ts
+msgid "Choose an action and at least one request."
+msgstr "Choose an action and at least one request."
+
 #: ../core/src/services/menu-locations.ts
 msgid "Choose an existing menu."
 msgstr "Choose an existing menu."
@@ -814,6 +839,10 @@ msgstr "Comments to display at the top of each page"
 msgid "Common Settings"
 msgstr "Common Settings"
 
+#: ../../apps/web/src/lib/privacy-rows.ts
+msgid "Completed"
+msgstr "Completed"
+
 #: ../../apps/web/src/pages/wa-admin/users/[id]/delete.astro
 msgid "Confirm Deletion"
 msgstr "Confirm Deletion"
@@ -821,6 +850,10 @@ msgstr "Confirm Deletion"
 #: ../../apps/web/src/pages/wa-admin/reset-password.astro
 msgid "Confirm New Password"
 msgstr "Confirm New Password"
+
+#: ../../apps/web/src/lib/privacy-rows.ts
+msgid "Confirmed"
+msgstr "Confirmed"
 
 #: ../../apps/web/src/components/admin/UserFields.astro
 msgid "Contact Info"
@@ -1053,6 +1086,7 @@ msgstr "Do not use your username, name or email address in the password."
 msgid "Documents"
 msgstr "Documents"
 
+#: ../../apps/web/src/lib/privacy-rows.ts
 #: ../../apps/web/src/lib/tools-screen.ts
 msgid "Done"
 msgstr "Done"
@@ -1064,6 +1098,11 @@ msgstr "Down one"
 #: ../../apps/web/src/pages/wa-admin/tools/export.astro
 msgid "Download Export File"
 msgstr "Download Export File"
+
+#: ../../apps/web/src/lib/privacy-rows.ts
+#: ../../apps/web/src/lib/privacy-screen.ts
+msgid "Download personal data"
+msgstr "Download personal data"
 
 #: ../../apps/web/src/pages/wa-admin/tools/index.astro
 msgid "Download your content as a seed JSON file."
@@ -1250,6 +1289,16 @@ msgstr "Enter your name."
 msgid "Entry"
 msgstr "Entry"
 
+#: ../../apps/web/src/lib/privacy-rows.ts
+#: ../../apps/web/src/lib/privacy-screen.ts
+msgid "Erase personal data"
+msgstr "Erase personal data"
+
+#: ../../apps/web/src/components/admin/PrivacyRequests.astro
+#: ../../apps/web/src/pages/wa-admin/tools/index.astro
+msgid "Erase Personal Data"
+msgstr "Erase Personal Data"
+
 #: ../../apps/web/src/components/admin/EntryEditor.astro
 #: ../../apps/web/src/lib/reading-settings.ts
 msgid "Excerpt"
@@ -1261,6 +1310,12 @@ msgstr "Excerpt"
 msgid "Export"
 msgstr "Export"
 
+#: ../../apps/web/src/components/admin/PrivacyRequests.astro
+#: ../../apps/web/src/pages/wa-admin/tools/index.astro
+msgid "Export Personal Data"
+msgstr "Export Personal Data"
+
+#: ../../apps/web/src/lib/privacy-rows.ts
 #: ../../apps/web/src/lib/tools-screen.ts
 msgid "Failed"
 msgstr "Failed"
@@ -1522,6 +1577,7 @@ msgstr "Invalid menu structure"
 #: ../core/src/services/context.ts
 #: ../core/src/services/menu-items.ts
 #: ../core/src/services/menu-locations.ts
+#: ../core/src/services/privacy.ts
 #: ../core/src/services/users.ts
 msgid "Invalid request"
 msgstr "Invalid request"
@@ -1680,6 +1736,11 @@ msgstr "Main menu"
 #: ../../apps/web/src/pages/wa-admin/nav-menus/index.astro
 msgid "Manage Locations"
 msgstr "Manage Locations"
+
+#: ../../apps/web/src/lib/privacy-rows.ts
+#: ../../apps/web/src/lib/privacy-screen.ts
+msgid "Mark as completed"
+msgstr "Mark as completed"
 
 #: ../../apps/web/src/lib/comments-screen.ts
 msgid "Mark as spam"
@@ -1895,6 +1956,10 @@ msgstr "Next / last run"
 msgid "Next page"
 msgstr "Next page"
 
+#: ../../apps/web/src/components/admin/PrivacyRequests.astro
+msgid "Next steps"
+msgstr "Next steps"
+
 #: ../../apps/web/src/lib/tools-screen.ts
 msgid "Next: {date}"
 msgstr "Next: {date}"
@@ -1931,6 +1996,10 @@ msgstr "No conflicts: nothing with the same slug exists yet."
 #: ../core/src/services/site-health.ts
 msgid "No failed jobs."
 msgstr "No failed jobs."
+
+#: ../../apps/web/src/components/admin/PrivacyRequests.astro
+msgid "No items found."
+msgstr "No items found."
 
 #: ../../apps/web/src/components/admin/MenuAddItems.astro
 msgid "No items."
@@ -2053,6 +2122,10 @@ msgstr "Only custom links have a URL."
 msgid "Only failed jobs can be retried"
 msgstr "Only failed jobs can be retried"
 
+#: ../core/src/services/privacy.ts
+msgid "Only pending requests can be re-sent."
+msgstr "Only pending requests can be re-sent."
+
 #: ../core/src/services/comment-moderation.ts
 msgid "Only spam or trashed comments can be deleted permanently."
 msgstr "Only spam or trashed comments can be deleted permanently."
@@ -2136,6 +2209,7 @@ msgstr "Password reset link sent."
 #: ../../apps/web/src/components/admin/EntryPublishBox.astro
 #: ../../apps/web/src/lib/comments-screen.ts
 #: ../../apps/web/src/lib/entries-screen.ts
+#: ../../apps/web/src/lib/privacy-rows.ts
 #: ../../apps/web/src/pages/wa-admin/comments/[id].astro
 #: ../../apps/web/src/pages/wa-admin/tools/export.astro
 msgid "Pending"
@@ -2156,6 +2230,10 @@ msgstr "Permalink:"
 #: src/labels.ts
 msgid "Permalinks"
 msgstr "Permalinks"
+
+#: ../../apps/web/src/lib/privacy-screen.ts
+msgid "Personal data erased: {removed} items anonymised, {retained} kept."
+msgstr "Personal data erased: {removed} items anonymised, {retained} kept."
 
 #: ../../apps/web/src/components/admin/UserFields.astro
 msgid "Personal Options"
@@ -2299,6 +2377,11 @@ msgstr "R"
 msgid "Ran {hook}."
 msgstr "Ran {hook}."
 
+#: ../../apps/web/src/lib/privacy-rows.ts
+#: ../../apps/web/src/lib/privacy-screen.ts
+msgid "Re-send request"
+msgstr "Re-send request"
+
 #: src/labels.ts
 msgid "Reading"
 msgstr "Reading"
@@ -2335,6 +2418,11 @@ msgstr "Remove location and camera data"
 msgid "Remove password"
 msgstr "Remove password"
 
+#: ../../apps/web/src/lib/privacy-rows.ts
+#: ../../apps/web/src/lib/privacy-screen.ts
+msgid "Remove request"
+msgstr "Remove request"
+
 #: ../../apps/web/src/pages/wa-admin/profile.astro
 msgid "Repeat New Password"
 msgstr "Repeat New Password"
@@ -2354,6 +2442,22 @@ msgstr "Reply to {name}"
 #: ../../apps/web/src/lib/security-settings.ts
 msgid "Report only"
 msgstr "Report only"
+
+#: ../../apps/web/src/lib/privacy-screen.ts
+msgid "Request added successfully."
+msgstr "Request added successfully."
+
+#: ../../apps/web/src/lib/privacy-screen.ts
+msgid "Request added, but the confirmation email could not be sent."
+msgstr "Request added, but the confirmation email could not be sent."
+
+#: ../../apps/web/src/components/admin/PrivacyRequests.astro
+msgid "Requested"
+msgstr "Requested"
+
+#: ../../apps/web/src/components/admin/PrivacyRequests.astro
+msgid "Requester"
+msgstr "Requester"
 
 #: ../../apps/web/src/lib/security-settings.ts
 msgid "Required before 'unsafe-eval' may appear in any source list."
@@ -2379,6 +2483,10 @@ msgstr "Retro"
 #: ../../apps/web/src/lib/tools-screen.ts
 msgid "Retry"
 msgstr "Retry"
+
+#: ../../apps/web/src/lib/privacy-rows.ts
+msgid "Retry the request"
+msgstr "Retry the request"
 
 #: ../../apps/web/src/components/admin/EntryPublishBox.astro
 #: ../../apps/web/src/pages/wa-admin/tools/index.astro
@@ -2520,6 +2628,10 @@ msgstr "Search media"
 msgid "Search Media"
 msgstr "Search Media"
 
+#: ../../apps/web/src/components/admin/PrivacyRequests.astro
+msgid "Search Requests"
+msgstr "Search Requests"
+
 #: ../../apps/web/src/components/admin/MenuAddItems.astro
 msgid "Search Results"
 msgstr "Search Results"
@@ -2607,9 +2719,21 @@ msgstr "Select comment by {name}"
 msgid "Select Files"
 msgstr "Select Files"
 
+#: ../../apps/web/src/pages/wa-admin/tools/index.astro
+msgid "Send a user their personal data after they confirm the request."
+msgstr "Send a user their personal data after they confirm the request."
+
 #: ../../apps/web/src/components/admin/UserRows.astro
 msgid "Send password reset"
 msgstr "Send password reset"
+
+#: ../../apps/web/src/components/admin/PrivacyRequests.astro
+msgid "Send personal data request confirmation email."
+msgstr "Send personal data request confirmation email."
+
+#: ../../apps/web/src/components/admin/PrivacyRequests.astro
+msgid "Send Request"
+msgstr "Send Request"
 
 #: src/labels.ts
 msgid "SEO"
@@ -2752,6 +2876,7 @@ msgstr "Start date"
 
 #: ../../apps/web/src/components/admin/EntryEditor.astro
 #: ../../apps/web/src/components/admin/EntryPublishBox.astro
+#: ../../apps/web/src/components/admin/PrivacyRequests.astro
 #: ../../apps/web/src/lib/entries-screen.ts
 #: ../../apps/web/src/lib/writing-settings.ts
 #: ../../apps/web/src/pages/wa-admin/comments/[id].astro
@@ -2843,6 +2968,10 @@ msgstr "Thank you for creating with WordAstro."
 msgid "The comment you reply to was not found."
 msgstr "The comment you reply to was not found."
 
+#: ../../apps/web/src/lib/privacy-screen.ts
+msgid "The confirmation email could not be sent."
+msgstr "The confirmation email could not be sent."
+
 #: ../core/src/routes/profile.ts
 msgid "The current password is incorrect."
 msgstr "The current password is incorrect."
@@ -2922,6 +3051,14 @@ msgstr "The name is how it appears on your site."
 msgid "The passwords do not match."
 msgstr "The passwords do not match."
 
+#: ../core/src/services/privacy-run.ts
+msgid "The request could not be completed."
+msgstr "The request could not be completed."
+
+#: ../core/src/services/privacy-run.ts
+msgid "The requester has not confirmed the request yet."
+msgstr "The requester has not confirmed the request yet."
+
 #: ../core/src/services/user-admin.ts
 msgid "The site needs at least one administrator."
 msgstr "The site needs at least one administrator."
@@ -2942,6 +3079,10 @@ msgstr "The upload is too large (100 MB per request at most)."
 msgid "The URL-friendly version of the name: lowercase letters, numbers and hyphens."
 msgstr "The URL-friendly version of the name: lowercase letters, numbers and hyphens."
 
+#: ../../apps/web/src/components/admin/PrivacyRequests.astro
+msgid "The user is asked to confirm the request by email before their data is erased."
+msgstr "The user is asked to confirm the request by email before their data is erased."
+
 #: ../../apps/web/src/components/admin/MenuLocations.astro
 msgid "Theme Location"
 msgstr "Theme Location"
@@ -2953,6 +3094,10 @@ msgstr "Themes"
 #: ../../apps/web/src/lib/general-settings.ts
 msgid "This address is used for admin purposes."
 msgstr "This address is used for admin purposes."
+
+#: ../core/src/services/privacy.ts
+msgid "This confirmation link is invalid or has expired."
+msgstr "This confirmation link is invalid or has expired."
 
 #: ../core/src/services/user-write.ts
 msgid "This email address is already registered."
@@ -3082,6 +3227,10 @@ msgstr "Type"
 #: ../core/src/services/comment-submit.ts
 msgid "Type a comment."
 msgstr "Type a comment."
+
+#: ../core/src/services/privacy.ts
+msgid "Unable to find a user with that username or email address."
+msgstr "Unable to find a user with that username or email address."
 
 #: ../../apps/web/src/lib/comments-screen.ts
 msgid "Unapprove"
@@ -3249,6 +3398,10 @@ msgstr "Username"
 msgid "Username (required)"
 msgstr "Username (required)"
 
+#: ../../apps/web/src/components/admin/PrivacyRequests.astro
+msgid "Username or email address"
+msgstr "Username or email address"
+
 #: ../../apps/web/src/components/admin/UserFields.astro
 msgid "Usernames cannot be changed."
 msgstr "Usernames cannot be changed."
@@ -3284,6 +3437,10 @@ msgstr "View media file"
 #: ../core/src/services/site-health.ts
 msgid "WA_ENCRYPTION_KEY is not set."
 msgstr "WA_ENCRYPTION_KEY is not set."
+
+#: ../../apps/web/src/lib/privacy-rows.ts
+msgid "Waiting for confirmation"
+msgstr "Waiting for confirmation"
 
 #: ../../apps/web/src/lib/discussion-settings.ts
 msgid "Wavatar"
