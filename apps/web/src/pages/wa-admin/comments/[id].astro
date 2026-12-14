@@ -26,7 +26,7 @@ export const prerender = false
 const admin = await requireAdmin(Astro, "comments:moderate")
 if (admin instanceof Response) return admin
 const id = Astro.params.id ?? ""
-const { t } = admin.i18n
+const { t, dateLocale } = admin.i18n
 
 let notice: { kind: "success" | "error"; message: string } | null = null
 let item: CommentView
@@ -114,7 +114,7 @@ const fields = [
       {item.parentId && (
         <p>{t("In reply to:")} <a href={`${COMMENTS}/${item.parentId}`} class="text-primary">{item.parentAuthor}</a></p>
       )}
-      <p class="text-muted-foreground">{t("Submitted on {date}", { date: submittedOn(item.createdAt, t) })}</p>
+      <p class="text-muted-foreground">{t("Submitted on {date}", { date: submittedOn(item.createdAt, dateLocale) })}</p>
       <div class="flex items-center justify-between gap-2">
         <Button type="submit" name="do" value="update">{t("Update")}</Button>
         <Button type="submit" name="do" value="trash" variant="link" class="text-wa-link-delete">{t("Move to Trash")}</Button>

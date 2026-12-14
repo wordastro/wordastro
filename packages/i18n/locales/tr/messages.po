@@ -61,7 +61,7 @@ msgstr "{count, plural, one {# yorumun onayı kaldırıldı.} other {# yorumun o
 
 #: ../../apps/web/src/components/admin/AtAGlance.astro
 msgid "{count, plural, one {# Comment} other {# Comments}}"
-msgstr "{count, plural, one {# Yorum} other {# Yorum}}"
+msgstr "{count, plural, one {# yorum} other {# yorum}}"
 
 #: ../../apps/web/src/pages/wa-admin/tools/import.astro
 msgid "{count, plural, one {# entry} other {# entries}}"
@@ -71,32 +71,36 @@ msgstr "{count, plural, one {# içerik} other {# içerik}}"
 msgid "{count, plural, one {# file uploaded.} other {# files uploaded.}}"
 msgstr "{count, plural, one {# dosya yüklendi.} other {# dosya yüklendi.}}"
 
+#: ../../apps/web/src/pages/wa-admin/tools/import.astro
+msgid "{count, plural, one {# item already exists by slug and will be skipped:} other {# items already exist by slug and will be skipped:}}"
+msgstr "{count, plural, one {Aynı kısa ada sahip # öğe zaten var ve atlanacak:} other {Aynı kısa ada sahip # öğe zaten var ve atlanacak:}}"
+
 #: ../../apps/web/src/lib/taxonomy-screen.ts
 msgid "{count, plural, one {# item deleted.} other {# items deleted.}}"
 msgstr "{count, plural, one {# öğe silindi.} other {# öğe silindi.}}"
 
 #: ../../apps/web/src/lib/entries-screen.ts
 msgid "{count, plural, one {# item moved to the Trash.} other {# items moved to the Trash.}}"
-msgstr "{count, plural, one {# öge çöpe taşındı.} other {# öge çöpe taşındı.}}"
+msgstr "{count, plural, one {# öğe çöpe taşındı.} other {# öğe çöpe taşındı.}}"
 
 #: ../../apps/web/src/pages/wa-admin/tools/site-health.astro
 msgid "{count, plural, one {# item needs attention.} other {# items need attention.}}"
-msgstr "{count, plural, one {# öğe ilgi bekliyor.} other {# öğe ilgi bekliyor.}}"
+msgstr "{count, plural, one {# öğe dikkat gerektiriyor.} other {# öğe dikkat gerektiriyor.}}"
 
 #: ../../apps/web/src/lib/entries-screen.ts
 msgid "{count, plural, one {# item restored from the Trash.} other {# items restored from the Trash.}}"
-msgstr "{count, plural, one {# öge çöpten geri yüklendi.} other {# öge çöpten geri yüklendi.}}"
+msgstr "{count, plural, one {# öğe çöpten geri yüklendi.} other {# öğe çöpten geri yüklendi.}}"
 
 #: ../../apps/web/src/pages/wa-admin/comments/index.astro
 #: ../../apps/web/src/pages/wa-admin/media/index.astro
 #: ../../apps/web/src/pages/wa-admin/users/index.astro
 #: ../admin/src/WaListPagination.astro
 msgid "{count, plural, one {# item} other {# items}}"
-msgstr "{count, plural, one {# öge} other {# öge}}"
+msgstr "{count, plural, one {# öğe} other {# öğe}}"
 
 #: ../admin/src/AdminMenu.astro
 msgid "{count, plural, one {# item} other {# items}} pending"
-msgstr "{count, plural, one {# öge} other {# öge}} bekliyor"
+msgstr "{count, plural, one {# öğe} other {# öğe}} bekliyor"
 
 #: ../../apps/web/src/lib/tools-screen.ts
 msgid "{count, plural, one {# job deleted.} other {# jobs deleted.}}"
@@ -116,11 +120,11 @@ msgstr "{count, plural, one {# geçiş bekliyor.} other {# geçiş bekliyor.}}"
 
 #: ../../apps/web/src/components/admin/AtAGlance.astro
 msgid "{count, plural, one {# Page} other {# Pages}}"
-msgstr "{count, plural, one {# Sayfa} other {# Sayfa}}"
+msgstr "{count, plural, one {# sayfa} other {# sayfa}}"
 
 #: ../../apps/web/src/components/admin/AtAGlance.astro
 msgid "{count, plural, one {# Post} other {# Posts}}"
-msgstr "{count, plural, one {# Yazı} other {# Yazı}}"
+msgstr "{count, plural, one {# yazı} other {# yazı}}"
 
 #: ../../apps/web/src/lib/privacy-screen.ts
 msgid "{count, plural, one {# request updated.} other {# requests updated.}}"
@@ -134,6 +138,26 @@ msgstr "{count, plural, one {# sınıflandırma} other {# sınıflandırma}}"
 msgid "{count, plural, one {# term} other {# terms}}"
 msgstr "{count, plural, one {# terim} other {# terim}}"
 
+#: src/errors.ts
+msgid "{count, plural, one {Choose at least # item.} other {Choose at least # items.}}"
+msgstr "{count, plural, one {En az # öğe seçin.} other {En az # öğe seçin.}}"
+
+#: src/errors.ts
+msgid "{count, plural, one {Choose at most # item.} other {Choose at most # items.}}"
+msgstr "{count, plural, one {En fazla # öğe seçin.} other {En fazla # öğe seçin.}}"
+
+#: src/errors.ts
+msgid "{count, plural, one {Menus nest at most # level deep.} other {Menus nest at most # levels deep.}}"
+msgstr "{count, plural, one {Menüler en fazla # düzey iç içe olabilir.} other {Menüler en fazla # düzey iç içe olabilir.}}"
+
+#: src/errors.ts
+msgid "{count, plural, one {Use at least # character.} other {Use at least # characters.}}"
+msgstr "{count, plural, one {En az # karakter kullanın.} other {En az # karakter kullanın.}}"
+
+#: src/errors.ts
+msgid "{count, plural, one {Use at most # character.} other {Use at most # characters.}}"
+msgstr "{count, plural, one {En fazla # karakter kullanın.} other {En fazla # karakter kullanın.}}"
+
 #: ../../apps/web/src/lib/users-screen.ts
 msgid "{count, plural, one {User deleted.} other {# users deleted.}}"
 msgstr "{count, plural, one {Kullanıcı silindi.} other {# kullanıcı silindi.}}"
@@ -144,19 +168,11 @@ msgstr "{count, plural, one {Temanız # menüyü destekliyor.} other {Temanız #
 
 #: ../../apps/web/src/components/admin/AtAGlance.astro
 msgid "{count} in moderation"
-msgstr "{count} denetim bekliyor"
-
-#: ../../apps/web/src/pages/wa-admin/tools/import.astro
-msgid "{count} items already exist by slug and will be skipped:"
-msgstr "{count} öğe aynı kısa adla zaten var ve atlanacak:"
+msgstr "{count} yorum onay bekliyor"
 
 #: ../../apps/web/src/components/admin/EntryPublishBox.astro
 msgid "{count} min"
 msgstr "{count} dk"
-
-#: ../../apps/web/src/lib/comments-screen.ts
-msgid "{date} at {time}"
-msgstr "{date}, {time}"
 
 #: ../../apps/web/src/lib/tools-screen.ts
 msgid "{hook} failed: {error}"
@@ -193,6 +209,10 @@ msgstr "{name} güncellendi."
 msgid "{page} of {pages}"
 msgstr "{page} / {pages}"
 
+#: ../../apps/web/src/pages/wa-admin/tools/import.astro
+msgid "{skipped, plural, one {Import finished: {counts}; # existing item skipped.} other {Import finished: {counts}; # existing items skipped.}}"
+msgstr "{skipped, plural, one {İçe aktarma tamamlandı: {counts}; var olan # öğe atlandı.} other {İçe aktarma tamamlandı: {counts}; var olan # öğe atlandı.}}"
+
 #: ../../apps/web/src/pages/wa-admin/media/[id].astro
 msgid "{width} by {height} pixels"
 msgstr "{width} × {height} piksel"
@@ -209,9 +229,17 @@ msgstr "Bu ada sahip bir menü zaten var"
 msgid "A parent belongs to another menu."
 msgstr "Üst öğelerden biri başka bir menüye ait."
 
+#: src/errors.ts
+msgid "A plugin could not finish this action ({plugin})."
+msgstr "Bir eklenti bu işlemi tamamlayamadı ({plugin})."
+
 #: ../core/src/services/entry-status.ts
 msgid "A plugin kept this entry"
 msgstr "Bir eklenti bu içeriği korudu"
+
+#: src/errors.ts
+msgid "A plugin stopped this action ({plugin})."
+msgstr "Bir eklenti bu işlemi durdurdu ({plugin})."
 
 #: ../core/src/services/privacy.ts
 msgid "A request for this email address already exists."
@@ -231,7 +259,7 @@ msgstr "Bu kısa ada sahip bir terim zaten var"
 
 #: ../../apps/web/src/pages/wa-admin/index.astro
 msgid "A title is required"
-msgstr "Başlık gerekli"
+msgstr "Başlık zorunlu"
 
 #: ../../apps/web/src/components/admin/UserFields.astro
 msgid "About the user"
@@ -286,7 +314,7 @@ msgstr "Menü öğelerini Menü öğeleri ekle sütunundan ekleyin."
 #: ../../apps/web/src/lib/entry-edit.ts
 #: ../../apps/web/src/pages/wa-admin/taxonomy/[taxonomy]/index.astro
 msgid "Add New {name}"
-msgstr "Yeni {name} ekle"
+msgstr "Yeni {lower} ekle"
 
 #: ../../apps/web/src/components/admin/AppPasswords.astro
 msgid "Add New Application Password"
@@ -738,10 +766,6 @@ msgstr "Üst öğe olarak bu koleksiyondan başka bir içerik seçin"
 msgid "Choose another term of this taxonomy as the parent"
 msgstr "Üst öğe olarak bu sınıflandırmadan başka bir terim seçin"
 
-#: src/errors.ts
-msgid "Choose at least {count} items."
-msgstr "En az {count} öğe seçin."
-
 #: ../../apps/web/src/lib/media-screen.ts
 msgid "Choose at least one file to upload."
 msgstr "Yüklemek için en az bir dosya seçin."
@@ -749,10 +773,6 @@ msgstr "Yüklemek için en az bir dosya seçin."
 #: ../../apps/web/src/lib/profile-screen.ts
 msgid "Choose at least one scope."
 msgstr "En az bir kapsam seçin."
-
-#: src/errors.ts
-msgid "Choose at most {count} items."
-msgstr "En fazla {count} öğe seçin."
 
 #: ../../apps/web/src/pages/wa-admin/tools/export.astro
 msgid "Choose what to export"
@@ -973,7 +993,7 @@ msgstr "Tarih biçimi"
 
 #: ../../apps/web/src/lib/permalinks-settings.ts
 msgid "Day and name"
-msgstr "Gün ve isim"
+msgstr "Gün ve ad"
 
 #: src/labels.ts
 msgid "Default"
@@ -1149,7 +1169,7 @@ msgstr "Düzenle"
 #: ../../apps/web/src/lib/entry-edit.ts
 #: ../../apps/web/src/pages/wa-admin/taxonomy/[taxonomy]/[termId].astro
 msgid "Edit {name}"
-msgstr "{name} düzenle"
+msgstr "Düzenle: {name}"
 
 #: ../../apps/web/src/pages/wa-admin/comments/[id].astro
 msgid "Edit Comment"
@@ -1165,7 +1185,7 @@ msgstr "Menüleri düzenle"
 
 #: ../../apps/web/src/pages/wa-admin/users/[id].astro
 msgid "Edit User {name}"
-msgstr "{name} kullanıcısını düzenle"
+msgstr "Kullanıcıyı düzenle: {name}"
 
 #: src/labels.ts
 msgid "Editor"
@@ -1179,7 +1199,7 @@ msgstr "E-posta"
 #: ../../apps/web/src/components/admin/UserFields.astro
 #: ../../apps/web/src/pages/wa-admin/users/new.astro
 msgid "Email (required)"
-msgstr "E-posta (gerekli)"
+msgstr "E-posta (zorunlu)"
 
 #: ../../apps/web/src/pages/wa-admin/login.astro
 msgid "Email Address"
@@ -1476,6 +1496,10 @@ msgstr "Harika! Her şey sorunsuz çalışıyor."
 msgid "Grid view"
 msgstr "Izgara görünümü"
 
+#: ../core/src/services/validate-data.ts
+msgid "has a disallowed option"
+msgstr "izin verilmeyen bir seçenek içeriyor"
+
 #: ../../apps/web/src/lib/general-settings.ts
 msgid "Hindi"
 msgstr "Hintçe"
@@ -1527,17 +1551,13 @@ msgstr "Görseller"
 msgid "Import"
 msgstr "İçe aktar"
 
-#: ../../apps/web/src/pages/wa-admin/tools/import.astro
-msgid "Import finished: {counts}; {skipped} existing items skipped."
-msgstr "İçe aktarma bitti: {counts}; var olan {skipped} öğe atlandı."
-
 #: ../../apps/web/src/lib/general-settings.ts
 msgid "In a few words, explain what this site is about."
 msgstr "Bu sitenin ne hakkında olduğunu birkaç kelimeyle açıklayın."
 
 #: ../../apps/web/src/components/admin/CommentRows.astro
 msgid "In reply to"
-msgstr "Yanıtlanan:"
+msgstr "Yanıtlanan"
 
 #: ../../apps/web/src/pages/wa-admin/comments/[id].astro
 msgid "In reply to:"
@@ -1545,7 +1565,7 @@ msgstr "Yanıtlanan:"
 
 #: ../../apps/web/src/components/admin/CommentRows.astro
 msgid "In response to"
-msgstr "Yanıt verilen"
+msgstr "Yanıt verilen içerik"
 
 #: ../../apps/web/src/pages/wa-admin/comments/[id].astro
 msgid "In response to:"
@@ -1562,6 +1582,10 @@ msgstr "Baş harfler (oluşturulan)"
 #: ../core/src/app.ts
 msgid "Internal server error"
 msgstr "Sunucu hatası"
+
+#: src/errors.ts
+msgid "Invalid CSP source: {source}"
+msgstr "Geçersiz CSP kaynağı: {source}"
 
 #: ../core/src/services/validate-data.ts
 msgid "Invalid entry data"
@@ -1581,6 +1605,34 @@ msgstr "Geçersiz menü yapısı"
 #: ../core/src/services/users.ts
 msgid "Invalid request"
 msgstr "Geçersiz istek"
+
+#: ../core/src/services/validate-data.ts
+msgid "is above the maximum"
+msgstr "en büyük değerin üzerinde"
+
+#: ../core/src/services/validate-data.ts
+msgid "is below the minimum"
+msgstr "en küçük değerin altında"
+
+#: ../core/src/services/validate-data.ts
+msgid "is not a field of this collection"
+msgstr "bu koleksiyonun bir alanı değil"
+
+#: ../core/src/services/validate-data.ts
+msgid "is not an allowed option"
+msgstr "izin verilen bir seçenek değil"
+
+#: ../core/src/services/validate-data.ts
+msgid "is required"
+msgstr "zorunlu"
+
+#: ../core/src/services/validate-data.ts
+msgid "is too long"
+msgstr "çok uzun"
+
+#: ../core/src/services/validate-data.ts
+msgid "is too short"
+msgstr "çok kısa"
 
 #: ../../apps/web/src/lib/general-settings.ts
 msgid "Italian"
@@ -1645,7 +1697,7 @@ msgstr "Son IP"
 
 #: ../../apps/web/src/lib/entries-screen.ts
 msgid "Last Modified {date}"
-msgstr "Son değişiklik {date}"
+msgstr "Son değişiklik: {date}"
 
 #: ../../apps/web/src/components/admin/UserFields.astro
 #: ../../apps/web/src/pages/wa-admin/users/new.astro
@@ -1719,7 +1771,7 @@ msgstr "Giriş yap"
 
 #: ../../apps/web/src/pages/wa-admin/profile.astro
 msgid "Log Out Everywhere Else"
-msgstr "Diğer her yerde oturumu kapat"
+msgstr "Diğer tüm oturumları kapat"
 
 #: ../../apps/web/src/lib/site-settings.ts
 msgid "Logo"
@@ -1869,6 +1921,10 @@ msgstr "Gece yarısı"
 msgid "Mine"
 msgstr "Benimkiler"
 
+#: src/errors.ts
+msgid "Missing capability: {capability}"
+msgstr "Eksik yetki: {capability}"
+
 #: ../core/src/services/media.ts
 msgid "Missing capability: media:edit_others"
 msgstr "Eksik yetki: media:edit_others"
@@ -1883,7 +1939,7 @@ msgstr "MonsterID"
 
 #: ../../apps/web/src/lib/permalinks-settings.ts
 msgid "Month and name"
-msgstr "Ay ve isim"
+msgstr "Ay ve ad"
 
 #: ../../apps/web/src/components/admin/MenuAddItems.astro
 msgid "Most Recent"
@@ -1899,6 +1955,46 @@ msgstr "Taşı"
 #: ../../apps/web/src/pages/wa-admin/comments/[id].astro
 msgid "Move to Trash"
 msgstr "Çöpe taşı"
+
+#: ../core/src/services/validate-data.ts
+msgid "must be a boolean"
+msgstr "doğru ya da yanlış olmalı"
+
+#: ../core/src/services/validate-data.ts
+msgid "must be a list"
+msgstr "liste olmalı"
+
+#: ../core/src/services/validate-data.ts
+msgid "must be a list of strings"
+msgstr "metin listesi olmalı"
+
+#: ../core/src/services/validate-data.ts
+msgid "must be a media id"
+msgstr "ortam kimliği olmalı"
+
+#: ../core/src/services/validate-data.ts
+msgid "must be a number"
+msgstr "sayı olmalı"
+
+#: ../core/src/services/validate-data.ts
+msgid "must be a slug"
+msgstr "kısa ad olmalı"
+
+#: ../core/src/services/validate-data.ts
+msgid "must be a string"
+msgstr "metin olmalı"
+
+#: ../core/src/services/validate-data.ts
+msgid "must be a URL"
+msgstr "adres olmalı"
+
+#: ../core/src/services/validate-data.ts
+msgid "must be an integer"
+msgstr "tam sayı olmalı"
+
+#: ../core/src/services/validate-data.ts
+msgid "must be an ISO date"
+msgstr "ISO tarihi olmalı"
 
 #: ../../apps/web/src/lib/discussion-settings.ts
 msgid "Mystery Person"
@@ -2137,7 +2233,7 @@ msgstr "Bağlantıyı yeni sekmede aç"
 #: ../../apps/web/src/pages/wa-admin/media/optimization.astro
 #: src/labels.ts
 msgid "Optimization"
-msgstr "Optimizasyon"
+msgstr "İyileştirme"
 
 #: ../../apps/web/src/pages/wa-admin/media/optimization.astro
 msgid "Optimize images when they are uploaded."
@@ -2194,7 +2290,7 @@ msgstr "Üst öğe"
 
 #: ../../apps/web/src/components/admin/TermForm.astro
 msgid "Parent {name}"
-msgstr "Üst {name}"
+msgstr "Üst {lower}"
 
 #: ../../apps/web/src/components/admin/EntryPublishBox.astro
 #: ../../apps/web/src/pages/wa-admin/login.astro
@@ -2233,7 +2329,7 @@ msgstr "Kalıcı bağlantılar"
 
 #: ../../apps/web/src/lib/privacy-screen.ts
 msgid "Personal data erased: {removed} items anonymised, {retained} kept."
-msgstr "Kişisel veriler silindi: {removed} öge anonimleştirildi, {retained} öge tutuldu."
+msgstr "Kişisel veriler silindi: {removed} öğe anonimleştirildi, {retained} öğe tutuldu."
 
 #: ../../apps/web/src/components/admin/UserFields.astro
 msgid "Personal Options"
@@ -2350,7 +2446,7 @@ msgstr "Yayımlandı"
 
 #: ../../apps/web/src/lib/entries-screen.ts
 msgid "Published {date}"
-msgstr "Yayımlandı {date}"
+msgstr "Yayımlanma: {date}"
 
 #: ../../apps/web/src/pages/wa-admin/media/optimization.astro
 msgid "Quality"
@@ -2583,7 +2679,7 @@ msgstr "Kapsamlar"
 
 #: ../../apps/web/src/lib/security-settings.ts
 msgid "Script Content Security Policy"
-msgstr "Betik İçerik Güvenliği Politikası"
+msgstr "Betik içerik güvenliği politikası"
 
 #: ../../apps/web/src/components/admin/MenuAddItems.astro
 msgid "Search"
@@ -2669,12 +2765,12 @@ msgstr "Seç"
 
 #: ../../apps/web/src/components/admin/MediaItems.astro
 msgid "Select {name}"
-msgstr "{name} seç"
+msgstr "Seç: {name}"
 
 #: ../../apps/web/src/components/admin/UserRows.astro
 #: ../admin/src/WaListTable.astro
 msgid "Select {title}"
-msgstr "{title} seç"
+msgstr "Seç: {title}"
 
 #: ../../apps/web/src/components/admin/MenuEditor.astro
 msgid "Select a menu to edit:"
@@ -2702,7 +2798,7 @@ msgstr "En az bir kullanıcı seçin."
 #: ../../apps/web/src/lib/media-screen.ts
 #: ../../apps/web/src/lib/taxonomy-screen.ts
 msgid "Select between 1 and 100 items"
-msgstr "1 ile 100 arasında öge seçin"
+msgstr "1 ile 100 arasında öğe seçin"
 
 #: ../../apps/web/src/pages/wa-admin/comments/index.astro
 #: ../../apps/web/src/pages/wa-admin/media/index.astro
@@ -2920,7 +3016,7 @@ msgstr "Gün doğumu"
 
 #: ../../apps/web/src/lib/reading-settings.ts
 msgid "Syndication feeds show the most recent"
-msgstr "Beslemelerde gösterilecek en yeni öge sayısı"
+msgstr "Beslemelerde gösterilecek en yeni öğe sayısı"
 
 #: src/labels.ts
 msgid "Tag"
@@ -2974,7 +3070,7 @@ msgstr "Onay e-postası gönderilemedi."
 
 #: ../core/src/routes/profile.ts
 msgid "The current password is incorrect."
-msgstr "Geçerli parola yanlış."
+msgstr "Mevcut parola yanlış."
 
 #: ../core/src/services/term-delete.ts
 msgid "The default category cannot be deleted"
@@ -3333,17 +3429,9 @@ msgstr "16 ya da daha fazla karakter kullanın veya büyük harf, küçük harf,
 msgid "Use an http, https, mailto, tel or relative URL."
 msgstr "http, https, mailto, tel ya da göreli bir adres kullanın."
 
-#: src/errors.ts
-msgid "Use at least {count} characters."
-msgstr "En az {count} karakter kullanın."
-
 #: ../core/src/services/user-password.ts
 msgid "Use at least 8 characters."
 msgstr "En az 8 karakter kullanın."
-
-#: src/errors.ts
-msgid "Use at most {count} characters."
-msgstr "En fazla {count} karakter kullanın."
 
 #: ../../apps/web/src/lib/general-settings.ts
 msgid "Use at most 100 characters."
@@ -3521,7 +3609,7 @@ msgstr "Bu menüyü kalıcı olarak silmek üzeresiniz."
 
 #: ../../apps/web/src/lib/profile-screen.ts
 msgid "You are now logged out everywhere else."
-msgstr "Artık diğer her yerde oturumunuz kapatıldı."
+msgstr "Diğer tüm oturumlarınız kapatıldı."
 
 #: ../core/src/services/user-admin.ts
 msgid "You cannot change your own role."

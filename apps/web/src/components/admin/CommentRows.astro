@@ -27,7 +27,7 @@ interface Props {
 }
 
 const { items } = Astro.props
-const { t } = i18nOf(Astro.locals)
+const { t, dateLocale } = i18nOf(Astro.locals)
 const link = "font-normal text-primary hover:text-wa-link-hover"
 const destructive = "font-normal text-wa-link-delete hover:text-wa-link-delete-hover"
 ---
@@ -128,7 +128,7 @@ const destructive = "font-normal text-wa-link-delete hover:text-wa-link-delete-h
             </div>
           </TableCell>
           <TableCell class="align-top">
-            <a href={`${COMMENTS}/${row.id}`} class={link}>{submittedOn(row.createdAt, t)}</a>
+            <a href={`${COMMENTS}/${row.id}`} class={link}>{submittedOn(row.createdAt, dateLocale)}</a>
           </TableCell>
         </TableRow>
       )

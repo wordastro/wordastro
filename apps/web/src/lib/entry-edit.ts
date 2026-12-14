@@ -125,7 +125,7 @@ export async function loadEntryEditor(
     })
     return found?.collection === slug ? found : null
   }
-  const { t } = admin.i18n
+  const { t, dateLocale } = admin.i18n
   const singular = t(collection.labelSingular)
   let entry = isNew ? null : await find(id)
   if (!isNew && !entry) return new Response(null, { status: 404 })
@@ -161,7 +161,7 @@ export async function loadEntryEditor(
   if (!notice && done) notice = { kind: "success", message: t(done, { name: singular }) }
   const heading = entry
     ? t("Edit {name}", { name: singular })
-    : t("Add New {name}", { name: singular })
+    : t("Add New {name}", { name: singular, lower: singular.toLocaleLowerCase(dateLocale) })
   return { ...(await sidePanel(admin, collection, entry)), heading, notice }
 }
 

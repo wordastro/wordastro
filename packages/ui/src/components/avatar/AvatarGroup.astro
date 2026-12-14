@@ -14,7 +14,7 @@ const { as: Tag = "div", class: className = "", ...rest } = Astro.props as Props
   {...rest}
   data-slot="avatar-group"
   class={cn("", 
-    "group/avatar-group flex -space-x-2 [&_[data-slot=avatar]]:ring-2 [&_[data-slot=avatar]]:ring-background",
+    "group/avatar-group flex -space-x-2 rtl:space-x-reverse [&_[data-slot=avatar]]:ring-2 [&_[data-slot=avatar]]:ring-background",
     className,
   )}
 >

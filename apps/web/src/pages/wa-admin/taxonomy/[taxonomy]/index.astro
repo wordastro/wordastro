@@ -13,7 +13,11 @@ if (screen instanceof Response) return screen
 const { taxonomy } = screen
 const { t, dateLocale } = screen.admin.i18n
 const label = t(taxonomy.label)
-const addNew = t("Add New {name}", { name: t(taxonomy.labelSingular) })
+const singular = t(taxonomy.labelSingular)
+const addNew = t("Add New {name}", {
+  name: singular,
+  lower: singular.toLocaleLowerCase(dateLocale),
+})
 ---
 
 <AdminLayout manifest={screen.admin.manifest} title={label}>

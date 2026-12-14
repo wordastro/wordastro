@@ -12,7 +12,7 @@ const TR = {
   searchPosts: "Yaz\u0131lar i\u00e7inde ara",
   title: "Ba\u015fl\u0131k",
   updateProfile: "Profili g\u00fcncelle",
-  addNewPost: "Yeni Yaz\u0131 ekle",
+  addNewPost: "Yeni yaz\u0131 ekle",
   mediaLibrary: "Ortam kitapl\u0131\u011f\u0131",
   menus: "Men\u00fcler",
   createMenu: "Men\u00fc olu\u015ftur",

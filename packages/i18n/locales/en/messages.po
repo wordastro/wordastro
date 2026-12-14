@@ -71,6 +71,10 @@ msgstr "{count, plural, one {# entry} other {# entries}}"
 msgid "{count, plural, one {# file uploaded.} other {# files uploaded.}}"
 msgstr "{count, plural, one {# file uploaded.} other {# files uploaded.}}"
 
+#: ../../apps/web/src/pages/wa-admin/tools/import.astro
+msgid "{count, plural, one {# item already exists by slug and will be skipped:} other {# items already exist by slug and will be skipped:}}"
+msgstr "{count, plural, one {# item already exists by slug and will be skipped:} other {# items already exist by slug and will be skipped:}}"
+
 #: ../../apps/web/src/lib/taxonomy-screen.ts
 msgid "{count, plural, one {# item deleted.} other {# items deleted.}}"
 msgstr "{count, plural, one {# item deleted.} other {# items deleted.}}"
@@ -134,6 +138,26 @@ msgstr "{count, plural, one {# taxonomy} other {# taxonomies}}"
 msgid "{count, plural, one {# term} other {# terms}}"
 msgstr "{count, plural, one {# term} other {# terms}}"
 
+#: src/errors.ts
+msgid "{count, plural, one {Choose at least # item.} other {Choose at least # items.}}"
+msgstr "{count, plural, one {Choose at least # item.} other {Choose at least # items.}}"
+
+#: src/errors.ts
+msgid "{count, plural, one {Choose at most # item.} other {Choose at most # items.}}"
+msgstr "{count, plural, one {Choose at most # item.} other {Choose at most # items.}}"
+
+#: src/errors.ts
+msgid "{count, plural, one {Menus nest at most # level deep.} other {Menus nest at most # levels deep.}}"
+msgstr "{count, plural, one {Menus nest at most # level deep.} other {Menus nest at most # levels deep.}}"
+
+#: src/errors.ts
+msgid "{count, plural, one {Use at least # character.} other {Use at least # characters.}}"
+msgstr "{count, plural, one {Use at least # character.} other {Use at least # characters.}}"
+
+#: src/errors.ts
+msgid "{count, plural, one {Use at most # character.} other {Use at most # characters.}}"
+msgstr "{count, plural, one {Use at most # character.} other {Use at most # characters.}}"
+
 #: ../../apps/web/src/lib/users-screen.ts
 msgid "{count, plural, one {User deleted.} other {# users deleted.}}"
 msgstr "{count, plural, one {User deleted.} other {# users deleted.}}"
@@ -146,17 +170,9 @@ msgstr "{count, plural, one {Your theme supports # menu.} other {Your theme supp
 msgid "{count} in moderation"
 msgstr "{count} in moderation"
 
-#: ../../apps/web/src/pages/wa-admin/tools/import.astro
-msgid "{count} items already exist by slug and will be skipped:"
-msgstr "{count} items already exist by slug and will be skipped:"
-
 #: ../../apps/web/src/components/admin/EntryPublishBox.astro
 msgid "{count} min"
 msgstr "{count} min"
-
-#: ../../apps/web/src/lib/comments-screen.ts
-msgid "{date} at {time}"
-msgstr "{date} at {time}"
 
 #: ../../apps/web/src/lib/tools-screen.ts
 msgid "{hook} failed: {error}"
@@ -193,6 +209,10 @@ msgstr "{name} updated."
 msgid "{page} of {pages}"
 msgstr "{page} of {pages}"
 
+#: ../../apps/web/src/pages/wa-admin/tools/import.astro
+msgid "{skipped, plural, one {Import finished: {counts}; # existing item skipped.} other {Import finished: {counts}; # existing items skipped.}}"
+msgstr "{skipped, plural, one {Import finished: {counts}; # existing item skipped.} other {Import finished: {counts}; # existing items skipped.}}"
+
 #: ../../apps/web/src/pages/wa-admin/media/[id].astro
 msgid "{width} by {height} pixels"
 msgstr "{width} by {height} pixels"
@@ -209,9 +229,17 @@ msgstr "A menu with this name already exists"
 msgid "A parent belongs to another menu."
 msgstr "A parent belongs to another menu."
 
+#: src/errors.ts
+msgid "A plugin could not finish this action ({plugin})."
+msgstr "A plugin could not finish this action ({plugin})."
+
 #: ../core/src/services/entry-status.ts
 msgid "A plugin kept this entry"
 msgstr "A plugin kept this entry"
+
+#: src/errors.ts
+msgid "A plugin stopped this action ({plugin})."
+msgstr "A plugin stopped this action ({plugin})."
 
 #: ../core/src/services/privacy.ts
 msgid "A request for this email address already exists."
@@ -738,10 +766,6 @@ msgstr "Choose another entry of this collection as the parent"
 msgid "Choose another term of this taxonomy as the parent"
 msgstr "Choose another term of this taxonomy as the parent"
 
-#: src/errors.ts
-msgid "Choose at least {count} items."
-msgstr "Choose at least {count} items."
-
 #: ../../apps/web/src/lib/media-screen.ts
 msgid "Choose at least one file to upload."
 msgstr "Choose at least one file to upload."
@@ -749,10 +773,6 @@ msgstr "Choose at least one file to upload."
 #: ../../apps/web/src/lib/profile-screen.ts
 msgid "Choose at least one scope."
 msgstr "Choose at least one scope."
-
-#: src/errors.ts
-msgid "Choose at most {count} items."
-msgstr "Choose at most {count} items."
 
 #: ../../apps/web/src/pages/wa-admin/tools/export.astro
 msgid "Choose what to export"
@@ -1476,6 +1496,10 @@ msgstr "Great job! Everything is running smoothly."
 msgid "Grid view"
 msgstr "Grid view"
 
+#: ../core/src/services/validate-data.ts
+msgid "has a disallowed option"
+msgstr "has a disallowed option"
+
 #: ../../apps/web/src/lib/general-settings.ts
 msgid "Hindi"
 msgstr "Hindi"
@@ -1527,10 +1551,6 @@ msgstr "Images"
 msgid "Import"
 msgstr "Import"
 
-#: ../../apps/web/src/pages/wa-admin/tools/import.astro
-msgid "Import finished: {counts}; {skipped} existing items skipped."
-msgstr "Import finished: {counts}; {skipped} existing items skipped."
-
 #: ../../apps/web/src/lib/general-settings.ts
 msgid "In a few words, explain what this site is about."
 msgstr "In a few words, explain what this site is about."
@@ -1563,6 +1583,10 @@ msgstr "Initials (Generated)"
 msgid "Internal server error"
 msgstr "Internal server error"
 
+#: src/errors.ts
+msgid "Invalid CSP source: {source}"
+msgstr "Invalid CSP source: {source}"
+
 #: ../core/src/services/validate-data.ts
 msgid "Invalid entry data"
 msgstr "Invalid entry data"
@@ -1581,6 +1605,34 @@ msgstr "Invalid menu structure"
 #: ../core/src/services/users.ts
 msgid "Invalid request"
 msgstr "Invalid request"
+
+#: ../core/src/services/validate-data.ts
+msgid "is above the maximum"
+msgstr "is above the maximum"
+
+#: ../core/src/services/validate-data.ts
+msgid "is below the minimum"
+msgstr "is below the minimum"
+
+#: ../core/src/services/validate-data.ts
+msgid "is not a field of this collection"
+msgstr "is not a field of this collection"
+
+#: ../core/src/services/validate-data.ts
+msgid "is not an allowed option"
+msgstr "is not an allowed option"
+
+#: ../core/src/services/validate-data.ts
+msgid "is required"
+msgstr "is required"
+
+#: ../core/src/services/validate-data.ts
+msgid "is too long"
+msgstr "is too long"
+
+#: ../core/src/services/validate-data.ts
+msgid "is too short"
+msgstr "is too short"
 
 #: ../../apps/web/src/lib/general-settings.ts
 msgid "Italian"
@@ -1869,6 +1921,10 @@ msgstr "Midnight"
 msgid "Mine"
 msgstr "Mine"
 
+#: src/errors.ts
+msgid "Missing capability: {capability}"
+msgstr "Missing capability: {capability}"
+
 #: ../core/src/services/media.ts
 msgid "Missing capability: media:edit_others"
 msgstr "Missing capability: media:edit_others"
@@ -1899,6 +1955,46 @@ msgstr "Move"
 #: ../../apps/web/src/pages/wa-admin/comments/[id].astro
 msgid "Move to Trash"
 msgstr "Move to Trash"
+
+#: ../core/src/services/validate-data.ts
+msgid "must be a boolean"
+msgstr "must be a boolean"
+
+#: ../core/src/services/validate-data.ts
+msgid "must be a list"
+msgstr "must be a list"
+
+#: ../core/src/services/validate-data.ts
+msgid "must be a list of strings"
+msgstr "must be a list of strings"
+
+#: ../core/src/services/validate-data.ts
+msgid "must be a media id"
+msgstr "must be a media id"
+
+#: ../core/src/services/validate-data.ts
+msgid "must be a number"
+msgstr "must be a number"
+
+#: ../core/src/services/validate-data.ts
+msgid "must be a slug"
+msgstr "must be a slug"
+
+#: ../core/src/services/validate-data.ts
+msgid "must be a string"
+msgstr "must be a string"
+
+#: ../core/src/services/validate-data.ts
+msgid "must be a URL"
+msgstr "must be a URL"
+
+#: ../core/src/services/validate-data.ts
+msgid "must be an integer"
+msgstr "must be an integer"
+
+#: ../core/src/services/validate-data.ts
+msgid "must be an ISO date"
+msgstr "must be an ISO date"
 
 #: ../../apps/web/src/lib/discussion-settings.ts
 msgid "Mystery Person"
@@ -3333,17 +3429,9 @@ msgstr "Use 16 or more characters, or mix upper case, lower case, digits and sym
 msgid "Use an http, https, mailto, tel or relative URL."
 msgstr "Use an http, https, mailto, tel or relative URL."
 
-#: src/errors.ts
-msgid "Use at least {count} characters."
-msgstr "Use at least {count} characters."
-
 #: ../core/src/services/user-password.ts
 msgid "Use at least 8 characters."
 msgstr "Use at least 8 characters."
-
-#: src/errors.ts
-msgid "Use at most {count} characters."
-msgstr "Use at most {count} characters."
 
 #: ../../apps/web/src/lib/general-settings.ts
 msgid "Use at most 100 characters."

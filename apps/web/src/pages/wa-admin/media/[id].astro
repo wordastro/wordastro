@@ -4,7 +4,7 @@ import { can, deleteMedia, getMedia, type MediaDetail, ServiceError, updateMedia
 import { msg } from "@wa/i18n"
 import { FileText } from "@wa/icons/astro"
 import { Alert, AlertDescription, Button, Input, Label, Textarea } from "@wa/ui"
-import { requireAdmin } from "@/lib/admin"
+import { formatDate, requireAdmin } from "@/lib/admin"
 import { formatBytes, LIBRARY } from "@/lib/media-screen"
 
 export const prerender = false
@@ -43,7 +43,7 @@ try {
 const canEdit = item.authorId === admin.ctx.user?.id || can(admin.ctx.user, "media:edit_others")
 const absoluteUrl = new URL(item.url, Astro.url).href
 const details = [
-  [t("Uploaded on"), new Date(item.createdAt).toLocaleDateString(dateLocale, { timeZone: "UTC" })],
+  [t("Uploaded on"), formatDate(item.createdAt, dateLocale)],
   [t("Uploaded by"), item.authorName ?? t("Unknown")],
   [t("File name"), item.filename],
   [t("File type"), item.mime],

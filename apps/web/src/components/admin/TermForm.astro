@@ -22,7 +22,8 @@ interface Props {
 }
 
 const { taxonomy, terms, term, action, submitLabel } = Astro.props
-const { t } = i18nOf(Astro.locals)
+const { t, dateLocale } = i18nOf(Astro.locals)
+const singular = t(taxonomy.labelSingular)
 const parents = termTree(terms.filter((candidate) => candidate.id !== term?.id))
 ---
 
@@ -42,7 +43,7 @@ const parents = termTree(terms.filter((candidate) => candidate.id !== term?.id))
   </div>
   {taxonomy.hierarchical && (
     <div class="flex flex-col gap-1">
-      <Label for="term-parent">{t("Parent {name}", { name: t(taxonomy.labelSingular) })}</Label>
+      <Label for="term-parent">{t("Parent {name}", { name: singular, lower: singular.toLocaleLowerCase(dateLocale) })}</Label>
       <NativeSelect id="term-parent" name="parent">
         <NativeSelectOption value="">{t("None")}</NativeSelectOption>
         {parents.map(({ term: option, depth }) => (

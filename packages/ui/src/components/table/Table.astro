@@ -13,7 +13,7 @@
  *       <TableHead class="w-[100px]">Invoice</TableHead>
  *       <TableHead>Status</TableHead>
  *       <TableHead>Method</TableHead>
- *       <TableHead class="text-right">Amount</TableHead>
+ *       <TableHead class="text-end">Amount</TableHead>
  *     </TableRow>
  *   </TableHeader>
  *   <TableBody>
@@ -21,49 +21,49 @@
  *       <TableCell class="font-medium">INV001</TableCell>
  *       <TableCell>Paid</TableCell>
  *       <TableCell>Credit Card</TableCell>
- *       <TableCell class="text-right">$250.00</TableCell>
+ *       <TableCell class="text-end">$250.00</TableCell>
  *     </TableRow>
  *     <TableRow>
  *       <TableCell class="font-medium">INV002</TableCell>
  *       <TableCell>Pending</TableCell>
  *       <TableCell>PayPal</TableCell>
- *       <TableCell class="text-right">$150.00</TableCell>
+ *       <TableCell class="text-end">$150.00</TableCell>
  *     </TableRow>
  *     <TableRow>
  *       <TableCell class="font-medium">INV003</TableCell>
  *       <TableCell>Unpaid</TableCell>
  *       <TableCell>Bank Transfer</TableCell>
- *       <TableCell class="text-right">$350.00</TableCell>
+ *       <TableCell class="text-end">$350.00</TableCell>
  *     </TableRow>
  *     <TableRow>
  *       <TableCell class="font-medium">INV004</TableCell>
  *       <TableCell>Paid</TableCell>
  *       <TableCell>Credit Card</TableCell>
- *       <TableCell class="text-right">$450.00</TableCell>
+ *       <TableCell class="text-end">$450.00</TableCell>
  *     </TableRow>
  *     <TableRow>
  *       <TableCell class="font-medium">INV005</TableCell>
  *       <TableCell>Paid</TableCell>
  *       <TableCell>PayPal</TableCell>
- *       <TableCell class="text-right">$550.00</TableCell>
+ *       <TableCell class="text-end">$550.00</TableCell>
  *     </TableRow>
  *     <TableRow>
  *       <TableCell class="font-medium">INV006</TableCell>
  *       <TableCell>Pending</TableCell>
  *       <TableCell>Bank Transfer</TableCell>
- *       <TableCell class="text-right">$200.00</TableCell>
+ *       <TableCell class="text-end">$200.00</TableCell>
  *     </TableRow>
  *     <TableRow>
  *       <TableCell class="font-medium">INV007</TableCell>
  *       <TableCell>Unpaid</TableCell>
  *       <TableCell>Credit Card</TableCell>
- *       <TableCell class="text-right">$300.00</TableCell>
+ *       <TableCell class="text-end">$300.00</TableCell>
  *     </TableRow>
  *   </TableBody>
  *   <TableFooter>
  *     <TableRow>
  *       <TableCell colspan={3}>Total</TableCell>
- *       <TableCell class="text-right">$2,500.00</TableCell>
+ *       <TableCell class="text-end">$2,500.00</TableCell>
  *     </TableRow>
  *   </TableFooter>
  * </Table>
@@ -101,7 +101,7 @@
  *       <TableHead class="w-[100px]">Invoice</TableHead>
  *       <TableHead>Status</TableHead>
  *       <TableHead>Method</TableHead>
- *       <TableHead class="text-right">Amount</TableHead>
+ *       <TableHead class="text-end">Amount</TableHead>
  *     </TableRow>
  *   </TableHeader>
  *   <TableBody>
@@ -110,14 +110,14 @@
  *         <TableCell class="font-medium">{invoice.invoice}</TableCell>
  *         <TableCell>{invoice.paymentStatus}</TableCell>
  *         <TableCell>{invoice.paymentMethod}</TableCell>
- *         <TableCell class="text-right">{invoice.totalAmount}</TableCell>
+ *         <TableCell class="text-end">{invoice.totalAmount}</TableCell>
  *       </TableRow>
  *     ))}
  *   </TableBody>
  *   <TableFooter>
  *     <TableRow>
  *       <TableCell colspan={3}>Total</TableCell>
- *       <TableCell class="text-right">$2,500.00</TableCell>
+ *       <TableCell class="text-end">$2,500.00</TableCell>
  *     </TableRow>
  *   </TableFooter>
  * </Table>
@@ -136,7 +136,7 @@
  *       <TableHead class="w-[100px]">Invoice</TableHead>
  *       <TableHead>Status</TableHead>
  *       <TableHead>Method</TableHead>
- *       <TableHead class="text-right">Amount</TableHead>
+ *       <TableHead class="text-end">Amount</TableHead>
  *     </TableRow>
  *   </TableHeader>
  *   <TableBody>
@@ -144,25 +144,25 @@
  *       <TableCell class="font-medium">INV001</TableCell>
  *       <TableCell>Paid</TableCell>
  *       <TableCell>Credit Card</TableCell>
- *       <TableCell class="text-right">$250.00</TableCell>
+ *       <TableCell class="text-end">$250.00</TableCell>
  *     </TableRow>
  *     <TableRow>
  *       <TableCell class="font-medium">INV002</TableCell>
  *       <TableCell>Pending</TableCell>
  *       <TableCell>PayPal</TableCell>
- *       <TableCell class="text-right">$150.00</TableCell>
+ *       <TableCell class="text-end">$150.00</TableCell>
  *     </TableRow>
  *     <TableRow>
  *       <TableCell class="font-medium">INV003</TableCell>
  *       <TableCell>Unpaid</TableCell>
  *       <TableCell>Bank Transfer</TableCell>
- *       <TableCell class="text-right">$350.00</TableCell>
+ *       <TableCell class="text-end">$350.00</TableCell>
  *     </TableRow>
  *   </TableBody>
  *   <TableFooter>
  *     <TableRow>
  *       <TableCell colspan={3}>Total</TableCell>
- *       <TableCell class="text-right">$2,500.00</TableCell>
+ *       <TableCell class="text-end">$2,500.00</TableCell>
  *     </TableRow>
  *   </TableFooter>
  * </Table>
@@ -176,14 +176,14 @@
  *     <TableRow>
  *       <TableHead>Product</TableHead>
  *       <TableHead>Price</TableHead>
- *       <TableHead class="text-right">Actions</TableHead>
+ *       <TableHead class="text-end">Actions</TableHead>
  *     </TableRow>
  *   </TableHeader>
  *   <TableBody>
  *     <TableRow>
  *       <TableCell class="font-medium">Wireless Mouse</TableCell>
  *       <TableCell>$29.99</TableCell>
- *       <TableCell class="text-right">
+ *       <TableCell class="text-end">
  *         <DropdownMenu>
  *           <DropdownMenuTrigger variant="ghost" size="icon" class="size-8"><EllipsisIcon /><span class="sr-only">Open menu</span></DropdownMenuTrigger>
  *           <DropdownMenuContent align="end">
@@ -198,7 +198,7 @@
  *     <TableRow>
  *       <TableCell class="font-medium">Mechanical Keyboard</TableCell>
  *       <TableCell>$129.99</TableCell>
- *       <TableCell class="text-right">
+ *       <TableCell class="text-end">
  *         <DropdownMenu>
  *           <DropdownMenuTrigger variant="ghost" size="icon" class="size-8"><EllipsisIcon /><span class="sr-only">Open menu</span></DropdownMenuTrigger>
  *           <DropdownMenuContent align="end">
@@ -213,7 +213,7 @@
  *     <TableRow>
  *       <TableCell class="font-medium">USB-C Hub</TableCell>
  *       <TableCell>$49.99</TableCell>
- *       <TableCell class="text-right">
+ *       <TableCell class="text-end">
  *         <DropdownMenu>
  *           <DropdownMenuTrigger variant="ghost" size="icon" class="size-8"><EllipsisIcon /><span class="sr-only">Open menu</span></DropdownMenuTrigger>
  *           <DropdownMenuContent align="end">

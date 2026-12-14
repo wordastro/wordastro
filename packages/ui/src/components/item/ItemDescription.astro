@@ -13,7 +13,7 @@ const { class: className = "", ...rest } = Astro.props as Props
   {...rest}
   data-slot="item-description"
   class={cn(
-    "text-muted-foreground text-left text-sm leading-normal group-data-[size=xs]/item:text-xs",
+    "text-muted-foreground text-start text-sm leading-normal group-data-[size=xs]/item:text-xs",
     "line-clamp-2 text-balance",
     className,
   )}

@@ -13,7 +13,7 @@ import {
 } from "@wa/core"
 import { msg, type WaI18n } from "@wa/i18n"
 import type { AstroGlobal } from "astro"
-import { type AdminContext, requireAdmin } from "./admin"
+import { type AdminContext, formatDate, requireAdmin } from "./admin"
 
 const STATUS_LABELS: Record<string, string> = {
   published: msg("Published"),
@@ -78,8 +78,8 @@ async function applyAction(
   return { done: action === "trash" ? "trashed" : "restored", count: ids.length }
 }
 
-function entryDate(row: EntryView, t: WaI18n["t"]): string {
-  const when = (row.publishedAt ?? row.createdAt).slice(0, 10)
+function entryDate(row: EntryView, { t, dateLocale }: WaI18n): string {
+  const when = formatDate(row.publishedAt ?? row.createdAt, dateLocale)
   return row.status === "published"
     ? t("Published {date}", { date: when })
     : t("Last Modified {date}", { date: when })
@@ -159,7 +159,7 @@ export async function loadEntriesScreen(
         status: t(
           row.status === "published" ? "Published" : (ROW_STATES[row.status] ?? row.status),
         ),
-        date: entryDate(row, t),
+        date: entryDate(row, admin.i18n),
       },
       actions,
     }

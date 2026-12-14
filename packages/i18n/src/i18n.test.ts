@@ -70,6 +70,25 @@ describe("error messages", () => {
     expect(tr.t("Entry not found")).toBe("\u0130\u00e7erik bulunamad\u0131")
   })
 
+  it("maps core messages that carry values", () => {
+    expect(tr.t("Missing capability: users:edit")).toBe("Eksik yetki: users:edit")
+    expect(tr.t("Menus nest at most 3 levels deep.")).toBe(
+      "Men\u00fcler en fazla 3 d\u00fczey i\u00e7 i\u00e7e olabilir.",
+    )
+    expect(createI18n("en").t("Too big: expected array to have <=1 items")).toBe(
+      "Choose at most 1 item.",
+    )
+  })
+
+  it("translates plugin hook failures and keeps the plugin's own reason", () => {
+    expect(tr.t("A plugin hook failed (seo-kit)")).toBe(
+      "Bir eklenti bu i\u015flemi tamamlayamad\u0131 (seo-kit).",
+    )
+    expect(tr.t("seo-kit: Title needs a keyword.")).toBe(
+      "Bir eklenti bu i\u015flemi durdurdu (seo-kit). Title needs a keyword.",
+    )
+  })
+
   it("keeps unknown messages in English", () => {
     expect(tr.t("Something only a plugin says.")).toBe("Something only a plugin says.")
     expect(createI18n("en").t("Invalid input: expected string, received undefined")).toBe(

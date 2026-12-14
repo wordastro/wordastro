@@ -101,3 +101,12 @@ export function redirectWithCookies(from: Response, location: string): Response 
 export function safeRedirect(target: string | null): string {
   return target?.startsWith("/wa-admin") && !target.startsWith("//") ? target : "/wa-admin"
 }
+
+/** A stored UTC timestamp as a date (and time) in the admin language, e.g. `13 Ara 2026 16:39`. */
+export function formatDate(iso: string, dateLocale: string, withTime = false): string {
+  return new Intl.DateTimeFormat(dateLocale, {
+    dateStyle: "medium",
+    ...(withTime ? { timeStyle: "short" } : {}),
+    timeZone: "UTC",
+  }).format(new Date(iso))
+}

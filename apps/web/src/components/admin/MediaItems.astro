@@ -4,6 +4,7 @@ import { i18nOf } from "@wa/i18n"
 import { Archive, AudioLines, FileText, Table as TableIcon, Video } from "@wa/icons/astro"
 import { Checkbox, Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@wa/ui"
 import { cn } from "@wa/ui/lib/utils"
+import { formatDate } from "@/lib/admin"
 import { formatBytes, LIBRARY } from "@/lib/media-screen"
 
 interface Props {
@@ -103,7 +104,7 @@ const iconFor = (mime: string) =>
             </TableCell>
             <TableCell class="align-top">{item.mime}</TableCell>
             <TableCell class="align-top">{formatBytes(item.size, dateLocale)}</TableCell>
-            <TableCell class="align-top">{new Date(item.createdAt).toLocaleDateString(dateLocale, { timeZone: "UTC" })}</TableCell>
+            <TableCell class="align-top">{formatDate(item.createdAt, dateLocale)}</TableCell>
           </TableRow>
         )
       })}

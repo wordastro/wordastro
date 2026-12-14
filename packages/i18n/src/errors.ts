@@ -17,19 +17,31 @@ const RULES: Rule[] = [
   [/^Too small: expected string to have >=?1 characters$/, required],
   [
     /^Too small: expected string to have (?:>=|exactly )(\d+) characters$/,
-    ([, count], t) => t("Use at least {count} characters.", { count }),
+    ([, count], t) =>
+      t("{count, plural, one {Use at least # character.} other {Use at least # characters.}}", {
+        count: Number(count),
+      }),
   ],
   [
     /^Too big: expected string to have (?:<=|exactly )(\d+) characters$/,
-    ([, count], t) => t("Use at most {count} characters.", { count }),
+    ([, count], t) =>
+      t("{count, plural, one {Use at most # character.} other {Use at most # characters.}}", {
+        count: Number(count),
+      }),
   ],
   [
     /^Too small: expected (?:array|set) to have (?:>=|exactly )(\d+) items$/,
-    ([, count], t) => t("Choose at least {count} items.", { count }),
+    ([, count], t) =>
+      t("{count, plural, one {Choose at least # item.} other {Choose at least # items.}}", {
+        count: Number(count),
+      }),
   ],
   [
     /^Too big: expected (?:array|set) to have (?:<=|exactly )(\d+) items$/,
-    ([, count], t) => t("Choose at most {count} items.", { count }),
+    ([, count], t) =>
+      t("{count, plural, one {Choose at most # item.} other {Choose at most # items.}}", {
+        count: Number(count),
+      }),
   ],
   [
     /^Too small: expected \w+ to be (?:>=|>|exactly )(-?[\d.]+)$/,
@@ -45,6 +57,31 @@ const RULES: Rule[] = [
   [/^Invalid URL$/, (_, t) => t("Enter a valid URL.")],
   [/^Invalid string: must match pattern /, (_, t) => t("Enter a valid value.")],
   [/^Invalid input$/, (_, t) => t("Enter a valid value.")],
+  // Core messages that carry values (services/context.ts, menu-structure.ts, settings.ts).
+  [
+    /^Missing capability: (\S+)$/,
+    ([, capability], t) => t("Missing capability: {capability}", { capability }),
+  ],
+  [
+    /^Menus nest at most (\d+) levels deep\.$/,
+    ([, count], t) =>
+      t(
+        "{count, plural, one {Menus nest at most # level deep.} other {Menus nest at most # levels deep.}}",
+        { count: Number(count) },
+      ),
+  ],
+  [/^Invalid CSP source: (.+)$/, ([, source], t) => t("Invalid CSP source: {source}", { source })],
+  // Plugin hook failures (services/entry-hooks.ts): a translated sentence; the plugin's own
+  // rejection reason is not ours to translate and is appended as is.
+  [
+    /^A plugin hook failed \((.+)\)$/,
+    ([, plugin], t) => t("A plugin could not finish this action ({plugin}).", { plugin }),
+  ],
+  [
+    /^([a-z0-9][\w.@/-]*): ([\s\S]+)$/,
+    ([, plugin, reason], t) =>
+      `${t("A plugin stopped this action ({plugin}).", { plugin })} ${reason}`,
+  ],
   [/^(.+) not found$/, ([, name = ""], t) => t("{name} not found", { name: t(name) })],
 ]
 

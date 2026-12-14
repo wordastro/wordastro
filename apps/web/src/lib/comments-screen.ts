@@ -10,9 +10,9 @@ import {
   replyToComment,
   ServiceError,
 } from "@wa/core"
-import { msg, type WaI18n } from "@wa/i18n"
+import { msg } from "@wa/i18n"
 import type { AstroGlobal } from "astro"
-import { type AdminContext, requireAdmin } from "./admin"
+import { type AdminContext, formatDate, requireAdmin } from "./admin"
 
 export const COMMENTS = "/wa-admin/comments"
 
@@ -200,11 +200,9 @@ export function initials(name: string | null): string {
   return letters.toUpperCase()
 }
 
-/** `2026/12/13 at 16:39` (UTC); `t` translates the "at". */
-export function submittedOn(iso: string, t?: WaI18n["t"]): string {
-  const date = iso.slice(0, 10).replaceAll("-", "/")
-  const time = iso.slice(11, 16)
-  return t ? t("{date} at {time}", { date, time }) : `${date} at ${time}`
+/** Date and time a comment was submitted, in the admin language (UTC). */
+export function submittedOn(iso: string, dateLocale: string): string {
+  return formatDate(iso, dateLocale, true)
 }
 
 /** Admin edit screen of the entry a comment belongs to. */

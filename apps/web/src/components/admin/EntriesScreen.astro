@@ -15,7 +15,12 @@ const newHref = `${screen.base}/new`
 const { t, dateLocale } = i18nOf(Astro.locals)
 const label = t(screen.label)
 const plural = label.toLocaleLowerCase(dateLocale)
-const addNew = t("Add New {name}", { name: t(screen.singular) })
+const singular = t(screen.singular)
+// `lower` is for languages that write the label in lower case mid-sentence (see GLOSSARY.tr.md).
+const addNew = t("Add New {name}", {
+  name: singular,
+  lower: singular.toLocaleLowerCase(dateLocale),
+})
 ---
 
 <div class="flex items-center gap-2">

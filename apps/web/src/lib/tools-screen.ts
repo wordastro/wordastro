@@ -18,7 +18,7 @@ import {
 import { msg, type WaI18n } from "@wa/i18n"
 import type { AstroGlobal } from "astro"
 import config from "../../wa.config"
-import { type AdminContext, requireAdmin } from "./admin"
+import { type AdminContext, formatDate, requireAdmin } from "./admin"
 
 export const TOOLS = "/wa-admin/tools"
 export const SCHEDULED = `${TOOLS}/scheduled-actions`
@@ -101,12 +101,7 @@ export async function loadJobs(Astro: AstroGlobal): Promise<JobsScreen | Respons
   if (admin instanceof Response) return admin
   const state = readListState(Astro.url.searchParams, [])
   const { t, dateLocale } = admin.i18n
-  const when = (iso: string) =>
-    new Date(iso).toLocaleString(dateLocale, {
-      dateStyle: "medium",
-      timeStyle: "short",
-      timeZone: "UTC",
-    })
+  const when = (iso: string) => formatDate(iso, dateLocale, true)
   let notice: ToolsNotice | null = null
   if (Astro.request.method === "POST") {
     try {

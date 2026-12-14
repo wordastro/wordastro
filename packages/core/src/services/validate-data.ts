@@ -9,16 +9,16 @@ const isNumber = (value: unknown): value is number =>
   typeof value === "number" && Number.isFinite(value)
 
 function textRules(value: unknown, rules: Record<string, unknown>): string | null {
-  if (!isString(value)) return "must be a string"
-  if (isNumber(rules.minLength) && value.length < rules.minLength) return "is too short"
-  if (isNumber(rules.maxLength) && value.length > rules.maxLength) return "is too long"
+  if (!isString(value)) return msg("must be a string")
+  if (isNumber(rules.minLength) && value.length < rules.minLength) return msg("is too short")
+  if (isNumber(rules.maxLength) && value.length > rules.maxLength) return msg("is too long")
   return null
 }
 
 function numberRules(value: unknown, rules: Record<string, unknown>): string | null {
-  if (!isNumber(value)) return "must be a number"
-  if (isNumber(rules.min) && value < rules.min) return "is below the minimum"
-  if (isNumber(rules.max) && value > rules.max) return "is above the maximum"
+  if (!isNumber(value)) return msg("must be a number")
+  if (isNumber(rules.min) && value < rules.min) return msg("is below the minimum")
+  if (isNumber(rules.max) && value > rules.max) return msg("is above the maximum")
   return null
 }
 
@@ -36,30 +36,30 @@ const CHECKS: Record<string, Check> = {
   string: textRules,
   text: textRules,
   slug: (value) =>
-    isString(value) && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(value) ? null : "must be a slug",
-  url: (value) => (isString(value) && URL.canParse(value) ? null : "must be a URL"),
+    isString(value) && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(value) ? null : msg("must be a slug"),
+  url: (value) => (isString(value) && URL.canParse(value) ? null : msg("must be a URL")),
   number: numberRules,
   integer: (value, rules) =>
-    Number.isInteger(value) ? numberRules(value, rules) : "must be an integer",
-  boolean: (value) => (typeof value === "boolean" ? null : "must be a boolean"),
+    Number.isInteger(value) ? numberRules(value, rules) : msg("must be an integer"),
+  boolean: (value) => (typeof value === "boolean" ? null : msg("must be a boolean")),
   datetime: (value) =>
-    isString(value) && !Number.isNaN(Date.parse(value)) ? null : "must be an ISO date",
+    isString(value) && !Number.isNaN(Date.parse(value)) ? null : msg("must be an ISO date"),
   select: (value, rules) => {
-    if (!isString(value)) return "must be a string"
+    if (!isString(value)) return msg("must be a string")
     const allowed = optionValues(rules)
-    return allowed && !allowed.includes(value) ? "is not an allowed option" : null
+    return allowed && !allowed.includes(value) ? msg("is not an allowed option") : null
   },
   multiSelect: (value, rules) => {
-    if (!Array.isArray(value) || !value.every(isString)) return "must be a list of strings"
+    if (!Array.isArray(value) || !value.every(isString)) return msg("must be a list of strings")
     const allowed = optionValues(rules)
     return allowed && value.some((item) => !allowed.includes(item))
-      ? "has a disallowed option"
+      ? msg("has a disallowed option")
       : null
   },
-  repeater: (value) => (Array.isArray(value) ? null : "must be a list"),
-  blocks: (value) => (Array.isArray(value) ? null : "must be a list"),
-  image: (value) => (isString(value) ? null : "must be a media id"),
-  file: (value) => (isString(value) ? null : "must be a media id"),
+  repeater: (value) => (Array.isArray(value) ? null : msg("must be a list")),
+  blocks: (value) => (Array.isArray(value) ? null : msg("must be a list")),
+  image: (value) => (isString(value) ? null : msg("must be a media id")),
+  file: (value) => (isString(value) ? null : msg("must be a media id")),
 }
 
 /**
@@ -77,7 +77,7 @@ export function validateData(
   for (const [key, value] of Object.entries(data)) {
     const field = known.get(key)
     if (!field) {
-      errors[key] = "is not a field of this collection"
+      errors[key] = msg("is not a field of this collection")
       continue
     }
     if (value === null || value === undefined) continue
@@ -87,7 +87,7 @@ export function validateData(
   for (const field of fields) {
     const value = merged[field.slug]
     if (field.required && (value === undefined || value === null || value === "")) {
-      errors[field.slug] ??= "is required"
+      errors[field.slug] ??= msg("is required")
     }
   }
   if (Object.keys(errors).length > 0) {

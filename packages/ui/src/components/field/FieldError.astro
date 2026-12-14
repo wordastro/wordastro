@@ -33,7 +33,7 @@ const shouldRender = forceMount || hasContent || uniqueMessages.length > 0
       {hasContent && <slot />}
       {!hasContent && uniqueMessages.length === 1 && uniqueMessages[0]}
       {!hasContent && uniqueMessages.length > 1 && (
-        <ul class="ml-4 flex list-disc flex-col gap-1">
+        <ul class="ms-4 flex list-disc flex-col gap-1">
           {uniqueMessages.map((message) => (
             <li>{message}</li>
           ))}

@@ -27,7 +27,7 @@
     "lint": "biome check .",
     "typecheck": "turbo run check-types",
     "format": "biome check --write .",
-    "check:admin-ui": "node scripts/check-admin-ui.selftest.mjs && node scripts/check-admin-ui.mjs packages/admin/src apps/web/src/pages/wa-admin apps/web/src/components/admin",
+    "check:admin-ui": "node scripts/check-admin-ui.selftest.mjs && node scripts/check-admin-ui.mjs packages/admin/src packages/ui/src apps/web/src/pages/wa-admin apps/web/src/components/admin",
     "verify": "bun run lint && bun run check:names && bun run check:platform && bun run check:admin-ui && bun run check:hono && bun run check:api-routes && bun run check:english && bun run test",
     "check:names": "node scripts/check-names.mjs",
     "check:platform": "node scripts/check-platform-isolation.mjs",

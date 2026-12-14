@@ -71,7 +71,7 @@ const KINDS: Record<string, string> = {
   )}
   {result && (
     <Alert variant="success" role="status" class="mb-2">
-      <AlertDescription>{t("Import finished: {counts}; {skipped} existing items skipped.", { counts: label(result.imported), skipped: result.skipped })}</AlertDescription>
+      <AlertDescription>{t("{skipped, plural, one {Import finished: {counts}; # existing item skipped.} other {Import finished: {counts}; # existing items skipped.}}", { counts: label(result.imported), skipped: result.skipped })}</AlertDescription>
     </Alert>
   )}
 
@@ -83,7 +83,7 @@ const KINDS: Record<string, string> = {
         <p class="text-admin">{t("No conflicts: nothing with the same slug exists yet.")}</p>
       ) : (
         <div class="text-admin">
-          <p>{t("{count} items already exist by slug and will be skipped:", { count: plan.conflicts.length })}</p>
+          <p>{t("{count, plural, one {# item already exists by slug and will be skipped:} other {# items already exist by slug and will be skipped:}}", { count: plan.conflicts.length })}</p>
           <ul class="list-disc ps-5">
             {plan.conflicts.slice(0, 50).map((item) => <li>{t(KINDS[item.kind] ?? item.kind)}: {item.key}</li>)}
           </ul>
