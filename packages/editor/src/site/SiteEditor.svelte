@@ -7,7 +7,12 @@ import { createI18n } from "@wa/i18n"
 import AiPanel from "../ai/AiPanel.svelte"
 import ImageEditor from "../ai/ImageEditor.svelte"
 import { Slash } from "../canvas/slash.svelte.ts"
-import { type ComponentCatalogItem, type LibraryImage, setEditorContext } from "../context.ts"
+import {
+  type ComponentCatalogItem,
+  type LibraryImage,
+  type PatternCatalogItem,
+  setEditorContext,
+} from "../context.ts"
 import Inserter from "../panels/Inserter.svelte"
 import { EditorState } from "../state/editor.svelte.ts"
 import { EditorPrefs } from "../state/prefs.svelte.ts"
@@ -28,6 +33,8 @@ interface Props {
   images?: LibraryImage[]
   /** Template components for the Components tab and the block registry. */
   components?: ComponentCatalogItem[]
+  /** Stored section patterns for the Patterns tab. */
+  patterns?: PatternCatalogItem[]
 }
 
 let {
@@ -37,6 +44,7 @@ let {
   canLaunch = false,
   images = [],
   components = [],
+  patterns = [],
 }: Props = $props()
 // svelte-ignore state_referenced_locally
 const { t } = createI18n(locale)
@@ -66,6 +74,7 @@ setEditorContext({
   images,
   prefs: new EditorPrefs(),
   components,
+  patterns,
   locale,
 })
 /** Blocks that need data first (an image without a URL) come from the Media tab instead. */
@@ -175,6 +184,7 @@ const WIDTHS: Record<Device, string> = {
             accepts={ready}
             onpick={(type, attrs) => send(frame?.contentWindow ?? null, { wa: "insert", type, attrs })}
             onpattern={(template) => send(frame?.contentWindow ?? null, { wa: "insert-section", template })}
+            onblocks={(blocks) => send(frame?.contentWindow ?? null, { wa: "insert-blocks", blocks })}
             onclose={() => (inserter = false)}
           />
         </aside>

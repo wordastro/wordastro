@@ -1,5 +1,5 @@
 import { type Resolved, resolveUrl } from "@wa/content/resolve"
-import { DESIGN_CACHE_TAG } from "@wa/core"
+import { DESIGN_CACHE_TAG, PATTERN_CACHE_TAG } from "@wa/core"
 import type { AstroGlobal } from "astro"
 
 type RedirectStatus = 301 | 302 | 303 | 307 | 308
@@ -19,11 +19,22 @@ export async function routeRequest(Astro: AstroGlobal): Promise<Response | Resol
     if (!canonical.startsWith("/?") && canonical !== Astro.url.pathname) {
       return Astro.redirect(canonical, 301)
     }
-    Astro.locals.waCacheTags = [...resolved.entry.cacheHint.tags, "wa:options", "wa:menus"]
+    Astro.locals.waCacheTags = [
+      ...resolved.entry.cacheHint.tags,
+      "wa:options",
+      "wa:menus",
+      PATTERN_CACHE_TAG,
+    ]
     return resolved
   }
   if (resolved.kind === "home") {
-    Astro.locals.waCacheTags = ["wa:collection:posts", "wa:options", "wa:menus", DESIGN_CACHE_TAG]
+    Astro.locals.waCacheTags = [
+      "wa:collection:posts",
+      "wa:options",
+      "wa:menus",
+      DESIGN_CACHE_TAG,
+      PATTERN_CACHE_TAG,
+    ]
     return resolved
   }
   Astro.response.status = resolved.kind === "gone" ? resolved.status : 404

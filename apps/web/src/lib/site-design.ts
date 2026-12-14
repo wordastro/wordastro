@@ -8,6 +8,7 @@ import {
   getSiteDesign,
   HOME_DESIGN_PATTERN,
   listMedia,
+  listPatterns,
   loadActiveComponents,
   publishedDesign,
   ServiceError,
@@ -118,6 +119,27 @@ export interface SiteEditorScreen {
   images: CanvasImage[]
   /** Template components for the Components tab and the block registry. */
   components: EditorComponent[]
+  /** Stored section patterns for the Patterns tab. */
+  patterns: {
+    id: string
+    slug: string
+    title: string
+    description: string | null
+    synced: boolean
+    content: BlockNode[]
+  }[]
+}
+
+async function patternCatalog(admin: AdminContext) {
+  const rows = await listPatterns(admin.ctx).catch(() => [])
+  return rows.map((pattern) => ({
+    id: pattern.id,
+    slug: pattern.slug,
+    title: pattern.title,
+    description: pattern.description,
+    synced: pattern.synced,
+    content: pattern.content,
+  }))
 }
 
 async function editorComponents(admin: AdminContext): Promise<EditorComponent[]> {
@@ -152,8 +174,15 @@ async function editorComponents(admin: AdminContext): Promise<EditorComponent[]>
       description: null,
       version: 1,
       hash: "deployed",
-      props: [],
-      slots: [],
+      props: component.props.map((prop) => ({
+        name: prop.name,
+        type: prop.type,
+        required: prop.required,
+        ...(prop.default !== undefined ? { default: prop.default } : {}),
+        ...(prop.options ? { options: prop.options } : {}),
+        ...(prop.label ? { label: prop.label } : {}),
+      })),
+      slots: component.slots,
       source: "compiled",
       ...(templateNames.has(component.name) ? { overriddenBy: component.path } : {}),
     })
@@ -188,6 +217,7 @@ export async function loadSiteEditor(Astro: AstroGlobal): Promise<SiteEditorScre
     canLaunch,
     images: await images(admin),
     components: await editorComponents(admin),
+    patterns: await patternCatalog(admin),
   }
 }
 

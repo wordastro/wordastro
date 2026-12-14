@@ -1,7 +1,7 @@
 // The one platform, hook engine and API app per process (or isolate), shared by
 // the Astro pages and the `/wa-api` Hono app so both see the same cache.
 
-import { configureNavigation, configureTemplateComponents } from "@wa/blocks"
+import { configureNavigation, configurePatterns, configureTemplateComponents } from "@wa/blocks"
 import { configureContent, registerCachePurge, resolveMenuRef } from "@wa/content"
 import {
   configureDesignComponents,
@@ -10,6 +10,7 @@ import {
   createLazyApp,
   HookEngine,
   loadActiveComponents,
+  loadPatternBlocks,
   seedSiteDesign,
 } from "@wa/core"
 import { ensureCoreContent, entries, migrate, type SeedInput, seed } from "@wa/db"
@@ -66,6 +67,10 @@ export const getWa = createLazyApp(build)
 
 configureContent(async () => (await getWa()).platform, { renderMarkdown: renderEntryMarkdown })
 configureNavigation((ref) => resolveMenuRef(ref))
+configurePatterns(async (id) => {
+  const { platform } = await getWa()
+  return await loadPatternBlocks(platform.db, id)
+})
 let astroContainer: Promise<{
   renderToString: (
     component: never,

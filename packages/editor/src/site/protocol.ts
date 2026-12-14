@@ -32,6 +32,8 @@ export type ToCanvas =
   | { wa: "color"; key: string | null; role: ColorRole; color: string }
   /** Inserts a composition section from the inserter's Patterns tab. */
   | { wa: "insert-section"; template: SectionTemplateId }
+  /** Inserts a copied block tree (an unsynced pattern) after the selection or at the end. */
+  | { wa: "insert-blocks"; blocks: BlockNode[] }
   /** Inserts a section before/after a top-level target or at the top/end of the design. */
   | {
       wa: "section"

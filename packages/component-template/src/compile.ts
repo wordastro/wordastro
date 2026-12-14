@@ -5,7 +5,7 @@ import { type AstNode, CompileContext, type CompileError, catalogName } from "./
 import { literalValue } from "./compile-expr.ts"
 import { compileMarkup } from "./compile-markup.ts"
 import { fieldsFromMembers, type TypeTable } from "./compile-props.ts"
-import { TEMPLATE_VERSION, type TemplateDocument } from "./schema.ts"
+import { type FieldDef, TEMPLATE_VERSION, type TemplateDocument } from "./schema.ts"
 import { parseTemplateDocument } from "./validate.ts"
 
 export type { CompileError } from "./compile-context.ts"
@@ -102,6 +102,52 @@ function compileFrontmatter(program: AstNode | undefined, ctx: CompileContext) {
     if (binding && "default" in binding && !("default" in field)) field.default = binding.default
   }
   return { bindings, fields }
+}
+
+/**
+ * Field definitions from a full `.astro` component's `interface Props` (docs/21 §3, used by the
+ * `@wa/components` Vite plugin for deploy-time components). Unlike `compileTemplate`, other
+ * frontmatter code is allowed and ignored.
+ */
+export function extractProps(source: string): FieldDef[] {
+  const parsed = parse(source)
+  const ast = parsed.ast as AstNode
+  const program = ast.frontmatter?.program
+  if (!program) return []
+  const ctx = new CompileContext(source)
+  const types: TypeTable = new Map()
+  let props: AstNode[] | undefined
+  const bindings: Binding[] = []
+  for (const statement of (program.body ?? []) as AstNode[]) {
+    const node =
+      statement.type === "ExportNamedDeclaration" && statement.declaration
+        ? statement.declaration
+        : statement
+    if (node.type === "TSInterfaceDeclaration") {
+      types.set(node.id.name, node.body.body)
+      if (node.id.name === "Props") props = node.body.body
+    } else if (
+      node.type === "TSTypeAliasDeclaration" &&
+      node.typeAnnotation.type === "TSTypeLiteral"
+    ) {
+      types.set(node.id.name, node.typeAnnotation.members)
+      if (node.id.name === "Props") props = node.typeAnnotation.members
+    } else if (
+      node.type === "VariableDeclaration" &&
+      node.kind === "const" &&
+      node.declarations.length === 1 &&
+      node.declarations[0]?.id.type === "ObjectPattern" &&
+      isAstroProps(node.declarations[0]?.init)
+    ) {
+      compileBindings(node, ctx, bindings)
+    }
+  }
+  const fields = props ? fieldsFromMembers(props, types, ctx) : []
+  for (const field of fields) {
+    const binding = bindings.find((item) => item.prop === field.name)
+    if (binding && "default" in binding && !("default" in field)) field.default = binding.default
+  }
+  return fields
 }
 
 /** Compiles one `.astro` file; every error is collected with its line and column. */

@@ -20,6 +20,7 @@ import { EditorState } from "../state/editor.svelte.ts"
 import { shortcutOf } from "../state/keys.ts"
 import { loadBlocks } from "../state/load.ts"
 import { EditorPrefs } from "../state/prefs.svelte.ts"
+import { cloneBlock, insertAt } from "../state/tree.ts"
 import CanvasToolbar from "./CanvasToolbar.svelte"
 import { blockAt, boxOf, DESIGN, elementOf, rerender } from "./canvas-dom.ts"
 import { type DropTarget, dragged, dropPlace, dropTarget, isInserterDrag } from "./canvas-drop.ts"
@@ -154,6 +155,16 @@ function onmessage(event: MessageEvent) {
     const result = insertSection(store.blocks, message.template, target, target ? "after" : "end")
     store.commit(result.blocks)
     if (result.insertedKey) store.select(result.insertedKey)
+    return
+  }
+  if (message?.wa === "insert-blocks") {
+    const nodes = message.blocks.map(cloneBlock)
+    if (!nodes.length) return
+    const target = store.selected ? sectionOf(store.selected) : null
+    const index = target ? store.blocks.findIndex((node) => node._key === target) : -1
+    const place = { parent: null, index: index >= 0 ? index + 1 : store.blocks.length }
+    store.commit(insertAt(store.blocks, place, nodes))
+    store.select(nodes[0]?._key ?? null)
     return
   }
   if (message?.wa === "insert")

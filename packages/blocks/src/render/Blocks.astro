@@ -12,6 +12,7 @@ import ListItem from "../list-item/Render.astro"
 import Navigation from "../navigation/Render.astro"
 import Paragraph from "../paragraph/Render.astro"
 import Quote from "../quote/Render.astro"
+import Ref from "../ref/Render.astro"
 import TemplateBlock from "./TemplateBlock.astro"
 
 interface Props {
@@ -33,6 +34,7 @@ const renderers: Record<string, typeof Paragraph> = {
   "core/group": Group,
   "core/cover": Cover,
   "core/html": Html,
+  "core/ref": Ref,
 }
 // `style` compiles through `@wa/style` (docs/08 §3); `className` was validated with the document.
 const classesOf = (block: BlockNode) =>

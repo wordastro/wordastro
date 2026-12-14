@@ -12,6 +12,7 @@ import missing from "./missing/schema.ts"
 import navigation from "./navigation/schema.ts"
 import paragraph from "./paragraph/schema.ts"
 import quote from "./quote/schema.ts"
+import ref from "./ref/schema.ts"
 
 export const coreBlocks: BlockDefinition[] = [
   paragraph,
@@ -24,6 +25,7 @@ export const coreBlocks: BlockDefinition[] = [
   group,
   cover,
   html,
+  ref,
   missing,
 ]
 

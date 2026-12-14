@@ -5,6 +5,7 @@ import cloudflare from "@astrojs/cloudflare"
 import node from "@astrojs/node"
 import svelte from "@astrojs/svelte"
 import tailwindcss from "@tailwindcss/vite"
+import { waComponents } from "@wa/components/plugin"
 import { defineConfig, fontProviders } from "astro/config"
 import { markdownConfig } from "./src/lib/markdown-config.ts"
 
@@ -37,7 +38,7 @@ export default defineConfig({
     },
   ],
   vite: {
-    plugins: [tailwindcss()],
+    plugins: [waComponents({ root: fileURLToPath(new URL(".", import.meta.url)) }), tailwindcss()],
     resolve: {
       alias: [
         {

@@ -1,6 +1,7 @@
 <script lang="ts">
 // Block inserter (docs/07 §4.3) with the reference's Blocks / Patterns / Media tabs: blocks are
 // searched over titles and keywords and grouped by category, Media inserts a library image.
+import type { BlockNode } from "@wa/blocks"
 import { Search, X } from "@wa/icons/svelte"
 import { onMount } from "svelte"
 import { getEditorContext } from "../context.ts"
@@ -23,10 +24,12 @@ interface Props {
   accepts?: (type: string) => boolean
   /** Site editor: inserts a composition section from the Patterns tab. */
   onpattern?: (template: SectionTemplateId) => void
+  /** Site editor: inserts copied blocks from an unsynced stored pattern. */
+  onblocks?: (blocks: BlockNode[]) => void
 }
 
-let { onpick, onclose, initial = "", site = false, accepts, onpattern }: Props = $props()
-const { store, t, components: catalog = [] } = getEditorContext()
+let { onpick, onclose, initial = "", site = false, accepts, onpattern, onblocks }: Props = $props()
+const { store, t, components: catalog = [], patterns: savedPatterns = [] } = getEditorContext()
 // svelte-ignore state_referenced_locally
 let query = $state(initial)
 let tab = $state<"blocks" | "components" | "patterns" | "media">("blocks")
@@ -46,6 +49,16 @@ const filteredPatterns = $derived.by(() => {
       !needle ||
       t(pattern.name).toLowerCase().includes(needle) ||
       t(pattern.description).toLowerCase().includes(needle),
+  )
+})
+const filteredSavedPatterns = $derived.by(() => {
+  const needle = query.trim().toLowerCase()
+  return savedPatterns.filter(
+    (pattern) =>
+      !needle ||
+      pattern.title.toLowerCase().includes(needle) ||
+      (pattern.description ?? "").toLowerCase().includes(needle) ||
+      pattern.slug.toLowerCase().includes(needle),
   )
 })
 const groups = $derived(
@@ -158,10 +171,33 @@ onMount(() =>
           {/if}
         {:else if tab === "patterns"}
           {#if site && onpattern}
-            {#if filteredPatterns.length === 0}
+            {#if filteredPatterns.length === 0 && filteredSavedPatterns.length === 0}
               <p class="py-4 text-center text-wa-table-cell">{t("No patterns found.")}</p>
             {:else}
               <ul class="flex flex-col gap-2" aria-label={t("Patterns")}>
+                {#each filteredSavedPatterns as pattern (pattern.id)}
+                  <li>
+                    <button
+                      type="button"
+                      class="flex w-full items-start gap-2 rounded-xs border border-wa-nav-tab px-3 py-2 text-start hover:text-primary focus-visible:shadow-wa-focus"
+                      onclick={() =>
+                        pattern.synced
+                          ? onpick("core/ref", { ref: pattern.id })
+                          : onblocks?.(pattern.content)}
+                    >
+                      <span class="flex min-w-0 flex-1 flex-col gap-0.5">
+                        <span class="font-medium">{pattern.title}</span>
+                        <span class="text-admin-xs text-wa-table-cell">
+                          {pattern.synced ? t("Synced section") : pattern.description || t("Section")}
+                        </span>
+                      </span>
+                      <span
+                        class="flex size-5 shrink-0 items-center justify-center rounded-xs border border-wa-nav-tab font-mono text-admin-xs font-semibold text-wa-control"
+                        title={t("Composition")}
+                      >A</span>
+                    </button>
+                  </li>
+                {/each}
                 {#each filteredPatterns as pattern (pattern.id)}
                   <li>
                     <button

@@ -1,0 +1,21 @@
+---
+// Synced section (docs/21 §5): renders the referenced pattern tree with page-level attr overrides.
+// Inner blocks are not editable markers; the canvas treats the whole ref as one section.
+import type { BlockNode } from "../document.ts"
+import { applyOverrides, type BlockOverrides, resolvePattern } from "../patterns.ts"
+import Blocks from "../render/Blocks.astro"
+
+interface Props {
+  block: BlockNode
+  class?: string
+}
+
+const { block, class: className } = Astro.props
+const attrs = block.attrs as { ref?: string; overrides?: BlockOverrides }
+const source = typeof attrs.ref === "string" ? await resolvePattern(attrs.ref) : null
+const blocks = source ? applyOverrides(source, attrs.overrides) : []
+---
+
+<div class={className} data-wa-ref={attrs.ref ?? ""} data-wa-ref-missing={source ? undefined : "true"}>
+  {blocks.length > 0 ? <Blocks blocks={blocks} /> : null}
+</div>

@@ -16,6 +16,7 @@ import { meRoutes } from "./routes/me.ts"
 import { mediaRoutes } from "./routes/media.ts"
 import { menuRoutes } from "./routes/menus.ts"
 import { optionsRoutes } from "./routes/options.ts"
+import { patternRoutes } from "./routes/patterns.ts"
 import { previewRoutes } from "./routes/preview.ts"
 import { privacyRoutes } from "./routes/privacy.ts"
 import { profileRoutes } from "./routes/profile.ts"
@@ -48,6 +49,7 @@ const routeTable: Record<string, ReadonlySet<string>> = {
   "/wa-api/comments/bulk": new Set(["POST"]),
   "/wa-api/menus": new Set(["GET", "HEAD", "POST"]),
   "/wa-api/components": new Set(["GET", "HEAD", "POST"]),
+  "/wa-api/patterns": new Set(["GET", "HEAD", "POST"]),
   "/wa-api/menus/locations": new Set(["GET", "HEAD", "PUT"]),
   "/wa-api/users": new Set(["GET", "HEAD", "POST"]),
   "/wa-api/users/role": new Set(["POST"]),
@@ -110,6 +112,7 @@ function typedRoutes(
     .route("/", mediaRoutes(hooks))
     .route("/", commentRoutes(hooks))
     .route("/", componentRoutes(hooks))
+    .route("/", patternRoutes(hooks))
     .route("/", menuRoutes(hooks))
     .route("/", userRoutes(hooks))
     .route("/", profileRoutes(hooks))

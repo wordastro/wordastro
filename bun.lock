@@ -45,6 +45,7 @@
         "@wa/admin": "workspace:*",
         "@wa/blocks": "workspace:*",
         "@wa/component-template": "workspace:*",
+        "@wa/components": "workspace:*",
         "@wa/content": "workspace:*",
         "@wa/core": "workspace:*",
         "@wa/db": "workspace:*",
@@ -157,6 +158,17 @@
       "devDependencies": {
         "@types/node": "^26.6.12",
         "astro": "^7.3.4",
+        "typescript": "^6.0.3",
+      },
+    },
+    "packages/components": {
+      "name": "@wa/components",
+      "version": "0.0.0",
+      "dependencies": {
+        "@wa/component-template": "workspace:*",
+      },
+      "devDependencies": {
+        "@types/node": "^26.6.12",
         "typescript": "^6.0.3",
       },
     },
@@ -1225,6 +1237,8 @@
     "@wa/cli": ["@wa/cli@workspace:packages/cli"],
 
     "@wa/component-template": ["@wa/component-template@workspace:packages/component-template"],
+
+    "@wa/components": ["@wa/components@workspace:packages/components"],
 
     "@wa/content": ["@wa/content@workspace:packages/content"],
 

@@ -6,3 +6,11 @@ declare namespace App {
     waI18n?: import("@wa/i18n").WaI18n
   }
 }
+
+declare module "virtual:wa-components" {
+  import type { ComponentMeta } from "@wa/components"
+  export interface DiscoveredComponent extends ComponentMeta {
+    component: unknown
+  }
+  export const components: DiscoveredComponent[]
+}

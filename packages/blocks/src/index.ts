@@ -15,6 +15,13 @@ export {
   type NavigationMenuItem,
   type NavigationResolver,
 } from "./navigation/menu.ts"
+export {
+  applyOverrides,
+  type BlockOverrides,
+  configurePatterns,
+  type PatternResolver,
+  resolvePattern,
+} from "./patterns.ts"
 export * from "./rich-text.ts"
 export {
   configureTemplateComponents,

@@ -1,38 +1,32 @@
-// Deployed (D) project components (docs/21 §2, §10): every `.astro` under `src/components` outside
-// the app's internal admin/showcase/site folders is discoverable by build-time import.meta.glob.
+// Deployed (D) project components (docs/21 §2, §10): the build-time `@wa/components` Vite plugin
+// discovers every `.astro` under `src/components` (except app-internal folders), extracts its
+// `interface Props` fields and slots, and imports the component through `virtual:wa-components`.
 // They are rendered by Astro and override any template component (T) with the same catalog name.
+import type { DiscoveredComponent } from "virtual:wa-components"
+import { components as discovered } from "virtual:wa-components"
+
 export interface DeployedComponent {
   name: string
   label: string
   path: string
   component: unknown
+  props: DiscoveredComponent["props"]
+  slots: string[]
 }
 
-const modules = import.meta.glob(
-  [
-    "../components/**/*.astro",
-    "!../components/admin/**",
-    "!../components/ui-showcase/**",
-    "!../components/site/**",
-  ],
-  { eager: true },
-) as Record<string, { default: unknown }>
-
-const byName = new Map<string, DeployedComponent>()
-for (const [key, module] of Object.entries(modules).sort(([a], [b]) => a.localeCompare(b))) {
-  const file = key.split("/").pop() ?? key
-  const base = file.replace(/\.astro$/, "")
-  if (!/^[A-Za-z][\w-]{0,62}$/.test(base)) continue
-  const name = `site/${base}`
-  if (!byName.has(name)) {
-    byName.set(name, {
-      name,
-      label: base,
-      path: key.replace(/^\.\.\//, "src/"),
-      component: module.default,
-    })
-  }
-}
+const byName = new Map<string, DeployedComponent>(
+  discovered.map((component) => [
+    component.name,
+    {
+      name: component.name,
+      label: component.label,
+      path: component.path,
+      component: component.component,
+      props: component.props,
+      slots: component.slots,
+    },
+  ]),
+)
 
 export function deployedComponent(name: string): DeployedComponent | undefined {
   return byName.get(name)

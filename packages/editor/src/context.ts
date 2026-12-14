@@ -1,5 +1,6 @@
 // Shared editor context for the island's components (store, translations, the focused rich text).
 import type { Editor } from "@tiptap/core"
+import type { BlockNode } from "@wa/blocks"
 import type { WaI18n } from "@wa/i18n"
 import { getContext, setContext } from "svelte"
 import type { Slash } from "./canvas/slash.svelte.ts"
@@ -25,6 +26,16 @@ export interface ComponentCatalogItem {
   slots: string[]
   source: "template" | "compiled"
   overriddenBy?: string | null
+}
+
+/** A stored section pattern (docs/21 §5) offered by the Patterns tab. */
+export interface PatternCatalogItem {
+  id: string
+  slug: string
+  title: string
+  description?: string | null
+  synced: boolean
+  content: BlockNode[]
 }
 
 /** A library image the inserter's Media tab offers. */
@@ -55,6 +66,8 @@ export interface EditorContext {
   prefs: EditorPrefs
   /** Template/deployed components offered by the site editor's Components tab. */
   components?: ComponentCatalogItem[]
+  /** Stored section patterns offered by the Patterns tab. */
+  patterns?: PatternCatalogItem[]
   /** Admin locale for AI requests from the editor panel. */
   locale?: string
   /** The inline block menu a "/" in an empty paragraph opens. */
