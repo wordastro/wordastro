@@ -24,6 +24,21 @@ export const BLOCK_TITLES = [
   msg("Missing block"),
 ]
 
+/** Core block descriptions (`t(definition.description)`). */
+export const BLOCK_DESCRIPTIONS = [
+  msg("Start with the basic building block of all narrative."),
+  msg(
+    "Introduce new sections and organize content to help visitors (and search engines) understand the structure of your content.",
+  ),
+  msg("An organized collection of items displayed in a specific order."),
+  msg("An individual item within a list."),
+  msg("Give quoted text visual emphasis."),
+  msg("Insert an image to make a visual statement."),
+  msg("Gather blocks in a layout container."),
+  msg("Add custom HTML code and preview it as you edit."),
+  msg("This block is not available on this site."),
+]
+
 export const ATTR_LABELS: Record<string, string> = {
   level: msg("Level"),
   textAlign: msg("Text alignment"),

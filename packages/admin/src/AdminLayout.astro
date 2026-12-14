@@ -35,9 +35,20 @@ const { locale, dir, t } = i18nOf(Astro.locals)
   </head>
   <body>
     {fullscreen ? (
-      <div class="flex h-dvh flex-col">
+      <div data-wa-shell data-collapsed="false" class="group/shell flex h-dvh flex-col">
+        <script is:inline>
+          // The editor's "Fullscreen mode" preference (off shows the admin menu), applied before first paint.
+          const shell = document.currentScript.parentElement
+          if (localStorage.getItem("wa:prefs:sidebarCollapsed") === "true") shell.dataset.collapsed = "true"
+          if (localStorage.getItem("wa:prefs:editorFullscreen") === "false") shell.dataset.chrome = "true"
+        </script>
         <AdminBar manifest={manifest} />
-        <main class="flex min-h-0 flex-1 flex-col"><slot /></main>
+        <div class="flex min-h-0 flex-1">
+          <div class="hidden overflow-y-auto group-data-[chrome]/shell:flex">
+            <AdminMenu menu={manifest.menu} current={current} />
+          </div>
+          <main class="flex min-h-0 min-w-0 flex-1 flex-col"><slot /></main>
+        </div>
       </div>
     ) : (
     <div data-wa-shell data-collapsed="false" class="group/shell flex min-h-screen flex-col">

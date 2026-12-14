@@ -26,6 +26,8 @@ export class EditorState {
   focusKey = $state<string | null>(null)
   /** Where the caret lands in `focusKey`: arrow keys moving down enter a block at its start. */
   focusAt = $state<"start" | "end">("end")
+  /** The block being dragged by its toolbar handle. */
+  dragging = $state<string | null>(null)
   past = $state.raw<Tree[]>([])
   future = $state.raw<Tree[]>([])
   #group: string | null = null
@@ -107,8 +109,12 @@ export class EditorState {
   }
 
   /** Inserts a new `type` block (at `place`, or after the selection) and focuses it. */
-  insert(type: string, place: Place = this.placeFor(type)): BlockNode {
-    const node = createBlock(this.registry, type)
+  insert(
+    type: string,
+    place: Place = this.placeFor(type),
+    attrs?: Record<string, unknown>,
+  ): BlockNode {
+    const node = this.#create(type, attrs)
     this.commit(insertAt(this.blocks, place, [node]))
     this.#focus(node)
     return node
@@ -127,11 +133,16 @@ export class EditorState {
   }
 
   /** Swaps `key` (an empty paragraph after a slash command) for a new `type` block. */
-  replaceWith(key: string, type: string): BlockNode {
-    const node = createBlock(this.registry, type)
+  replaceWith(key: string, type: string, attrs?: Record<string, unknown>): BlockNode {
+    const node = this.#create(type, attrs)
     this.commit(replaceBlock(this.blocks, key, [node]))
     this.#focus(node)
     return node
+  }
+
+  #create(type: string, attrs?: Record<string, unknown>): BlockNode {
+    const node = createBlock(this.registry, type)
+    return attrs ? { ...node, attrs: { ...node.attrs, ...attrs } } : node
   }
 
   #focus(node: BlockNode) {
@@ -157,8 +168,18 @@ export class EditorState {
     }
   }
 
-  move(key: string, delta: -1 | 1) {
+  /** Moves `key` by `delta` places among its siblings (movers, drag and drop). */
+  move(key: string, delta: number) {
     this.commit(moveBlock(this.blocks, key, delta))
+  }
+
+  /** Drops `key` right before or after `target`, one of its siblings (drag and drop). */
+  drop(key: string, target: string, after: boolean) {
+    const from = locate(this.blocks, key)
+    const to = locate(this.blocks, target)
+    if (!from || !to || key === target || from.parent !== to.parent) return
+    const index = to.index + (after ? 1 : 0) - (from.index < to.index ? 1 : 0)
+    this.move(key, index - from.index)
   }
 
   duplicate(key: string) {

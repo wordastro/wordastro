@@ -4,6 +4,7 @@ import { defineBlock } from "../define.ts"
 export default defineBlock({
   name: "core/group",
   title: "Group",
+  description: "Gather blocks in a layout container.",
   category: "design",
   icon: "group",
   keywords: ["container", "section", "row", "stack", "grid"],

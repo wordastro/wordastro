@@ -4,6 +4,18 @@ import type { WaI18n } from "@wa/i18n"
 import { getContext, setContext } from "svelte"
 import type { Slash } from "./canvas/slash.svelte.ts"
 import type { EditorState } from "./state/editor.svelte.ts"
+import type { EditorPrefs } from "./state/prefs.svelte.ts"
+import type { Place } from "./state/tree.ts"
+
+/** A library image the inserter's Media tab offers. */
+export interface LibraryImage {
+  id: string
+  url: string
+  alt: string
+  title: string
+  width?: number | null
+  height?: number | null
+}
 
 export interface EditorContext {
   store: EditorState
@@ -12,8 +24,15 @@ export interface EditorContext {
   issues: Map<string, string[]>
   /** The TipTap editor that last had focus, for the toolbar's format buttons. */
   rich: { current: Editor | null; key: string | null; version: number }
-  /** Opens the inserter; with `replace`, the chosen block takes that block's place (slash). */
-  openInserter: (replace?: string | null) => void
+  /**
+   * Opens the inserter; the chosen block replaces a block key (an empty paragraph) or goes to a
+   * place (a "+" between blocks); without a target it lands after the selection.
+   */
+  openInserter: (target?: string | Place | null) => void
+  /** Recent library images (Media tab). */
+  images: LibraryImage[]
+  /** View preferences from the header's Options menu. */
+  prefs: EditorPrefs
   /** The inline block menu a "/" in an empty paragraph opens. */
   slash: Slash
 }

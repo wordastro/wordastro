@@ -1,8 +1,8 @@
 <script lang="ts">
 import type { BlockNode } from "@wa/blocks"
-import { Plus } from "@wa/icons/svelte"
 import { getEditorContext } from "../context.ts"
 import BlockItem from "./BlockItem.svelte"
+import QuickInserter from "./QuickInserter.svelte"
 
 interface Props {
   blocks: BlockNode[]
@@ -13,12 +13,12 @@ interface Props {
 }
 
 let { blocks, parent = null, as = "div" }: Props = $props()
-const { store, t, openInserter } = getEditorContext()
+const { store, t } = getEditorContext()
 const child = $derived(parent?._type === "core/list" ? "core/list-item" : "core/paragraph")
 </script>
 
-{#each blocks as node (node._key)}
-  <BlockItem {node} {as} />
+{#each blocks as node, index (node._key)}
+  <BlockItem {node} {as} place={parent === null ? { parent: null, index } : null} />
 {/each}
 {#if blocks.length === 0 && store.accepts(parent?._key ?? null, child)}
   <div class="flex items-center gap-2">
@@ -30,14 +30,7 @@ const child = $derived(parent?._type === "core/list" ? "core/list-item" : "core/
       {t("Type / to choose a block")}
     </button>
     {#if parent === null}
-      <button
-        type="button"
-        aria-label={t("Add block")}
-        class="flex size-6 items-center justify-center rounded-xs bg-wa-control text-white focus-visible:shadow-wa-focus"
-        onclick={() => openInserter()}
-      >
-        <Plus size={20} />
-      </button>
+      <QuickInserter target={{ parent: null, index: 0 }} />
     {/if}
   </div>
 {/if}

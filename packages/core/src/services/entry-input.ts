@@ -35,6 +35,7 @@ const editable = {
   status: z.enum(["draft", "pending", "private"]).optional(),
   authorId: z.string().min(1).max(64).optional(),
   parentId: z.string().max(64).nullable().optional(),
+  featuredMediaId: z.string().max(64).nullable().optional(),
   menuOrder: z.number().int().min(-100000).max(100000).optional(),
   template: z.string().max(200).nullable().optional(),
   postFormat: z.enum(POST_FORMATS).optional(),
@@ -124,6 +125,7 @@ export function submitted(input: {
 const COLUMN_KEYS = [
   "authorId",
   "parentId",
+  "featuredMediaId",
   "menuOrder",
   "template",
   "postFormat",

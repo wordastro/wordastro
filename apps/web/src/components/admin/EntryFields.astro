@@ -1,36 +1,19 @@
 ---
-// The entry's own fields (slug, author, template, format, parent, comments), shared by the classic
-// edit screen's side card and the block editor's Post tab.
+// The entry's own fields (slug, author, template, format, parent, comments), for the classic
+// edit screen's side card.
 import { POST_FORMATS } from "@wa/core"
-import { msg } from "@wa/i18n"
 import { Checkbox, Input, Label, NativeSelect, NativeSelectOption } from "@wa/ui"
-import type { EntryEditScreen } from "@/lib/entry-edit"
+import { type EntryEditScreen, FORMAT_LABELS } from "@/lib/entry-edit"
 
 interface Props {
   screen: EntryEditScreen
-  /** Label and control on one row, for the block editor's Post tab. */
-  flat?: boolean
 }
 
-const { screen, flat = false } = Astro.props
+const { screen } = Astro.props
 const { entry, collection } = screen
 const { t } = screen.admin.i18n
-const field = flat
-  ? "grid grid-cols-[107px_minmax(0,1fr)] items-center gap-x-2 gap-y-1 [&_label:first-child]:font-normal"
-  : "flex flex-col gap-1"
+const field = "flex flex-col gap-1"
 const formats = collection.slug === "posts" ? POST_FORMATS : null
-const FORMAT_LABELS: Record<string, string> = {
-  standard: msg("Standard"),
-  aside: msg("Aside"),
-  chat: msg("Chat"),
-  gallery: msg("Gallery"),
-  link: msg("Link"),
-  image: msg("Image"),
-  quote: msg("Quote"),
-  status: msg("Status"),
-  video: msg("Video"),
-  audio: msg("Audio"),
-}
 ---
 
 <div class={field}>

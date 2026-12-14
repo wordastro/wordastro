@@ -26,6 +26,7 @@ describe("shortcutOf", () => {
     expect(press("KeyZ", { shift: true, alt: true })).toBe("remove")
     expect(press("KeyT", { ctrl: true, alt: true })).toBe("insertBefore")
     expect(press("KeyY", { ctrl: true, alt: true })).toBe("insertAfter")
+    expect(press("KeyH", { shift: true, alt: true })).toBe("shortcuts")
   })
 
   it("ignores plain typing and other combinations", () => {

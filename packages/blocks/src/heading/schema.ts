@@ -5,6 +5,8 @@ import { richText } from "../rich-text.ts"
 export default defineBlock({
   name: "core/heading",
   title: "Heading",
+  description:
+    "Introduce new sections and organize content to help visitors (and search engines) understand the structure of your content.",
   category: "text",
   icon: "heading",
   keywords: ["title", "h2"],

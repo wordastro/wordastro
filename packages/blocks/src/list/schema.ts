@@ -4,6 +4,7 @@ import { defineBlock } from "../define.ts"
 export default defineBlock({
   name: "core/list",
   title: "List",
+  description: "An organized collection of items displayed in a specific order.",
   category: "text",
   icon: "list",
   keywords: ["bullet", "ordered"],

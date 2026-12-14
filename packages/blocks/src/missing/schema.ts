@@ -5,6 +5,7 @@ import { defineBlock } from "../define.ts"
 export default defineBlock({
   name: "core/missing",
   title: "Missing block",
+  description: "This block is not available on this site.",
   category: "text",
   icon: "circle-help",
   version: 1,

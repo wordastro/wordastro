@@ -3,7 +3,12 @@ import type { RenderProps } from "../render/props.ts"
 import { type RichText, toHtml } from "../rich-text.ts"
 
 const { block, class: className } = Astro.props as RenderProps
-const attrs = block.attrs as { text: RichText; direction?: "ltr" | "rtl" }
+const attrs = block.attrs as {
+  text: RichText
+  direction?: "ltr" | "rtl"
+  textAlign?: string
+  anchor?: string
+}
 ---
 
-<p class={className} dir={attrs.direction} set:html={toHtml(attrs.text)} />
+<p id={attrs.anchor} class:list={[className, attrs.textAlign && `text-${attrs.textAlign}`]} dir={attrs.direction} set:html={toHtml(attrs.text)} />

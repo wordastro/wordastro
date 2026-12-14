@@ -1,66 +1,122 @@
 <script lang="ts">
-// Style panels (docs/07 §4.6) opened by `supports`; they only write the `style` object.
-// Turning it into classes is `@wa/style`'s job at render time (docs/08).
+// Style panels (docs/07 §4.6) opened by `supports`, in the reference's order: Typography,
+// Background, Dimensions, Border, Elements. They only write the `style` object; turning it into
+// classes is `@wa/style`'s job at render time (docs/08).
 import type { BlockNode, BlockSupports } from "@wa/blocks"
-import { msg } from "@wa/i18n"
+import { SlidersHorizontal } from "@wa/icons/svelte"
 import { FIELD, getEditorContext, LABEL } from "../context.ts"
+import ColorControl from "./ColorControl.svelte"
 import { setStyleAt, styleAt } from "./fields.ts"
+import ToolsPanel from "./ToolsPanel.svelte"
 
 let { node, supports }: { node: BlockNode; supports: BlockSupports } = $props()
 const { store, t } = getEditorContext()
 
-const PANELS = [
-  {
-    title: msg("Color"),
-    on: (s: BlockSupports) => Boolean(s.color),
-    controls: [
-      { path: ["color", "text"], label: msg("Text color") },
-      { path: ["color", "background"], label: msg("Background") },
-    ],
-  },
-  {
-    title: msg("Typography"),
-    on: (s: BlockSupports) => Boolean(s.typography),
-    controls: [{ path: ["typography", "fontSize"], label: msg("Font size") }],
-  },
-  {
-    title: msg("Dimensions"),
-    on: (s: BlockSupports) => Boolean(s.spacing || s.dimensions),
-    controls: [
-      { path: ["spacing", "padding", "all"], label: msg("Padding") },
-      { path: ["spacing", "margin", "all"], label: msg("Margin") },
-    ],
-  },
+// Copies of `@wa/style`'s COLOR_TOKENS; the editor does not depend on the compiler.
+const COLORS = [
+  "surface",
+  "contrast",
+  "accent-1",
+  "accent-2",
+  "accent-3",
+  "accent-4",
+  "accent-5",
+  "accent-6",
 ]
-const panels = $derived(PANELS.filter((panel) => panel.on(supports)))
+/** The reference's S…XXL presets as font size tokens. */
+const SIZES = [
+  ["S", "sm"],
+  ["M", "base"],
+  ["L", "lg"],
+  ["XL", "xl"],
+  ["XXL", "2xl"],
+]
+const color = (part: "text" | "background" | "gradient" | "link") =>
+  supports.color === true || (typeof supports.color === "object" && Boolean(supports.color[part]))
+const spacing = $derived(supports.spacing || supports.dimensions)
+const at = (path: string) => styleAt(node.style, path.split("."))
+let custom = $state(false)
+const fontSize = $derived(at("typography.fontSize"))
+const preset = $derived(SIZES.some(([, token]) => token === fontSize))
 
-function set(path: string[], value: string) {
+function set(path: string, value: string) {
   store.update(
     node._key,
     (current) => {
-      const style = setStyleAt(current.style, path, value.trim())
+      const style = setStyleAt(current.style, path.split("."), value.trim())
       return { ...current, style: Object.keys(style).length ? style : undefined }
     },
-    `style:${node._key}:${path.join(".")}`,
+    `style:${node._key}:${path}`,
   )
 }
+const reset =
+  (...paths: string[]) =>
+  () => {
+    for (const path of paths) set(path, "")
+  }
 </script>
 
-{#each panels as panel (panel.title)}
-  <fieldset class="flex flex-col gap-3">
-    <legend class="mb-2 text-admin font-medium">{t(panel.title)}</legend>
-    {#each panel.controls as control (control.label)}
-      {@const id = `style-${control.path.join("-")}`}
-      <label class={LABEL} for={id}>
-        {t(control.label)}
-        <input
-          {id}
-          class={FIELD}
-          value={styleAt(node.style, control.path)}
-          placeholder={t("Token or custom value")}
-          oninput={(event) => set(control.path, event.currentTarget.value)}
-        />
+{#if supports.typography || color("text")}
+  <ToolsPanel title={t("Typography")} onreset={reset("color.text", "typography.fontSize")}>
+    {#if color("text")}
+      <ColorControl label={t("Color")} value={at("color.text")} tokens={COLORS} onchange={(value) => set("color.text", value)} />
+    {/if}
+    {#if supports.typography}
+      <div class="flex flex-col gap-2">
+        <div class="flex h-4 items-center justify-between">
+          <span id="font-size-label" class="text-admin-xs font-medium uppercase">{t("Font size")}</span>
+          <button type="button" aria-label={t("Set custom size")} aria-pressed={custom || (Boolean(fontSize) && !preset)} class="flex size-6 items-center justify-center rounded-xs hover:text-primary focus-visible:shadow-wa-focus aria-pressed:text-primary" onclick={() => (custom = !custom)}>
+            <SlidersHorizontal size={20} strokeWidth={1.5} />
+          </button>
+        </div>
+        {#if custom || (fontSize && !preset)}
+          <input class={FIELD} aria-labelledby="font-size-label" placeholder={t("Token or custom value")} value={fontSize} oninput={(event) => set("typography.fontSize", event.currentTarget.value)} />
+        {:else}
+          <div role="radiogroup" aria-labelledby="font-size-label" class="flex h-10 items-stretch rounded-xs border border-wa-nav-tab p-1">
+            {#each SIZES as [label, token]}
+              <button type="button" role="radio" aria-checked={fontSize === token} title={token} class="flex-1 rounded-xs text-admin-xs text-wa-table-cell hover:text-wa-control focus-visible:shadow-wa-focus aria-checked:bg-wa-control aria-checked:text-white" onclick={() => set("typography.fontSize", fontSize === token ? "" : token)}>{label}</button>
+            {/each}
+          </div>
+        {/if}
+      </div>
+    {/if}
+  </ToolsPanel>
+{/if}
+{#if color("background") || color("gradient")}
+  <ToolsPanel title={t("Background")} onreset={reset("color.background", "color.gradient")}>
+    <div class="flex flex-col [&>*+*]:border-t-0">
+      {#if color("background")}
+        <ColorControl label={t("Color")} value={at("color.background")} tokens={COLORS} onchange={(value) => set("color.background", value)} />
+      {/if}
+      {#if color("gradient")}
+        <ColorControl label={t("Gradient")} value={at("color.gradient")} onchange={(value) => set("color.gradient", value)} />
+      {/if}
+    </div>
+  </ToolsPanel>
+{/if}
+{#if spacing}
+  <ToolsPanel title={t("Dimensions")} mode="add">
+    {#each [["spacing.padding.all", t("Padding")], ["spacing.margin.all", t("Margin")]] as [path, label]}
+      <label class={LABEL}>
+        {label}
+        <input class={FIELD} placeholder={t("Token or custom value")} value={at(path)} oninput={(event) => set(path, event.currentTarget.value)} />
       </label>
     {/each}
-  </fieldset>
-{/each}
+  </ToolsPanel>
+{/if}
+{#if supports.border}
+  <ToolsPanel title={t("Border")} mode="add">
+    {#each [["border.width.all", t("Width")], ["border.radius.all", t("Radius")]] as [path, label]}
+      <label class={LABEL}>
+        {label}
+        <input class={FIELD} placeholder={t("Token or custom value")} value={at(path)} oninput={(event) => set(path, event.currentTarget.value)} />
+      </label>
+    {/each}
+    <ColorControl label={t("Color")} value={at("border.color")} tokens={COLORS} onchange={(value) => set("border.color", value)} />
+  </ToolsPanel>
+{/if}
+{#if color("link")}
+  <ToolsPanel title={t("Elements")} mode="add">
+    <ColorControl label={t("Link")} value={at("color.link")} tokens={COLORS} onchange={(value) => set("color.link", value)} />
+  </ToolsPanel>
+{/if}

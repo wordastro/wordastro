@@ -1,5 +1,5 @@
 // Checks and converts the editor's side panel columns (docs/06 §3.2) before a save.
-import { type Entry, entries, user } from "@wa/db"
+import { type Entry, entries, media, user } from "@wa/db"
 import { hashPassword } from "better-auth/crypto"
 import { eq } from "drizzle-orm"
 import { msg } from "../msg.ts"
@@ -12,7 +12,7 @@ const invalid = (field: string, message: string) =>
 /**
  * Column changes for `input`; `current` is the stored entry (absent on create).
  * Another author needs `edit_others`, private needs publish rights, a parent must
- * be another entry of the same collection.
+ * be another entry of the same collection, a featured image an existing media item.
  */
 export async function columnChanges(
   ctx: ServiceContext,
@@ -39,6 +39,13 @@ export async function columnChanges(
     if (!parent || parent.collection !== collection || changes.parentId === current?.id) {
       throw invalid("parentId", msg("Choose another entry of this collection as the parent"))
     }
+  }
+  if (changes.featuredMediaId) {
+    const [found] = await db
+      .select({ id: media.id })
+      .from(media)
+      .where(eq(media.id, changes.featuredMediaId))
+    if (!found) throw invalid("featuredMediaId", msg("Unknown media"))
   }
   if (input.password !== undefined) {
     changes.password = input.password === null ? null : await hashPassword(input.password)

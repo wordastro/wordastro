@@ -1,10 +1,16 @@
 ---
-// The block editor's Post tab: summary card, excerpt, publishing, the entry fields and terms.
-import { Feather } from "@wa/icons/astro"
+// The block editor's Post tab, as in the reference: a summary card (title, actions, featured image,
+// excerpt), summary rows that open pop-up editors, then collapsible term panels.
+import { EllipsisVertical, Feather } from "@wa/icons/astro"
 import { Label, Textarea } from "@wa/ui"
+import { formatDate } from "@/lib/admin"
 import type { EntryEditScreen } from "@/lib/entry-edit"
-import EntryFields from "./EntryFields.astro"
-import EntryPublishBox from "./EntryPublishBox.astro"
+import { toLocalInput } from "@/lib/entry-form"
+import PostFeatured from "./PostFeatured.astro"
+import PostFields from "./PostFields.astro"
+import PostPopover from "./PostPopover.astro"
+import PostRow from "./PostRow.astro"
+import PostStatus from "./PostStatus.astro"
 import TermBox from "./TermBox.astro"
 
 interface Props {
@@ -13,29 +19,122 @@ interface Props {
 
 const { screen } = Astro.props
 const { entry } = screen
-const { t } = screen.admin.i18n
+const { t, dateLocale } = screen.admin.i18n
+const excerpt = entry?.excerpt ?? ""
+const LINK = "self-start text-primary underline hover:no-underline focus-visible:shadow-wa-focus"
+const ITEM =
+  "flex h-8 w-full items-center rounded-xs px-3 text-start hover:text-primary focus-visible:shadow-wa-focus"
 ---
 
-<!-- Link-like controls, as the reference shows the values as links. -->
-<div
-  class="flex flex-col px-4 text-admin [&_:is(input:not([type=checkbox]),select)]:border-transparent [&_:is(input,select)]:bg-transparent [&_:is(input,select)]:text-primary [&_:is(input,select)]:shadow-none [&_:is(input,select):focus-visible]:border-primary"
->
-  <div class="flex flex-col gap-4 border-b border-wa-nav-tab py-4">
-    <p class="flex items-center gap-2 font-semibold">
+<div class="flex flex-col text-admin text-wa-control">
+  <div class="flex flex-col gap-4 border-b border-wa-nav-tab p-4">
+    <div class="flex h-6 items-center gap-2 [anchor-name:--wa-post] [anchor-scope:--wa-post]">
       <Feather size={24} stroke-width={1.5} aria-hidden="true" />
-      <span class="truncate">{entry?.title || t("No title")}</span>
-    </p>
-    {screen.permalink && (
-      <a href={screen.permalink} class="truncate text-primary" data-testid="permalink">{screen.permalink}</a>
-    )}
-    <div class="flex flex-col gap-1">
-      <Label for="entry-excerpt">{t("Excerpt")}</Label>
-      <Textarea id="entry-excerpt" name="excerpt" value={entry?.excerpt ?? ""} rows={3} placeholder={t("Add an excerpt…")} />
+      <span class="min-w-0 flex-1 truncate font-semibold">{entry?.title || t("No title")}</span>
+      {entry && (
+        <button
+          type="button"
+          popovertarget="post-actions"
+          aria-label={t("Actions")}
+          class="flex size-6 items-center justify-center rounded-xs hover:text-primary focus-visible:shadow-wa-focus"
+        >
+          <EllipsisVertical size={24} stroke-width={1.5} aria-hidden="true" />
+        </button>
+      )}
+      {entry && (
+      <div
+        id="post-actions"
+        popover
+        role="menu"
+        aria-label={t("Actions")}
+        class="m-0 w-40 flex-col border border-wa-nav-tab bg-card p-2 text-admin text-wa-control shadow-md [inset:auto] [position-anchor:--wa-post] [top:calc(anchor(bottom)_+_4px)] [inset-inline-end:anchor(end)] open:flex"
+      >
+        {screen.permalink && (
+          <a role="menuitem" href={screen.permalink} target="_blank" rel="noopener" class={ITEM}>{t("View")}</a>
+        )}
+        <button role="menuitem" type="submit" name="do" value="trash" formnovalidate class={`${ITEM} text-destructive`}>
+          {t("Move to Trash")}
+        </button>
+      </div>
+      )}
     </div>
-  </div>
-  <EntryPublishBox screen={screen} flat />
-  <div class="flex flex-col gap-3 border-b border-wa-nav-tab py-4">
-    <EntryFields screen={screen} flat />
+    <PostFeatured images={screen.images} selected={entry?.featuredMediaId ?? null} />
+    <div class="flex flex-col [anchor-name:--wa-post] [anchor-scope:--wa-post]">
+      <button type="button" popovertarget="post-excerpt" class={`${LINK} text-start`}>
+        <span data-value class="line-clamp-4">{excerpt || t("Add an excerpt…")}</span>
+      </button>
+    <PostPopover id="post-excerpt" title={t("Excerpt")}>
+      <Label for="entry-excerpt" class="sr-only">{t("Excerpt")}</Label>
+      <Textarea
+        id="entry-excerpt"
+        name="excerpt"
+        value={excerpt}
+        rows={4}
+        data-sync
+        data-empty={t("Add an excerpt…")}
+      />
+      <p class="text-wa-table-cell">{t("Write an excerpt (optional)")}</p>
+    </PostPopover>
+    </div>
+    <p class="text-wa-table-cell" data-parity-mask>
+      {entry ? t("Last edited {date}.", { date: formatDate(entry.updatedAt, dateLocale, true) }) : t("Not saved yet.")}
+    </p>
+    <div class="flex flex-col gap-1 [&>div:first-child]:mb-0.5">
+      <PostStatus screen={screen} />
+      <PostRow
+        name="date"
+        label={t("Publish")}
+        value={entry?.publishedAt ? formatDate(entry.publishedAt, dateLocale, true) : t("Immediately")}
+      >
+        <Label for="entry-date">{t("Publish date (UTC)")}</Label>
+        <input
+          id="entry-date"
+          name="published_at"
+          type="datetime-local"
+          value={toLocalInput(entry?.publishedAt)}
+          data-sync
+          data-empty={t("Immediately")}
+          aria-describedby="entry-date-help"
+          class="h-10 rounded-xs border border-wa-control px-3 focus-visible:border-primary focus-visible:shadow-wa-focus"
+        />
+        <p id="entry-date-help" class="text-wa-table-cell">{t("Leave empty to publish immediately.")}</p>
+      </PostRow>
+      <PostFields screen={screen} />
+    </div>
   </div>
   {screen.boxes.map((box) => <TermBox box={box} flat />)}
 </div>
+
+<script>
+  // Write a pop-up field's value back into its row button, and keep the password and featured
+  // image controls in step.
+  document.addEventListener("change", ({ target }) => {
+    if (!(target instanceof HTMLInputElement || target instanceof HTMLSelectElement || target instanceof HTMLTextAreaElement)) return
+    if (target.id === "entry-protect" && target instanceof HTMLInputElement) {
+      const password = document.querySelector<HTMLInputElement>("#entry-password")
+      if (password) password.disabled = !target.checked
+      const clear = document.querySelector<HTMLInputElement>("#entry-clear-password")
+      if (clear) clear.checked = !target.checked
+    }
+    if (target.name === "featured_media_id") {
+      const url = target.dataset.url
+      const preview = document.querySelector<HTMLImageElement>("[data-featured-preview]")
+      if (preview) {
+        preview.hidden = !url
+        if (url) preview.src = url
+      }
+      document.querySelector("[data-featured-label]")?.classList.toggle("sr-only", Boolean(url))
+    }
+    if (!("sync" in target.dataset)) return
+    const popover = target.closest("[popover]")
+    const value = popover && document.querySelector(`[popovertarget="${popover.id}"] [data-value]`)
+    if (!value) return
+    const text =
+      target instanceof HTMLSelectElement
+        ? target.selectedOptions[0]?.text
+        : target instanceof HTMLInputElement && target.type === "checkbox"
+          ? target.dataset[target.checked ? "on" : "off"]
+          : (target.dataset.show ?? (target.value || target.dataset.empty))
+    if (text !== undefined) value.textContent = text
+  })
+</script>

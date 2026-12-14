@@ -55,6 +55,14 @@ await describeEachTarget("entries and collections API", (open) => {
     })
     expect((await json<Envelope<EntryBody>>(patched)).data.version).toBe(2)
 
+    const noMedia = await call(app, `/wa-api/entries/${entry.id}`, {
+      method: "PATCH",
+      cookie: admin,
+      body: { featuredMediaId: "01MISSING" },
+    })
+    expect(noMedia.status).toBe(422)
+    expect((await json<Envelope>(noMedia)).error?.fields?.featuredMediaId).toBeDefined()
+
     const published = await call(app, `/wa-api/entries/${entry.id}/publish`, {
       method: "POST",
       cookie: admin,

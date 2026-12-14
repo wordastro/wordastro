@@ -1,4 +1,5 @@
 ---
+import { Font } from "astro:assets"
 // Block entries open full screen in the block editor (docs/07 §4); the entry's own fields render
 // here as the editor sidebar's Post tab, so they post with the same form.
 import BlockEditor from "@wa/editor/BlockEditor.svelte"
@@ -16,6 +17,7 @@ const { t } = screen.admin.i18n
 const action = entry ? `${screen.base}/${entry.id}` : `${screen.base}/new`
 ---
 
+<Font cssVariable="--wa-font-body" preload />
 <h1 class="sr-only">{screen.heading}</h1>
 {screen.notice && (
   <Alert
@@ -39,6 +41,14 @@ const action = entry ? `${screen.base}/${entry.id}` : `${screen.base}/new`
     title={entry?.title ?? ""}
     entity={t(collection.labelSingular)}
     back={screen.base}
+    images={screen.images.map((image) => ({
+      id: image.id,
+      url: image.url,
+      alt: image.alt ?? "",
+      title: image.title || image.filename,
+      width: image.width,
+      height: image.height,
+    }))}
   >
     <EditorPostPanel slot="post" screen={screen} />
   </BlockEditor>

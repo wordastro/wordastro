@@ -26,6 +26,8 @@ export interface BlockDefinition<A extends z.ZodType<Attrs> = z.ZodType<Attrs>> 
   /** `<namespace>/<name>`. */
   name: string
   title: string
+  /** One sentence for the inserter preview and the settings sidebar's block card. */
+  description?: string
   category: BlockCategory
   icon?: string
   keywords?: string[]

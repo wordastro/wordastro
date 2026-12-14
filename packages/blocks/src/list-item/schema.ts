@@ -5,6 +5,7 @@ import { richText } from "../rich-text.ts"
 export default defineBlock({
   name: "core/list-item",
   title: "List item",
+  description: "An individual item within a list.",
   category: "text",
   icon: "list",
   version: 1,

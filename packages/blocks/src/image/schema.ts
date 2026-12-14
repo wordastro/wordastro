@@ -9,6 +9,7 @@ const imageUrl = safeHref().refine((url) => !/^\s*(mailto|tel):/i.test(url), {
 export default defineBlock({
   name: "core/image",
   title: "Image",
+  description: "Insert an image to make a visual statement.",
   category: "media",
   icon: "image",
   keywords: ["photo", "picture"],

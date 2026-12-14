@@ -16,11 +16,11 @@ interface Props {
 let { tab = $bindable(), entity, post, onclose }: Props = $props()
 const { t } = getEditorContext()
 const tabClass =
-  "flex items-center border-b-2 border-transparent px-4 hover:text-primary aria-selected:border-primary aria-selected:font-medium focus-visible:shadow-wa-focus"
+  "-mb-px flex items-center border-b-2 border-transparent px-4 hover:text-primary aria-selected:border-primary aria-selected:font-medium focus-visible:shadow-wa-focus"
 </script>
 
 <div class="flex h-full flex-col text-admin">
-  <div role="tablist" aria-label={t("Settings")} class="flex h-12 shrink-0 items-stretch border-b border-wa-nav-tab pe-2">
+  <div role="tablist" aria-label={t("Settings")} class="flex h-[47px] shrink-0 items-stretch border-b border-wa-nav-tab pe-2">
     {#if post}
       <button type="button" role="tab" aria-selected={tab === "post"} class={tabClass} onclick={() => (tab = "post")}>{entity}</button>
     {/if}

@@ -5,6 +5,7 @@ import { richText } from "../rich-text.ts"
 export default defineBlock({
   name: "core/paragraph",
   title: "Paragraph",
+  description: "Start with the basic building block of all narrative.",
   category: "text",
   icon: "pilcrow",
   keywords: ["text"],
@@ -13,6 +14,12 @@ export default defineBlock({
     text: richText(),
     dropCap: z.boolean().optional(),
     direction: z.enum(["ltr", "rtl"]).optional(),
+    textAlign: z.enum(["start", "center", "end"]).optional(),
+    anchor: z
+      .string()
+      .regex(/^[a-z0-9-]+$/)
+      .max(100)
+      .optional(),
   }),
   supports: {
     color: true,

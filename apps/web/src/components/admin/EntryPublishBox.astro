@@ -17,14 +17,9 @@ import { toLocalInput } from "@/lib/entry-form"
 
 interface Props {
   screen: EntryEditScreen
-  /** Borderless panel for the block editor's Post tab. */
-  flat?: boolean
 }
 
-const { screen, flat = false } = Astro.props
-const card = flat
-  ? "-mx-3 gap-3 rounded-none border-0 border-b border-wa-nav-tab bg-transparent py-4 shadow-none"
-  : "gap-2 py-3"
+const { screen } = Astro.props
 const { entry, canPublish } = screen
 const { t } = screen.admin.i18n
 const status = entry?.status ?? "draft"
@@ -35,21 +30,17 @@ const statuses = [
   ...(canPublish || status === "private" ? [{ value: "private", label: msg("Private") }] : []),
   ...(published ? [{ value: "published", label: msg("Published") }] : []),
 ]
-const field = flat
-  ? "grid grid-cols-[107px_minmax(0,1fr)] items-center gap-x-2 gap-y-1 [&_label:first-child]:font-normal"
-  : "flex flex-col gap-1"
+const field = "flex flex-col gap-1"
 // About 200 words a minute.
 const minutes = Math.max(1, Math.ceil(screen.words / 200))
 // Block entries save, preview and publish from the editor's top bar (docs/07 §4.1).
 const actions = !screen.blocks
 ---
 
-<Card class={card}>
-  {!flat && (
-    <CardHeader class="px-3">
-      <CardTitle class="text-admin-lg">{t("Publish")}</CardTitle>
-    </CardHeader>
-  )}
+<Card class="gap-2 py-3">
+  <CardHeader class="px-3">
+    <CardTitle class="text-admin-lg">{t("Publish")}</CardTitle>
+  </CardHeader>
   <CardContent class="flex flex-col gap-3 px-3 text-admin">
     {actions && <div class="flex items-center justify-between gap-2">
       {!published && <Button type="submit" name="do" value="save" variant="outline">{t("Save Draft")}</Button>}

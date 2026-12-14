@@ -72,6 +72,22 @@ describe("EditorState", () => {
     expect(types(state)).toEqual(["core/paragraph", "core/paragraph"])
   })
 
+  it("drops a block before or after a sibling", () => {
+    const { state } = setup()
+    const a = state.insert("core/paragraph")
+    const b = state.insert("core/heading")
+    const c = state.insert("core/quote")
+    const keys = () => state.blocks.map((node) => node._key)
+    state.drop(a._key, c._key, true)
+    expect(keys()).toEqual([b._key, c._key, a._key])
+    state.drop(a._key, b._key, false)
+    expect(keys()).toEqual([a._key, b._key, c._key])
+    state.drop(c._key, b._key, false)
+    expect(keys()).toEqual([a._key, c._key, b._key])
+    state.drop(a._key, a._key, true)
+    expect(keys()).toEqual([a._key, c._key, b._key])
+  })
+
   it("transforms through the registry and keeps the key and text", () => {
     const { state } = setup()
     const node = state.insert("core/paragraph")

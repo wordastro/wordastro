@@ -3,7 +3,7 @@ import cloudflare from "@astrojs/cloudflare"
 import node from "@astrojs/node"
 import svelte from "@astrojs/svelte"
 import tailwindcss from "@tailwindcss/vite"
-import { defineConfig } from "astro/config"
+import { defineConfig, fontProviders } from "astro/config"
 
 const isCloudflare = process.env.WA_PLATFORM === "cloudflare"
 
@@ -13,6 +13,24 @@ export default defineConfig({
   adapter: isCloudflare ? cloudflare() : node({ mode: "standalone" }),
   // Svelte islands: the block editor (docs/17 §2).
   integrations: [svelte()],
+  // Self-hosted fonts (docs/08 §2); the default theme's body font backs the editor canvas.
+  fonts: [
+    {
+      provider: fontProviders.local(),
+      name: "Manrope",
+      cssVariable: "--wa-font-body",
+      fallbacks: ["ui-sans-serif", "system-ui"],
+      options: {
+        variants: [
+          {
+            src: ["./src/assets/fonts/manrope/Manrope-VariableFont_wght.woff2"],
+            weight: "200 800",
+            style: "normal",
+          },
+        ],
+      },
+    },
+  ],
   vite: {
     plugins: [tailwindcss()],
     define: {

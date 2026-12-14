@@ -12,8 +12,10 @@ import {
   listAuthors,
   listEntries,
   listEntryTerms,
+  listMedia,
   listTerms,
   loadCollection,
+  type MediaView,
   publishEntry,
   ServiceError,
   setEntryTerms,
@@ -48,6 +50,8 @@ export interface EntryEditScreen {
   authors: { id: string; name: string }[] | null
   parents: EntryView[] | null
   boxes: TaxonomyBox[]
+  /** Recent library images for the featured image picker and the inserter's Media tab. */
+  images: MediaView[]
   revisions: number
   words: number
   canPublish: boolean
@@ -60,6 +64,20 @@ const MESSAGES: Record<string, string> = {
   published: msg("{name} published."),
   updated: msg("{name} updated."),
   saved: msg("{name} draft saved."),
+}
+
+/** Post format names for the format pickers. */
+export const FORMAT_LABELS: Record<string, string> = {
+  standard: msg("Standard"),
+  aside: msg("Aside"),
+  chat: msg("Chat"),
+  gallery: msg("Gallery"),
+  link: msg("Link"),
+  image: msg("Image"),
+  quote: msg("Quote"),
+  status: msg("Status"),
+  video: msg("Video"),
+  audio: msg("Audio"),
 }
 
 export const listBase = (slug: string) =>
@@ -229,6 +247,8 @@ async function sidePanel(
     authors: can(user, "content:edit_others") ? await listAuthors(ctx) : null,
     parents,
     boxes,
+    // shortcut: the latest 40 images only; a searchable library modal replaces it with more media.
+    images: (await listMedia(ctx, { type: "images" }).catch(() => null))?.items ?? [],
     revisions: entry ? await countRevisions(ctx, entry.id) : 0,
     // shortcut: whitespace word count; the reading-time recipe (docs/06 §3.2) replaces it with the block editor.
     words: body ? body.trim().split(/\s+/).filter(Boolean).length : 0,

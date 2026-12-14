@@ -1,0 +1,100 @@
+---
+// The Post tab's summary rows after status and date: slug, author, template, discussion, format
+// and parent, each with its pop-up editor.
+import { POST_FORMATS } from "@wa/core"
+import { Checkbox, Input, Label, NativeSelect, NativeSelectOption } from "@wa/ui"
+import { type EntryEditScreen, FORMAT_LABELS } from "@/lib/entry-edit"
+import PostRow from "./PostRow.astro"
+
+interface Props {
+  screen: EntryEditScreen
+}
+
+const { screen } = Astro.props
+const { entry, collection } = screen
+const { t } = screen.admin.i18n
+const formats = collection.slug === "posts" ? POST_FORMATS : null
+const authorId = entry?.authorId ?? screen.admin.state.user.id
+const author = screen.authors?.find((option) => option.id === authorId)
+const format = entry?.postFormat ?? "standard"
+const open = (entry?.commentStatus ?? "open") === "open"
+const parent = screen.parents?.find((option) => option.id === entry?.parentId)
+---
+
+<PostRow name="slug" label={t("Slug")} value={entry?.slug || t("From the title")}>
+  <p>{t("Customize the last part of the Permalink.")}</p>
+  <Label for="entry-slug" class="sr-only">{t("Slug")}</Label>
+  <Input
+    id="entry-slug"
+    name="slug"
+    value={entry?.slug ?? ""}
+    placeholder={t("From the title")}
+    data-empty={t("From the title")}
+    data-sync
+  />
+  {screen.permalink && (
+    <p class="flex flex-col">
+      <span>{t("Permalink:")}</span>
+      <a href={screen.permalink} target="_blank" rel="noopener" class="break-all text-primary underline" data-testid="permalink">
+        {screen.permalink}
+      </a>
+    </p>
+  )}
+</PostRow>
+{screen.authors && (
+  <PostRow name="author" label={t("Author")} value={author?.name ?? ""}>
+    <Label for="entry-author" class="sr-only">{t("Author")}</Label>
+    <NativeSelect id="entry-author" name="author_id" data-sync>
+      {screen.authors.map((option) => (
+        <NativeSelectOption value={option.id} selected={option.id === authorId}>{option.name}</NativeSelectOption>
+      ))}
+    </NativeSelect>
+  </PostRow>
+)}
+<PostRow name="template" label={t("Template")} value={entry?.template || t("Default template")}>
+  <Label for="entry-template" class="sr-only">{t("Template")}</Label>
+  <NativeSelect id="entry-template" name="template" data-sync>
+    <NativeSelectOption value="">{t("Default template")}</NativeSelectOption>
+    {entry?.template && <NativeSelectOption value={entry.template} selected>{entry.template}</NativeSelectOption>}
+  </NativeSelect>
+</PostRow>
+<PostRow name="discussion" label={t("Discussion")} value={open ? t("Open") : t("Closed")}>
+  <Checkbox
+    id="entry-comments"
+    name="comment_status"
+    value="open"
+    checked={open}
+    data-on={t("Open")}
+    data-off={t("Closed")}
+    data-sync
+  >
+    <span>{t("Allow comments")}</span>
+  </Checkbox>
+</PostRow>
+{formats && (
+  <PostRow name="format" label={t("Format")} value={t(FORMAT_LABELS[format] ?? format)}>
+    <Label for="entry-format" class="sr-only">{t("Format")}</Label>
+    <NativeSelect id="entry-format" name="post_format" data-sync>
+      {formats.map((option) => (
+        <NativeSelectOption value={option} selected={option === format}>
+          {t(FORMAT_LABELS[option] ?? option)}
+        </NativeSelectOption>
+      ))}
+    </NativeSelect>
+  </PostRow>
+)}
+{screen.parents && (
+  <PostRow name="parent" label={t("Parent")} value={parent ? parent.title || t("(no title)") : t("(no parent)")}>
+    <Label for="entry-parent">{t("Parent")}</Label>
+    <NativeSelect id="entry-parent" name="parent_id" data-sync>
+      <NativeSelectOption value="">{t("(no parent)")}</NativeSelectOption>
+      {screen.parents.map((option) => (
+        <NativeSelectOption value={option.id} selected={option.id === entry?.parentId}>
+          {option.title || t("(no title)")}
+        </NativeSelectOption>
+      ))}
+    </NativeSelect>
+    <Label for="entry-order">{t("Order")}</Label>
+    <Input id="entry-order" name="menu_order" type="number" value={String(entry?.menuOrder ?? 0)} />
+  </PostRow>
+)}

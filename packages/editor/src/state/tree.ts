@@ -68,7 +68,7 @@ export function updateBlock(blocks: Tree, key: string, edit: (node: BlockNode) =
 }
 
 /** Moves a block one step up (`-1`) or down (`1`) among its siblings. */
-export function moveBlock(blocks: Tree, key: string, delta: -1 | 1): Tree {
+export function moveBlock(blocks: Tree, key: string, delta: number): Tree {
   const place = locate(blocks, key)
   if (!place) return blocks
   return editList(blocks, place.parent, (list) => {

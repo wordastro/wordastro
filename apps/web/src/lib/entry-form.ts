@@ -70,6 +70,8 @@ export function parseEntryForm(form: FormData, entry: EntryView | null): EntryFo
   if (format) input.postFormat = format as EntryUpdateInput["postFormat"]
   const parent = text(form, "parent_id")
   if (parent !== null) input.parentId = parent || null
+  const featured = text(form, "featured_media_id")
+  if (featured !== null) input.featuredMediaId = featured || null
   const order = Number.parseInt(text(form, "menu_order") ?? "", 10)
   if (Number.isFinite(order)) input.menuOrder = order
 

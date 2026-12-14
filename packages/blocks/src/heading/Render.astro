@@ -3,8 +3,8 @@ import type { RenderProps } from "../render/props.ts"
 import { type RichText, toHtml } from "../rich-text.ts"
 
 const { block, class: className } = Astro.props as RenderProps
-const attrs = block.attrs as { level: number; text: RichText; anchor?: string }
+const attrs = block.attrs as { level: number; text: RichText; anchor?: string; textAlign?: string }
 const Tag = `h${attrs.level}` as "h2"
 ---
 
-<Tag id={attrs.anchor} class={className} set:html={toHtml(attrs.text)} />
+<Tag id={attrs.anchor} class:list={[className, attrs.textAlign && `text-${attrs.textAlign}`]} set:html={toHtml(attrs.text)} />

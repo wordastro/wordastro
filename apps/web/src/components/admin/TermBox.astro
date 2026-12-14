@@ -1,5 +1,6 @@
 ---
 import { i18nOf } from "@wa/i18n"
+import { ChevronDown } from "@wa/icons/astro"
 import {
   Card,
   CardContent,
@@ -15,14 +16,11 @@ import { termTree } from "@/lib/term-tree"
 
 interface Props {
   box: TaxonomyBox
-  /** Borderless panel for the block editor's Post tab. */
+  /** Collapsible panel for the block editor's Post tab. */
   flat?: boolean
 }
 
 const { box, flat = false } = Astro.props
-const card = flat
-  ? "-mx-3 gap-3 rounded-none border-0 border-b border-wa-nav-tab bg-transparent py-4 shadow-none"
-  : "gap-2 py-3"
 const { taxonomy } = box
 const { t, dateLocale } = i18nOf(Astro.locals)
 const label = t(taxonomy.label)
@@ -31,13 +29,22 @@ const selected = new Set(box.selected.map((term) => term.id))
 // Static classes so Tailwind keeps them; deeper levels share the last indent.
 const INDENT = ["", "ms-4", "ms-8", "ms-12"]
 const inputId = `tags-${taxonomy.name}`
+const Root = flat ? "details" : Card
+const Body = flat ? "div" : CardContent
 ---
 
-<Card class={card}>
-  <CardHeader class="px-3">
-    <CardTitle class="text-admin-lg">{label}</CardTitle>
-  </CardHeader>
-  <CardContent class="flex flex-col gap-1 px-3 text-admin">
+<Root class={flat ? "group border-b border-wa-nav-tab text-admin" : "gap-2 py-3"}>
+  {flat ? (
+    <summary class="flex h-[50px] cursor-pointer list-none items-center justify-between px-4 font-semibold hover:text-primary focus-visible:shadow-wa-focus [&::-webkit-details-marker]:hidden">
+      {label}
+      <ChevronDown size={24} stroke-width={1.5} aria-hidden="true" class="group-open:rotate-180" />
+    </summary>
+  ) : (
+    <CardHeader class="px-3">
+      <CardTitle class="text-admin-lg">{label}</CardTitle>
+    </CardHeader>
+  )}
+  <Body class={flat ? "flex flex-col gap-1 px-4 pb-4" : "flex flex-col gap-1 px-3 text-admin"}>
     <input type="hidden" name="taxonomy" value={taxonomy.name} />
     {taxonomy.hierarchical ? (
       <fieldset class="flex max-h-48 flex-col gap-1 overflow-auto">
@@ -53,7 +60,7 @@ const inputId = `tags-${taxonomy.name}`
       </fieldset>
     ) : (
       <>
-        <Label for={inputId}>{label}</Label>
+        <Label for={inputId} class={flat ? "sr-only" : ""}>{label}</Label>
         <Input
           id={inputId}
           name={`tags:${taxonomy.name}`}
@@ -65,5 +72,5 @@ const inputId = `tags-${taxonomy.name}`
         </FieldDescription>
       </>
     )}
-  </CardContent>
-</Card>
+  </Body>
+</Root>

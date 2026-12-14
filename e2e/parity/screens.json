@@ -380,7 +380,7 @@
         ]
       },
       "mask": {
-        "wa": ["header:has(> nav)", "aside:has(> div > [role=tablist])"]
+        "wa": ["header:has(> nav)", "#post-slug-row > div", "#post-author-row > div"]
       }
     },
     {
@@ -431,7 +431,7 @@
         ]
       },
       "mask": {
-        "wa": ["header:has(> nav)", "aside:has(> div > [role=tablist])"]
+        "wa": ["header:has(> nav)", "#post-slug-row > div", "#post-author-row > div"]
       }
     },
     {
@@ -452,11 +452,7 @@
         ]
       },
       "mask": {
-        "wa": [
-          "header:has(> nav)",
-          "aside:has(> div > [role=tablist])",
-          "section[aria-label='Block inserter'] > div:last-child"
-        ]
+        "wa": ["header:has(> nav)", "#post-slug-row > div", "#post-author-row > div"]
       }
     },
     {
@@ -516,7 +512,49 @@
         ]
       },
       "mask": {
-        "wa": ["header:has(> nav)", "aside:has(> div > [role=tablist])"]
+        "wa": ["header:has(> nav)", "#post-slug-row > div", "#post-author-row > div"]
+      }
+    },
+    {
+      "id": "editor-post-tab",
+      "waPath": "/wa-admin/posts/new",
+      "waitUntil": "load",
+      "actions": {
+        "wa": [
+          {
+            "waitFor": "[data-block-editor]"
+          },
+          {
+            "click": "[popovertarget=post-status]"
+          },
+          {
+            "wait": 300
+          }
+        ]
+      },
+      "mask": {
+        "wa": ["header:has(> nav)", "#post-slug-row > div", "#post-author-row > div"]
+      }
+    },
+    {
+      "id": "editor-quick-inserter",
+      "waPath": "/wa-admin/posts/new",
+      "waitUntil": "load",
+      "actions": {
+        "wa": [
+          {
+            "waitFor": "[data-block-editor]"
+          },
+          {
+            "click": "[aria-label='Add block']"
+          },
+          {
+            "wait": 300
+          }
+        ]
+      },
+      "mask": {
+        "wa": ["header:has(> nav)", "#post-slug-row > div", "#post-author-row > div"]
       }
     }
   ]

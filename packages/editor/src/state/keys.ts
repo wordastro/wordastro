@@ -1,5 +1,12 @@
 // Editor keyboard shortcuts as in the reference editor's block menu (docs/07 §4.4).
-export type Shortcut = "undo" | "redo" | "duplicate" | "remove" | "insertBefore" | "insertAfter"
+export type Shortcut =
+  | "undo"
+  | "redo"
+  | "duplicate"
+  | "remove"
+  | "insertBefore"
+  | "insertAfter"
+  | "shortcuts"
 
 type Keys = Pick<KeyboardEvent, "key" | "code" | "ctrlKey" | "metaKey" | "shiftKey" | "altKey">
 
@@ -11,6 +18,7 @@ export function shortcutOf(event: Keys): Shortcut | null {
   if (primary && !alt && !shift && code === "KeyY") return "redo"
   if (primary && shift && !alt && code === "KeyD") return "duplicate"
   if (!primary && shift && alt && code === "KeyZ") return "remove"
+  if (!primary && shift && alt && code === "KeyH") return "shortcuts"
   if (primary && alt && !shift && code === "KeyT") return "insertBefore"
   if (primary && alt && !shift && code === "KeyY") return "insertAfter"
   return null
@@ -22,4 +30,7 @@ export const SHORTCUT_LABELS: Partial<Record<Shortcut, string>> = {
   insertBefore: "Ctrl+Alt+T",
   insertAfter: "Ctrl+Alt+Y",
   remove: "Shift+Alt+Z",
+  undo: "Ctrl+Z",
+  redo: "Ctrl+Shift+Z",
+  shortcuts: "Shift+Alt+H",
 }

@@ -5,6 +5,7 @@ import { richText } from "../rich-text.ts"
 export default defineBlock({
   name: "core/quote",
   title: "Quote",
+  description: "Give quoted text visual emphasis.",
   category: "text",
   icon: "quote",
   keywords: ["blockquote"],

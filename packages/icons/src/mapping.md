@@ -103,6 +103,8 @@ YouTube) are not part of Lucide; the nearest generic glyph is used and marked be
 ## Block editor
 
 The block editor (`@wa/editor`) uses these icons without a Dashicon counterpart: `Bold`,
-`ChevronDown`, `ChevronLeft`, `ChevronRight`, `ChevronUp`, `CodeXml`, `EllipsisVertical`, `Feather`,
-`Group`, `Heading`, `Italic`, `Laptop`, `PanelRight`, `Quote`, `Redo2`, `Search`, `TextAlignStart`,
-`Undo2` (plus `Pilcrow`, `List`, `Image`, `Link`, `Plus`, `X` from the table above).
+`Check`, `ChevronDown`, `ChevronLeft`, `ChevronRight`, `ChevronUp`, `CodeXml`, `Contrast` (draft
+status), `Copy`, `EllipsisVertical`, `Feather`, `GripVertical` (drag handle), `Group`, `Heading`,
+`Italic`, `Laptop`, `PanelRight`, `Quote`, `Redo2`, `Search`, `SlidersHorizontal`,
+`TextAlignStart`, `TextAlignCenter`, `TextAlignEnd`, `Undo2` (plus `Pilcrow`, `List`, `Image`,
+`Link`, `Minus`, `Plus`, `X` from the table above).

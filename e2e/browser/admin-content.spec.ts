@@ -45,16 +45,25 @@ test("creates a category, publishes, edits and trashes a post", async ({ page })
   await page.keyboard.type(BODY)
   // Selecting a block shows the Block tab; the post's own fields live in the Post tab.
   await page.getByRole("tab", { name: "Post" }).click()
-  await page.getByLabel("Excerpt", { exact: true }).fill("Burrow notes.")
+  // The excerpt edits in a pop-up; the term panels start collapsed.
+  await page.getByRole("button", { name: "Add an excerpt…" }).click()
+  await page.getByRole("textbox", { name: "Excerpt" }).fill("Burrow notes.")
+  await page.keyboard.press("Escape")
+  await expect(page.getByRole("button", { name: "Burrow notes." })).toBeVisible()
+  await page.locator("summary", { hasText: "Categories" }).click()
   await page.getByRole("checkbox", { name: CATEGORY }).check()
+  await page.locator("summary", { hasText: "Tags" }).click()
   await page.getByLabel("Tags", { exact: true }).fill("wombat, burrow")
   const bar = page.getByRole("toolbar", { name: "Editor toolbar" })
   await bar.getByRole("button", { name: "Publish" }).click()
   await expect(page.getByText("Post published.")).toBeVisible()
   await expect(page).toHaveURL(/\/wa-admin\/posts\/[0-9A-Z]+\?message=published$/)
   const editUrl = page.url().split("?")[0] ?? ""
-  await expect(page.getByRole("checkbox", { name: CATEGORY })).toBeChecked()
-  await expect(page.getByLabel("Tags", { exact: true })).toHaveValue(/wombat/)
+  await expect(page.getByRole("checkbox", { name: CATEGORY, includeHidden: true })).toBeChecked()
+  await expect(page.getByRole("textbox", { name: "Tags", includeHidden: true })).toHaveValue(
+    /wombat/,
+  )
+  await expect(page.getByRole("button", { name: "Burrow notes." })).toBeAttached()
 
   // The list shows it as published.
   await page.goto("/wa-admin/posts")
@@ -83,7 +92,9 @@ test("creates a category, publishes, edits and trashes a post", async ({ page })
 
   // Move to Trash from the edit screen.
   await page.goto(editUrl)
-  await page.getByRole("button", { name: "Move to Trash" }).click()
+  await page.getByRole("tab", { name: "Post" }).click()
+  await page.getByRole("button", { name: "Actions" }).click()
+  await page.getByRole("menuitem", { name: "Move to Trash" }).click()
   await expect(page).toHaveURL(/\/wa-admin\/posts\?trashed=1$/)
   await expect(page.getByText("1 item moved to the Trash.")).toBeVisible()
   await expect(
