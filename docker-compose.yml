@@ -1,3 +1,4 @@
+# Needs a .env next to this file (see .env.example): WA_ENCRYPTION_KEY and WA_SITE_URL.
 services:
   web:
     build: .
@@ -6,7 +7,9 @@ services:
     environment:
       HOST: 0.0.0.0
       PORT: "4321"
-      WA_DATABASE_URL: file:/app/data/wa.db
+      WA_DB_URL: file:/app/data/wa.db
+      WA_ENCRYPTION_KEY: ${WA_ENCRYPTION_KEY:?Set WA_ENCRYPTION_KEY in .env (openssl rand -base64 32)}
+      WA_SITE_URL: ${WA_SITE_URL:-http://localhost:4321}
     volumes:
       - wa-data:/app/data
 

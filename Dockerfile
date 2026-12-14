@@ -1,7 +1,7 @@
 # syntax=docker/dockerfile:1
 # Multi-stage build: Bun installs and builds the Astro app; Node runs it.
 #   docker build -t wordastro .
-#   docker run -p 4321:4321 -v wordastro-data:/app/data wordastro
+#   docker run -p 4321:4321 -v wordastro-data:/app/data -e WA_ENCRYPTION_KEY=... -e WA_SITE_URL=http://localhost:4321 wordastro
 FROM oven/bun:1.4.4 AS build
 WORKDIR /app
 COPY package.json bun.lock ./
