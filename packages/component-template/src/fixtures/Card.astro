@@ -1,0 +1,18 @@
+---
+interface Props {
+  heading: string
+  body?: string
+  tags?: { label: string; url: string }[]
+}
+
+const { heading, body, tags = [] } = Astro.props
+---
+
+<article class="card">
+  <h2 title={`Card: ${heading}`}>{heading}</h2>
+  {body ? <p>{body}</p> : null}
+  <nav>
+    {tags.map((tag) => <a href={tag.url} class:list={[{ first: tag === tags[0] }]}>{tag.label}</a>)}
+  </nav>
+  <slot name="aside">No aside</slot>
+</article>

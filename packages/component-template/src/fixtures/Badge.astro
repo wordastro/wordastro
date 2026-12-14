@@ -1,0 +1,9 @@
+---
+interface Props {
+  tone?: "neutral" | "accent"
+}
+
+const { tone = "neutral" } = Astro.props
+---
+
+<span class:list={["badge", `badge-${tone}`]}><slot /></span>

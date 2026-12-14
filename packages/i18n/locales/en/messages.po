@@ -15,13 +15,11 @@ msgstr "— Select a Menu —"
 msgid "“{name}” has failed to upload."
 msgstr "“{name}” has failed to upload."
 
-#: ../../apps/web/src/components/admin/EntryFields.astro
 #: ../../apps/web/src/components/admin/PostFields.astro
 msgid "(no parent)"
 msgstr "(no parent)"
 
 #: ../../apps/web/src/components/admin/CommentRows.astro
-#: ../../apps/web/src/components/admin/EntryFields.astro
 #: ../../apps/web/src/components/admin/PostFields.astro
 #: ../../apps/web/src/lib/entries-screen.ts
 #: ../../apps/web/src/lib/menu-sources.ts
@@ -172,10 +170,6 @@ msgstr "{count, plural, one {Your theme supports # menu.} other {Your theme supp
 msgid "{count} in moderation"
 msgstr "{count} in moderation"
 
-#: ../../apps/web/src/components/admin/EntryPublishBox.astro
-msgid "{count} min"
-msgstr "{count} min"
-
 #: ../../apps/web/src/lib/tools-screen.ts
 msgid "{hook} failed: {error}"
 msgstr "{hook} failed: {error}"
@@ -199,10 +193,6 @@ msgstr "{name} options"
 #: ../../apps/web/src/lib/entry-edit.ts
 msgid "{name} published."
 msgstr "{name} published."
-
-#: ../../apps/web/src/components/admin/EntryEditor.astro
-msgid "{name} settings"
-msgstr "{name} settings"
 
 #: ../../apps/web/src/lib/entry-edit.ts
 #: ../../apps/web/src/lib/taxonomy-screen.ts
@@ -308,9 +298,12 @@ msgid "Add after"
 msgstr "Add after"
 
 #: ../../apps/web/src/components/admin/EditorPostPanel.astro
-#: ../../apps/web/src/components/admin/EntryEditor.astro
 msgid "Add an excerpt…"
 msgstr "Add an excerpt…"
+
+#: ../editor/src/labels.ts
+msgid "Add an image with a text overlay."
+msgstr "Add an image with a text overlay."
 
 #: ../editor/src/canvas/BlockToolbar.svelte
 msgid "Add before"
@@ -323,6 +316,10 @@ msgstr "Add block"
 #: ../editor/src/blocks/quote/Edit.svelte
 msgid "Add citation"
 msgstr "Add citation"
+
+#: ../editor/src/ai/PromptBox.svelte
+msgid "Add context"
+msgstr "Add context"
 
 #: ../editor/src/labels.ts
 msgid "Add custom HTML code and preview it as you edit."
@@ -355,6 +352,10 @@ msgstr "Add New {name}"
 msgid "Add New Application Password"
 msgstr "Add New Application Password"
 
+#: ../editor/src/ai/texts.ts
+msgid "Add new page"
+msgstr "Add new page"
+
 #: src/labels.ts
 msgid "Add New Page"
 msgstr "Add New Page"
@@ -370,8 +371,8 @@ msgstr "Add New Post"
 msgid "Add New User"
 msgstr "Add New User"
 
-#: ../../apps/web/src/components/admin/EntryEditor.astro
 #: ../editor/src/BlockEditor.svelte
+#: ../editor/src/MarkdownEditor.svelte
 msgid "Add title"
 msgstr "Add title"
 
@@ -398,6 +399,19 @@ msgstr "Administrator"
 #: ../editor/src/inspector/Inspector.svelte
 msgid "Advanced"
 msgstr "Advanced"
+
+#: ../editor/src/ai/AiPanel.svelte
+#: ../editor/src/site/SiteTopBar.svelte
+msgid "AI assistant"
+msgstr "AI assistant"
+
+#: ../editor/src/ai/ImageEditor.svelte
+msgid "AI Image Editor"
+msgstr "AI Image Editor"
+
+#: ../editor/src/ai/AiBuilder.svelte
+msgid "AI website builder"
+msgstr "AI website builder"
 
 #: ../editor/src/canvas/BlockToolbar.svelte
 msgid "Align text"
@@ -460,7 +474,6 @@ msgstr "All Users"
 msgid "Allow 'unsafe-eval' only when administrators may add scripts."
 msgstr "Allow 'unsafe-eval' only when administrators may add scripts."
 
-#: ../../apps/web/src/components/admin/EntryFields.astro
 #: ../../apps/web/src/components/admin/PostFields.astro
 msgid "Allow comments"
 msgstr "Allow comments"
@@ -545,11 +558,28 @@ msgstr "Application Passwords"
 msgid "Application passwords allow authentication via non-interactive systems, such as the REST API, without providing your actual password. They can be revoked at any time."
 msgstr "Application passwords allow authentication via non-interactive systems, such as the REST API, without providing your actual password. They can be revoked at any time."
 
+#: ../editor/src/ai/texts.ts
+msgid "Applied button styles"
+msgstr "Applied button styles"
+
+#: ../editor/src/ai/texts.ts
+msgid "Applied color theme"
+msgstr "Applied color theme"
+
+#: ../editor/src/ai/texts.ts
+msgid "Applied fonts"
+msgstr "Applied fonts"
+
+#: ../editor/src/ai/texts.ts
+msgid "Applied images"
+msgstr "Applied images"
+
 #: ../../apps/web/src/pages/wa-admin/comments/index.astro
 #: ../../apps/web/src/pages/wa-admin/media/index.astro
 #: ../../apps/web/src/pages/wa-admin/users/index.astro
 #: ../admin/src/WaListTable.astro
 #: ../editor/src/canvas/LinkField.svelte
+#: ../editor/src/site/ReplaceMenu.svelte
 msgid "Apply"
 msgstr "Apply"
 
@@ -582,6 +612,10 @@ msgstr "Archives"
 #: ../../apps/web/src/lib/writing-settings.ts
 msgid "Aside"
 msgstr "Aside"
+
+#: ../editor/src/ai/AiPanel.svelte
+msgid "Ask anything…"
+msgstr "Ask anything…"
 
 #: ../editor/src/labels.ts
 msgid "Aspect ratio"
@@ -622,7 +656,6 @@ msgid "Audio"
 msgstr "Audio"
 
 #: ../../apps/web/src/components/admin/CommentRows.astro
-#: ../../apps/web/src/components/admin/EntryFields.astro
 #: ../../apps/web/src/components/admin/PostFields.astro
 #: ../../apps/web/src/pages/wa-admin/comments/[id].astro
 #: src/labels.ts
@@ -657,6 +690,7 @@ msgstr "Available Tools"
 msgid "AVIF for all uploads"
 msgstr "AVIF for all uploads"
 
+#: ../editor/src/markdown/MarkdownTopBar.svelte
 #: ../editor/src/TopBar.svelte
 msgid "Back"
 msgstr "Back"
@@ -673,6 +707,10 @@ msgstr "Back to Comments"
 msgid "Back to Media Library"
 msgstr "Back to Media Library"
 
+#: ../editor/src/site/SiteTopBar.svelte
+msgid "Back to the dashboard"
+msgstr "Back to the dashboard"
+
 #: ../../apps/web/src/pages/wa-admin/users/[id].astro
 msgid "Back to Users"
 msgstr "Back to Users"
@@ -680,6 +718,10 @@ msgstr "Back to Users"
 #: ../editor/src/inspector/StylePanel.svelte
 msgid "Background"
 msgstr "Background"
+
+#: ../editor/src/ai/AiPanel.svelte
+msgid "Bad response"
+msgstr "Bad response"
 
 #: ../../apps/web/src/components/admin/AppPasswords.astro
 msgid "Be sure to save this in a safe location. You will not be able to retrieve it."
@@ -702,16 +744,14 @@ msgstr "Block"
 msgid "Block breadcrumb"
 msgstr "Block breadcrumb"
 
-#: ../../apps/web/src/lib/entry-form.ts
-msgid "Block content is not valid JSON"
-msgstr "Block content is not valid JSON"
-
 #: ../editor/src/panels/Inserter.svelte
+#: ../editor/src/site/SiteTopBar.svelte
 #: ../editor/src/TopBar.svelte
 msgid "Block inserter"
 msgstr "Block inserter"
 
 #: ../editor/src/canvas/BlockToolbar.svelte
+#: ../editor/src/site/CanvasToolbar.svelte
 msgid "Block tools"
 msgstr "Block tools"
 
@@ -730,6 +770,9 @@ msgid "Blue"
 msgstr "Blue"
 
 #: ../editor/src/canvas/BlockToolbar.svelte
+#: ../editor/src/MarkdownEditor.svelte
+#: ../editor/src/site/CanvasToolbar.svelte
+#: ../editor/src/site/CommandDialog.svelte
 msgid "Bold"
 msgstr "Bold"
 
@@ -741,9 +784,17 @@ msgstr "Border"
 msgid "Break comments into pages"
 msgstr "Break comments into pages"
 
+#: ../editor/src/ai/ImageEditor.svelte
+msgid "Brighten image"
+msgstr "Brighten image"
+
 #: ../editor/src/canvas/QuickInserter.svelte
 msgid "Browse all"
 msgstr "Browse all"
+
+#: ../editor/src/ai/AiBuilder.svelte
+msgid "Build your site in minutes with AI"
+msgstr "Build your site in minutes with AI"
 
 #: ../../apps/web/src/pages/wa-admin/comments/index.astro
 #: ../../apps/web/src/pages/wa-admin/media/index.astro
@@ -751,6 +802,10 @@ msgstr "Browse all"
 #: ../admin/src/WaListTable.astro
 msgid "Bulk actions"
 msgstr "Bulk actions"
+
+#: ../editor/src/MarkdownEditor.svelte
+msgid "Bulleted list"
+msgstr "Bulleted list"
 
 #: ../../apps/web/src/pages/wa-admin/tools/site-health.astro
 #: src/labels.ts
@@ -782,6 +837,10 @@ msgstr "Category base"
 #: ../../apps/web/src/pages/wa-admin/users/index.astro
 msgid "Change"
 msgstr "Change"
+
+#: ../editor/src/ai/texts.ts
+msgid "Change page layout"
+msgstr "Change page layout"
 
 #: ../../apps/web/src/pages/wa-admin/users/index.astro
 msgid "Change role to…"
@@ -898,6 +957,10 @@ msgstr "Choose at least one file to upload."
 msgid "Choose at least one scope."
 msgstr "Choose at least one scope."
 
+#: ../editor/src/ai/texts.ts
+msgid "Choose new fonts"
+msgstr "Choose new fonts"
+
 #: ../../apps/web/src/pages/wa-admin/tools/export.astro
 msgid "Choose what to export"
 msgstr "Choose what to export"
@@ -923,9 +986,14 @@ msgid "Clear selection."
 msgstr "Clear selection."
 
 #: ../../apps/web/src/components/admin/PostPopover.astro
+#: ../editor/src/ai/AiPanel.svelte
+#: ../editor/src/ai/ImageEditor.svelte
+#: ../editor/src/MarkdownEditor.svelte
 #: ../editor/src/panels/Inserter.svelte
 #: ../editor/src/panels/PanelHeader.svelte
 #: ../editor/src/panels/ShortcutsDialog.svelte
+#: ../editor/src/site/CommandDialog.svelte
+#: ../editor/src/site/ReplaceMenu.svelte
 msgid "Close"
 msgstr "Close"
 
@@ -933,6 +1001,7 @@ msgstr "Close"
 msgid "Close comments when post is how many days old"
 msgstr "Close comments when post is how many days old"
 
+#: ../editor/src/markdown/MarkdownSidebar.svelte
 #: ../editor/src/Sidebar.svelte
 msgid "Close Settings"
 msgstr "Close Settings"
@@ -940,6 +1009,10 @@ msgstr "Close Settings"
 #: ../../apps/web/src/components/admin/PostFields.astro
 msgid "Closed"
 msgstr "Closed"
+
+#: ../editor/src/MarkdownEditor.svelte
+msgid "Code"
+msgstr "Code"
 
 #: ../editor/src/TopBar.svelte
 msgid "Code editor"
@@ -961,6 +1034,11 @@ msgstr "Collection"
 #: ../editor/src/inspector/StylePanel.svelte
 msgid "Color"
 msgstr "Color"
+
+#: ../editor/src/site/CommandDialog.svelte
+#: ../editor/src/site/SiteTopBar.svelte
+msgid "Command palette"
+msgstr "Command palette"
 
 #: ../../apps/web/src/components/admin/CommentRows.astro
 #: ../../apps/web/src/pages/wa-admin/comments/[id].astro
@@ -1018,6 +1096,10 @@ msgstr "Common Settings"
 msgid "Completed"
 msgstr "Completed"
 
+#: ../editor/src/panels/Inserter.svelte
+msgid "Components"
+msgstr "Components"
+
 #: ../../apps/web/src/pages/wa-admin/users/[id]/delete.astro
 msgid "Confirm Deletion"
 msgstr "Confirm Deletion"
@@ -1034,9 +1116,9 @@ msgstr "Confirmed"
 msgid "Contact Info"
 msgstr "Contact Info"
 
-#: ../../apps/web/src/components/admin/EntryEditor.astro
 #: ../../apps/web/src/components/admin/QuickDraft.astro
 #: ../editor/src/BlockEditor.svelte
+#: ../editor/src/MarkdownEditor.svelte
 #: src/labels.ts
 msgid "Content"
 msgstr "Content"
@@ -1052,6 +1134,11 @@ msgstr "Copied!"
 #: ../../apps/web/src/pages/wa-admin/tools/site-health.astro
 msgid "Copied."
 msgstr "Copied."
+
+#: ../editor/src/ai/AiPanel.svelte
+#: ../editor/src/site/ReplaceMenu.svelte
+msgid "Copy"
+msgstr "Copy"
 
 #: ../../apps/web/src/pages/wa-admin/tools/site-health.astro
 msgid "Copy failed; select the table text instead."
@@ -1069,6 +1156,14 @@ msgstr "Copy URL to clipboard"
 msgid "Count"
 msgstr "Count"
 
+#: ../editor/src/labels.ts
+msgid "Cover"
+msgstr "Cover"
+
+#: ../editor/src/ai/texts.ts
+msgid "Create a bakery site"
+msgstr "Create a bakery site"
+
 #: ../../apps/web/src/pages/wa-admin/users/new.astro
 msgid "Create a brand new user and add them to this site."
 msgstr "Create a brand new user and add them to this site."
@@ -1077,13 +1172,25 @@ msgstr "Create a brand new user and add them to this site."
 msgid "create a new menu"
 msgstr "create a new menu"
 
+#: ../editor/src/ai/AiBuilder.svelte
+msgid "Create a WordAstro website by chatting with AI"
+msgstr "Create a WordAstro website by chatting with AI"
+
 #: ../../apps/web/src/components/admin/MenuEditor.astro
 msgid "Create Menu"
 msgstr "Create Menu"
 
+#: ../editor/src/ai/BuilderChat.svelte
+msgid "Create my site"
+msgstr "Create my site"
+
 #: ../../apps/web/src/components/admin/AppPasswords.astro
 msgid "Created"
 msgstr "Created"
+
+#: ../editor/src/ai/texts.ts
+msgid "Created initial layout and pages"
+msgstr "Created initial layout and pages"
 
 #: ../../apps/web/src/pages/wa-admin/tools/site-health.astro
 msgid "Critical"
@@ -1100,6 +1207,10 @@ msgstr "CSS Classes (optional)"
 #: ../../apps/web/src/components/admin/PostFeatured.astro
 msgid "Current image"
 msgstr "Current image"
+
+#: ../editor/src/site/ReplaceMenu.svelte
+msgid "Current media URL:"
+msgstr "Current media URL:"
 
 #: ../../apps/web/src/pages/wa-admin/profile.astro
 msgid "Current Password"
@@ -1132,6 +1243,10 @@ msgstr "Custom Structure"
 #: ../../apps/web/src/lib/general-settings.ts
 msgid "Custom Time Format"
 msgstr "Custom Time Format"
+
+#: ../editor/src/ai/texts.ts
+msgid "Customize colors"
+msgstr "Customize colors"
 
 #: ../../apps/web/src/components/admin/PostFields.astro
 msgid "Customize the last part of the Permalink."
@@ -1196,7 +1311,6 @@ msgstr "Default Post Format"
 msgid "Default social image"
 msgstr "Default social image"
 
-#: ../../apps/web/src/components/admin/EntryFields.astro
 #: ../../apps/web/src/components/admin/PostFields.astro
 msgid "Default template"
 msgstr "Default template"
@@ -1209,6 +1323,7 @@ msgstr "Default template"
 #: ../../apps/web/src/pages/wa-admin/tools/scheduled-actions.astro
 #: ../../apps/web/src/pages/wa-admin/users/index.astro
 #: ../editor/src/canvas/BlockToolbar.svelte
+#: ../editor/src/site/CanvasToolbar.svelte
 msgid "Delete"
 msgstr "Delete"
 
@@ -1235,6 +1350,10 @@ msgstr "Delete the collection's entries first"
 msgid "Delete Users"
 msgstr "Delete Users"
 
+#: ../editor/src/ai/ImageEditor.svelte
+msgid "Describe what you want to add, remove, or replace…"
+msgstr "Describe what you want to add, remove, or replace…"
+
 #: ../../apps/web/src/components/admin/TermForm.astro
 #: ../../apps/web/src/lib/taxonomy-screen.ts
 #: ../../apps/web/src/pages/wa-admin/media/[id].astro
@@ -1248,6 +1367,18 @@ msgstr "Description (optional)"
 #: ../editor/src/labels.ts
 msgid "Design"
 msgstr "Design"
+
+#: ../editor/src/ai/texts.ts
+msgid "Design a portfolio"
+msgstr "Design a portfolio"
+
+#: ../../apps/web/src/lib/site-design.ts
+msgid "Design saved."
+msgstr "Design saved."
+
+#: ../editor/src/site/SiteTopBar.svelte
+msgid "Desktop"
+msgstr "Desktop"
 
 #: ../../apps/web/src/pages/wa-admin/profile.astro
 msgid "Did you lose your phone or leave your account logged in at a public computer?"
@@ -1318,7 +1449,6 @@ msgstr "Download personal data"
 msgid "Download your content as a seed JSON file."
 msgstr "Download your content as a seed JSON file."
 
-#: ../../apps/web/src/components/admin/EntryPublishBox.astro
 #: ../../apps/web/src/components/admin/PostStatus.astro
 #: ../../apps/web/src/lib/entries-screen.ts
 #: ../../apps/web/src/pages/wa-admin/tools/export.astro
@@ -1336,6 +1466,10 @@ msgstr "Drafts"
 #: ../editor/src/canvas/BlockToolbar.svelte
 msgid "Drag"
 msgstr "Drag"
+
+#: ../editor/src/ai/ImageEditor.svelte
+msgid "Draw annotation"
+msgstr "Draw annotation"
 
 #: ../editor/src/labels.ts
 msgid "Drop cap"
@@ -1370,6 +1504,7 @@ msgstr "Ectoplasm"
 #: ../../apps/web/src/components/admin/UserRows.astro
 #: ../../apps/web/src/lib/entries-screen.ts
 #: ../../apps/web/src/lib/taxonomy-screen.ts
+#: ../editor/src/site/ReplaceMenu.svelte
 msgid "Edit"
 msgstr "Edit"
 
@@ -1381,6 +1516,10 @@ msgstr "Edit {name}"
 #: ../../apps/web/src/pages/wa-admin/comments/[id].astro
 msgid "Edit Comment"
 msgstr "Edit Comment"
+
+#: ../editor/src/ai/AiPanel.svelte
+msgid "Edit image"
+msgstr "Edit image"
 
 #: ../../apps/web/src/pages/wa-admin/media/[id].astro
 msgid "Edit Media"
@@ -1394,11 +1533,27 @@ msgstr "Edit Menus"
 msgid "Edit User {name}"
 msgstr "Edit User {name}"
 
+#: ../editor/src/site/CanvasToolbar.svelte
+msgid "Edit with AI"
+msgstr "Edit with AI"
+
+#: ../../apps/web/src/pages/wa-admin/appearance/editor.astro
 #: ../editor/src/TopBar.svelte
 #: src/labels.ts
 msgid "Editor"
 msgstr "Editor"
 
+#: ../editor/src/ai/AiBuilder.svelte
+#: ../editor/src/site/SiteEditor.svelte
+msgid "Editor canvas"
+msgstr "Editor canvas"
+
+#: ../editor/src/MarkdownEditor.svelte
+msgid "Editor mode"
+msgstr "Editor mode"
+
+#: ../editor/src/markdown/MarkdownTopBar.svelte
+#: ../editor/src/site/SiteTopBar.svelte
 #: ../editor/src/TopBar.svelte
 msgid "Editor toolbar"
 msgstr "Editor toolbar"
@@ -1453,6 +1608,10 @@ msgstr "Enforce"
 #: src/labels.ts
 msgid "English"
 msgstr "English"
+
+#: ../editor/src/ai/ImageEditor.svelte
+msgid "Enhance image"
+msgstr "Enhance image"
 
 #: ../../apps/web/src/lib/general-settings.ts
 msgid "Enter a custom date format."
@@ -1544,7 +1703,6 @@ msgid "Erase Personal Data"
 msgstr "Erase Personal Data"
 
 #: ../../apps/web/src/components/admin/EditorPostPanel.astro
-#: ../../apps/web/src/components/admin/EntryEditor.astro
 #: ../../apps/web/src/lib/reading-settings.ts
 msgid "Excerpt"
 msgstr "Excerpt"
@@ -1648,10 +1806,13 @@ msgstr "Footer Menu"
 msgid "For each post in a feed, include"
 msgstr "For each post in a feed, include"
 
-#: ../../apps/web/src/components/admin/EntryFields.astro
 #: ../../apps/web/src/components/admin/PostFields.astro
 msgid "Format"
 msgstr "Format"
+
+#: ../editor/src/MarkdownEditor.svelte
+msgid "Formatting toolbar"
+msgstr "Formatting toolbar"
 
 #: ../../apps/web/src/lib/general-settings.ts
 msgid "French"
@@ -1669,7 +1830,6 @@ msgstr "Friday"
 msgid "From 1 (smallest file) to 100 (best quality)."
 msgstr "From 1 (smallest file) to 100 (best quality)."
 
-#: ../../apps/web/src/components/admin/EntryFields.astro
 #: ../../apps/web/src/components/admin/PostFields.astro
 msgid "From the title"
 msgstr "From the title"
@@ -1693,6 +1853,10 @@ msgstr "Full text"
 #: ../core/src/services/site-health.ts
 msgid "Full-text search (FTS5)"
 msgstr "Full-text search (FTS5)"
+
+#: ../editor/src/site/SiteTopBar.svelte
+msgid "Fullscreen"
+msgstr "Fullscreen"
 
 #: ../editor/src/TopBar.svelte
 msgid "Fullscreen mode"
@@ -1719,9 +1883,21 @@ msgstr "General"
 msgid "General Settings"
 msgstr "General Settings"
 
+#: ../editor/src/ai/AiPanel.svelte
+msgid "Generate image"
+msgstr "Generate image"
+
+#: ../editor/src/site/ReplaceMenu.svelte
+msgid "Generate Image"
+msgstr "Generate Image"
+
 #: ../../apps/web/src/pages/wa-admin/users/new.astro
 msgid "Generate password"
 msgstr "Generate password"
+
+#: ../editor/src/ai/BuildSteps.svelte
+msgid "Generating your site"
+msgstr "Generating your site"
 
 #: ../../apps/web/src/lib/general-settings.ts
 msgid "German"
@@ -1742,6 +1918,14 @@ msgstr "Go to site"
 #: ../../apps/web/src/pages/wa-admin/tools/site-health.astro
 msgid "Good"
 msgstr "Good"
+
+#: ../editor/src/ai/AiPanel.svelte
+msgid "Good response"
+msgstr "Good response"
+
+#: ../editor/src/site/ReplaceMenu.svelte
+msgid "Google Photos"
+msgstr "Google Photos"
 
 #: ../editor/src/inspector/StylePanel.svelte
 msgid "Gradient"
@@ -1769,6 +1953,7 @@ msgstr "has a disallowed option"
 
 #: ../editor/src/blocks/heading/Edit.svelte
 #: ../editor/src/labels.ts
+#: ../editor/src/MarkdownEditor.svelte
 msgid "Heading"
 msgstr "Heading"
 
@@ -1776,11 +1961,20 @@ msgstr "Heading"
 msgid "Height"
 msgstr "Height"
 
+#: ../editor/src/site/SiteTopBar.svelte
+msgid "Help"
+msgstr "Help"
+
 #: ../../apps/web/src/lib/general-settings.ts
 msgid "Hindi"
 msgstr "Hindi"
 
+#: ../editor/src/ai/AiPanel.svelte
+msgid "History"
+msgstr "History"
+
 #: ../../apps/web/src/lib/reading-settings.ts
+#: ../editor/src/site/SiteTopBar.svelte
 msgid "Homepage"
 msgstr "Homepage"
 
@@ -1824,14 +2018,20 @@ msgstr "Identicon"
 #: ../../apps/web/src/lib/entry-edit.ts
 #: ../../apps/web/src/lib/writing-settings.ts
 #: ../editor/src/labels.ts
+#: ../editor/src/site/CanvasToolbar.svelte
 msgid "Image"
 msgstr "Image"
+
+#: ../editor/src/ai/ImageEditor.svelte
+msgid "Image Info"
+msgstr "Image Info"
 
 #: ../../apps/web/src/lib/media-settings.ts
 msgid "Image output format"
 msgstr "Image output format"
 
 #: ../editor/src/blocks/image/Edit.svelte
+#: ../editor/src/site/ReplaceMenu.svelte
 msgid "Image URL"
 msgstr "Image URL"
 
@@ -1897,6 +2097,10 @@ msgstr "Insert a new block before the selected block(s)."
 msgid "Insert an image to make a visual statement."
 msgstr "Insert an image to make a visual statement."
 
+#: ../editor/src/MarkdownEditor.svelte
+msgid "Insert image"
+msgstr "Insert image"
+
 #: ../core/src/app.ts
 msgid "Internal server error"
 msgstr "Internal server error"
@@ -1917,7 +2121,6 @@ msgstr "Invalid entry data"
 msgid "Invalid menu structure"
 msgstr "Invalid menu structure"
 
-#: ../../apps/web/src/lib/entry-form.ts
 #: ../core/src/routes/api-tokens.ts
 #: ../core/src/routes/search.ts
 #: ../core/src/routes/service-context.ts
@@ -1926,6 +2129,7 @@ msgstr "Invalid menu structure"
 #: ../core/src/services/menu-items.ts
 #: ../core/src/services/menu-locations.ts
 #: ../core/src/services/privacy.ts
+#: ../core/src/services/site-design.ts
 #: ../core/src/services/users.ts
 msgid "Invalid request"
 msgstr "Invalid request"
@@ -1963,6 +2167,9 @@ msgid "Italian"
 msgstr "Italian"
 
 #: ../editor/src/canvas/BlockToolbar.svelte
+#: ../editor/src/MarkdownEditor.svelte
+#: ../editor/src/site/CanvasToolbar.svelte
+#: ../editor/src/site/CommandDialog.svelte
 msgid "Italic"
 msgstr "Italic"
 
@@ -1999,6 +2206,9 @@ msgid "Keep the original and store the optimized copy next to it"
 msgstr "Keep the original and store the optimized copy next to it"
 
 #: ../editor/src/panels/ShortcutsDialog.svelte
+#: ../editor/src/site/CommandDialog.svelte
+#: ../editor/src/site/SiteEditor.svelte
+#: ../editor/src/site/SiteTopBar.svelte
 #: ../editor/src/TopBar.svelte
 msgid "Keyboard shortcuts"
 msgstr "Keyboard shortcuts"
@@ -2053,8 +2263,15 @@ msgstr "Last Used"
 msgid "Last: {date}"
 msgstr "Last: {date}"
 
+#: ../editor/src/ai/texts.ts
+msgid "Launch a coaching business site"
+msgstr "Launch a coaching business site"
+
+#: ../editor/src/ai/texts.ts
+msgid "Launch a nonprofit site"
+msgstr "Launch a nonprofit site"
+
 #: ../../apps/web/src/components/admin/EditorPostPanel.astro
-#: ../../apps/web/src/components/admin/EntryPublishBox.astro
 msgid "Leave empty to publish immediately."
 msgstr "Leave empty to publish immediately."
 
@@ -2087,6 +2304,8 @@ msgstr "Light"
 #: ../editor/src/canvas/BlockToolbar.svelte
 #: ../editor/src/inspector/StylePanel.svelte
 #: ../editor/src/labels.ts
+#: ../editor/src/MarkdownEditor.svelte
+#: ../editor/src/site/CanvasToolbar.svelte
 msgid "Link"
 msgstr "Link"
 
@@ -2135,6 +2354,10 @@ msgstr "List View"
 msgid "Load content from a seed JSON file."
 msgstr "Load content from a seed JSON file."
 
+#: ../editor/src/MarkdownEditor.svelte
+msgid "Loading preview…"
+msgstr "Loading preview…"
+
 #: ../core/src/services/site-health.ts
 msgid "Local disk or S3"
 msgstr "Local disk or S3"
@@ -2170,6 +2393,10 @@ msgstr "Make the selected text bold."
 #: ../editor/src/panels/ShortcutsDialog.svelte
 msgid "Make the selected text italic."
 msgstr "Make the selected text italic."
+
+#: ../editor/src/ai/BuildSteps.svelte
+msgid "Making progress…"
+msgstr "Making progress…"
 
 #: ../../apps/web/src/pages/wa-admin/nav-menus/index.astro
 msgid "Manage Locations"
@@ -2223,7 +2450,13 @@ msgstr "Media ID"
 msgid "Media items"
 msgstr "Media items"
 
+#: ../editor/src/MarkdownEditor.svelte
+msgid "Media library"
+msgstr "Media library"
+
 #: ../../apps/web/src/pages/wa-admin/media/index.astro
+#: ../editor/src/ai/ImageEditor.svelte
+#: ../editor/src/site/ReplaceMenu.svelte
 msgid "Media Library"
 msgstr "Media Library"
 
@@ -2329,6 +2562,10 @@ msgstr "Missing capability: {capability}"
 msgid "Missing capability: media:edit_others"
 msgstr "Missing capability: media:edit_others"
 
+#: ../editor/src/site/SiteTopBar.svelte
+msgid "Mobile"
+msgstr "Mobile"
+
 #: ../../apps/web/src/lib/general-settings.ts
 msgid "Monday"
 msgstr "Monday"
@@ -2354,11 +2591,11 @@ msgid "Move"
 msgstr "Move"
 
 #: ../editor/src/canvas/BlockToolbar.svelte
+#: ../editor/src/site/CanvasToolbar.svelte
 msgid "Move down"
 msgstr "Move down"
 
 #: ../../apps/web/src/components/admin/EditorPostPanel.astro
-#: ../../apps/web/src/components/admin/EntryPublishBox.astro
 #: ../../apps/web/src/lib/comments-screen.ts
 #: ../../apps/web/src/lib/entries-screen.ts
 #: ../../apps/web/src/pages/wa-admin/comments/[id].astro
@@ -2366,6 +2603,7 @@ msgid "Move to Trash"
 msgstr "Move to Trash"
 
 #: ../editor/src/canvas/BlockToolbar.svelte
+#: ../editor/src/site/CanvasToolbar.svelte
 msgid "Move up"
 msgstr "Move up"
 
@@ -2494,6 +2732,10 @@ msgstr "No {name} yet."
 msgid "No actions found."
 msgstr "No actions found."
 
+#: ../editor/src/ai/texts.ts
+msgid "No AI provider configured."
+msgstr "No AI provider configured."
+
 #: ../editor/src/canvas/QuickInserter.svelte
 #: ../editor/src/panels/Inserter.svelte
 msgid "No blocks found."
@@ -2507,6 +2749,10 @@ msgstr "No blocks yet."
 msgid "No comments found."
 msgstr "No comments found."
 
+#: ../editor/src/panels/Inserter.svelte
+msgid "No components found."
+msgstr "No components found."
+
 #: ../../apps/web/src/pages/wa-admin/tools/import.astro
 msgid "No conflicts: nothing with the same slug exists yet."
 msgstr "No conflicts: nothing with the same slug exists yet."
@@ -2516,6 +2762,7 @@ msgid "No failed jobs."
 msgstr "No failed jobs."
 
 #: ../../apps/web/src/components/admin/PostFeatured.astro
+#: ../editor/src/MarkdownEditor.svelte
 #: ../editor/src/panels/MediaTab.svelte
 msgid "No images in the media library yet."
 msgstr "No images in the media library yet."
@@ -2544,11 +2791,16 @@ msgstr "No object storage is configured; uploads will fail."
 msgid "No patterns found."
 msgstr "No patterns found."
 
+#: ../editor/src/site/CommandDialog.svelte
+msgid "No results found."
+msgstr "No results found."
+
 #: ../core/src/services/site-health.ts
 msgid "No site URL is configured; links follow the request origin."
 msgstr "No site URL is configured; links follow the request origin."
 
 #: ../../apps/web/src/components/admin/EditorPostPanel.astro
+#: ../editor/src/markdown/MarkdownTopBar.svelte
 #: ../editor/src/TopBar.svelte
 msgid "No title"
 msgstr "No title"
@@ -2556,6 +2808,10 @@ msgstr "No title"
 #: ../../apps/web/src/components/admin/UserRows.astro
 msgid "No users found."
 msgstr "No users found."
+
+#: ../editor/src/ai/BuilderChat.svelte
+msgid "No, update details"
+msgstr "No, update details"
 
 #: ../../apps/web/src/lib/tools-screen.ts
 msgid "Non-repeating"
@@ -2566,11 +2822,18 @@ msgstr "Non-repeating"
 msgid "None"
 msgstr "None"
 
+#: ../editor/src/ai/AiPanel.svelte
+#: ../editor/src/ai/ImageEditor.svelte
+#: ../editor/src/ai/PromptBox.svelte
+#: ../editor/src/site/ReplaceMenu.svelte
+#: ../editor/src/site/SiteTopBar.svelte
+msgid "Not configured"
+msgstr "Not configured"
+
 #: ../core/src/app.ts
 msgid "Not found"
 msgstr "Not found"
 
-#: ../../apps/web/src/components/admin/EntryPublishBox.astro
 #: ../../apps/web/src/components/admin/PostStatus.astro
 msgid "Not protected"
 msgstr "Not protected"
@@ -2606,6 +2869,10 @@ msgstr "Number of posts in a feed."
 #: ../../apps/web/src/lib/reading-settings.ts
 msgid "Number of posts per archive page."
 msgstr "Number of posts per archive page."
+
+#: ../editor/src/MarkdownEditor.svelte
+msgid "Numbered list"
+msgstr "Numbered list"
 
 #: ../../apps/web/src/lib/permalinks-settings.ts
 msgid "Numeric"
@@ -2663,6 +2930,10 @@ msgstr "Only custom links have a URL."
 msgid "Only failed jobs can be retried"
 msgstr "Only failed jobs can be retried"
 
+#: ../editor/src/site/ReplaceMenu.svelte
+msgid "Only http(s) or relative links"
+msgstr "Only http(s) or relative links"
+
 #: ../editor/src/canvas/LinkField.svelte
 msgid "Only http(s), mailto, tel or relative links"
 msgstr "Only http(s), mailto, tel or relative links"
@@ -2692,8 +2963,13 @@ msgid "Open link in a new tab"
 msgstr "Open link in a new tab"
 
 #: ../editor/src/panels/MediaTab.svelte
+#: ../editor/src/site/ReplaceMenu.svelte
 msgid "Open Media Library"
 msgstr "Open Media Library"
+
+#: ../editor/src/site/ReplaceMenu.svelte
+msgid "Openverse"
+msgstr "Openverse"
 
 #: ../../apps/web/src/pages/wa-admin/media/optimization.astro
 #: src/labels.ts
@@ -2704,7 +2980,9 @@ msgstr "Optimization"
 msgid "Optimize images when they are uploaded."
 msgstr "Optimize images when they are uploaded."
 
+#: ../editor/src/ai/AiPanel.svelte
 #: ../editor/src/canvas/BlockToolbar.svelte
+#: ../editor/src/site/SiteTopBar.svelte
 #: ../editor/src/TopBar.svelte
 msgid "Options"
 msgstr "Options"
@@ -2714,7 +2992,6 @@ msgstr "Options"
 msgid "or"
 msgstr "or"
 
-#: ../../apps/web/src/components/admin/EntryFields.astro
 #: ../../apps/web/src/components/admin/PostFields.astro
 msgid "Order"
 msgstr "Order"
@@ -2768,7 +3045,6 @@ msgstr "Pagination"
 msgid "Paragraph"
 msgstr "Paragraph"
 
-#: ../../apps/web/src/components/admin/EntryFields.astro
 #: ../../apps/web/src/components/admin/PostFields.astro
 msgid "Parent"
 msgstr "Parent"
@@ -2777,7 +3053,6 @@ msgstr "Parent"
 msgid "Parent {name}"
 msgstr "Parent {name}"
 
-#: ../../apps/web/src/components/admin/EntryPublishBox.astro
 #: ../../apps/web/src/components/admin/PostStatus.astro
 #: ../../apps/web/src/pages/wa-admin/login.astro
 #: ../../apps/web/src/pages/wa-admin/users/new.astro
@@ -2796,7 +3071,6 @@ msgstr "Password reset link sent."
 msgid "Patterns"
 msgstr "Patterns"
 
-#: ../../apps/web/src/components/admin/EntryPublishBox.astro
 #: ../../apps/web/src/components/admin/PostStatus.astro
 #: ../../apps/web/src/lib/comments-screen.ts
 #: ../../apps/web/src/lib/entries-screen.ts
@@ -2814,7 +3088,6 @@ msgstr "Performance"
 msgid "Permalink Settings"
 msgstr "Permalink Settings"
 
-#: ../../apps/web/src/components/admin/EntryEditor.astro
 #: ../../apps/web/src/components/admin/PostFields.astro
 msgid "Permalink:"
 msgstr "Permalink:"
@@ -2830,6 +3103,10 @@ msgstr "Personal data erased: {removed} items anonymised, {retained} kept."
 #: ../../apps/web/src/components/admin/UserFields.astro
 msgid "Personal Options"
 msgstr "Personal Options"
+
+#: ../editor/src/site/ReplaceMenu.svelte
+msgid "Pexels free photos"
+msgstr "Pexels free photos"
 
 #: ../../apps/web/src/lib/discussion-settings.ts
 msgid "PG"
@@ -2850,6 +3127,10 @@ msgstr "Pings"
 #: ../../apps/web/src/lib/permalinks-settings.ts
 msgid "Plain"
 msgstr "Plain"
+
+#: ../editor/src/ai/texts.ts
+msgid "Planned your site"
+msgstr "Planned your site"
 
 #: ../../apps/web/src/pages/wa-admin/tools/site-health.astro
 msgid "Platform profile"
@@ -2888,10 +3169,15 @@ msgstr "Posts page"
 msgid "Press Ctrl+C to copy."
 msgstr "Press Ctrl+C to copy."
 
-#: ../../apps/web/src/components/admin/EntryPublishBox.astro
+#: ../editor/src/MarkdownEditor.svelte
+#: ../editor/src/site/SiteTopBar.svelte
 #: ../editor/src/TopBar.svelte
 msgid "Preview"
 msgstr "Preview"
+
+#: ../editor/src/markdown/MarkdownTopBar.svelte
+msgid "Preview in new tab"
+msgstr "Preview in new tab"
 
 #: ../../apps/web/src/pages/wa-admin/comments/index.astro
 #: ../../apps/web/src/pages/wa-admin/media/index.astro
@@ -2911,7 +3197,6 @@ msgstr "Privacy"
 msgid "Privacy Settings"
 msgstr "Privacy Settings"
 
-#: ../../apps/web/src/components/admin/EntryPublishBox.astro
 #: ../../apps/web/src/components/admin/PostStatus.astro
 #: ../../apps/web/src/lib/entries-screen.ts
 #: ../../apps/web/src/pages/wa-admin/tools/export.astro
@@ -2929,17 +3214,16 @@ msgid "Profile updated."
 msgstr "Profile updated."
 
 #: ../../apps/web/src/components/admin/EditorPostPanel.astro
-#: ../../apps/web/src/components/admin/EntryPublishBox.astro
+#: ../editor/src/markdown/MarkdownTopBar.svelte
+#: ../editor/src/site/SiteTopBar.svelte
 #: ../editor/src/TopBar.svelte
 msgid "Publish"
 msgstr "Publish"
 
 #: ../../apps/web/src/components/admin/EditorPostPanel.astro
-#: ../../apps/web/src/components/admin/EntryPublishBox.astro
 msgid "Publish date (UTC)"
 msgstr "Publish date (UTC)"
 
-#: ../../apps/web/src/components/admin/EntryPublishBox.astro
 #: ../../apps/web/src/components/admin/PostStatus.astro
 #: ../../apps/web/src/lib/entries-screen.ts
 #: ../../apps/web/src/pages/wa-admin/tools/export.astro
@@ -2969,6 +3253,7 @@ msgstr "Quick inserter"
 #: ../../apps/web/src/lib/entry-edit.ts
 #: ../../apps/web/src/lib/writing-settings.ts
 #: ../editor/src/labels.ts
+#: ../editor/src/MarkdownEditor.svelte
 msgid "Quote"
 msgstr "Quote"
 
@@ -2997,10 +3282,6 @@ msgstr "Reading"
 msgid "Reading Settings"
 msgstr "Reading Settings"
 
-#: ../../apps/web/src/components/admin/EntryPublishBox.astro
-msgid "Reading time"
-msgstr "Reading time"
-
 #: ../../apps/web/src/pages/wa-admin/tools/site-health.astro
 msgid "Recommended"
 msgstr "Recommended"
@@ -3009,6 +3290,9 @@ msgstr "Recommended"
 msgid "Recurrence"
 msgstr "Recurrence"
 
+#: ../editor/src/site/CommandDialog.svelte
+#: ../editor/src/site/SiteEditor.svelte
+#: ../editor/src/site/SiteTopBar.svelte
 #: ../editor/src/TopBar.svelte
 msgid "Redo"
 msgstr "Redo"
@@ -3026,11 +3310,14 @@ msgstr "Registration is closed"
 msgid "Remove"
 msgstr "Remove"
 
+#: ../editor/src/ai/PromptBox.svelte
+msgid "Remove context"
+msgstr "Remove context"
+
 #: ../../apps/web/src/lib/media-settings.ts
 msgid "Remove location and camera data"
 msgstr "Remove location and camera data"
 
-#: ../../apps/web/src/components/admin/EntryPublishBox.astro
 #: ../../apps/web/src/components/admin/PostStatus.astro
 msgid "Remove password"
 msgstr "Remove password"
@@ -3048,6 +3335,10 @@ msgstr "Remove the selected block(s)."
 msgid "Repeat New Password"
 msgstr "Repeat New Password"
 
+#: ../editor/src/site/ReplaceMenu.svelte
+msgid "Replace"
+msgstr "Replace"
+
 #: ../../apps/web/src/components/admin/CommentRows.astro
 msgid "Reply"
 msgstr "Reply"
@@ -3059,6 +3350,10 @@ msgstr "Reply posted."
 #: ../../apps/web/src/components/admin/CommentRows.astro
 msgid "Reply to {name}"
 msgstr "Reply to {name}"
+
+#: ../editor/src/ai/BuilderChat.svelte
+msgid "Reply…"
+msgstr "Reply…"
 
 #: ../../apps/web/src/lib/security-settings.ts
 msgid "Report only"
@@ -3087,6 +3382,10 @@ msgstr "Required before 'unsafe-eval' may appear in any source list."
 #: ../core/src/services/collections.ts
 msgid "Reserved collection name"
 msgstr "Reserved collection name"
+
+#: ../editor/src/site/ReplaceMenu.svelte
+msgid "Reset"
+msgstr "Reset"
 
 #: ../editor/src/inspector/ToolsPanel.svelte
 msgid "Reset all"
@@ -3117,7 +3416,6 @@ msgstr "Retry the request"
 msgid "Reverse order"
 msgstr "Reverse order"
 
-#: ../../apps/web/src/components/admin/EntryPublishBox.astro
 #: ../../apps/web/src/pages/wa-admin/tools/index.astro
 msgid "Revisions"
 msgstr "Revisions"
@@ -3168,22 +3466,27 @@ msgstr "Russian"
 msgid "Saturday"
 msgstr "Saturday"
 
-#: ../../apps/web/src/components/admin/EntryPublishBox.astro
 #: ../../apps/web/src/pages/wa-admin/comments/[id].astro
+#: ../editor/src/markdown/MarkdownTopBar.svelte
+#: ../editor/src/site/SiteTopBar.svelte
 #: ../editor/src/TopBar.svelte
 msgid "Save"
 msgstr "Save"
+
+#: ../editor/src/ai/ImageEditor.svelte
+msgid "Save & Apply"
+msgstr "Save & Apply"
 
 #: ../../apps/web/src/components/admin/MenuLocations.astro
 #: ../admin/src/WaSettingsForm.astro
 msgid "Save Changes"
 msgstr "Save Changes"
 
+#: ../editor/src/markdown/MarkdownTopBar.svelte
 #: ../editor/src/TopBar.svelte
 msgid "Save draft"
 msgstr "Save draft"
 
-#: ../../apps/web/src/components/admin/EntryPublishBox.astro
 #: ../../apps/web/src/components/admin/QuickDraft.astro
 msgid "Save Draft"
 msgstr "Save Draft"
@@ -3240,9 +3543,17 @@ msgstr "Search {name}"
 msgid "Search blocks"
 msgstr "Search blocks"
 
+#: ../editor/src/site/CommandDialog.svelte
+msgid "Search commands"
+msgstr "Search commands"
+
 #: ../../apps/web/src/pages/wa-admin/comments/index.astro
 msgid "Search Comments"
 msgstr "Search Comments"
+
+#: ../editor/src/panels/Inserter.svelte
+msgid "Search components"
+msgstr "Search components"
 
 #: ../../apps/web/src/lib/reading-settings.ts
 #: ../core/src/services/site-health.ts
@@ -3313,6 +3624,7 @@ msgstr "See, run, retry and delete background jobs."
 
 #: ../../apps/web/src/components/admin/MediaItems.astro
 #: ../../apps/web/src/components/admin/MenuEditor.astro
+#: ../editor/src/ai/ImageEditor.svelte
 msgid "Select"
 msgstr "Select"
 
@@ -3372,9 +3684,17 @@ msgstr "Select comment by {name}"
 msgid "Select Files"
 msgstr "Select Files"
 
+#: ../editor/src/site/CommandDialog.svelte
+msgid "Select the section"
+msgstr "Select the section"
+
 #: ../editor/src/panels/ShortcutsDialog.svelte
 msgid "Selection shortcuts"
 msgstr "Selection shortcuts"
+
+#: ../editor/src/ai/PromptBox.svelte
+msgid "Send"
+msgstr "Send"
 
 #: ../../apps/web/src/pages/wa-admin/tools/index.astro
 msgid "Send a user their personal data after they confirm the request."
@@ -3417,7 +3737,10 @@ msgid "Set featured image"
 msgstr "Set featured image"
 
 #: ../editor/src/inspector/Inspector.svelte
+#: ../editor/src/markdown/MarkdownSidebar.svelte
+#: ../editor/src/markdown/MarkdownTopBar.svelte
 #: ../editor/src/Sidebar.svelte
+#: ../editor/src/site/SiteTopBar.svelte
 #: ../editor/src/TopBar.svelte
 #: src/labels.ts
 msgid "Settings"
@@ -3460,6 +3783,10 @@ msgstr "Show comments cookies opt-in checkbox"
 msgid "Show Toolbar when viewing site"
 msgstr "Show Toolbar when viewing site"
 
+#: ../editor/src/ai/texts.ts
+msgid "Showcase a photography portfolio"
+msgstr "Showcase a photography portfolio"
+
 #: ../core/src/auth/guard.ts
 #: ../core/src/services/context.ts
 #: ../core/src/services/manifest.ts
@@ -3475,6 +3802,10 @@ msgstr "Sign out"
 #: src/labels.ts
 msgid "Site"
 msgstr "Site"
+
+#: ../editor/src/ai/BuildSteps.svelte
+msgid "Site build complete"
+msgstr "Site build complete"
 
 #: ../../apps/web/src/components/admin/UserFields.astro
 msgid "Site Default"
@@ -3494,6 +3825,10 @@ msgstr "Site Icon"
 msgid "Site Language"
 msgstr "Site Language"
 
+#: ../../apps/web/src/lib/site-design.ts
+msgid "Site published."
+msgstr "Site published."
+
 #: ../../apps/web/src/pages/wa-admin/settings/site.astro
 msgid "Site Settings"
 msgstr "Site Settings"
@@ -3507,7 +3842,6 @@ msgstr "Site Title"
 msgid "Size"
 msgstr "Size"
 
-#: ../../apps/web/src/components/admin/EntryFields.astro
 #: ../../apps/web/src/components/admin/PostFields.astro
 #: ../../apps/web/src/components/admin/TermForm.astro
 #: ../../apps/web/src/lib/taxonomy-screen.ts
@@ -3552,6 +3886,10 @@ msgstr "Square image, 512 pixels; used by PWA and app icons."
 msgid "Standard"
 msgstr "Standard"
 
+#: ../editor/src/ai/texts.ts
+msgid "Start a travel blog"
+msgstr "Start a travel blog"
+
 #: ../../apps/web/src/pages/wa-admin/tools/export.astro
 msgid "Start date"
 msgstr "Start date"
@@ -3564,7 +3902,6 @@ msgstr "Start value"
 msgid "Start with the basic building block of all narrative."
 msgstr "Start with the basic building block of all narrative."
 
-#: ../../apps/web/src/components/admin/EntryPublishBox.astro
 #: ../../apps/web/src/components/admin/PostStatus.astro
 #: ../../apps/web/src/components/admin/PrivacyRequests.astro
 #: ../../apps/web/src/lib/entries-screen.ts
@@ -3584,6 +3921,14 @@ msgstr "Status & visibility"
 #: ../../apps/web/src/pages/wa-admin/tools/site-health.astro
 msgid "Storage"
 msgstr "Storage"
+
+#: ../editor/src/ai/ImageEditor.svelte
+msgid "Style"
+msgstr "Style"
+
+#: ../editor/src/site/SiteTopBar.svelte
+msgid "Styles"
+msgstr "Styles"
 
 #: ../../apps/web/src/components/admin/CommentRows.astro
 msgid "Submit Reply"
@@ -3617,6 +3962,10 @@ msgstr "Sunrise"
 msgid "Syndication feeds show the most recent"
 msgstr "Syndication feeds show the most recent"
 
+#: ../editor/src/site/SiteTopBar.svelte
+msgid "Tablet"
+msgstr "Tablet"
+
 #: src/labels.ts
 msgid "Tag"
 msgstr "Tag"
@@ -3642,7 +3991,6 @@ msgstr "Tags: %year%, %monthnum%, %day%, %hour%, %minute%, %second%, %post_id%, 
 msgid "Taxonomy"
 msgstr "Taxonomy"
 
-#: ../../apps/web/src/components/admin/EntryFields.astro
 #: ../../apps/web/src/components/admin/PostFields.astro
 msgid "Template"
 msgstr "Template"
@@ -3657,6 +4005,7 @@ msgid "Term not found"
 msgstr "Term not found"
 
 #: ../editor/src/labels.ts
+#: ../editor/src/site/DesignCanvas.svelte
 msgid "Text"
 msgstr "Text"
 
@@ -3675,6 +4024,10 @@ msgstr "Text formatting"
 #: ../admin/src/AdminLayout.astro
 msgid "Thank you for creating with WordAstro."
 msgstr "Thank you for creating with WordAstro."
+
+#: ../editor/src/ai/BuilderChat.svelte
+msgid "Thanks! Here are the details we'll use to build your site."
+msgstr "Thanks! Here are the details we'll use to build your site."
 
 #: ../core/src/services/comment-submit.ts
 msgid "The comment you reply to was not found."
@@ -3763,6 +4116,10 @@ msgstr "The name is how it appears on your site."
 msgid "The passwords do not match."
 msgstr "The passwords do not match."
 
+#: ../editor/src/MarkdownEditor.svelte
+msgid "The preview could not be rendered."
+msgstr "The preview could not be rendered."
+
 #: ../core/src/services/privacy-run.ts
 msgid "The request could not be completed."
 msgstr "The request could not be completed."
@@ -3831,9 +4188,9 @@ msgstr "This confirmation link is invalid or has expired."
 msgid "This email address is already registered."
 msgstr "This email address is already registered."
 
-#: ../../apps/web/src/components/admin/EntryEditor.astro
-msgid "This entry uses blocks; it opens in the block editor."
-msgstr "This entry uses blocks; it opens in the block editor."
+#: ../editor/src/MarkdownEditor.svelte
+msgid "This entry used blocks; it is now edited as Markdown and will be saved as Markdown."
+msgstr "This entry used blocks; it is now edited as Markdown and will be saved as Markdown."
 
 #: src/errors.ts
 msgid "This field is required."
@@ -3879,7 +4236,6 @@ msgstr "Time Format"
 msgid "Timezone"
 msgstr "Timezone"
 
-#: ../../apps/web/src/components/admin/EntryEditor.astro
 #: ../../apps/web/src/components/admin/QuickDraft.astro
 #: ../../apps/web/src/lib/entries-screen.ts
 #: ../../apps/web/src/pages/wa-admin/media/[id].astro
@@ -3905,6 +4261,10 @@ msgstr "Title separator"
 #: ../../apps/web/src/lib/menus-screen.ts
 msgid "To the top"
 msgstr "To the top"
+
+#: ../editor/src/site/SiteEditor.svelte
+msgid "Toggle AI assistant"
+msgstr "Toggle AI assistant"
 
 #: ../core/src/routes/api-tokens.ts
 msgid "Token not found"
@@ -3999,7 +4359,6 @@ msgstr "Unattached"
 msgid "Uncategorized"
 msgstr "Uncategorized"
 
-#: ../../apps/web/src/components/admin/EntryPublishBox.astro
 #: ../../apps/web/src/components/admin/PostStatus.astro
 msgid "Unchanged"
 msgstr "Unchanged"
@@ -4008,6 +4367,9 @@ msgstr "Unchanged"
 msgid "Under {name}"
 msgstr "Under {name}"
 
+#: ../editor/src/site/CommandDialog.svelte
+#: ../editor/src/site/SiteEditor.svelte
+#: ../editor/src/site/SiteTopBar.svelte
 #: ../editor/src/TopBar.svelte
 msgid "Undo"
 msgstr "Undo"
@@ -4044,10 +4406,10 @@ msgstr "Unknown term"
 msgid "Up one"
 msgstr "Up one"
 
-#: ../../apps/web/src/components/admin/EntryPublishBox.astro
 #: ../../apps/web/src/pages/wa-admin/comments/[id].astro
 #: ../../apps/web/src/pages/wa-admin/media/[id].astro
 #: ../../apps/web/src/pages/wa-admin/taxonomy/[taxonomy]/[termId].astro
+#: ../editor/src/markdown/MarkdownTopBar.svelte
 #: ../editor/src/TopBar.svelte
 msgid "Update"
 msgstr "Update"
@@ -4065,12 +4427,17 @@ msgid "Update User"
 msgstr "Update User"
 
 #: ../../apps/web/src/components/admin/MediaUploadForm.astro
+#: ../editor/src/site/ReplaceMenu.svelte
 msgid "Upload"
 msgstr "Upload"
 
 #: ../../apps/web/src/pages/wa-admin/tools/import.astro
 msgid "Upload a seed JSON file (up to 10 MB). You will see a summary before anything is imported."
 msgstr "Upload a seed JSON file (up to 10 MB). You will see a summary before anything is imported."
+
+#: ../editor/src/site/ReplaceMenu.svelte
+msgid "Upload failed."
+msgstr "Upload failed."
 
 #: ../../apps/web/src/pages/wa-admin/tools/import.astro
 msgid "Upload file and preview"
@@ -4197,6 +4564,11 @@ msgstr "View"
 msgid "View media file"
 msgstr "View media file"
 
+#: ../editor/src/site/SiteEditor.svelte
+#: ../editor/src/site/SiteTopBar.svelte
+msgid "View site"
+msgstr "View site"
+
 #: ../../apps/web/src/components/admin/PostStatus.astro
 msgid "Visible to everyone."
 msgstr "Visible to everyone."
@@ -4242,9 +4614,17 @@ msgstr "Wednesday"
 msgid "Week Starts On"
 msgstr "Week Starts On"
 
+#: ../editor/src/ai/texts.ts
+msgid "What else can you do?"
+msgstr "What else can you do?"
+
 #: ../../apps/web/src/components/admin/QuickDraft.astro
 msgid "What's on your mind?"
 msgstr "What's on your mind?"
+
+#: ../editor/src/ai/AiBuilder.svelte
+msgid "What's your site about?"
+msgstr "What's your site about?"
 
 #: ../../apps/web/src/lib/reading-settings.ts
 msgid "When unchecked, search engines are asked not to index the site."
@@ -4272,13 +4652,17 @@ msgstr "WordAstro site package (.zip): coming later"
 msgid "WordAstro version"
 msgstr "WordAstro version"
 
-#: ../../apps/web/src/components/admin/EntryPublishBox.astro
-msgid "Words"
-msgstr "Words"
+#: ../editor/src/MarkdownEditor.svelte
+msgid "Write"
+msgstr "Write"
 
 #: ../../apps/web/src/components/admin/EditorPostPanel.astro
 msgid "Write an excerpt (optional)"
 msgstr "Write an excerpt (optional)"
+
+#: ../editor/src/MarkdownEditor.svelte
+msgid "Write in Markdown…"
+msgstr "Write in Markdown…"
 
 #: src/labels.ts
 msgid "Writing"
@@ -4347,6 +4731,14 @@ msgstr "Your new password for {name} is:"
 #: ../../apps/web/src/pages/wa-admin/reset-password.astro
 msgid "Your password has been reset."
 msgstr "Your password has been reset."
+
+#: ../editor/src/site/ReplaceMenu.svelte
+msgid "Your Phone"
+msgstr "Your Phone"
+
+#: ../editor/src/ai/AiPanel.svelte
+msgid "Your site is ready! What would you like to do next?"
+msgstr "Your site is ready! What would you like to do next?"
 
 #: ../core/src/services/site-health.ts
 msgid "Your website does not use HTTPS."

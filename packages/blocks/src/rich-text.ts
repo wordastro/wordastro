@@ -1,5 +1,5 @@
 // Rich text: Portable-Text-style spans + marks + markDefs (docs/07 §2) and its converters.
-// Markdown converters arrive with the editor piece (docs/07 §4.9).
+// Markdown converters live in `./markdown/` (docs/07 §4.9).
 import { z } from "zod"
 import { KEY_PATTERN } from "./key.ts"
 

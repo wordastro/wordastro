@@ -1,0 +1,143 @@
+<script lang="ts">
+// Appearance → Editor island (docs/09 AIB6): header, the canvas iframe with the home design and
+// the AI panel. The canvas reports its tree on every change; Save / Publish post it as the
+// surrounding form's hidden `content`.
+import { type BlockNode, createCoreRegistry } from "@wa/blocks"
+import { createI18n } from "@wa/i18n"
+import AiPanel from "../ai/AiPanel.svelte"
+import ImageEditor from "../ai/ImageEditor.svelte"
+import { Slash } from "../canvas/slash.svelte.ts"
+import { type LibraryImage, setEditorContext } from "../context.ts"
+import Inserter from "../panels/Inserter.svelte"
+import { EditorState } from "../state/editor.svelte.ts"
+import { EditorPrefs } from "../state/prefs.svelte.ts"
+import CommandDialog from "./CommandDialog.svelte"
+import { type CanvasSelection, type Device, type FromCanvas, received, send } from "./protocol.ts"
+import SiteTopBar from "./SiteTopBar.svelte"
+
+interface Props {
+  content: BlockNode[]
+  locale: string
+  canvasUrl: string
+  /** Publish also launches the site (a setting); without the capability it only saves. */
+  canLaunch?: boolean
+  /** Recent library images for the left panel's Media tab. */
+  images?: LibraryImage[]
+}
+
+let { content: initial, locale, canvasUrl, canLaunch = false, images = [] }: Props = $props()
+// svelte-ignore state_referenced_locally
+const { t } = createI18n(locale)
+// The left panel reuses the block inserter, which reads the registry and images from the editor
+// context; the tree itself lives in the canvas iframe.
+const store = new EditorState(createCoreRegistry())
+// svelte-ignore state_referenced_locally
+setEditorContext({
+  store,
+  t,
+  issues: new Map(),
+  rich: { current: null, key: null, version: 0 },
+  openInserter: () => {},
+  slash: new Slash(),
+  images,
+  prefs: new EditorPrefs(),
+})
+/** Blocks that need data first (an image without a URL) come from the Media tab instead. */
+const ready = (type: string) => store.registry.get(type)?.attrs.safeParse({}).success ?? false
+let inserter = $state(false)
+// svelte-ignore state_referenced_locally
+const stored = JSON.stringify(initial)
+let content = $state(stored)
+let canUndo = $state(false)
+let canRedo = $state(false)
+let selected = $state<CanvasSelection | null>(null)
+let ai = $state(true)
+let device = $state<Device>("desktop")
+let image = $state<{ url: string; alt: string } | null>(null)
+let commands = $state<"commands" | "help" | null>(null)
+let frame = $state<HTMLIFrameElement>()
+
+const canvas = (cmd: "undo" | "redo" | "deselect") =>
+  send(frame?.contentWindow ?? null, { wa: "cmd", cmd })
+
+function onmessage(event: MessageEvent) {
+  if (event.source !== frame?.contentWindow) return
+  const message = received<FromCanvas>(event)
+  if (message?.wa === "state") {
+    content = JSON.stringify(message.content)
+    canUndo = message.canUndo
+    canRedo = message.canRedo
+    selected = message.selected
+  } else if (message?.wa === "edit-image") image = { url: message.url, alt: message.alt }
+}
+
+function onkeydown(event: KeyboardEvent) {
+  if ((event.ctrlKey || event.metaKey) && event.code === "KeyK") {
+    event.preventDefault()
+    commands = "commands"
+  }
+}
+
+const WIDTHS: Record<Device, string> = {
+  desktop: "w-full",
+  tablet: "w-[768px]",
+  mobile: "w-[390px]",
+}
+</script>
+
+<svelte:window {onmessage} {onkeydown} />
+
+<input type="hidden" name="content" value={content} />
+<div class="flex min-h-0 flex-1 bg-wa-control" data-site-editor>
+  <div class="flex min-w-0 flex-1 flex-col overflow-hidden bg-card">
+    <SiteTopBar
+      {t}
+      {canUndo}
+      {canRedo}
+      dirty={content !== stored}
+      {canLaunch}
+      {ai}
+      {inserter}
+      {device}
+      onai={() => (ai = !ai)}
+      oninserter={() => (inserter = !inserter)}
+      onhistory={canvas}
+      oncommand={() => (commands = "commands")}
+      onhelp={() => (commands = "help")}
+      ondevice={(next) => (device = next)}
+      onfullscreen={() => document.documentElement.requestFullscreen?.().catch(() => {})}
+    />
+    <div class="flex min-h-0 flex-1 border-t border-wa-nav-tab">
+      {#if inserter}
+        <aside class="w-[350px] shrink-0 border-e border-wa-nav-tab bg-card">
+          <Inserter
+            site
+            accepts={ready}
+            onpick={(type, attrs) => send(frame?.contentWindow ?? null, { wa: "insert", type, attrs })}
+            onclose={() => (inserter = false)}
+          />
+        </aside>
+      {/if}
+      <div class="flex min-w-0 flex-1 justify-center bg-background">
+      <iframe bind:this={frame} src={canvasUrl} title={t("Editor canvas")} class="h-full bg-card {WIDTHS[device]}"></iframe>
+      </div>
+    </div>
+  </div>
+  {#if ai}
+    <AiPanel {t} {selected} onclose={() => (ai = false)} onclearcontext={() => canvas("deselect")} />
+  {/if}
+</div>
+{#if image}
+  <ImageEditor {t} url={image.url} alt={image.alt} onclose={() => (image = null)} />
+{/if}
+<CommandDialog
+  {t}
+  bind:mode={commands}
+  actions={[
+    { label: t("Undo"), disabled: !canUndo, run: () => canvas("undo") },
+    { label: t("Redo"), disabled: !canRedo, run: () => canvas("redo") },
+    { label: t("Toggle AI assistant"), run: () => (ai = !ai) },
+    { label: t("View site"), run: () => window.open("/", "_blank", "noopener") },
+    { label: t("Keyboard shortcuts"), run: () => (commands = "help") },
+  ]}
+/>

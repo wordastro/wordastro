@@ -5,7 +5,8 @@
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
-    "./Blocks.astro": "./src/render/Blocks.astro"
+    "./Blocks.astro": "./src/render/Blocks.astro",
+    "./rich-text": "./src/rich-text.ts"
   },
   "scripts": {
     "check-types": "tsc -p tsconfig.json --noEmit",
@@ -13,9 +14,16 @@
   },
   "dependencies": {
     "@wa/style": "workspace:*",
+    "mdast-util-directive": "^3.2.1",
+    "mdast-util-from-markdown": "^2.1.0",
+    "mdast-util-gfm": "^3.1.0",
+    "mdast-util-to-markdown": "^2.2.6",
+    "micromark-extension-directive": "^4.0.0",
+    "micromark-extension-gfm": "^3.0.0",
     "zod": "^4.0.0"
   },
   "devDependencies": {
+    "@types/mdast": "^4.0.4",
     "@types/node": "^26.6.12",
     "typescript": "^6.0.3"
   }

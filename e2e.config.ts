@@ -15,6 +15,8 @@ export default {
         command: {
           executable: "bun",
           args: ["run", "dev"],
+          // Throwaway signing secret (same as e2e/browser); auth refuses to start without one.
+          env: { WA_ENCRYPTION_KEY: "e2e-active,e2e-previous" },
           log: ".e2e/logs/app.log",
         },
       },

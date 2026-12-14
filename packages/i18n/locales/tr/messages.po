@@ -15,13 +15,11 @@ msgstr "— Menü seçin —"
 msgid "“{name}” has failed to upload."
 msgstr "“{name}” yüklenemedi."
 
-#: ../../apps/web/src/components/admin/EntryFields.astro
 #: ../../apps/web/src/components/admin/PostFields.astro
 msgid "(no parent)"
 msgstr "(üst öğe yok)"
 
 #: ../../apps/web/src/components/admin/CommentRows.astro
-#: ../../apps/web/src/components/admin/EntryFields.astro
 #: ../../apps/web/src/components/admin/PostFields.astro
 #: ../../apps/web/src/lib/entries-screen.ts
 #: ../../apps/web/src/lib/menu-sources.ts
@@ -172,10 +170,6 @@ msgstr "{count, plural, one {Temanız # menüyü destekliyor.} other {Temanız #
 msgid "{count} in moderation"
 msgstr "{count} yorum onay bekliyor"
 
-#: ../../apps/web/src/components/admin/EntryPublishBox.astro
-msgid "{count} min"
-msgstr "{count} dk"
-
 #: ../../apps/web/src/lib/tools-screen.ts
 msgid "{hook} failed: {error}"
 msgstr "{hook} başarısız oldu: {error}"
@@ -199,10 +193,6 @@ msgstr "{name} seçenekleri"
 #: ../../apps/web/src/lib/entry-edit.ts
 msgid "{name} published."
 msgstr "{name} yayımlandı."
-
-#: ../../apps/web/src/components/admin/EntryEditor.astro
-msgid "{name} settings"
-msgstr "{name} ayarları"
 
 #: ../../apps/web/src/lib/entry-edit.ts
 #: ../../apps/web/src/lib/taxonomy-screen.ts
@@ -308,9 +298,12 @@ msgid "Add after"
 msgstr "Sonrasına ekle"
 
 #: ../../apps/web/src/components/admin/EditorPostPanel.astro
-#: ../../apps/web/src/components/admin/EntryEditor.astro
 msgid "Add an excerpt…"
 msgstr "Özet ekleyin…"
+
+#: ../editor/src/labels.ts
+msgid "Add an image with a text overlay."
+msgstr "Üzerinde metin olan bir görsel ekleyin."
 
 #: ../editor/src/canvas/BlockToolbar.svelte
 msgid "Add before"
@@ -323,6 +316,10 @@ msgstr "Blok ekle"
 #: ../editor/src/blocks/quote/Edit.svelte
 msgid "Add citation"
 msgstr "Kaynak ekle"
+
+#: ../editor/src/ai/PromptBox.svelte
+msgid "Add context"
+msgstr "Bağlam ekle"
 
 #: ../editor/src/labels.ts
 msgid "Add custom HTML code and preview it as you edit."
@@ -355,6 +352,10 @@ msgstr "Yeni {lower} ekle"
 msgid "Add New Application Password"
 msgstr "Yeni uygulama parolası ekle"
 
+#: ../editor/src/ai/texts.ts
+msgid "Add new page"
+msgstr "Yeni sayfa ekle"
+
 #: src/labels.ts
 msgid "Add New Page"
 msgstr "Yeni sayfa ekle"
@@ -370,8 +371,8 @@ msgstr "Yeni yazı ekle"
 msgid "Add New User"
 msgstr "Yeni kullanıcı ekle"
 
-#: ../../apps/web/src/components/admin/EntryEditor.astro
 #: ../editor/src/BlockEditor.svelte
+#: ../editor/src/MarkdownEditor.svelte
 msgid "Add title"
 msgstr "Başlık ekleyin"
 
@@ -398,6 +399,19 @@ msgstr "Yönetici"
 #: ../editor/src/inspector/Inspector.svelte
 msgid "Advanced"
 msgstr "Gelişmiş"
+
+#: ../editor/src/ai/AiPanel.svelte
+#: ../editor/src/site/SiteTopBar.svelte
+msgid "AI assistant"
+msgstr "Yapay zekâ asistanı"
+
+#: ../editor/src/ai/ImageEditor.svelte
+msgid "AI Image Editor"
+msgstr "Yapay Zekâ Görsel Düzenleyici"
+
+#: ../editor/src/ai/AiBuilder.svelte
+msgid "AI website builder"
+msgstr "Yapay zekâ site oluşturucu"
 
 #: ../editor/src/canvas/BlockToolbar.svelte
 msgid "Align text"
@@ -460,7 +474,6 @@ msgstr "Tüm kullanıcılar"
 msgid "Allow 'unsafe-eval' only when administrators may add scripts."
 msgstr "'unsafe-eval' iznini yalnızca yöneticiler betik ekleyebiliyorsa verin."
 
-#: ../../apps/web/src/components/admin/EntryFields.astro
 #: ../../apps/web/src/components/admin/PostFields.astro
 msgid "Allow comments"
 msgstr "Yorumlara izin ver"
@@ -545,11 +558,28 @@ msgstr "Uygulama parolaları"
 msgid "Application passwords allow authentication via non-interactive systems, such as the REST API, without providing your actual password. They can be revoked at any time."
 msgstr "Uygulama parolaları, gerçek parolanızı vermeden REST API gibi etkileşimsiz sistemlerle kimlik doğrulamaya olanak tanır. İstediğiniz zaman iptal edilebilirler."
 
+#: ../editor/src/ai/texts.ts
+msgid "Applied button styles"
+msgstr "Düğme stilleri uygulandı"
+
+#: ../editor/src/ai/texts.ts
+msgid "Applied color theme"
+msgstr "Renk teması uygulandı"
+
+#: ../editor/src/ai/texts.ts
+msgid "Applied fonts"
+msgstr "Yazı tipleri uygulandı"
+
+#: ../editor/src/ai/texts.ts
+msgid "Applied images"
+msgstr "Görseller uygulandı"
+
 #: ../../apps/web/src/pages/wa-admin/comments/index.astro
 #: ../../apps/web/src/pages/wa-admin/media/index.astro
 #: ../../apps/web/src/pages/wa-admin/users/index.astro
 #: ../admin/src/WaListTable.astro
 #: ../editor/src/canvas/LinkField.svelte
+#: ../editor/src/site/ReplaceMenu.svelte
 msgid "Apply"
 msgstr "Uygula"
 
@@ -582,6 +612,10 @@ msgstr "Arşivler"
 #: ../../apps/web/src/lib/writing-settings.ts
 msgid "Aside"
 msgstr "Not"
+
+#: ../editor/src/ai/AiPanel.svelte
+msgid "Ask anything…"
+msgstr "Ne istersen sor…"
 
 #: ../editor/src/labels.ts
 msgid "Aspect ratio"
@@ -622,7 +656,6 @@ msgid "Audio"
 msgstr "Ses"
 
 #: ../../apps/web/src/components/admin/CommentRows.astro
-#: ../../apps/web/src/components/admin/EntryFields.astro
 #: ../../apps/web/src/components/admin/PostFields.astro
 #: ../../apps/web/src/pages/wa-admin/comments/[id].astro
 #: src/labels.ts
@@ -657,6 +690,7 @@ msgstr "Kullanılabilir araçlar"
 msgid "AVIF for all uploads"
 msgstr "Tüm yüklemeler için AVIF"
 
+#: ../editor/src/markdown/MarkdownTopBar.svelte
 #: ../editor/src/TopBar.svelte
 msgid "Back"
 msgstr "Geri"
@@ -673,6 +707,10 @@ msgstr "Yorumlara dön"
 msgid "Back to Media Library"
 msgstr "Ortam kitaplığına dön"
 
+#: ../editor/src/site/SiteTopBar.svelte
+msgid "Back to the dashboard"
+msgstr "Başlangıç paneline dön"
+
 #: ../../apps/web/src/pages/wa-admin/users/[id].astro
 msgid "Back to Users"
 msgstr "Kullanıcılara dön"
@@ -680,6 +718,10 @@ msgstr "Kullanıcılara dön"
 #: ../editor/src/inspector/StylePanel.svelte
 msgid "Background"
 msgstr "Arka plan"
+
+#: ../editor/src/ai/AiPanel.svelte
+msgid "Bad response"
+msgstr "Kötü yanıt"
 
 #: ../../apps/web/src/components/admin/AppPasswords.astro
 msgid "Be sure to save this in a safe location. You will not be able to retrieve it."
@@ -702,16 +744,14 @@ msgstr "Blok"
 msgid "Block breadcrumb"
 msgstr "Blok gezinme yolu"
 
-#: ../../apps/web/src/lib/entry-form.ts
-msgid "Block content is not valid JSON"
-msgstr "Blok içeriği geçerli JSON değil"
-
 #: ../editor/src/panels/Inserter.svelte
+#: ../editor/src/site/SiteTopBar.svelte
 #: ../editor/src/TopBar.svelte
 msgid "Block inserter"
 msgstr "Blok ekleyici"
 
 #: ../editor/src/canvas/BlockToolbar.svelte
+#: ../editor/src/site/CanvasToolbar.svelte
 msgid "Block tools"
 msgstr "Blok araçları"
 
@@ -730,6 +770,9 @@ msgid "Blue"
 msgstr "Mavi"
 
 #: ../editor/src/canvas/BlockToolbar.svelte
+#: ../editor/src/MarkdownEditor.svelte
+#: ../editor/src/site/CanvasToolbar.svelte
+#: ../editor/src/site/CommandDialog.svelte
 msgid "Bold"
 msgstr "Kalın"
 
@@ -741,9 +784,17 @@ msgstr "Kenarlık"
 msgid "Break comments into pages"
 msgstr "Yorumları sayfalara böl"
 
+#: ../editor/src/ai/ImageEditor.svelte
+msgid "Brighten image"
+msgstr "Görseli aydınlat"
+
 #: ../editor/src/canvas/QuickInserter.svelte
 msgid "Browse all"
 msgstr "Tümüne göz at"
+
+#: ../editor/src/ai/AiBuilder.svelte
+msgid "Build your site in minutes with AI"
+msgstr "Sitenizi yapay zekâyla dakikalar içinde kurun"
 
 #: ../../apps/web/src/pages/wa-admin/comments/index.astro
 #: ../../apps/web/src/pages/wa-admin/media/index.astro
@@ -751,6 +802,10 @@ msgstr "Tümüne göz at"
 #: ../admin/src/WaListTable.astro
 msgid "Bulk actions"
 msgstr "Toplu işlemler"
+
+#: ../editor/src/MarkdownEditor.svelte
+msgid "Bulleted list"
+msgstr "Madde işaretli liste"
 
 #: ../../apps/web/src/pages/wa-admin/tools/site-health.astro
 #: src/labels.ts
@@ -782,6 +837,10 @@ msgstr "Kategori öneki"
 #: ../../apps/web/src/pages/wa-admin/users/index.astro
 msgid "Change"
 msgstr "Değiştir"
+
+#: ../editor/src/ai/texts.ts
+msgid "Change page layout"
+msgstr "Sayfa düzenini değiştir"
 
 #: ../../apps/web/src/pages/wa-admin/users/index.astro
 msgid "Change role to…"
@@ -898,6 +957,10 @@ msgstr "Yüklemek için en az bir dosya seçin."
 msgid "Choose at least one scope."
 msgstr "En az bir kapsam seçin."
 
+#: ../editor/src/ai/texts.ts
+msgid "Choose new fonts"
+msgstr "Yeni yazı tipleri seç"
+
 #: ../../apps/web/src/pages/wa-admin/tools/export.astro
 msgid "Choose what to export"
 msgstr "Neyin dışa aktarılacağını seçin"
@@ -923,9 +986,14 @@ msgid "Clear selection."
 msgstr "Seçimi temizle."
 
 #: ../../apps/web/src/components/admin/PostPopover.astro
+#: ../editor/src/ai/AiPanel.svelte
+#: ../editor/src/ai/ImageEditor.svelte
+#: ../editor/src/MarkdownEditor.svelte
 #: ../editor/src/panels/Inserter.svelte
 #: ../editor/src/panels/PanelHeader.svelte
 #: ../editor/src/panels/ShortcutsDialog.svelte
+#: ../editor/src/site/CommandDialog.svelte
+#: ../editor/src/site/ReplaceMenu.svelte
 msgid "Close"
 msgstr "Kapat"
 
@@ -933,6 +1001,7 @@ msgstr "Kapat"
 msgid "Close comments when post is how many days old"
 msgstr "Yazı kaç günlük olunca yorumlar kapansın"
 
+#: ../editor/src/markdown/MarkdownSidebar.svelte
 #: ../editor/src/Sidebar.svelte
 msgid "Close Settings"
 msgstr "Ayarları kapat"
@@ -940,6 +1009,10 @@ msgstr "Ayarları kapat"
 #: ../../apps/web/src/components/admin/PostFields.astro
 msgid "Closed"
 msgstr "Kapalı"
+
+#: ../editor/src/MarkdownEditor.svelte
+msgid "Code"
+msgstr "Kod"
 
 #: ../editor/src/TopBar.svelte
 msgid "Code editor"
@@ -961,6 +1034,11 @@ msgstr "Koleksiyon"
 #: ../editor/src/inspector/StylePanel.svelte
 msgid "Color"
 msgstr "Renk"
+
+#: ../editor/src/site/CommandDialog.svelte
+#: ../editor/src/site/SiteTopBar.svelte
+msgid "Command palette"
+msgstr "Komut paleti"
 
 #: ../../apps/web/src/components/admin/CommentRows.astro
 #: ../../apps/web/src/pages/wa-admin/comments/[id].astro
@@ -1018,6 +1096,10 @@ msgstr "Genel ayarlar"
 msgid "Completed"
 msgstr "Tamamlandı"
 
+#: ../editor/src/panels/Inserter.svelte
+msgid "Components"
+msgstr "Bileşenler"
+
 #: ../../apps/web/src/pages/wa-admin/users/[id]/delete.astro
 msgid "Confirm Deletion"
 msgstr "Silmeyi onayla"
@@ -1034,9 +1116,9 @@ msgstr "Onaylandı"
 msgid "Contact Info"
 msgstr "İletişim bilgileri"
 
-#: ../../apps/web/src/components/admin/EntryEditor.astro
 #: ../../apps/web/src/components/admin/QuickDraft.astro
 #: ../editor/src/BlockEditor.svelte
+#: ../editor/src/MarkdownEditor.svelte
 #: src/labels.ts
 msgid "Content"
 msgstr "İçerik"
@@ -1052,6 +1134,11 @@ msgstr "Kopyalandı!"
 #: ../../apps/web/src/pages/wa-admin/tools/site-health.astro
 msgid "Copied."
 msgstr "Kopyalandı."
+
+#: ../editor/src/ai/AiPanel.svelte
+#: ../editor/src/site/ReplaceMenu.svelte
+msgid "Copy"
+msgstr "Kopyala"
 
 #: ../../apps/web/src/pages/wa-admin/tools/site-health.astro
 msgid "Copy failed; select the table text instead."
@@ -1069,6 +1156,14 @@ msgstr "Adresi panoya kopyala"
 msgid "Count"
 msgstr "Sayı"
 
+#: ../editor/src/labels.ts
+msgid "Cover"
+msgstr "Kapak"
+
+#: ../editor/src/ai/texts.ts
+msgid "Create a bakery site"
+msgstr "Bir fırın sitesi oluştur"
+
 #: ../../apps/web/src/pages/wa-admin/users/new.astro
 msgid "Create a brand new user and add them to this site."
 msgstr "Yepyeni bir kullanıcı oluşturun ve bu siteye ekleyin."
@@ -1077,13 +1172,25 @@ msgstr "Yepyeni bir kullanıcı oluşturun ve bu siteye ekleyin."
 msgid "create a new menu"
 msgstr "yeni bir menü oluşturun"
 
+#: ../editor/src/ai/AiBuilder.svelte
+msgid "Create a WordAstro website by chatting with AI"
+msgstr "Yapay zekâyla sohbet ederek bir WordAstro sitesi oluşturun"
+
 #: ../../apps/web/src/components/admin/MenuEditor.astro
 msgid "Create Menu"
 msgstr "Menü oluştur"
 
+#: ../editor/src/ai/BuilderChat.svelte
+msgid "Create my site"
+msgstr "Sitemi oluştur"
+
 #: ../../apps/web/src/components/admin/AppPasswords.astro
 msgid "Created"
 msgstr "Oluşturulma"
+
+#: ../editor/src/ai/texts.ts
+msgid "Created initial layout and pages"
+msgstr "İlk düzen ve sayfalar oluşturuldu"
 
 #: ../../apps/web/src/pages/wa-admin/tools/site-health.astro
 msgid "Critical"
@@ -1100,6 +1207,10 @@ msgstr "CSS sınıfları (isteğe bağlı)"
 #: ../../apps/web/src/components/admin/PostFeatured.astro
 msgid "Current image"
 msgstr "Geçerli görsel"
+
+#: ../editor/src/site/ReplaceMenu.svelte
+msgid "Current media URL:"
+msgstr "Geçerli ortam URL'si:"
 
 #: ../../apps/web/src/pages/wa-admin/profile.astro
 msgid "Current Password"
@@ -1132,6 +1243,10 @@ msgstr "Özel yapı"
 #: ../../apps/web/src/lib/general-settings.ts
 msgid "Custom Time Format"
 msgstr "Özel saat biçimi"
+
+#: ../editor/src/ai/texts.ts
+msgid "Customize colors"
+msgstr "Renkleri özelleştir"
 
 #: ../../apps/web/src/components/admin/PostFields.astro
 msgid "Customize the last part of the Permalink."
@@ -1196,7 +1311,6 @@ msgstr "Varsayılan yazı biçimi"
 msgid "Default social image"
 msgstr "Varsayılan sosyal medya görseli"
 
-#: ../../apps/web/src/components/admin/EntryFields.astro
 #: ../../apps/web/src/components/admin/PostFields.astro
 msgid "Default template"
 msgstr "Varsayılan şablon"
@@ -1209,6 +1323,7 @@ msgstr "Varsayılan şablon"
 #: ../../apps/web/src/pages/wa-admin/tools/scheduled-actions.astro
 #: ../../apps/web/src/pages/wa-admin/users/index.astro
 #: ../editor/src/canvas/BlockToolbar.svelte
+#: ../editor/src/site/CanvasToolbar.svelte
 msgid "Delete"
 msgstr "Sil"
 
@@ -1235,6 +1350,10 @@ msgstr "Önce koleksiyonun içeriklerini silin"
 msgid "Delete Users"
 msgstr "Kullanıcıları sil"
 
+#: ../editor/src/ai/ImageEditor.svelte
+msgid "Describe what you want to add, remove, or replace…"
+msgstr "Neyi eklemek, kaldırmak ya da değiştirmek istediğinizi anlatın…"
+
 #: ../../apps/web/src/components/admin/TermForm.astro
 #: ../../apps/web/src/lib/taxonomy-screen.ts
 #: ../../apps/web/src/pages/wa-admin/media/[id].astro
@@ -1248,6 +1367,18 @@ msgstr "Açıklama (isteğe bağlı)"
 #: ../editor/src/labels.ts
 msgid "Design"
 msgstr "Tasarım"
+
+#: ../editor/src/ai/texts.ts
+msgid "Design a portfolio"
+msgstr "Bir portfolyo tasarla"
+
+#: ../../apps/web/src/lib/site-design.ts
+msgid "Design saved."
+msgstr "Tasarım kaydedildi."
+
+#: ../editor/src/site/SiteTopBar.svelte
+msgid "Desktop"
+msgstr "Masaüstü"
 
 #: ../../apps/web/src/pages/wa-admin/profile.astro
 msgid "Did you lose your phone or leave your account logged in at a public computer?"
@@ -1318,7 +1449,6 @@ msgstr "Kişisel verileri indir"
 msgid "Download your content as a seed JSON file."
 msgstr "İçeriğinizi bir tohum JSON dosyası olarak indirin."
 
-#: ../../apps/web/src/components/admin/EntryPublishBox.astro
 #: ../../apps/web/src/components/admin/PostStatus.astro
 #: ../../apps/web/src/lib/entries-screen.ts
 #: ../../apps/web/src/pages/wa-admin/tools/export.astro
@@ -1336,6 +1466,10 @@ msgstr "Taslaklar"
 #: ../editor/src/canvas/BlockToolbar.svelte
 msgid "Drag"
 msgstr "Sürükle"
+
+#: ../editor/src/ai/ImageEditor.svelte
+msgid "Draw annotation"
+msgstr "Not çiz"
 
 #: ../editor/src/labels.ts
 msgid "Drop cap"
@@ -1370,6 +1504,7 @@ msgstr "Ektoplazma"
 #: ../../apps/web/src/components/admin/UserRows.astro
 #: ../../apps/web/src/lib/entries-screen.ts
 #: ../../apps/web/src/lib/taxonomy-screen.ts
+#: ../editor/src/site/ReplaceMenu.svelte
 msgid "Edit"
 msgstr "Düzenle"
 
@@ -1381,6 +1516,10 @@ msgstr "Düzenle: {name}"
 #: ../../apps/web/src/pages/wa-admin/comments/[id].astro
 msgid "Edit Comment"
 msgstr "Yorumu düzenle"
+
+#: ../editor/src/ai/AiPanel.svelte
+msgid "Edit image"
+msgstr "Görseli düzenle"
 
 #: ../../apps/web/src/pages/wa-admin/media/[id].astro
 msgid "Edit Media"
@@ -1394,11 +1533,27 @@ msgstr "Menüleri düzenle"
 msgid "Edit User {name}"
 msgstr "Kullanıcıyı düzenle: {name}"
 
+#: ../editor/src/site/CanvasToolbar.svelte
+msgid "Edit with AI"
+msgstr "Yapay zekâyla düzenle"
+
+#: ../../apps/web/src/pages/wa-admin/appearance/editor.astro
 #: ../editor/src/TopBar.svelte
 #: src/labels.ts
 msgid "Editor"
 msgstr "Editör"
 
+#: ../editor/src/ai/AiBuilder.svelte
+#: ../editor/src/site/SiteEditor.svelte
+msgid "Editor canvas"
+msgstr "Düzenleyici tuvali"
+
+#: ../editor/src/MarkdownEditor.svelte
+msgid "Editor mode"
+msgstr "Düzenleyici modu"
+
+#: ../editor/src/markdown/MarkdownTopBar.svelte
+#: ../editor/src/site/SiteTopBar.svelte
 #: ../editor/src/TopBar.svelte
 msgid "Editor toolbar"
 msgstr "Editör araç çubuğu"
@@ -1453,6 +1608,10 @@ msgstr "Uygula"
 #: src/labels.ts
 msgid "English"
 msgstr "İngilizce"
+
+#: ../editor/src/ai/ImageEditor.svelte
+msgid "Enhance image"
+msgstr "Görseli iyileştir"
 
 #: ../../apps/web/src/lib/general-settings.ts
 msgid "Enter a custom date format."
@@ -1544,7 +1703,6 @@ msgid "Erase Personal Data"
 msgstr "Kişisel verileri sil"
 
 #: ../../apps/web/src/components/admin/EditorPostPanel.astro
-#: ../../apps/web/src/components/admin/EntryEditor.astro
 #: ../../apps/web/src/lib/reading-settings.ts
 msgid "Excerpt"
 msgstr "Özet"
@@ -1648,10 +1806,13 @@ msgstr "Alt bilgi menüsü"
 msgid "For each post in a feed, include"
 msgstr "Beslemedeki her yazı için şunu ekle"
 
-#: ../../apps/web/src/components/admin/EntryFields.astro
 #: ../../apps/web/src/components/admin/PostFields.astro
 msgid "Format"
 msgstr "Biçim"
+
+#: ../editor/src/MarkdownEditor.svelte
+msgid "Formatting toolbar"
+msgstr "Biçimlendirme araç çubuğu"
 
 #: ../../apps/web/src/lib/general-settings.ts
 msgid "French"
@@ -1669,7 +1830,6 @@ msgstr "Cuma"
 msgid "From 1 (smallest file) to 100 (best quality)."
 msgstr "1 (en küçük dosya) ile 100 (en iyi kalite) arası."
 
-#: ../../apps/web/src/components/admin/EntryFields.astro
 #: ../../apps/web/src/components/admin/PostFields.astro
 msgid "From the title"
 msgstr "Başlıktan"
@@ -1693,6 +1853,10 @@ msgstr "Tam metin"
 #: ../core/src/services/site-health.ts
 msgid "Full-text search (FTS5)"
 msgstr "Tam metin arama (FTS5)"
+
+#: ../editor/src/site/SiteTopBar.svelte
+msgid "Fullscreen"
+msgstr "Tam ekran"
 
 #: ../editor/src/TopBar.svelte
 msgid "Fullscreen mode"
@@ -1719,9 +1883,21 @@ msgstr "Genel"
 msgid "General Settings"
 msgstr "Genel ayarlar"
 
+#: ../editor/src/ai/AiPanel.svelte
+msgid "Generate image"
+msgstr "Görsel üret"
+
+#: ../editor/src/site/ReplaceMenu.svelte
+msgid "Generate Image"
+msgstr "Görsel Üret"
+
 #: ../../apps/web/src/pages/wa-admin/users/new.astro
 msgid "Generate password"
 msgstr "Parola oluştur"
+
+#: ../editor/src/ai/BuildSteps.svelte
+msgid "Generating your site"
+msgstr "Siteniz oluşturuluyor"
 
 #: ../../apps/web/src/lib/general-settings.ts
 msgid "German"
@@ -1742,6 +1918,14 @@ msgstr "Siteye git"
 #: ../../apps/web/src/pages/wa-admin/tools/site-health.astro
 msgid "Good"
 msgstr "İyi"
+
+#: ../editor/src/ai/AiPanel.svelte
+msgid "Good response"
+msgstr "İyi yanıt"
+
+#: ../editor/src/site/ReplaceMenu.svelte
+msgid "Google Photos"
+msgstr "Google Fotoğraflar"
 
 #: ../editor/src/inspector/StylePanel.svelte
 msgid "Gradient"
@@ -1769,6 +1953,7 @@ msgstr "izin verilmeyen bir seçenek içeriyor"
 
 #: ../editor/src/blocks/heading/Edit.svelte
 #: ../editor/src/labels.ts
+#: ../editor/src/MarkdownEditor.svelte
 msgid "Heading"
 msgstr "Başlık"
 
@@ -1776,11 +1961,20 @@ msgstr "Başlık"
 msgid "Height"
 msgstr "Yükseklik"
 
+#: ../editor/src/site/SiteTopBar.svelte
+msgid "Help"
+msgstr "Yardım"
+
 #: ../../apps/web/src/lib/general-settings.ts
 msgid "Hindi"
 msgstr "Hintçe"
 
+#: ../editor/src/ai/AiPanel.svelte
+msgid "History"
+msgstr "Geçmiş"
+
 #: ../../apps/web/src/lib/reading-settings.ts
+#: ../editor/src/site/SiteTopBar.svelte
 msgid "Homepage"
 msgstr "Ana sayfa"
 
@@ -1824,14 +2018,20 @@ msgstr "Identicon"
 #: ../../apps/web/src/lib/entry-edit.ts
 #: ../../apps/web/src/lib/writing-settings.ts
 #: ../editor/src/labels.ts
+#: ../editor/src/site/CanvasToolbar.svelte
 msgid "Image"
 msgstr "Görsel"
+
+#: ../editor/src/ai/ImageEditor.svelte
+msgid "Image Info"
+msgstr "Görsel Bilgisi"
 
 #: ../../apps/web/src/lib/media-settings.ts
 msgid "Image output format"
 msgstr "Görsel çıktı biçimi"
 
 #: ../editor/src/blocks/image/Edit.svelte
+#: ../editor/src/site/ReplaceMenu.svelte
 msgid "Image URL"
 msgstr "Görsel adresi"
 
@@ -1897,6 +2097,10 @@ msgstr "Seçili blokların öncesine yeni blok ekle."
 msgid "Insert an image to make a visual statement."
 msgstr "Görsel bir etki için resim ekleyin."
 
+#: ../editor/src/MarkdownEditor.svelte
+msgid "Insert image"
+msgstr "Görsel ekle"
+
 #: ../core/src/app.ts
 msgid "Internal server error"
 msgstr "Sunucu hatası"
@@ -1917,7 +2121,6 @@ msgstr "Geçersiz içerik verisi"
 msgid "Invalid menu structure"
 msgstr "Geçersiz menü yapısı"
 
-#: ../../apps/web/src/lib/entry-form.ts
 #: ../core/src/routes/api-tokens.ts
 #: ../core/src/routes/search.ts
 #: ../core/src/routes/service-context.ts
@@ -1926,6 +2129,7 @@ msgstr "Geçersiz menü yapısı"
 #: ../core/src/services/menu-items.ts
 #: ../core/src/services/menu-locations.ts
 #: ../core/src/services/privacy.ts
+#: ../core/src/services/site-design.ts
 #: ../core/src/services/users.ts
 msgid "Invalid request"
 msgstr "Geçersiz istek"
@@ -1963,6 +2167,9 @@ msgid "Italian"
 msgstr "İtalyanca"
 
 #: ../editor/src/canvas/BlockToolbar.svelte
+#: ../editor/src/MarkdownEditor.svelte
+#: ../editor/src/site/CanvasToolbar.svelte
+#: ../editor/src/site/CommandDialog.svelte
 msgid "Italic"
 msgstr "İtalik"
 
@@ -1999,6 +2206,9 @@ msgid "Keep the original and store the optimized copy next to it"
 msgstr "Özgün dosyayı sakla, iyileştirilmiş kopyayı yanında tut"
 
 #: ../editor/src/panels/ShortcutsDialog.svelte
+#: ../editor/src/site/CommandDialog.svelte
+#: ../editor/src/site/SiteEditor.svelte
+#: ../editor/src/site/SiteTopBar.svelte
 #: ../editor/src/TopBar.svelte
 msgid "Keyboard shortcuts"
 msgstr "Klavye kısayolları"
@@ -2053,8 +2263,15 @@ msgstr "Son kullanım"
 msgid "Last: {date}"
 msgstr "Son: {date}"
 
+#: ../editor/src/ai/texts.ts
+msgid "Launch a coaching business site"
+msgstr "Bir koçluk işi sitesi aç"
+
+#: ../editor/src/ai/texts.ts
+msgid "Launch a nonprofit site"
+msgstr "Bir kâr amacı gütmeyen kuruluş sitesi aç"
+
 #: ../../apps/web/src/components/admin/EditorPostPanel.astro
-#: ../../apps/web/src/components/admin/EntryPublishBox.astro
 msgid "Leave empty to publish immediately."
 msgstr "Hemen yayımlamak için boş bırakın."
 
@@ -2087,6 +2304,8 @@ msgstr "Açık"
 #: ../editor/src/canvas/BlockToolbar.svelte
 #: ../editor/src/inspector/StylePanel.svelte
 #: ../editor/src/labels.ts
+#: ../editor/src/MarkdownEditor.svelte
+#: ../editor/src/site/CanvasToolbar.svelte
 msgid "Link"
 msgstr "Bağlantı"
 
@@ -2135,6 +2354,10 @@ msgstr "Liste görünümü"
 msgid "Load content from a seed JSON file."
 msgstr "İçeriği bir tohum JSON dosyasından yükleyin."
 
+#: ../editor/src/MarkdownEditor.svelte
+msgid "Loading preview…"
+msgstr "Önizleme yükleniyor…"
+
 #: ../core/src/services/site-health.ts
 msgid "Local disk or S3"
 msgstr "Yerel disk ya da S3"
@@ -2170,6 +2393,10 @@ msgstr "Seçili metni kalın yap."
 #: ../editor/src/panels/ShortcutsDialog.svelte
 msgid "Make the selected text italic."
 msgstr "Seçili metni italik yap."
+
+#: ../editor/src/ai/BuildSteps.svelte
+msgid "Making progress…"
+msgstr "İlerleniyor…"
 
 #: ../../apps/web/src/pages/wa-admin/nav-menus/index.astro
 msgid "Manage Locations"
@@ -2223,7 +2450,13 @@ msgstr "Ortam kimliği"
 msgid "Media items"
 msgstr "Ortam öğeleri"
 
+#: ../editor/src/MarkdownEditor.svelte
+msgid "Media library"
+msgstr "Ortam kitaplığı"
+
 #: ../../apps/web/src/pages/wa-admin/media/index.astro
+#: ../editor/src/ai/ImageEditor.svelte
+#: ../editor/src/site/ReplaceMenu.svelte
 msgid "Media Library"
 msgstr "Ortam kitaplığı"
 
@@ -2329,6 +2562,10 @@ msgstr "Eksik yetki: {capability}"
 msgid "Missing capability: media:edit_others"
 msgstr "Eksik yetki: media:edit_others"
 
+#: ../editor/src/site/SiteTopBar.svelte
+msgid "Mobile"
+msgstr "Mobil"
+
 #: ../../apps/web/src/lib/general-settings.ts
 msgid "Monday"
 msgstr "Pazartesi"
@@ -2354,11 +2591,11 @@ msgid "Move"
 msgstr "Taşı"
 
 #: ../editor/src/canvas/BlockToolbar.svelte
+#: ../editor/src/site/CanvasToolbar.svelte
 msgid "Move down"
 msgstr "Aşağı taşı"
 
 #: ../../apps/web/src/components/admin/EditorPostPanel.astro
-#: ../../apps/web/src/components/admin/EntryPublishBox.astro
 #: ../../apps/web/src/lib/comments-screen.ts
 #: ../../apps/web/src/lib/entries-screen.ts
 #: ../../apps/web/src/pages/wa-admin/comments/[id].astro
@@ -2366,6 +2603,7 @@ msgid "Move to Trash"
 msgstr "Çöpe taşı"
 
 #: ../editor/src/canvas/BlockToolbar.svelte
+#: ../editor/src/site/CanvasToolbar.svelte
 msgid "Move up"
 msgstr "Yukarı taşı"
 
@@ -2494,6 +2732,10 @@ msgstr "Henüz {name} yok."
 msgid "No actions found."
 msgstr "İşlem bulunamadı."
 
+#: ../editor/src/ai/texts.ts
+msgid "No AI provider configured."
+msgstr "Yapılandırılmış yapay zekâ sağlayıcısı yok."
+
 #: ../editor/src/canvas/QuickInserter.svelte
 #: ../editor/src/panels/Inserter.svelte
 msgid "No blocks found."
@@ -2507,6 +2749,10 @@ msgstr "Henüz blok yok."
 msgid "No comments found."
 msgstr "Hiç yorum bulunamadı."
 
+#: ../editor/src/panels/Inserter.svelte
+msgid "No components found."
+msgstr "Bileşen bulunamadı."
+
 #: ../../apps/web/src/pages/wa-admin/tools/import.astro
 msgid "No conflicts: nothing with the same slug exists yet."
 msgstr "Çakışma yok: aynı kısa ada sahip bir şey henüz yok."
@@ -2516,6 +2762,7 @@ msgid "No failed jobs."
 msgstr "Başarısız görev yok."
 
 #: ../../apps/web/src/components/admin/PostFeatured.astro
+#: ../editor/src/MarkdownEditor.svelte
 #: ../editor/src/panels/MediaTab.svelte
 msgid "No images in the media library yet."
 msgstr "Ortam kitaplığında henüz görsel yok."
@@ -2544,11 +2791,16 @@ msgstr "Nesne depolama yapılandırılmamış; yüklemeler başarısız olacak."
 msgid "No patterns found."
 msgstr "Desen bulunamadı."
 
+#: ../editor/src/site/CommandDialog.svelte
+msgid "No results found."
+msgstr "Sonuç bulunamadı."
+
 #: ../core/src/services/site-health.ts
 msgid "No site URL is configured; links follow the request origin."
 msgstr "Site adresi yapılandırılmamış; bağlantılar isteğin kaynağını izler."
 
 #: ../../apps/web/src/components/admin/EditorPostPanel.astro
+#: ../editor/src/markdown/MarkdownTopBar.svelte
 #: ../editor/src/TopBar.svelte
 msgid "No title"
 msgstr "Başlıksız"
@@ -2556,6 +2808,10 @@ msgstr "Başlıksız"
 #: ../../apps/web/src/components/admin/UserRows.astro
 msgid "No users found."
 msgstr "Hiç kullanıcı bulunamadı."
+
+#: ../editor/src/ai/BuilderChat.svelte
+msgid "No, update details"
+msgstr "Hayır, bilgileri güncelle"
 
 #: ../../apps/web/src/lib/tools-screen.ts
 msgid "Non-repeating"
@@ -2566,11 +2822,18 @@ msgstr "Tekrarlanmayan"
 msgid "None"
 msgstr "Hiçbiri"
 
+#: ../editor/src/ai/AiPanel.svelte
+#: ../editor/src/ai/ImageEditor.svelte
+#: ../editor/src/ai/PromptBox.svelte
+#: ../editor/src/site/ReplaceMenu.svelte
+#: ../editor/src/site/SiteTopBar.svelte
+msgid "Not configured"
+msgstr "Yapılandırılmadı"
+
 #: ../core/src/app.ts
 msgid "Not found"
 msgstr "Bulunamadı"
 
-#: ../../apps/web/src/components/admin/EntryPublishBox.astro
 #: ../../apps/web/src/components/admin/PostStatus.astro
 msgid "Not protected"
 msgstr "Korumasız"
@@ -2606,6 +2869,10 @@ msgstr "Bir beslemedeki yazı sayısı."
 #: ../../apps/web/src/lib/reading-settings.ts
 msgid "Number of posts per archive page."
 msgstr "Arşiv sayfası başına yazı sayısı."
+
+#: ../editor/src/MarkdownEditor.svelte
+msgid "Numbered list"
+msgstr "Numaralı liste"
 
 #: ../../apps/web/src/lib/permalinks-settings.ts
 msgid "Numeric"
@@ -2663,6 +2930,10 @@ msgstr "Yalnızca özel bağlantıların adresi olur."
 msgid "Only failed jobs can be retried"
 msgstr "Yalnızca başarısız görevler yeniden denenebilir"
 
+#: ../editor/src/site/ReplaceMenu.svelte
+msgid "Only http(s) or relative links"
+msgstr "Yalnızca http(s) ya da göreli bağlantılar"
+
 #: ../editor/src/canvas/LinkField.svelte
 msgid "Only http(s), mailto, tel or relative links"
 msgstr "Yalnız http(s), mailto, tel ya da göreli bağlantılar"
@@ -2692,8 +2963,13 @@ msgid "Open link in a new tab"
 msgstr "Bağlantıyı yeni sekmede aç"
 
 #: ../editor/src/panels/MediaTab.svelte
+#: ../editor/src/site/ReplaceMenu.svelte
 msgid "Open Media Library"
 msgstr "Ortam kitaplığını aç"
+
+#: ../editor/src/site/ReplaceMenu.svelte
+msgid "Openverse"
+msgstr "Openverse"
 
 #: ../../apps/web/src/pages/wa-admin/media/optimization.astro
 #: src/labels.ts
@@ -2704,7 +2980,9 @@ msgstr "İyileştirme"
 msgid "Optimize images when they are uploaded."
 msgstr "Görselleri yüklenirken iyileştir."
 
+#: ../editor/src/ai/AiPanel.svelte
 #: ../editor/src/canvas/BlockToolbar.svelte
+#: ../editor/src/site/SiteTopBar.svelte
 #: ../editor/src/TopBar.svelte
 msgid "Options"
 msgstr "Seçenekler"
@@ -2714,7 +2992,6 @@ msgstr "Seçenekler"
 msgid "or"
 msgstr "ya da"
 
-#: ../../apps/web/src/components/admin/EntryFields.astro
 #: ../../apps/web/src/components/admin/PostFields.astro
 msgid "Order"
 msgstr "Sıra"
@@ -2768,7 +3045,6 @@ msgstr "Sayfalama"
 msgid "Paragraph"
 msgstr "Paragraf"
 
-#: ../../apps/web/src/components/admin/EntryFields.astro
 #: ../../apps/web/src/components/admin/PostFields.astro
 msgid "Parent"
 msgstr "Üst öğe"
@@ -2777,7 +3053,6 @@ msgstr "Üst öğe"
 msgid "Parent {name}"
 msgstr "Üst {lower}"
 
-#: ../../apps/web/src/components/admin/EntryPublishBox.astro
 #: ../../apps/web/src/components/admin/PostStatus.astro
 #: ../../apps/web/src/pages/wa-admin/login.astro
 #: ../../apps/web/src/pages/wa-admin/users/new.astro
@@ -2796,7 +3071,6 @@ msgstr "Parola sıfırlama bağlantısı gönderildi."
 msgid "Patterns"
 msgstr "Desenler"
 
-#: ../../apps/web/src/components/admin/EntryPublishBox.astro
 #: ../../apps/web/src/components/admin/PostStatus.astro
 #: ../../apps/web/src/lib/comments-screen.ts
 #: ../../apps/web/src/lib/entries-screen.ts
@@ -2814,7 +3088,6 @@ msgstr "Performans"
 msgid "Permalink Settings"
 msgstr "Kalıcı bağlantı ayarları"
 
-#: ../../apps/web/src/components/admin/EntryEditor.astro
 #: ../../apps/web/src/components/admin/PostFields.astro
 msgid "Permalink:"
 msgstr "Kalıcı bağlantı:"
@@ -2830,6 +3103,10 @@ msgstr "Kişisel veriler silindi: {removed} öğe anonimleştirildi, {retained} 
 #: ../../apps/web/src/components/admin/UserFields.astro
 msgid "Personal Options"
 msgstr "Kişisel seçenekler"
+
+#: ../editor/src/site/ReplaceMenu.svelte
+msgid "Pexels free photos"
+msgstr "Pexels ücretsiz fotoğrafları"
 
 #: ../../apps/web/src/lib/discussion-settings.ts
 msgid "PG"
@@ -2850,6 +3127,10 @@ msgstr "Geri bildirimler"
 #: ../../apps/web/src/lib/permalinks-settings.ts
 msgid "Plain"
 msgstr "Düz"
+
+#: ../editor/src/ai/texts.ts
+msgid "Planned your site"
+msgstr "Siteniz planlandı"
 
 #: ../../apps/web/src/pages/wa-admin/tools/site-health.astro
 msgid "Platform profile"
@@ -2888,10 +3169,15 @@ msgstr "Yazılar sayfası"
 msgid "Press Ctrl+C to copy."
 msgstr "Kopyalamak için Ctrl+C tuşlarına basın."
 
-#: ../../apps/web/src/components/admin/EntryPublishBox.astro
+#: ../editor/src/MarkdownEditor.svelte
+#: ../editor/src/site/SiteTopBar.svelte
 #: ../editor/src/TopBar.svelte
 msgid "Preview"
 msgstr "Önizle"
+
+#: ../editor/src/markdown/MarkdownTopBar.svelte
+msgid "Preview in new tab"
+msgstr "Yeni sekmede önizle"
 
 #: ../../apps/web/src/pages/wa-admin/comments/index.astro
 #: ../../apps/web/src/pages/wa-admin/media/index.astro
@@ -2911,7 +3197,6 @@ msgstr "Gizlilik"
 msgid "Privacy Settings"
 msgstr "Gizlilik ayarları"
 
-#: ../../apps/web/src/components/admin/EntryPublishBox.astro
 #: ../../apps/web/src/components/admin/PostStatus.astro
 #: ../../apps/web/src/lib/entries-screen.ts
 #: ../../apps/web/src/pages/wa-admin/tools/export.astro
@@ -2929,17 +3214,16 @@ msgid "Profile updated."
 msgstr "Profil güncellendi."
 
 #: ../../apps/web/src/components/admin/EditorPostPanel.astro
-#: ../../apps/web/src/components/admin/EntryPublishBox.astro
+#: ../editor/src/markdown/MarkdownTopBar.svelte
+#: ../editor/src/site/SiteTopBar.svelte
 #: ../editor/src/TopBar.svelte
 msgid "Publish"
 msgstr "Yayımla"
 
 #: ../../apps/web/src/components/admin/EditorPostPanel.astro
-#: ../../apps/web/src/components/admin/EntryPublishBox.astro
 msgid "Publish date (UTC)"
 msgstr "Yayım tarihi (UTC)"
 
-#: ../../apps/web/src/components/admin/EntryPublishBox.astro
 #: ../../apps/web/src/components/admin/PostStatus.astro
 #: ../../apps/web/src/lib/entries-screen.ts
 #: ../../apps/web/src/pages/wa-admin/tools/export.astro
@@ -2969,6 +3253,7 @@ msgstr "Hızlı ekleyici"
 #: ../../apps/web/src/lib/entry-edit.ts
 #: ../../apps/web/src/lib/writing-settings.ts
 #: ../editor/src/labels.ts
+#: ../editor/src/MarkdownEditor.svelte
 msgid "Quote"
 msgstr "Alıntı"
 
@@ -2997,10 +3282,6 @@ msgstr "Okuma"
 msgid "Reading Settings"
 msgstr "Okuma ayarları"
 
-#: ../../apps/web/src/components/admin/EntryPublishBox.astro
-msgid "Reading time"
-msgstr "Okuma süresi"
-
 #: ../../apps/web/src/pages/wa-admin/tools/site-health.astro
 msgid "Recommended"
 msgstr "Önerilen"
@@ -3009,6 +3290,9 @@ msgstr "Önerilen"
 msgid "Recurrence"
 msgstr "Yineleme"
 
+#: ../editor/src/site/CommandDialog.svelte
+#: ../editor/src/site/SiteEditor.svelte
+#: ../editor/src/site/SiteTopBar.svelte
 #: ../editor/src/TopBar.svelte
 msgid "Redo"
 msgstr "Yinele"
@@ -3026,11 +3310,14 @@ msgstr "Kayıt kapalı"
 msgid "Remove"
 msgstr "Kaldır"
 
+#: ../editor/src/ai/PromptBox.svelte
+msgid "Remove context"
+msgstr "Bağlamı kaldır"
+
 #: ../../apps/web/src/lib/media-settings.ts
 msgid "Remove location and camera data"
 msgstr "Konum ve kamera verilerini kaldır"
 
-#: ../../apps/web/src/components/admin/EntryPublishBox.astro
 #: ../../apps/web/src/components/admin/PostStatus.astro
 msgid "Remove password"
 msgstr "Parolayı kaldır"
@@ -3048,6 +3335,10 @@ msgstr "Seçili blokları kaldır."
 msgid "Repeat New Password"
 msgstr "Yeni parolayı tekrarla"
 
+#: ../editor/src/site/ReplaceMenu.svelte
+msgid "Replace"
+msgstr "Değiştir"
+
 #: ../../apps/web/src/components/admin/CommentRows.astro
 msgid "Reply"
 msgstr "Yanıtla"
@@ -3059,6 +3350,10 @@ msgstr "Yanıt gönderildi."
 #: ../../apps/web/src/components/admin/CommentRows.astro
 msgid "Reply to {name}"
 msgstr "{name} adlı kişiye yanıt ver"
+
+#: ../editor/src/ai/BuilderChat.svelte
+msgid "Reply…"
+msgstr "Yanıtla…"
 
 #: ../../apps/web/src/lib/security-settings.ts
 msgid "Report only"
@@ -3087,6 +3382,10 @@ msgstr "Herhangi bir kaynak listesinde 'unsafe-eval' kullanılmadan önce gerekl
 #: ../core/src/services/collections.ts
 msgid "Reserved collection name"
 msgstr "Ayrılmış koleksiyon adı"
+
+#: ../editor/src/site/ReplaceMenu.svelte
+msgid "Reset"
+msgstr "Sıfırla"
 
 #: ../editor/src/inspector/ToolsPanel.svelte
 msgid "Reset all"
@@ -3117,7 +3416,6 @@ msgstr "İsteği yeniden deneyin"
 msgid "Reverse order"
 msgstr "Ters sıra"
 
-#: ../../apps/web/src/components/admin/EntryPublishBox.astro
 #: ../../apps/web/src/pages/wa-admin/tools/index.astro
 msgid "Revisions"
 msgstr "Sürümler"
@@ -3168,22 +3466,27 @@ msgstr "Rusça"
 msgid "Saturday"
 msgstr "Cumartesi"
 
-#: ../../apps/web/src/components/admin/EntryPublishBox.astro
 #: ../../apps/web/src/pages/wa-admin/comments/[id].astro
+#: ../editor/src/markdown/MarkdownTopBar.svelte
+#: ../editor/src/site/SiteTopBar.svelte
 #: ../editor/src/TopBar.svelte
 msgid "Save"
 msgstr "Kaydet"
+
+#: ../editor/src/ai/ImageEditor.svelte
+msgid "Save & Apply"
+msgstr "Kaydet ve Uygula"
 
 #: ../../apps/web/src/components/admin/MenuLocations.astro
 #: ../admin/src/WaSettingsForm.astro
 msgid "Save Changes"
 msgstr "Değişiklikleri kaydet"
 
+#: ../editor/src/markdown/MarkdownTopBar.svelte
 #: ../editor/src/TopBar.svelte
 msgid "Save draft"
 msgstr "Taslağı kaydet"
 
-#: ../../apps/web/src/components/admin/EntryPublishBox.astro
 #: ../../apps/web/src/components/admin/QuickDraft.astro
 msgid "Save Draft"
 msgstr "Taslağı kaydet"
@@ -3240,9 +3543,17 @@ msgstr "{name} içinde ara"
 msgid "Search blocks"
 msgstr "Blok ara"
 
+#: ../editor/src/site/CommandDialog.svelte
+msgid "Search commands"
+msgstr "Komut ara"
+
 #: ../../apps/web/src/pages/wa-admin/comments/index.astro
 msgid "Search Comments"
 msgstr "Yorumlarda ara"
+
+#: ../editor/src/panels/Inserter.svelte
+msgid "Search components"
+msgstr "Bileşen ara"
 
 #: ../../apps/web/src/lib/reading-settings.ts
 #: ../core/src/services/site-health.ts
@@ -3313,6 +3624,7 @@ msgstr "Arka plan görevlerini görün, çalıştırın, yeniden deneyin ve sili
 
 #: ../../apps/web/src/components/admin/MediaItems.astro
 #: ../../apps/web/src/components/admin/MenuEditor.astro
+#: ../editor/src/ai/ImageEditor.svelte
 msgid "Select"
 msgstr "Seç"
 
@@ -3372,9 +3684,17 @@ msgstr "{name} adlı kişinin yorumunu seç"
 msgid "Select Files"
 msgstr "Dosyaları seç"
 
+#: ../editor/src/site/CommandDialog.svelte
+msgid "Select the section"
+msgstr "Bölümü seç"
+
 #: ../editor/src/panels/ShortcutsDialog.svelte
 msgid "Selection shortcuts"
 msgstr "Seçim kısayolları"
+
+#: ../editor/src/ai/PromptBox.svelte
+msgid "Send"
+msgstr "Gönder"
 
 #: ../../apps/web/src/pages/wa-admin/tools/index.astro
 msgid "Send a user their personal data after they confirm the request."
@@ -3417,7 +3737,10 @@ msgid "Set featured image"
 msgstr "Öne çıkan görseli ayarla"
 
 #: ../editor/src/inspector/Inspector.svelte
+#: ../editor/src/markdown/MarkdownSidebar.svelte
+#: ../editor/src/markdown/MarkdownTopBar.svelte
 #: ../editor/src/Sidebar.svelte
+#: ../editor/src/site/SiteTopBar.svelte
 #: ../editor/src/TopBar.svelte
 #: src/labels.ts
 msgid "Settings"
@@ -3460,6 +3783,10 @@ msgstr "Yorum çerezleri için onay kutusunu göster"
 msgid "Show Toolbar when viewing site"
 msgstr "Siteyi görüntülerken araç çubuğunu göster"
 
+#: ../editor/src/ai/texts.ts
+msgid "Showcase a photography portfolio"
+msgstr "Bir fotoğraf portfolyosu sergile"
+
 #: ../core/src/auth/guard.ts
 #: ../core/src/services/context.ts
 #: ../core/src/services/manifest.ts
@@ -3475,6 +3802,10 @@ msgstr "Oturumu kapat"
 #: src/labels.ts
 msgid "Site"
 msgstr "Site"
+
+#: ../editor/src/ai/BuildSteps.svelte
+msgid "Site build complete"
+msgstr "Site kurulumu tamamlandı"
 
 #: ../../apps/web/src/components/admin/UserFields.astro
 msgid "Site Default"
@@ -3494,6 +3825,10 @@ msgstr "Site simgesi"
 msgid "Site Language"
 msgstr "Site dili"
 
+#: ../../apps/web/src/lib/site-design.ts
+msgid "Site published."
+msgstr "Site yayımlandı."
+
 #: ../../apps/web/src/pages/wa-admin/settings/site.astro
 msgid "Site Settings"
 msgstr "Site ayarları"
@@ -3507,7 +3842,6 @@ msgstr "Site başlığı"
 msgid "Size"
 msgstr "Boyut"
 
-#: ../../apps/web/src/components/admin/EntryFields.astro
 #: ../../apps/web/src/components/admin/PostFields.astro
 #: ../../apps/web/src/components/admin/TermForm.astro
 #: ../../apps/web/src/lib/taxonomy-screen.ts
@@ -3552,6 +3886,10 @@ msgstr "Kare görsel, 512 piksel; PWA ve uygulama simgelerinde kullanılır."
 msgid "Standard"
 msgstr "Standart"
 
+#: ../editor/src/ai/texts.ts
+msgid "Start a travel blog"
+msgstr "Bir gezi blogu başlat"
+
 #: ../../apps/web/src/pages/wa-admin/tools/export.astro
 msgid "Start date"
 msgstr "Başlangıç tarihi"
@@ -3564,7 +3902,6 @@ msgstr "Başlangıç değeri"
 msgid "Start with the basic building block of all narrative."
 msgstr "Her anlatının temel yapı taşıyla başlayın."
 
-#: ../../apps/web/src/components/admin/EntryPublishBox.astro
 #: ../../apps/web/src/components/admin/PostStatus.astro
 #: ../../apps/web/src/components/admin/PrivacyRequests.astro
 #: ../../apps/web/src/lib/entries-screen.ts
@@ -3584,6 +3921,14 @@ msgstr "Durum ve görünürlük"
 #: ../../apps/web/src/pages/wa-admin/tools/site-health.astro
 msgid "Storage"
 msgstr "Depolama"
+
+#: ../editor/src/ai/ImageEditor.svelte
+msgid "Style"
+msgstr "Stil"
+
+#: ../editor/src/site/SiteTopBar.svelte
+msgid "Styles"
+msgstr "Stiller"
 
 #: ../../apps/web/src/components/admin/CommentRows.astro
 msgid "Submit Reply"
@@ -3617,6 +3962,10 @@ msgstr "Gün doğumu"
 msgid "Syndication feeds show the most recent"
 msgstr "Beslemelerde gösterilecek en yeni öğe sayısı"
 
+#: ../editor/src/site/SiteTopBar.svelte
+msgid "Tablet"
+msgstr "Tablet"
+
 #: src/labels.ts
 msgid "Tag"
 msgstr "Etiket"
@@ -3642,7 +3991,6 @@ msgstr "Etiketler: %year%, %monthnum%, %day%, %hour%, %minute%, %second%, %post_
 msgid "Taxonomy"
 msgstr "Sınıflandırma"
 
-#: ../../apps/web/src/components/admin/EntryFields.astro
 #: ../../apps/web/src/components/admin/PostFields.astro
 msgid "Template"
 msgstr "Şablon"
@@ -3657,6 +4005,7 @@ msgid "Term not found"
 msgstr "Terim bulunamadı"
 
 #: ../editor/src/labels.ts
+#: ../editor/src/site/DesignCanvas.svelte
 msgid "Text"
 msgstr "Metin"
 
@@ -3675,6 +4024,10 @@ msgstr "Metin biçimlendirme"
 #: ../admin/src/AdminLayout.astro
 msgid "Thank you for creating with WordAstro."
 msgstr "WordAstro ile ürettiğiniz için teşekkürler."
+
+#: ../editor/src/ai/BuilderChat.svelte
+msgid "Thanks! Here are the details we'll use to build your site."
+msgstr "Teşekkürler! Sitenizi kurarken kullanacağımız bilgiler şunlar."
 
 #: ../core/src/services/comment-submit.ts
 msgid "The comment you reply to was not found."
@@ -3763,6 +4116,10 @@ msgstr "Ad, sitenizde göründüğü biçimdir."
 msgid "The passwords do not match."
 msgstr "Parolalar eşleşmiyor."
 
+#: ../editor/src/MarkdownEditor.svelte
+msgid "The preview could not be rendered."
+msgstr "Önizleme oluşturulamadı."
+
 #: ../core/src/services/privacy-run.ts
 msgid "The request could not be completed."
 msgstr "İstek tamamlanamadı."
@@ -3831,9 +4188,9 @@ msgstr "Bu onay bağlantısı geçersiz ya da süresi dolmuş."
 msgid "This email address is already registered."
 msgstr "Bu e-posta adresi zaten kayıtlı."
 
-#: ../../apps/web/src/components/admin/EntryEditor.astro
-msgid "This entry uses blocks; it opens in the block editor."
-msgstr "Bu içerik blok kullanıyor; blok düzenleyicide açılır."
+#: ../editor/src/MarkdownEditor.svelte
+msgid "This entry used blocks; it is now edited as Markdown and will be saved as Markdown."
+msgstr "Bu içerik blok kullanıyordu; artık Markdown olarak düzenlenir ve Markdown olarak kaydedilir."
 
 #: src/errors.ts
 msgid "This field is required."
@@ -3879,7 +4236,6 @@ msgstr "Saat biçimi"
 msgid "Timezone"
 msgstr "Saat dilimi"
 
-#: ../../apps/web/src/components/admin/EntryEditor.astro
 #: ../../apps/web/src/components/admin/QuickDraft.astro
 #: ../../apps/web/src/lib/entries-screen.ts
 #: ../../apps/web/src/pages/wa-admin/media/[id].astro
@@ -3905,6 +4261,10 @@ msgstr "Başlık ayırıcı"
 #: ../../apps/web/src/lib/menus-screen.ts
 msgid "To the top"
 msgstr "En üste"
+
+#: ../editor/src/site/SiteEditor.svelte
+msgid "Toggle AI assistant"
+msgstr "Yapay zekâ asistanını aç/kapat"
 
 #: ../core/src/routes/api-tokens.ts
 msgid "Token not found"
@@ -3999,7 +4359,6 @@ msgstr "Eklenmemiş"
 msgid "Uncategorized"
 msgstr "Kategorisiz"
 
-#: ../../apps/web/src/components/admin/EntryPublishBox.astro
 #: ../../apps/web/src/components/admin/PostStatus.astro
 msgid "Unchanged"
 msgstr "Değişmedi"
@@ -4008,6 +4367,9 @@ msgstr "Değişmedi"
 msgid "Under {name}"
 msgstr "{name} altına"
 
+#: ../editor/src/site/CommandDialog.svelte
+#: ../editor/src/site/SiteEditor.svelte
+#: ../editor/src/site/SiteTopBar.svelte
 #: ../editor/src/TopBar.svelte
 msgid "Undo"
 msgstr "Geri al"
@@ -4044,10 +4406,10 @@ msgstr "Bilinmeyen terim"
 msgid "Up one"
 msgstr "Bir yukarı"
 
-#: ../../apps/web/src/components/admin/EntryPublishBox.astro
 #: ../../apps/web/src/pages/wa-admin/comments/[id].astro
 #: ../../apps/web/src/pages/wa-admin/media/[id].astro
 #: ../../apps/web/src/pages/wa-admin/taxonomy/[taxonomy]/[termId].astro
+#: ../editor/src/markdown/MarkdownTopBar.svelte
 #: ../editor/src/TopBar.svelte
 msgid "Update"
 msgstr "Güncelle"
@@ -4065,12 +4427,17 @@ msgid "Update User"
 msgstr "Kullanıcıyı güncelle"
 
 #: ../../apps/web/src/components/admin/MediaUploadForm.astro
+#: ../editor/src/site/ReplaceMenu.svelte
 msgid "Upload"
 msgstr "Yükle"
 
 #: ../../apps/web/src/pages/wa-admin/tools/import.astro
 msgid "Upload a seed JSON file (up to 10 MB). You will see a summary before anything is imported."
 msgstr "Bir tohum JSON dosyası yükleyin (en fazla 10 MB). İçe aktarmadan önce bir özet göreceksiniz."
+
+#: ../editor/src/site/ReplaceMenu.svelte
+msgid "Upload failed."
+msgstr "Yükleme başarısız oldu."
 
 #: ../../apps/web/src/pages/wa-admin/tools/import.astro
 msgid "Upload file and preview"
@@ -4197,6 +4564,11 @@ msgstr "Görüntüle"
 msgid "View media file"
 msgstr "Ortam dosyasını görüntüle"
 
+#: ../editor/src/site/SiteEditor.svelte
+#: ../editor/src/site/SiteTopBar.svelte
+msgid "View site"
+msgstr "Siteyi görüntüle"
+
 #: ../../apps/web/src/components/admin/PostStatus.astro
 msgid "Visible to everyone."
 msgstr "Herkes görebilir."
@@ -4242,9 +4614,17 @@ msgstr "Çarşamba"
 msgid "Week Starts On"
 msgstr "Hafta başlangıcı"
 
+#: ../editor/src/ai/texts.ts
+msgid "What else can you do?"
+msgstr "Başka neler yapabilirsin?"
+
 #: ../../apps/web/src/components/admin/QuickDraft.astro
 msgid "What's on your mind?"
 msgstr "Aklınızda ne var?"
+
+#: ../editor/src/ai/AiBuilder.svelte
+msgid "What's your site about?"
+msgstr "Siteniz ne hakkında?"
 
 #: ../../apps/web/src/lib/reading-settings.ts
 msgid "When unchecked, search engines are asked not to index the site."
@@ -4272,13 +4652,17 @@ msgstr "WordAstro site paketi (.zip): daha sonra gelecek"
 msgid "WordAstro version"
 msgstr "WordAstro sürümü"
 
-#: ../../apps/web/src/components/admin/EntryPublishBox.astro
-msgid "Words"
-msgstr "Sözcükler"
+#: ../editor/src/MarkdownEditor.svelte
+msgid "Write"
+msgstr "Yaz"
 
 #: ../../apps/web/src/components/admin/EditorPostPanel.astro
 msgid "Write an excerpt (optional)"
 msgstr "Bir özet yazın (isteğe bağlı)"
+
+#: ../editor/src/MarkdownEditor.svelte
+msgid "Write in Markdown…"
+msgstr "Markdown ile yaz…"
 
 #: src/labels.ts
 msgid "Writing"
@@ -4347,6 +4731,14 @@ msgstr "{name} için yeni parolanız:"
 #: ../../apps/web/src/pages/wa-admin/reset-password.astro
 msgid "Your password has been reset."
 msgstr "Parolanız sıfırlandı."
+
+#: ../editor/src/site/ReplaceMenu.svelte
+msgid "Your Phone"
+msgstr "Telefonunuz"
+
+#: ../editor/src/ai/AiPanel.svelte
+msgid "Your site is ready! What would you like to do next?"
+msgstr "Siteniz hazır! Şimdi ne yapmak istersiniz?"
 
 #: ../core/src/services/site-health.ts
 msgid "Your website does not use HTTPS."

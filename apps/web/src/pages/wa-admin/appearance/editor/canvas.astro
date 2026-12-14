@@ -1,0 +1,26 @@
+---
+// The site editor's canvas iframe: the home design rendered like the site, with block markers,
+// and the island that edits it in place. A POST renders a draft tree (after layout changes).
+import Blocks from "@wa/blocks/Blocks.astro"
+import DesignCanvas from "@wa/editor/DesignCanvas.svelte"
+import Layout from "@/layouts/Layout.astro"
+import { DESIGN_CANVAS, loadDesignCanvas } from "@/lib/site-design"
+
+export const prerender = false
+
+const canvas = await loadDesignCanvas(Astro)
+if (canvas instanceof Response) return canvas
+---
+
+<Layout title="Editor canvas" noindex>
+  {canvas.stylesheet && <link slot="head" rel="stylesheet" href={canvas.stylesheet} data-wa-design-css />}
+  <div data-wa-design><Blocks blocks={canvas.blocks} editable /></div>
+  <DesignCanvas
+    client:only="svelte"
+    content={canvas.blocks}
+    locale={canvas.admin.i18n.locale}
+    canvasUrl={DESIGN_CANVAS}
+    images={canvas.images}
+    pattern={canvas.pattern}
+  />
+</Layout>

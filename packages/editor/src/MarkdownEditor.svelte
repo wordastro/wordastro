@@ -1,0 +1,258 @@
+<script lang="ts">
+// Markdown entry editor (docs/07 §4.9, docs/20): title, toolbar over a textarea and a preview that
+// renders through the site's `fromMarkdown` + `Blocks.astro` endpoint. Posts the body as Markdown.
+import { createI18n } from "@wa/i18n"
+import {
+  Bold,
+  Code,
+  Heading,
+  Image,
+  Italic,
+  Link,
+  List,
+  ListOrdered,
+  Quote,
+  X,
+} from "@wa/icons/svelte"
+import type { Snippet } from "svelte"
+import { tick } from "svelte"
+import {
+  type EditResult,
+  type EditState,
+  insertImage,
+  insertLink,
+  toggleLines,
+  wrapSelection,
+} from "./markdown/commands.ts"
+import MarkdownSidebar from "./markdown/MarkdownSidebar.svelte"
+import MarkdownTopBar from "./markdown/MarkdownTopBar.svelte"
+
+interface MarkdownImage {
+  id: string
+  url: string
+  alt: string
+  title: string
+}
+
+interface Props {
+  content: string
+  locale: string
+  title?: string
+  entity?: string
+  back?: string | null
+  previewUrl?: string | null
+  published?: boolean
+  canPublish?: boolean
+  converted?: boolean
+  post?: Snippet
+  images?: MarkdownImage[]
+}
+
+let {
+  content,
+  locale,
+  title: initialTitle = "",
+  entity = "Post",
+  back = null,
+  previewUrl = null,
+  published = false,
+  canPublish = true,
+  converted = false,
+  post,
+  images = [],
+}: Props = $props()
+
+// svelte-ignore state_referenced_locally
+const { t } = createI18n(locale)
+// svelte-ignore state_referenced_locally
+const initialBody = content
+// svelte-ignore state_referenced_locally
+let title = $state(initialTitle)
+let body = $state(initialBody)
+let mode = $state<"write" | "preview">("write")
+let previewHtml = $state("")
+let previewError = $state("")
+let loading = $state(false)
+let mediaOpen = $state(false)
+let sidebar = $state(true)
+let textarea = $state<HTMLTextAreaElement | null>(null)
+
+const tool =
+  "flex size-8 items-center justify-center rounded-xs text-wa-control hover:bg-accent hover:text-primary focus-visible:shadow-wa-focus aria-pressed:bg-wa-control aria-pressed:text-white"
+const tab =
+  "h-7 rounded-xs px-2 text-admin hover:text-primary focus-visible:shadow-wa-focus aria-pressed:bg-wa-control aria-pressed:text-white"
+
+function apply(command: (state: EditState) => EditResult) {
+  if (!textarea) return
+  const result = command({
+    value: body,
+    selectionStart: textarea.selectionStart,
+    selectionEnd: textarea.selectionEnd,
+  })
+  body = result.value
+  mode = "write"
+  void tick().then(() => {
+    if (!textarea) return
+    textarea.focus()
+    textarea.setSelectionRange(result.selectionStart, result.selectionEnd)
+  })
+}
+
+function onKeydown(event: KeyboardEvent) {
+  if (!(event.ctrlKey || event.metaKey) || event.altKey) return
+  const key = event.key.toLowerCase()
+  if (key === "b") {
+    event.preventDefault()
+    apply((state) => wrapSelection(state, "**"))
+  } else if (key === "i") {
+    event.preventDefault()
+    apply((state) => wrapSelection(state, "*"))
+  } else if (key === "k") {
+    event.preventDefault()
+    apply((state) => insertLink(state))
+  }
+}
+
+function titleKeydown(event: KeyboardEvent) {
+  if (event.key !== "Enter") return
+  event.preventDefault()
+  textarea?.focus()
+}
+
+function pickImage(image: MarkdownImage) {
+  apply((state) => insertImage(state, image.alt || image.title, image.url))
+  mediaOpen = false
+}
+
+async function showPreview() {
+  mode = "preview"
+  loading = true
+  previewError = ""
+  try {
+    const response = await fetch("/wa-admin/preview-content", {
+      method: "POST",
+      headers: { "content-type": "application/json", "x-wa-request": "1" },
+      body: JSON.stringify({ content: body }),
+    })
+    if (!response.ok) throw new Error(String(response.status))
+    previewHtml = await response.text()
+  } catch {
+    previewHtml = ""
+    previewError = t("The preview could not be rendered.")
+  } finally {
+    loading = false
+  }
+}
+</script>
+
+<div class="flex min-h-0 flex-1 flex-col bg-card text-wa-control" data-markdown-editor>
+  <input type="hidden" name="content" value={body} />
+  <MarkdownTopBar
+    {locale}
+    {title}
+    {entity}
+    {back}
+    {previewUrl}
+    {published}
+    {canPublish}
+    {sidebar}
+    dirty={body !== initialBody || title !== initialTitle}
+    onsidebar={() => (sidebar = !sidebar)}
+  />
+  <div class="flex min-h-0 flex-1">
+    <div
+      role="region"
+      aria-label={t("Content")}
+      class="min-w-0 flex-1 overflow-y-auto font-(family-name:--wa-font-body)"
+    >
+      <div class="mx-auto flex max-w-[677px] flex-col gap-[30px] px-4 pt-16 pb-40">
+        <textarea
+          name="title"
+          rows="1"
+          aria-label={t("Add title")}
+          placeholder={t("Add title")}
+          class="w-full field-sizing-content resize-none overflow-hidden bg-transparent p-0 text-[46px] leading-[51px] outline-none placeholder:text-wa-table-cell"
+          bind:value={title}
+          onkeydown={titleKeydown}
+        ></textarea>
+        {#if converted}
+          <p role="status" class="rounded-md border border-wa-nav-tab px-3 py-2 font-sans text-admin text-muted-foreground">
+            {t("This entry used blocks; it is now edited as Markdown and will be saved as Markdown.")}
+          </p>
+        {/if}
+        <div class="flex flex-col gap-3">
+          <div
+            role="toolbar"
+            aria-label={t("Formatting toolbar")}
+            class="flex flex-wrap items-center gap-1 border-b border-wa-nav-tab pb-2 text-admin"
+          >
+            <button type="button" aria-label={t("Bold")} class={tool} onclick={() => apply((state) => wrapSelection(state, "**"))}><Bold size={18} strokeWidth={1.5} /></button>
+            <button type="button" aria-label={t("Italic")} class={tool} onclick={() => apply((state) => wrapSelection(state, "*"))}><Italic size={18} strokeWidth={1.5} /></button>
+            <button type="button" aria-label={t("Link")} class={tool} onclick={() => apply((state) => insertLink(state))}><Link size={18} strokeWidth={1.5} /></button>
+            <button type="button" aria-label={t("Heading")} class={tool} onclick={() => apply((state) => toggleLines(state, "heading"))}><Heading size={18} strokeWidth={1.5} /></button>
+            <button type="button" aria-label={t("Bulleted list")} class={tool} onclick={() => apply((state) => toggleLines(state, "bullet"))}><List size={18} strokeWidth={1.5} /></button>
+            <button type="button" aria-label={t("Numbered list")} class={tool} onclick={() => apply((state) => toggleLines(state, "numbered"))}><ListOrdered size={18} strokeWidth={1.5} /></button>
+            <button type="button" aria-label={t("Quote")} class={tool} onclick={() => apply((state) => toggleLines(state, "quote"))}><Quote size={18} strokeWidth={1.5} /></button>
+            <button type="button" aria-label={t("Code")} class={tool} onclick={() => apply((state) => wrapSelection(state, "`"))}><Code size={18} strokeWidth={1.5} /></button>
+            <button type="button" aria-label={t("Insert image")} class={tool} aria-pressed={mediaOpen} onclick={() => (mediaOpen = !mediaOpen)}><Image size={18} strokeWidth={1.5} /></button>
+            <span class="flex-1"></span>
+            <div role="group" aria-label={t("Editor mode")} class="flex items-center gap-1">
+              <button type="button" aria-pressed={mode === "write"} class={tab} onclick={() => (mode = "write")}>{t("Write")}</button>
+              <button type="button" aria-pressed={mode === "preview"} class={tab} onclick={showPreview}>{t("Preview")}</button>
+            </div>
+          </div>
+          {#if mediaOpen}
+            <div role="dialog" aria-label={t("Insert image")} class="flex flex-col gap-3 rounded-md border border-wa-nav-tab bg-card p-3">
+              <div class="flex items-center justify-between">
+                <p class="font-semibold text-admin">{t("Media library")}</p>
+                <button type="button" aria-label={t("Close")} class={tool} onclick={() => (mediaOpen = false)}><X size={18} strokeWidth={1.5} /></button>
+              </div>
+              {#if images.length === 0}
+                <p class="text-admin text-muted-foreground">{t("No images in the media library yet.")}</p>
+              {:else}
+                <div class="grid grid-cols-4 gap-2 sm:grid-cols-6">
+                  {#each images as image (image.id)}
+                    <button
+                      type="button"
+                      aria-label={image.alt || image.title}
+                      class="overflow-hidden rounded-xs border border-wa-nav-tab hover:border-primary focus-visible:shadow-wa-focus"
+                      onclick={() => pickImage(image)}
+                    >
+                      <img src={image.url} alt={image.alt || image.title} class="aspect-square w-full object-cover" />
+                    </button>
+                  {/each}
+                </div>
+              {/if}
+            </div>
+          {/if}
+          {#if mode === "write"}
+            <textarea
+              bind:this={textarea}
+              bind:value={body}
+              rows="20"
+              aria-label={t("Content")}
+              placeholder={t("Write in Markdown…")}
+              class="min-h-[420px] w-full resize-y rounded-md border border-input bg-card px-3 py-2 font-mono text-admin leading-6 text-wa-control shadow-wa-none outline-none placeholder:text-muted-foreground focus-visible:border-primary focus-visible:shadow-wa-focus"
+              onkeydown={onKeydown}
+            ></textarea>
+          {:else}
+            <div class="min-h-[420px] rounded-md border border-wa-nav-tab px-4 py-3">
+              {#if loading}
+                <p class="text-admin text-muted-foreground">{t("Loading preview…")}</p>
+              {:else if previewError}
+                <p role="alert" class="text-admin text-destructive">{previewError}</p>
+              {:else}
+                <div class="space-y-4 leading-7 [&_a]:underline [&_blockquote]:border-s-4 [&_blockquote]:ps-4 [&_cite]:text-sm [&_h2]:text-2xl [&_h2]:font-semibold [&_h3]:text-xl [&_h3]:font-semibold [&_img]:h-auto [&_img]:max-w-full [&_ol]:list-decimal [&_ol]:ps-6 [&_ul]:list-disc [&_ul]:ps-6">
+                  {@html previewHtml}
+                </div>
+              {/if}
+            </div>
+          {/if}
+        </div>
+      </div>
+    </div>
+    <aside class="w-[281px] shrink-0 border-s border-wa-nav-tab {sidebar ? '' : 'hidden'}">
+      <MarkdownSidebar {locale} {entity} {post} onclose={() => (sidebar = false)} />
+    </aside>
+  </div>
+</div>

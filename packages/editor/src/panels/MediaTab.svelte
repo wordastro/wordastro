@@ -1,19 +1,25 @@
 <script lang="ts">
 // The inserter's Media tab: recent library images; a click inserts an Image block with it.
 import { getEditorContext } from "../context.ts"
+import { DRAG_TYPE } from "../site/protocol.ts"
 
-let { onpick }: { onpick: (type: string, attrs?: Record<string, unknown>) => void } = $props()
+interface Props {
+  onpick: (type: string, attrs?: Record<string, unknown>) => void
+  /** Images drag onto the site editor canvas (docs/21 §6). */
+  draggable?: boolean
+}
+
+let { onpick, draggable = false }: Props = $props()
 const { images, t } = getEditorContext()
 
-function insert(image: (typeof images)[number]) {
-  onpick("core/image", {
-    mediaId: image.id,
-    url: image.url,
-    alt: image.alt,
-    ...(image.width ? { width: image.width } : {}),
-    ...(image.height ? { height: image.height } : {}),
-  })
-}
+const attrsOf = (image: (typeof images)[number]) => ({
+  mediaId: image.id,
+  url: image.url,
+  alt: image.alt,
+  ...(image.width ? { width: image.width } : {}),
+  ...(image.height ? { height: image.height } : {}),
+})
+const insert = (image: (typeof images)[number]) => onpick("core/image", attrsOf(image))
 </script>
 
 <div class="flex min-h-0 flex-1 flex-col">
@@ -28,6 +34,9 @@ function insert(image: (typeof images)[number]) {
               aria-label={t("Insert {name}", { name: image.title })}
               class="block aspect-square w-full overflow-hidden rounded-xs bg-background focus-visible:shadow-wa-focus"
               onclick={() => insert(image)}
+              {draggable}
+              ondragstart={(event) =>
+                event.dataTransfer?.setData(DRAG_TYPE, JSON.stringify({ type: "core/image", attrs: attrsOf(image) }))}
             >
               <img src={image.url} alt="" class="size-full object-cover" loading="lazy" />
             </button>

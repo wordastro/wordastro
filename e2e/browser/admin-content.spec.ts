@@ -40,10 +40,8 @@ test("creates a category, publishes, edits and trashes a post", async ({ page })
   // Add New Post with body, excerpt, category and tags, then Publish.
   await page.goto("/wa-admin/posts/new")
   await page.getByRole("textbox", { name: "Add title" }).fill(TITLE)
-  // New posts open the block editor: the empty canvas starts a paragraph.
-  await page.getByRole("button", { name: "Type / to choose a block" }).click()
-  await page.keyboard.type(BODY)
-  // Selecting a block shows the Block tab; the post's own fields live in the Post tab.
+  await page.getByRole("textbox", { name: "Content" }).fill(BODY)
+  // The post's own fields live in the Post tab.
   await page.getByRole("tab", { name: "Post" }).click()
   // The excerpt edits in a pop-up; the term panels start collapsed.
   await page.getByRole("button", { name: "Add an excerpt…" }).click()

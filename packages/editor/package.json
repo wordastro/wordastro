@@ -5,7 +5,11 @@
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
-    "./BlockEditor.svelte": "./src/BlockEditor.svelte"
+    "./BlockEditor.svelte": "./src/BlockEditor.svelte",
+    "./MarkdownEditor.svelte": "./src/MarkdownEditor.svelte",
+    "./SiteEditor.svelte": "./src/site/SiteEditor.svelte",
+    "./DesignCanvas.svelte": "./src/site/DesignCanvas.svelte",
+    "./AiBuilder.svelte": "./src/ai/AiBuilder.svelte"
   },
   "scripts": {
     "check-types": "tsc -p tsconfig.json --noEmit",

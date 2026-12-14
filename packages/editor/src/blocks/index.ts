@@ -27,6 +27,7 @@ export const EDITS: Record<string, BlockEdit> = {
   "core/quote": { component: QuoteEdit },
   "core/image": { component: ImageEdit, inline: ["url", "alt"] },
   "core/group": { component: GroupEdit },
+  "core/cover": { component: GroupEdit },
   "core/html": { component: HtmlEdit, inline: ["content"] },
   "core/missing": { component: MissingEdit },
 }

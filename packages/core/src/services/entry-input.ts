@@ -21,6 +21,8 @@ export const POST_FORMATS = [
   "audio",
 ] as const
 
+export const CONTENT_FORMATS = ["blocks", "markdown", "mdx", "html"] as const
+
 const slug = z
   .string()
   .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/)
@@ -30,6 +32,8 @@ const editable = {
   title: z.string().max(500).nullable().optional(),
   excerpt: z.string().max(5000).nullable().optional(),
   content: z.unknown().optional(),
+  /** Switching formats (blocks → markdown) takes effect with the submitted content. */
+  contentFormat: z.enum(CONTENT_FORMATS).optional(),
   data: z.record(z.string(), z.unknown()).optional(),
   /** Publishing goes through `publishEntry`; plain saves only move between these. */
   status: z.enum(["draft", "pending", "private"]).optional(),
@@ -48,7 +52,6 @@ const editable = {
 export const entryCreateSchema = z.object({
   collection: z.string().min(1).max(64),
   locale: z.string().min(2).max(35).optional(),
-  contentFormat: z.enum(["blocks", "markdown", "mdx", "html"]).optional(),
   ...editable,
 })
 export const entryUpdateSchema = z.object({ ...editable, version: z.number().int().optional() })

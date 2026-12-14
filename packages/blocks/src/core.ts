@@ -1,4 +1,6 @@
 // The core blocks (docs/07 §5) and a registry preloaded with them.
+
+import cover from "./cover/schema.ts"
 import { type BlockDefinition, createRegistry } from "./define.ts"
 import group from "./group/schema.ts"
 import heading from "./heading/schema.ts"
@@ -18,6 +20,7 @@ export const coreBlocks: BlockDefinition[] = [
   quote,
   image,
   group,
+  cover,
   html,
   missing,
 ]

@@ -75,7 +75,6 @@ await describeEachTarget("admin shell API", (open) => {
       "media",
       "comments",
       "appearance",
-      "plugins",
       "users",
       "tools",
       "settings",

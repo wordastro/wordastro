@@ -1,7 +1,14 @@
 // Runtime delta CSS for site pages (docs/08 §2.3): the classes an entry's blocks use are compiled
 // with Tailwind and served as one immutable stylesheet under `/wa-css/<entryId>.<hash>.css`.
 // The URL is self-sufficient: on a cache miss the endpoint recompiles from the published entry.
-import { type BlockNode, createCoreRegistry, validateDocument } from "@wa/blocks"
+import {
+  type BlockNode,
+  createCoreRegistry,
+  fromMarkdown,
+  fromPlainText,
+  newKey,
+  validateDocument,
+} from "@wa/blocks"
 import type { WaEntryData } from "@wa/content"
 import type { Cache } from "@wa/platform"
 import { collectCandidates } from "@wa/style"
@@ -34,12 +41,33 @@ export function useBundledStylesheets(): void {
 
 /**
  * The validated block tree of an entry. Saves validate blocks already; re-checking guards rows
- * written around the services (seed, import).
+ * written around the services (seed, import). Markdown entries go through `fromMarkdown` (docs/07 §4.9).
  */
-export async function siteBlocks(data: Pick<WaEntryData, "content" | "contentFormat">) {
-  if (data.contentFormat !== "blocks" || !Array.isArray(data.content)) return []
+export async function siteBlocks(
+  data: Pick<WaEntryData, "content" | "contentFormat">,
+): Promise<BlockNode[]> {
+  const { content, contentFormat } = data
+  if (contentFormat === "markdown" && typeof content === "string") {
+    const isValidClass = await loadClassValidator()
+    try {
+      return fromMarkdown(content, createCoreRegistry(), { isValidClass })
+    } catch (error) {
+      // An invalid `:::wa` payload must not hide the entry: show its text as plain paragraphs.
+      console.error("Markdown content failed to convert", error)
+      return content
+        .split(/\n\s*\n/)
+        .filter((part) => part.trim())
+        .map((part) => ({
+          _type: "core/paragraph",
+          _key: newKey(),
+          _version: 1,
+          attrs: { text: fromPlainText(part) },
+        }))
+    }
+  }
+  if (contentFormat !== "blocks" || !Array.isArray(content)) return []
   const isValidClass = await loadClassValidator()
-  const checked = validateDocument(data.content, createCoreRegistry(), { isValidClass })
+  const checked = validateDocument(content, createCoreRegistry(), { isValidClass })
   return checked.ok ? checked.blocks : []
 }
 

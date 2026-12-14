@@ -38,7 +38,22 @@ const SITE = {
       { slug: "child", title: "Child", parentSlug: "hello", data: { a: 1 } },
     ],
     pages: [{ slug: "about", title: "About", status: "published", content: [{ type: "p" }] }],
-    books: [{ slug: "dune", title: "Dune", sticky: true, menuOrder: 3 }],
+    books: [
+      {
+        slug: "dune",
+        title: "Dune",
+        sticky: true,
+        menuOrder: 3,
+        content: [
+          {
+            _type: "core/paragraph",
+            _key: "p1",
+            _version: 1,
+            attrs: { text: { spans: [{ text: "Spice", marks: ["strong"] }], markDefs: [] } },
+          },
+        ],
+      },
+    ],
   },
 }
 
@@ -73,7 +88,12 @@ await describeEachTarget("site export and import", (open) => {
     dbs.push(source)
     await prepare(source)
     await seed(source.database, SITE)
-    const file = JSON.stringify(await exportSite(ctxFor(source, "administrator")))
+    const exported = await exportSite(ctxFor(source, "administrator"))
+    // Blocks entries also carry a Markdown copy; import keeps their JSON (docs/07 §4.9).
+    const dune = exported.content.books?.[0]
+    expect(dune?.contentMarkdown).toBe("**Spice**\n")
+    expect(Array.isArray(dune?.content)).toBe(true)
+    const file = JSON.stringify(exported)
 
     const target = await open()
     dbs.push(target)

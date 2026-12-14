@@ -1,7 +1,6 @@
 ---
 import AdminLayout from "@wa/admin/AdminLayout.astro"
-import BlockEntryEditor from "@/components/admin/BlockEntryEditor.astro"
-import EntryEditor from "@/components/admin/EntryEditor.astro"
+import EntryMarkdownEditor from "@/components/admin/EntryMarkdownEditor.astro"
 import { loadEntryEditor } from "@/lib/entry-edit"
 
 export const prerender = false
@@ -10,6 +9,6 @@ const screen = await loadEntryEditor(Astro, "pages", Astro.params.id ?? "")
 if (screen instanceof Response) return screen
 ---
 
-<AdminLayout manifest={screen.admin.manifest} title={screen.heading} fullscreen={Boolean(screen.blocks)}>
-  {screen.blocks ? <BlockEntryEditor screen={screen} /> : <EntryEditor screen={screen} />}
+<AdminLayout manifest={screen.admin.manifest} title={screen.heading} fullscreen>
+  <EntryMarkdownEditor screen={screen} />
 </AdminLayout>

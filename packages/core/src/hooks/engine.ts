@@ -78,7 +78,11 @@ export class HookEngine {
   private readonly handlers = new Map<HookName, Registered[]>()
   private order = 0
 
-  constructor(private readonly log: HookLogger = console) {}
+  private readonly log: HookLogger
+
+  constructor(log: HookLogger = console) {
+    this.log = log
+  }
 
   /** Registers a plugin's declared hooks; a hook without its capability is skipped (§3). */
   register(plugin: PluginHooks): void {

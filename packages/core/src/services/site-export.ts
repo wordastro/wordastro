@@ -1,3 +1,4 @@
+import { createCoreRegistry, toMarkdown, validateDocument } from "@wa/blocks"
 import { collections, entries, type SeedData, taxonomies, terms } from "@wa/db"
 import { and, asc, eq, gte, inArray, isNull, lt, type SQL } from "drizzle-orm"
 import { z } from "zod"
@@ -47,9 +48,10 @@ function parentsFirst<T extends { id: string; parentId: string | null }>(rows: T
 
 /**
  * Export (docs/06 §10.3) in the seed JSON shape `seed()` loads: collections, taxonomies,
- * terms and entries. Trashed entries are left out.
- * shortcut: seed JSON only; WXR, zip packages, Markdown, media, fields, entry terms and
- * menus come with the formats of docs/14.
+ * terms and entries. Trashed entries are left out. Blocks entries carry both `content` (JSON, what
+ * import loads, lossless) and `contentMarkdown` (docs/07 §4.9, for Markdown tools).
+ * shortcut: seed JSON only; WXR, zip packages, media, fields, entry terms and menus come with the
+ * formats of docs/14.
  */
 export async function exportSite(ctx: ServiceContext, query: ExportQuery = {}): Promise<SeedData> {
   requireCan(ctx, "tools:export")
@@ -79,6 +81,12 @@ export async function exportSite(ctx: ServiceContext, query: ExportQuery = {}): 
   const slugById = new Map(entryRows.map((row) => [row.id, row.slug]))
 
   const content: SeedData["content"] = {}
+  const registry = createCoreRegistry()
+  /** Markdown copy of a blocks entry; skipped when the stored tree does not validate. */
+  const blocksMarkdown = (value: unknown) => {
+    const checked = Array.isArray(value) ? validateDocument(value, registry) : null
+    return checked?.ok ? toMarkdown(checked.blocks, registry) : undefined
+  }
   for (const row of parentsFirst(entryRows)) {
     const markdown = row.contentFormat === "markdown" && typeof row.content === "string"
     const item = compact({
@@ -87,7 +95,7 @@ export async function exportSite(ctx: ServiceContext, query: ExportQuery = {}): 
       excerpt: row.excerpt,
       status: row.status,
       content: markdown ? undefined : row.content,
-      contentMarkdown: markdown ? row.content : undefined,
+      contentMarkdown: markdown ? row.content : blocksMarkdown(row.content),
       data: row.data,
       publishedAt: row.publishedAt,
       scheduledAt: row.scheduledAt,

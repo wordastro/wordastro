@@ -153,7 +153,8 @@ export async function updateEntry(
   const fields = splitContent(content)
   const merged = { ...row.data, ...fields.data }
   validateData(collection.fields, fields.data, merged)
-  const body = await checkContent(row.contentFormat, data.content)
+  const contentFormat = data.contentFormat ?? row.contentFormat
+  const body = await checkContent(contentFormat, data.content)
   if (data.slug && data.slug !== row.slug)
     await assertSlugFree(ctx, { ...row, slug: data.slug }, id)
   const columns = await columnChanges(ctx, data, row, row.collection)
@@ -168,6 +169,7 @@ export async function updateEntry(
         ...(fields.title !== undefined ? { title: fields.title } : {}),
         ...(fields.excerpt !== undefined ? { excerpt: fields.excerpt } : {}),
         ...(body !== undefined ? { content: body } : {}),
+        ...(contentFormat !== row.contentFormat ? { contentFormat } : {}),
         ...(data.status && row.status !== "published" ? { status: data.status } : {}),
         data: merged,
       },

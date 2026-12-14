@@ -20,6 +20,7 @@ export const BLOCK_TITLES = [
   msg("Quote"),
   msg("Image"),
   msg("Group"),
+  msg("Cover"),
   msg("Custom HTML"),
   msg("Missing block"),
 ]
@@ -35,6 +36,7 @@ export const BLOCK_DESCRIPTIONS = [
   msg("Give quoted text visual emphasis."),
   msg("Insert an image to make a visual statement."),
   msg("Gather blocks in a layout container."),
+  msg("Add an image with a text overlay."),
   msg("Add custom HTML code and preview it as you edit."),
   msg("This block is not available on this site."),
 ]

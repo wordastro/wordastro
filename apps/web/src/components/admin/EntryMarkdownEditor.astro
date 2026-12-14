@@ -1,8 +1,8 @@
 ---
 import { Font } from "astro:assets"
-// Block entries open full screen in the block editor (docs/07 §4); the entry's own fields render
-// here as the editor sidebar's Post tab, so they post with the same form.
-import BlockEditor from "@wa/editor/BlockEditor.svelte"
+// Entry edit screen: full-screen Markdown editor (docs/20) with the entry's own Post tab as the
+// settings sidebar, so the fields post with the same form.
+import MarkdownEditor from "@wa/editor/MarkdownEditor.svelte"
 import { Alert, AlertDescription } from "@wa/ui"
 import type { EntryEditScreen } from "@/lib/entry-edit"
 import EditorPostPanel from "./EditorPostPanel.astro"
@@ -30,10 +30,10 @@ const action = entry ? `${screen.base}/${entry.id}` : `${screen.base}/new`
 )}
 <form method="post" action={action} class="flex min-h-0 flex-1 flex-col [&>astro-island]:contents">
   {entry && <input type="hidden" name="version" value={entry.version} />}
-  <BlockEditor
+  <MarkdownEditor
     client:only="svelte"
-    content={screen.blocks?.content}
-    fields={screen.blocks?.fields}
+    content={screen.body}
+    converted={screen.converted}
     locale={screen.admin.i18n.locale}
     previewUrl={screen.previewUrl}
     published={entry?.status === "published"}
@@ -46,10 +46,8 @@ const action = entry ? `${screen.base}/${entry.id}` : `${screen.base}/new`
       url: image.url,
       alt: image.alt ?? "",
       title: image.title || image.filename,
-      width: image.width,
-      height: image.height,
     }))}
   >
     <EditorPostPanel slot="post" screen={screen} />
-  </BlockEditor>
+  </MarkdownEditor>
 </form>

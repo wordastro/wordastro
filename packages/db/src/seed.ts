@@ -174,7 +174,8 @@ export async function seed(db: Database, input: SeedInput): Promise<SeedResult> 
     for (const item of items) entryIds.set(item.slug, item.id ?? ulid())
     for (const item of items) {
       const id = entryIds.get(item.slug) ?? ulid()
-      const hasMarkdown = typeof item.contentMarkdown === "string"
+      // Exported blocks entries carry both; their JSON `content` wins so import stays lossless.
+      const hasMarkdown = typeof item.contentMarkdown === "string" && item.content == null
       await db.client.insert(entries).values({
         id,
         collection: collectionSlug,

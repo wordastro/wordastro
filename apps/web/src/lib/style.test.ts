@@ -97,3 +97,27 @@ describe("entry delta stylesheet", () => {
     )
   })
 })
+
+describe("markdown entries", () => {
+  it("render through the block converter, keeping :::wa classes for the delta CSS", async () => {
+    const { siteBlocks } = await freshStyle()
+    const md =
+      '# Title\n\n- one\n- two\n\n:::wa{type="core/paragraph"}\n```json\n{"attrs":{"text":{"spans":[{"text":"Hi"}]}},"className":"mt-[9px]"}\n```\n:::\n'
+    const blocks = await siteBlocks({ contentFormat: "markdown", content: md } as WaEntryData)
+    expect(blocks.map((block) => block._type)).toEqual([
+      "core/heading",
+      "core/list",
+      "core/paragraph",
+    ])
+    expect(blocks[2]?.className).toBe("mt-[9px]")
+  })
+
+  it("fall back to plain paragraphs when a :::wa payload is invalid", async () => {
+    const { siteBlocks } = await freshStyle()
+    vi.spyOn(console, "error").mockImplementation(() => {})
+    const md = 'First\n\n:::wa{type="core/heading"}\n```json\n{bad\n```\n:::\n'
+    const blocks = await siteBlocks({ contentFormat: "markdown", content: md } as WaEntryData)
+    expect(blocks).toHaveLength(2)
+    expect(blocks[0]?.attrs.text).toEqual({ spans: [{ text: "First", marks: [] }], markDefs: [] })
+  })
+})

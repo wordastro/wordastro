@@ -1,6 +1,7 @@
 ---
 // Renders a validated block tree (validateDocument output). Containers get their children as a slot.
 import { type StyleObject, toClasses } from "@wa/style"
+import Cover from "../cover/Render.astro"
 import type { BlockNode } from "../document.ts"
 import Group from "../group/Render.astro"
 import Heading from "../heading/Render.astro"
@@ -13,9 +14,11 @@ import Quote from "../quote/Render.astro"
 
 interface Props {
   blocks: BlockNode[]
+  /** Site editor canvas: wraps every block in a layout-neutral marker carrying its key. */
+  editable?: boolean
 }
 
-const { blocks } = Astro.props
+const { blocks, editable = false } = Astro.props
 // `core/missing` has no renderer: a disabled plugin's block stays stored but invisible.
 const renderers: Record<string, typeof Paragraph> = {
   "core/paragraph": Paragraph,
@@ -25,6 +28,7 @@ const renderers: Record<string, typeof Paragraph> = {
   "core/quote": Quote,
   "core/image": Image,
   "core/group": Group,
+  "core/cover": Cover,
   "core/html": Html,
 }
 // `style` compiles through `@wa/style` (docs/08 §3); `className` was validated with the document.
@@ -37,11 +41,16 @@ const classesOf = (block: BlockNode) =>
 {blocks.map((block) => {
   const Render = renderers[block._type]
   if (!Render) return null
-  return block.children?.length ? (
+  const rendered = block.children?.length ? (
     <Render block={block} class={classesOf(block)}>
-      <Astro.self blocks={block.children} />
+      <Astro.self blocks={block.children} editable={editable} />
     </Render>
   ) : (
     <Render block={block} class={classesOf(block)} />
+  )
+  return editable ? (
+    <div class="contents" data-wa-block={block._key} data-wa-type={block._type}>{rendered}</div>
+  ) : (
+    rendered
   )
 })}

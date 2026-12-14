@@ -1,0 +1,49 @@
+---
+import type { WaLink } from "@wa/types"
+import Badge from "./Badge.astro"
+
+interface Props {
+  /**
+   * Plan name shown as the heading.
+   * @label Title
+   */
+  title: string
+  price: number
+  currency?: "USD" | "EUR"
+  features?: string[]
+  highlighted?: boolean
+  /** @hidden */
+  cta?: WaLink
+  href?: string
+}
+
+const {
+  title,
+  price,
+  currency = "USD",
+  features = [],
+  highlighted = false,
+  href = "/signup",
+} = Astro.props
+---
+
+<section class:list={["price-card", { highlighted }]} data-currency={currency}>
+  <h3>{title}</h3>
+  {highlighted && <Badge tone="accent">Popular</Badge>}
+  <p class="amount">{currency === "EUR" ? "EUR " : "$"}{price}</p>
+  {
+    features.length > 0 ? (
+      <ul>
+        {features.map((feature, i) => (
+          <li data-index={i}>{feature}</li>
+        ))}
+      </ul>
+    ) : (
+      <p>No features listed</p>
+    )
+  }
+  <slot />
+  <footer>
+    <slot name="footer"><a href={href}>Choose {title}</a></slot>
+  </footer>
+</section>

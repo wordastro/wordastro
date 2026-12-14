@@ -1,0 +1,21 @@
+---
+// Appearance → AI Builder (docs/09 AIB1–AIB5). `?view=chat|summary|generating` opens a view
+// with the reference sample conversation, for layout checks until an AI provider exists.
+import AdminLayout from "@wa/admin/AdminLayout.astro"
+import AiBuilder from "@wa/editor/AiBuilder.svelte"
+import { requireAdmin } from "@/lib/admin"
+import { DESIGN_CANVAS } from "@/lib/site-design"
+
+export const prerender = false
+
+const admin = await requireAdmin(Astro, "ai:build")
+if (admin instanceof Response) return admin
+const VIEWS = ["start", "chat", "summary", "generating"] as const
+const view = VIEWS.find((name) => name === Astro.url.searchParams.get("view")) ?? "start"
+---
+
+<AdminLayout manifest={admin.manifest} title="AI Builder" fullscreen>
+  <div class="flex min-h-0 flex-1 flex-col [&>astro-island]:contents">
+    <AiBuilder client:only="svelte" locale={admin.i18n.locale} canvasUrl={DESIGN_CANVAS} view={view} />
+  </div>
+</AdminLayout>

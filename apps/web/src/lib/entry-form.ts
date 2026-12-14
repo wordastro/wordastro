@@ -1,6 +1,5 @@
 // Reads the Add/Edit entry form (docs/06 §3.2) into service input; services validate it.
-import { type EntryUpdateInput, type EntryView, ServiceError, slugify } from "@wa/core"
-import { msg } from "@wa/i18n"
+import { type EntryUpdateInput, type EntryView, slugify } from "@wa/core"
 
 export type EntryAction = "save" | "publish" | "trash"
 export type EntryStatus = "draft" | "pending" | "private" | "published"
@@ -19,8 +18,6 @@ export interface EntryForm {
   desired: EntryStatus
   input: EntryUpdateInput
   terms: TermChoice[]
-  /** The block editor sent the body (JSON tree in `content`). */
-  blocks: boolean
 }
 
 const STATUSES: EntryStatus[] = ["draft", "pending", "private", "published"]
@@ -46,9 +43,11 @@ export function parseEntryForm(form: FormData, entry: EntryView | null): EntryFo
     excerpt: text(form, "excerpt")?.trim() || null,
     commentStatus: form.get("comment_status") === "open" ? "open" : "closed",
   }
-  const blocks = text(form, "content_format") === "blocks"
   const body = text(form, "content")
-  if (body !== null) input.content = blocks ? parseBlocks(body) : body
+  if (body !== null) {
+    input.content = body
+    input.contentFormat = "markdown"
+  }
   const slug = slugify(text(form, "slug") ?? "")
   if (slug) input.slug = slug
   const version = Number(text(form, "version"))
@@ -85,16 +84,5 @@ export function parseEntryForm(form: FormData, entry: EntryView | null): EntryFo
       terms.push({ taxonomy, ids: form.getAll(`terms:${taxonomy}`).map(String) })
     }
   }
-  return { action, desired, input, terms, blocks }
-}
-
-/** The block editor's JSON; the entry services validate the tree itself. */
-export function parseBlocks(body: string): unknown {
-  try {
-    return JSON.parse(body)
-  } catch {
-    throw new ServiceError(422, "VALIDATION_ERROR", msg("Invalid request"), {
-      content: msg("Block content is not valid JSON"),
-    })
-  }
+  return { action, desired, input, terms }
 }

@@ -1,7 +1,9 @@
 <script lang="ts">
 // "Keyboard shortcuts" from the header's Options menu (Shift+Alt+H): the keys the editor handles.
+
 import { X } from "@wa/icons/svelte"
 import { getEditorContext } from "../context.ts"
+import { closeOnBackdrop } from "../dialog.ts"
 import { SHORTCUT_LABELS } from "../state/keys.ts"
 
 let { open = $bindable() }: { open: boolean } = $props()
@@ -42,7 +44,8 @@ const sections = $derived([
 ])
 </script>
 
-<dialog
+<!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_noninteractive_element_interactions -->
+<dialog onclick={closeOnBackdrop}
   bind:this={dialog}
   aria-labelledby="editor-shortcuts-title"
   class="m-auto w-full max-w-[600px] bg-card p-8 text-admin text-wa-control shadow-lg backdrop:bg-black/35"

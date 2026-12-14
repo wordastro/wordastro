@@ -73,6 +73,20 @@ await describeEachTarget("block content on entries", (open) => {
       body: { collection: "posts", title: "Md", contentFormat: "markdown", content: "# Hi" },
     })
     expect(markdown.status).toBe(201)
+
+    // Converting an existing blocks entry to Markdown changes the stored format with the new body.
+    const converted = await call(app, `/wa-api/entries/${entry.id}`, {
+      method: "PATCH",
+      cookie: admin,
+      body: { contentFormat: "markdown", content: "## Converted\n\n- one" },
+    })
+    expect(converted.status).toBe(200)
+    expect(
+      (await json<Envelope<EntryBody & { contentFormat: string }>>(converted)).data,
+    ).toMatchObject({
+      contentFormat: "markdown",
+      content: "## Converted\n\n- one",
+    })
   })
 
   it("keeps Tailwind classes and drops the rest of className on save", async () => {

@@ -39,6 +39,9 @@ export default defineConfig({
     ssr: {
       // libSQL loads a native .node binding; keep it out of the server bundle.
       external: ["@libsql/client", "libsql"],
+      // Workspace packages ship TypeScript source. Astro's dependency crawl lists the deps of
+      // `@wa/admin` (an Astro package) as dev externals, which makes Node import their .ts natively.
+      noExternal: [/^@wa\//],
     },
   },
 })

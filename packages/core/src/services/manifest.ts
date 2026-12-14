@@ -113,15 +113,10 @@ const coreTail: MenuDef[] = [
   {
     id: "appearance",
     label: "Appearance",
-    href: "/wa-admin/appearance/themes",
+    // Themes, Widgets and Plugins screens are not built yet; their menu items come back with those pages.
+    href: "/wa-admin/appearance/editor",
     icon: "Palette",
     children: [
-      {
-        id: "themes",
-        label: "Themes",
-        href: "/wa-admin/appearance/themes",
-        capability: "themes:manage",
-      },
       {
         id: "editor",
         label: "Editor",
@@ -129,25 +124,18 @@ const coreTail: MenuDef[] = [
         capability: "theme:edit_styles",
       },
       {
+        id: "ai-builder",
+        label: "AI Builder",
+        href: "/wa-admin/appearance/ai-builder",
+        capability: "ai:build",
+      },
+      {
         id: "menus",
         label: "Menus",
         href: "/wa-admin/nav-menus",
         capability: "menus:manage",
       },
-      {
-        id: "widgets",
-        label: "Widgets",
-        href: "/wa-admin/appearance/widgets",
-        capability: "widgets:manage",
-      },
     ],
-  },
-  {
-    id: "plugins",
-    label: "Plugins",
-    href: "/wa-admin/plugins",
-    icon: "Plug",
-    capability: "plugins:manage",
   },
   {
     id: "users",

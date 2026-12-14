@@ -1,0 +1,24 @@
+{
+  "name": "@wa/component-template",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./compile": "./src/compile.ts"
+  },
+  "scripts": {
+    "check-types": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run --root ../.. --project unit packages/component-template"
+  },
+  "dependencies": {
+    "@astrojs/compiler-rs": "0.5.3",
+    "@wa/blocks": "workspace:*",
+    "zod": "^4.0.0"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "astro": "^7.3.4",
+    "typescript": "^6.0.3"
+  }
+}

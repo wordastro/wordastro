@@ -5,8 +5,11 @@ export class ContentSaveRejectedError extends Error {
   /** Filled in by the engine with the rejecting plugin. */
   pluginId?: string
 
-  constructor(readonly reason: string) {
+  readonly reason: string
+
+  constructor(reason: string) {
     super(reason)
+    this.reason = reason
   }
 }
 

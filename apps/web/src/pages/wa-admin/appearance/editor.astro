@@ -1,0 +1,36 @@
+---
+// Appearance → Editor (docs/09 AIB6): the home design on a canvas with the AI panel.
+import AdminLayout from "@wa/admin/AdminLayout.astro"
+import SiteEditor from "@wa/editor/SiteEditor.svelte"
+import { Alert, AlertDescription } from "@wa/ui"
+import { DESIGN_CANVAS, loadSiteEditor, SITE_EDITOR } from "@/lib/site-design"
+
+export const prerender = false
+
+const screen = await loadSiteEditor(Astro)
+if (screen instanceof Response) return screen
+const { t, locale } = screen.admin.i18n
+---
+
+<AdminLayout manifest={screen.admin.manifest} title="Editor" fullscreen>
+  <h1 class="sr-only">{t("Editor")}</h1>
+  {screen.notice && (
+    <Alert
+      variant={screen.notice.kind === "success" ? "success" : "destructive"}
+      role="status"
+      class="fixed bottom-4 start-4 z-50 w-auto max-w-md px-3 py-2"
+    >
+      <AlertDescription>{t(screen.notice.message)}</AlertDescription>
+    </Alert>
+  )}
+  <form method="post" action={SITE_EDITOR} class="flex min-h-0 flex-1 flex-col [&>astro-island]:contents">
+    <SiteEditor
+      client:only="svelte"
+      content={screen.design.content}
+      locale={locale}
+      canvasUrl={DESIGN_CANVAS}
+      canLaunch={screen.canLaunch}
+      images={screen.images}
+    />
+  </form>
+</AdminLayout>

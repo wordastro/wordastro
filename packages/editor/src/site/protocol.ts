@@ -1,0 +1,43 @@
+// Messages between the site editor screen and its canvas iframe (same origin, docs/09 §2.4).
+import type { BlockNode } from "@wa/blocks"
+
+/** The selected block as the AI panel's context chip shows it ("Cover ×"). */
+export interface CanvasSelection {
+  key: string
+  type: string
+  title: string
+}
+
+export type FromCanvas =
+  | {
+      wa: "state"
+      content: BlockNode[]
+      canUndo: boolean
+      canRedo: boolean
+      selected: CanvasSelection | null
+    }
+  | { wa: "edit-image"; url: string; alt: string }
+
+export type ToCanvas =
+  | { wa: "cmd"; cmd: "undo" | "redo" | "deselect" }
+  /** The inserter's keyboard path: Enter on a block adds it after the selection. */
+  | { wa: "insert"; type: string; attrs?: Record<string, unknown> }
+
+/** Drag data of an inserter item (`{ type, attrs }` JSON), dropped on the canvas iframe. */
+export const DRAG_TYPE = "application/x-wa-block"
+
+export const send = (target: Window | null, message: FromCanvas | ToCanvas) =>
+  target?.postMessage(message, location.origin)
+
+/** Our own messages only: same origin and a `wa` tag. */
+export function received<T extends FromCanvas | ToCanvas>(event: MessageEvent): T | null {
+  if (event.origin !== location.origin) return null
+  const data = event.data as T | null
+  return data && typeof data === "object" && "wa" in data ? data : null
+}
+
+/** The header's device preview widths. */
+export type Device = "desktop" | "tablet" | "mobile"
+
+/** Blocks the canvas edits in place; the rest change through toolbars or the AI panel. */
+export const TEXT_BLOCKS = new Set(["core/paragraph", "core/heading", "core/list-item"])

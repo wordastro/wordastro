@@ -1,6 +1,8 @@
 ---
+import Blocks from "@wa/blocks/Blocks.astro"
 import type { Resolved } from "@wa/content/resolve"
 import Layout from "@/layouts/Layout.astro"
+import { designStylesheet, siteHomeDesign } from "@/lib/site-design"
 import { entryStylesheet, siteBlocks } from "@/lib/style"
 import { getWa } from "@/lib/wa"
 import EntryArticle from "./EntryArticle.astro"
@@ -24,10 +26,14 @@ const blocks = data ? await siteBlocks(data) : []
 const stylesheet = data
   ? await entryStylesheet(data.id, blocks, platform.features.cache ? platform.cache : null)
   : null
+const design = resolved.kind === "home" ? await siteHomeDesign() : null
+const designSheet = design ? await designStylesheet(design) : null
 ---
 
 <Layout title={title} noindex={resolved.kind === "entry" && resolved.isPreview}>
   {stylesheet && <link slot="head" rel="stylesheet" href={stylesheet} />}
+  {designSheet && <link slot="head" rel="stylesheet" href={designSheet} />}
+  {design && <div data-wa-design><Blocks blocks={design} /></div>}
   <main class="mx-auto max-w-2xl px-6 py-12">
     {resolved.kind === "entry" && <EntryArticle entry={resolved.entry} preview={resolved.isPreview} blocks={blocks} />}
     {resolved.kind === "home" && <PostList />}

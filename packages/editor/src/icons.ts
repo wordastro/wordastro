@@ -1,5 +1,6 @@
 // Block icons: definitions name a Lucide icon (`icon: "pilcrow"`); unknown names fall back to a box.
 import {
+  Bookmark,
   CircleQuestionMark,
   CodeXml,
   Group,
@@ -18,6 +19,7 @@ const ICONS: Record<string, Component> = {
   quote: Quote,
   image: Image,
   group: Group,
+  cover: Bookmark,
   "code-xml": CodeXml,
   "circle-help": CircleQuestionMark,
 }

@@ -150,7 +150,7 @@ describe("validateDocument", () => {
 
   it("lists blocks by category and refuses duplicates", () => {
     const registry = createCoreRegistry()
-    expect(registry.list("media").map((b) => b.name)).toEqual(["core/image"])
+    expect(registry.list("media").map((b) => b.name)).toEqual(["core/image", "core/cover"])
     expect(() => registry.register(coreBlocks[0] as BlockDefinition)).toThrow(/already registered/)
   })
 })

@@ -1,7 +1,7 @@
 // The one platform, hook engine and API app per process (or isolate), shared by
 // the Astro pages and the `/wa-api` Hono app so both see the same cache.
 import { configureContent, registerCachePurge } from "@wa/content"
-import { createApp, createAuthRuntime, createLazyApp, HookEngine } from "@wa/core"
+import { createApp, createAuthRuntime, createLazyApp, HookEngine, seedSiteDesign } from "@wa/core"
 import { ensureCoreContent, entries, migrate, type SeedInput, seed } from "@wa/db"
 import example from "@wa/db/seeds/example.json"
 import type { Platform } from "@wa/platform"
@@ -24,6 +24,7 @@ async function seedIfRequested(platform: Platform, env: Record<string, unknown>)
   if (existing) return
   console.info("WA_SEED=1: loading the example content into the empty database")
   await seed(platform.db, example as SeedInput)
+  await seedSiteDesign(platform.db)
 }
 
 async function build() {

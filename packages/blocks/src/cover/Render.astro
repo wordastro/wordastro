@@ -1,0 +1,28 @@
+---
+import { toStyleAttribute } from "@wa/style"
+import type { RenderProps } from "../render/props.ts"
+
+const { block, class: className } = Astro.props as RenderProps
+const attrs = block.attrs as {
+  url?: string
+  alt: string
+  overlayColor: string
+  dimRatio: number
+  tagName: string
+}
+const Tag = attrs.tagName as "div"
+const overlay = attrs.overlayColor.startsWith("#")
+  ? attrs.overlayColor
+  : `var(--color-${attrs.overlayColor})`
+// Data-bound values travel as --wa-* variables (docs/08 §5); the classes read them.
+const vars = toStyleAttribute({
+  "--wa-overlay": ["color", overlay],
+  "--wa-dim": ["any", String(attrs.dimRatio / 100)],
+})
+---
+
+<Tag class:list={["relative isolate overflow-hidden", className]} style={vars || undefined}>
+  {attrs.url && <img src={attrs.url} alt={attrs.alt} class="absolute inset-0 -z-10 size-full object-cover" />}
+  <span aria-hidden="true" class="absolute inset-0 -z-10 bg-(--wa-overlay) opacity-(--wa-dim)"></span>
+  <slot />
+</Tag>
