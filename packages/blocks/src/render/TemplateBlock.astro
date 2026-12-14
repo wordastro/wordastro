@@ -1,0 +1,25 @@
+---
+// Renders one stored template component block (`theme/*` or `site/*`) with its default/named slots
+// rendered by Blocks.astro. The host provider returns escaped HTML or null for an unknown type.
+import type { BlockNode } from "../document.ts"
+import { renderTemplateComponent } from "../template.ts"
+
+interface Props {
+  block: BlockNode
+  slotNames: string[]
+  class?: string
+}
+
+const { block, slotNames, class: className } = Astro.props
+const slots: Record<string, string> = {}
+for (const name of ["default", ...slotNames]) {
+  if (!Astro.slots.has(name)) continue
+  const html = await Astro.slots.render(name)
+  if (html.trim()) slots[name] = html
+}
+const html = await renderTemplateComponent(block._type, { ...block.attrs }, slots)
+---
+
+<div class={className} data-wa-component={block._type}>
+  {html ? <Fragment set:html={html} /> : null}
+</div>

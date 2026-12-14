@@ -30,6 +30,8 @@ export type ToCanvas =
   | { wa: "palette"; key: string | null; colors: PaletteColors }
   /** Applies one custom color role to one block (`key`) or the whole design (`key: null`). */
   | { wa: "color"; key: string | null; role: ColorRole; color: string }
+  /** Inserts a composition section from the inserter's Patterns tab. */
+  | { wa: "insert-section"; template: SectionTemplateId }
   /** Inserts a section before/after a top-level target or at the top/end of the design. */
   | {
       wa: "section"

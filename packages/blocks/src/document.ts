@@ -35,13 +35,15 @@ export interface BlockNode {
   style?: Record<string, StyleValue>
   className?: string
   children?: BlockNode[]
+  /** Named slots for template components (docs/21 §4); `children` is the default slot. */
+  slots?: Record<string, BlockNode[]>
 }
 
 /** The envelope every stored block shares; `attrs` and `children` are checked per block. */
 export const blockEnvelopeSchema = z.object({
   _type: z
     .string()
-    .regex(/^[a-z0-9-]+\/[a-z0-9-]+$/)
+    .regex(/^[a-z0-9-]+\/[A-Za-z][A-Za-z0-9-]*$/)
     .max(100),
   // Missing or malformed keys are replaced by validateDocument, not rejected.
   _key: z.unknown().optional(),
@@ -50,6 +52,7 @@ export const blockEnvelopeSchema = z.object({
   style: styleSchema.optional(),
   className: z.string().max(500).optional(),
   children: z.array(z.unknown()).max(1_000).optional(),
+  slots: z.record(z.string().max(64), z.array(z.unknown()).max(1_000)).optional(),
 })
 
 export const documentBytes = (blocks: unknown) =>

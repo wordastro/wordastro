@@ -2,12 +2,19 @@
 // (slug `front-page`), rendered by the Astro block components on the canvas and the site.
 // Templates have no draft state (docs/20 §9): Save writes the live design; Publish also launches
 // the site (search engine visibility on), the "Launch" button of the AI builder.
-import { type BlockNode, createCoreRegistry, validateDocument } from "@wa/blocks"
+import {
+  type BlockNode,
+  type ComponentBlockInfo,
+  createCoreRegistry,
+  registerComponentBlocks,
+  validateDocument,
+} from "@wa/blocks"
 import { nowIso, themeDocumentRevisions, themeTemplates, ulid } from "@wa/db"
 import type { Database } from "@wa/platform"
 import { loadClassValidator } from "@wa/style/delta"
 import { and, eq } from "drizzle-orm"
 import { msg } from "../msg.ts"
+import { loadActiveComponents } from "./components.ts"
 import { invalidate, requireCan, type ServiceContext, ServiceError } from "./context.ts"
 import { setOptions } from "./options.ts"
 import { HOME_DESIGN_PATTERN } from "./site-design-pattern.ts"
@@ -28,13 +35,37 @@ export interface SiteDesign {
   content: BlockNode[]
 }
 
-const registry = createCoreRegistry()
 const home = and(eq(themeTemplates.theme, SITE_THEME), eq(themeTemplates.slug, HOME_TEMPLATE_SLUG))
+let deployedComponents: (() => ComponentBlockInfo[] | Promise<ComponentBlockInfo[]>) | null = null
+
+/** Host app hook for D (deploy-time) components discovered by Vite; D overrides T by name. */
+export function configureDesignComponents(
+  provider: (() => ComponentBlockInfo[] | Promise<ComponentBlockInfo[]>) | null,
+): void {
+  deployedComponents = provider
+}
+
+async function designRegistry(db?: Database) {
+  const registry = createCoreRegistry()
+  if (db) {
+    const components = await loadActiveComponents(db.client)
+    registerComponentBlocks(
+      registry,
+      components.map((component) => ({
+        name: component.name,
+        title: component.label,
+        description: component.description ?? undefined,
+      })),
+    )
+  }
+  if (deployedComponents) registerComponentBlocks(registry, await deployedComponents())
+  return registry
+}
 
 /** Validates a posted block tree; 422 with `content.<path>` fields on failure. */
-export async function checkDesign(content: unknown): Promise<BlockNode[]> {
+export async function checkDesign(content: unknown, db?: Database): Promise<BlockNode[]> {
   const isValidClass = await loadClassValidator()
-  const result = validateDocument(content, registry, { isValidClass })
+  const result = validateDocument(content, await designRegistry(db), { isValidClass })
   if (result.ok) return result.blocks
   const fields: Record<string, string> = {}
   for (const issue of result.issues) {
@@ -50,7 +81,11 @@ export async function getSiteDesign(ctx: ServiceContext): Promise<SiteDesign> {
   if (!row || !Array.isArray(row.content)) {
     return { id: null, revision: 0, content: HOME_DESIGN_PATTERN }
   }
-  return { id: row.id, revision: row.revision, content: await checkDesign(row.content) }
+  return {
+    id: row.id,
+    revision: row.revision,
+    content: await checkDesign(row.content, ctx.platform.db),
+  }
 }
 
 /** The published home design for the site; `null` when none is stored. */
@@ -60,7 +95,7 @@ export async function publishedDesign(db: Database): Promise<BlockNode[] | null>
     .from(themeTemplates)
     .where(and(home, eq(themeTemplates.status, "publish")))
   if (!row || !Array.isArray(row.content)) return null
-  const result = validateDocument(row.content, registry, {
+  const result = validateDocument(row.content, await designRegistry(db), {
     isValidClass: await loadClassValidator(),
   })
   return result.ok ? result.blocks : null
@@ -72,7 +107,7 @@ export async function saveSiteDesign(
   input: { content: unknown; launch?: boolean },
 ): Promise<SiteDesign> {
   const user = requireCan(ctx, DESIGN_CAPABILITY)
-  const content = await checkDesign(input.content)
+  const content = await checkDesign(input.content, ctx.platform.db)
   const db = ctx.platform.db.client
   const now = nowIso()
   const [row] = await db.select().from(themeTemplates).where(home)

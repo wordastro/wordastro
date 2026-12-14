@@ -7,6 +7,26 @@ import type { EditorState } from "./state/editor.svelte.ts"
 import type { EditorPrefs } from "./state/prefs.svelte.ts"
 import type { Place } from "./state/tree.ts"
 
+/** A component catalog item for the left panel (docs/21 §6); A is composition, T template, D deployed. */
+export interface ComponentCatalogItem {
+  name: string
+  label: string
+  description?: string | null
+  version: number
+  hash: string
+  props: {
+    name: string
+    type: string
+    required: boolean
+    default?: unknown
+    options?: string[]
+    label?: string
+  }[]
+  slots: string[]
+  source: "template" | "compiled"
+  overriddenBy?: string | null
+}
+
 /** A library image the inserter's Media tab offers. */
 export interface LibraryImage {
   id: string
@@ -33,6 +53,10 @@ export interface EditorContext {
   images: LibraryImage[]
   /** View preferences from the header's Options menu. */
   prefs: EditorPrefs
+  /** Template/deployed components offered by the site editor's Components tab. */
+  components?: ComponentCatalogItem[]
+  /** Admin locale for AI requests from the editor panel. */
+  locale?: string
   /** The inline block menu a "/" in an empty paragraph opens. */
   slash: Slash
 }

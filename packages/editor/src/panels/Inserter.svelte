@@ -5,7 +5,10 @@ import { Search, X } from "@wa/icons/svelte"
 import { onMount } from "svelte"
 import { getEditorContext } from "../context.ts"
 import { CATEGORIES } from "../labels.ts"
+import { DRAG_TYPE } from "../site/protocol.ts"
+import { SECTION_TEMPLATES, type SectionTemplateId } from "../site/sections.ts"
 import BlockButtons from "./BlockButtons.svelte"
+import ComponentEditorModal from "./ComponentEditorModal.svelte"
 import MediaTab from "./MediaTab.svelte"
 import { searchBlocks } from "./search.ts"
 
@@ -18,23 +21,55 @@ interface Props {
   site?: boolean
   /** Blocks this inserter offers (the site editor leaves out blocks that need data first). */
   accepts?: (type: string) => boolean
+  /** Site editor: inserts a composition section from the Patterns tab. */
+  onpattern?: (template: SectionTemplateId) => void
 }
 
-let { onpick, onclose, initial = "", site = false, accepts }: Props = $props()
-const { store, t } = getEditorContext()
+let { onpick, onclose, initial = "", site = false, accepts, onpattern }: Props = $props()
+const { store, t, components: catalog = [] } = getEditorContext()
 // svelte-ignore state_referenced_locally
 let query = $state(initial)
 let tab = $state<"blocks" | "components" | "patterns" | "media">("blocks")
 let search = $state<HTMLInputElement>()
 let tablist = $state<HTMLElement>()
 
-const found = $derived(searchBlocks(store.registry, t, query, accepts))
+let editorOpen = $state(false)
+
+const catalogNames = new Set(catalog.map((component) => component.name))
+const found = $derived(
+  searchBlocks(store.registry, t, query, accepts).filter((block) => !catalogNames.has(block.name)),
+)
+const filteredPatterns = $derived.by(() => {
+  const needle = query.trim().toLowerCase()
+  return SECTION_TEMPLATES.filter(
+    (pattern) =>
+      !needle ||
+      t(pattern.name).toLowerCase().includes(needle) ||
+      t(pattern.description).toLowerCase().includes(needle),
+  )
+})
 const groups = $derived(
   CATEGORIES.map((category) => ({
     ...category,
     blocks: found.filter((block) => block.category === category.id),
   })).filter((group) => group.blocks.length > 0),
 )
+const filteredComponents = $derived.by(() => {
+  const needle = query.trim().toLowerCase()
+  return catalog.filter(
+    (component) =>
+      !needle ||
+      component.name.toLowerCase().includes(needle) ||
+      component.label.toLowerCase().includes(needle) ||
+      (component.description ?? "").toLowerCase().includes(needle),
+  )
+})
+const defaultsOf = (component: (typeof catalog)[number]) =>
+  Object.fromEntries(
+    component.props
+      .filter((prop) => "default" in prop && prop.default !== undefined)
+      .map((prop) => [prop.name, prop.default]),
+  )
 // svelte-ignore state_referenced_locally
 const TABS = [
   { id: "blocks", label: t("Blocks") },
@@ -85,17 +120,72 @@ onMount(() =>
               if (event.key === "Enter") {
                 event.preventDefault()
                 if (tab === "blocks" && found[0]) onpick(found[0].name)
+                else if (tab === "components" && filteredComponents[0])
+                  onpick(filteredComponents[0].name, defaultsOf(filteredComponents[0]))
               }
               if (event.key === "Escape") onclose()
             }}
           />
         </label>
         {#if tab === "components"}
-          <!-- shortcut: the component library (docs/21) is the next piece; until then the tab is empty. -->
-          <p class="py-4 text-center text-wa-table-cell">{t("No components found.")}</p>
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-admin-xs font-medium uppercase text-wa-table-cell">{t("Components")}</span>
+            <button type="button" class="h-8 rounded-xs border border-wa-control px-2 text-admin font-medium hover:text-primary focus-visible:shadow-wa-focus" onclick={() => (editorOpen = true)}>{t("New component")}</button>
+          </div>
+          {#if filteredComponents.length === 0}
+            <p class="py-4 text-center text-wa-table-cell">{t("No components found.")}</p>
+          {:else}
+            <ul class="flex flex-col gap-2" aria-label={t("Components")}>
+              {#each filteredComponents as component (component.name)}
+                <li>
+                  <button
+                    type="button"
+                    class="flex h-10 w-full items-center gap-2 rounded-xs border border-wa-nav-tab px-3 text-start hover:text-primary focus-visible:shadow-wa-focus"
+                    draggable={site}
+                    ondragstart={(event) => event.dataTransfer?.setData(DRAG_TYPE, JSON.stringify({ type: component.name, attrs: defaultsOf(component) }))}
+                    onclick={() => onpick(component.name, defaultsOf(component))}
+                  >
+                    <span class="min-w-0 flex-1 truncate font-medium">{component.label}</span>
+                    <span class="font-mono text-admin-xs text-wa-table-cell">{component.name}</span>
+                    <span
+                      class="flex size-5 items-center justify-center rounded-xs border border-wa-nav-tab font-mono text-admin-xs font-semibold text-wa-control"
+                      title={component.overriddenBy ? `Overridden by ${component.overriddenBy}` : component.source === "compiled" ? "Deployed component" : "Template component"}
+                    >{component.overriddenBy || component.source === "compiled" ? "D" : "T"}</span>
+                  </button>
+                </li>
+              {/each}
+            </ul>
+          {/if}
         {:else if tab === "patterns"}
-          <!-- shortcut: no pattern library yet (docs/07 §5.7); the tab says so until patterns land. -->
-          <p class="py-4 text-center text-wa-table-cell">{t("No patterns found.")}</p>
+          {#if site && onpattern}
+            {#if filteredPatterns.length === 0}
+              <p class="py-4 text-center text-wa-table-cell">{t("No patterns found.")}</p>
+            {:else}
+              <ul class="flex flex-col gap-2" aria-label={t("Patterns")}>
+                {#each filteredPatterns as pattern (pattern.id)}
+                  <li>
+                    <button
+                      type="button"
+                      class="flex w-full items-start gap-2 rounded-xs border border-wa-nav-tab px-3 py-2 text-start hover:text-primary focus-visible:shadow-wa-focus"
+                      onclick={() => onpattern(pattern.id)}
+                    >
+                      <span class="flex min-w-0 flex-1 flex-col gap-0.5">
+                        <span class="font-medium">{t(pattern.name)}</span>
+                        <span class="text-admin-xs text-wa-table-cell">{t(pattern.description)}</span>
+                      </span>
+                      <span
+                        class="flex size-5 shrink-0 items-center justify-center rounded-xs border border-wa-nav-tab font-mono text-admin-xs font-semibold text-wa-control"
+                        title={t("Composition")}
+                      >A</span>
+                    </button>
+                  </li>
+                {/each}
+              </ul>
+            {/if}
+          {:else}
+            <!-- shortcut: no pattern library yet (docs/07 §5.7); the tab says so until patterns land. -->
+            <p class="py-4 text-center text-wa-table-cell">{t("No patterns found.")}</p>
+          {/if}
         {:else}
           <div class="mt-0.5 flex flex-col gap-4">
             {#each groups as group (group.id)}
@@ -112,3 +202,4 @@ onMount(() =>
     {/if}
   </div>
 </section>
+{#if editorOpen}<ComponentEditorModal onclose={() => (editorOpen = false)} />{/if}

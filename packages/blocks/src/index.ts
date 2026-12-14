@@ -1,3 +1,8 @@
+export {
+  type ComponentBlockInfo,
+  defineComponentBlock,
+  registerComponentBlocks,
+} from "./component-block.ts"
 export { coreBlocks, createCoreRegistry } from "./core.ts"
 export * from "./define.ts"
 export * from "./document.ts"
@@ -11,4 +16,9 @@ export {
   type NavigationResolver,
 } from "./navigation/menu.ts"
 export * from "./rich-text.ts"
+export {
+  configureTemplateComponents,
+  renderTemplateComponent,
+  type TemplateComponentRenderer,
+} from "./template.ts"
 export * from "./validate.ts"

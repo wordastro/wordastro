@@ -1,6 +1,7 @@
 // Edit components per block type (docs/07 §3); unknown types fall back to the missing card.
 import type { BlockNode } from "@wa/blocks"
 import type { Component } from "svelte"
+import ComponentEdit from "./component/Edit.svelte"
 import GroupEdit from "./group/Edit.svelte"
 import HeadingEdit from "./heading/Edit.svelte"
 import HtmlEdit from "./html/Edit.svelte"
@@ -34,4 +35,6 @@ export const EDITS: Record<string, BlockEdit> = {
   "core/missing": { component: MissingEdit },
 }
 
-export const editFor = (type: string): BlockEdit => EDITS[type] ?? { component: MissingEdit }
+export const editFor = (type: string): BlockEdit =>
+  EDITS[type] ??
+  (/^(theme|site)\//.test(type) ? { component: ComponentEdit } : { component: MissingEdit })

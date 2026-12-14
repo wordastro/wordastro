@@ -8,6 +8,7 @@ import {
   getSiteDesign,
   HOME_DESIGN_PATTERN,
   listMedia,
+  loadActiveComponents,
   publishedDesign,
   ServiceError,
   type SiteDesign,
@@ -16,6 +17,7 @@ import {
 import { msg } from "@wa/i18n"
 import type { AstroGlobal } from "astro"
 import { type AdminContext, requireAdmin } from "./admin"
+import { deployedComponents } from "./deployed-components"
 import { entryStylesheet, type PublishedEntryLoader } from "./style"
 import { getWa } from "./wa"
 
@@ -87,6 +89,25 @@ const parse = (value: FormDataEntryValue | null): unknown => {
   }
 }
 
+export interface EditorComponent {
+  name: string
+  label: string
+  description: string | null
+  version: number
+  hash: string
+  props: {
+    name: string
+    type: string
+    required: boolean
+    default?: unknown
+    options?: string[]
+    label?: string
+  }[]
+  slots: string[]
+  source: "template" | "compiled"
+  overriddenBy?: string | null
+}
+
 export interface SiteEditorScreen {
   admin: AdminContext
   design: SiteDesign
@@ -95,6 +116,49 @@ export interface SiteEditorScreen {
   canLaunch: boolean
   /** Library images for the left panel's Media tab. */
   images: CanvasImage[]
+  /** Template components for the Components tab and the block registry. */
+  components: EditorComponent[]
+}
+
+async function editorComponents(admin: AdminContext): Promise<EditorComponent[]> {
+  const rows = await loadActiveComponents(admin.ctx.platform.db.client).catch(() => [])
+  const deployed = new Map(deployedComponents().map((component) => [component.name, component]))
+  const templateNames = new Set(rows.map((component) => component.name))
+  const out: EditorComponent[] = []
+  for (const component of rows) {
+    if (deployed.has(component.name)) continue
+    out.push({
+      name: component.name,
+      label: component.label,
+      description: component.description,
+      version: component.version,
+      hash: component.hash,
+      props: component.document.props.map((prop) => ({
+        name: prop.name,
+        type: prop.type,
+        required: prop.required,
+        ...(prop.default !== undefined ? { default: prop.default } : {}),
+        ...(prop.options ? { options: prop.options } : {}),
+        ...(prop.label ? { label: prop.label } : {}),
+      })),
+      slots: component.document.slots,
+      source: "template",
+    })
+  }
+  for (const component of deployed.values()) {
+    out.push({
+      name: component.name,
+      label: component.label,
+      description: null,
+      version: 1,
+      hash: "deployed",
+      props: [],
+      slots: [],
+      source: "compiled",
+      ...(templateNames.has(component.name) ? { overriddenBy: component.path } : {}),
+    })
+  }
+  return out.sort((a, b) => a.name.localeCompare(b.name))
 }
 
 export async function loadSiteEditor(Astro: AstroGlobal): Promise<SiteEditorScreen | Response> {
@@ -117,7 +181,14 @@ export async function loadSiteEditor(Astro: AstroGlobal): Promise<SiteEditorScre
   if (done && !notice) notice = { kind: "success", message: done }
   const design = await getSiteDesign(admin.ctx)
   const canLaunch = can(admin.ctx.user, "settings:manage")
-  return { admin, design, notice, canLaunch, images: await images(admin) }
+  return {
+    admin,
+    design,
+    notice,
+    canLaunch,
+    images: await images(admin),
+    components: await editorComponents(admin),
+  }
 }
 
 export interface DesignCanvas {
@@ -127,6 +198,7 @@ export interface DesignCanvas {
   images: CanvasImage[]
   /** The sample pattern: "Reset" in the Replace menu restores its images. */
   pattern: BlockNode[]
+  components: EditorComponent[]
 }
 
 /** The canvas iframe: the stored design, or a posted draft (re-render after a layout change). */
@@ -136,7 +208,7 @@ export async function loadDesignCanvas(Astro: AstroGlobal): Promise<DesignCanvas
   let blocks = (await getSiteDesign(admin.ctx)).content
   if (Astro.request.method === "POST") {
     const draft = parse((await Astro.request.formData()).get("content"))
-    blocks = await checkDesign(draft).catch(() => blocks)
+    blocks = await checkDesign(draft, admin.ctx.platform.db).catch(() => blocks)
   }
   return {
     admin,
@@ -144,5 +216,6 @@ export async function loadDesignCanvas(Astro: AstroGlobal): Promise<DesignCanvas
     stylesheet: await designStylesheet(blocks),
     images: await images(admin),
     pattern: HOME_DESIGN_PATTERN,
+    components: await editorComponents(admin),
   }
 }

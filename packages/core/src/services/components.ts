@@ -288,6 +288,42 @@ export async function getComponent(ctx: ServiceContext, name: string): Promise<C
   return { ...summaryOf(row, await assetsFor(db, row.name, row.version), document), document }
 }
 
+export interface ActiveComponent {
+  name: string
+  label: string
+  description: string | null
+  version: number
+  hash: string
+  document: TemplateDocument
+  assets: ComponentAssetView[]
+}
+
+/** Active template components for runtime rendering and design validation (no auth check). */
+export async function loadActiveComponents(
+  db: Platform["db"]["client"],
+): Promise<ActiveComponent[]> {
+  const rows = await db
+    .select()
+    .from(components)
+    .where(eq(components.status, "active"))
+    .orderBy(asc(components.name))
+  const out: ActiveComponent[] = []
+  for (const row of rows) {
+    const checked = parseTemplateDocument(row.document)
+    if (!checked.ok) continue
+    out.push({
+      name: row.name,
+      label: row.label,
+      description: row.description,
+      version: row.version,
+      hash: row.hash,
+      document: checked.doc,
+      assets: await assetsFor(db, row.name, row.version),
+    })
+  }
+  return out
+}
+
 /** Runtime lookup for the block renderer; returns null when the component is missing. */
 export async function loadComponent(
   db: Platform["db"]["client"],

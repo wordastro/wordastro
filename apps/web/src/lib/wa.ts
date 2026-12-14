@@ -1,15 +1,25 @@
 // The one platform, hook engine and API app per process (or isolate), shared by
 // the Astro pages and the `/wa-api` Hono app so both see the same cache.
 
-import { configureNavigation } from "@wa/blocks"
+import { configureNavigation, configureTemplateComponents } from "@wa/blocks"
 import { configureContent, registerCachePurge, resolveMenuRef } from "@wa/content"
-import { createApp, createAuthRuntime, createLazyApp, HookEngine, seedSiteDesign } from "@wa/core"
+import {
+  configureDesignComponents,
+  createApp,
+  createAuthRuntime,
+  createLazyApp,
+  HookEngine,
+  loadActiveComponents,
+  seedSiteDesign,
+} from "@wa/core"
 import { ensureCoreContent, entries, migrate, type SeedInput, seed } from "@wa/db"
 import example from "@wa/db/seeds/example.json"
 import type { Platform } from "@wa/platform"
 import config from "../../wa.config"
+import { deployedComponent, deployedComponentBlocks } from "./deployed-components"
 import { renderEntryMarkdown } from "./markdown"
 import { useBundledStylesheets } from "./style"
+import { createTemplateComponentRenderer } from "./template-components"
 
 async function runtimeEnv(): Promise<Record<string, unknown>> {
   if (config.platform.kind !== "cloudflare") return process.env
@@ -56,3 +66,25 @@ export const getWa = createLazyApp(build)
 
 configureContent(async () => (await getWa()).platform, { renderMarkdown: renderEntryMarkdown })
 configureNavigation((ref) => resolveMenuRef(ref))
+let astroContainer: Promise<{
+  renderToString: (
+    component: never,
+    options: { props?: Record<string, unknown>; slots?: Record<string, string> },
+  ) => Promise<string>
+}> | null = null
+configureDesignComponents(() => deployedComponentBlocks())
+configureTemplateComponents(async (type, props, slots) => {
+  const deployed = deployedComponent(type)
+  if (deployed) {
+    if (!astroContainer) {
+      astroContainer = import("astro/container").then((module) =>
+        module.experimental_AstroContainer.create(),
+      )
+    }
+    const container = await astroContainer
+    return await container.renderToString(deployed.component as never, { props, slots })
+  }
+  const { platform } = await getWa()
+  const render = createTemplateComponentRenderer(await loadActiveComponents(platform.db.client))
+  return render(type, props, slots)
+})

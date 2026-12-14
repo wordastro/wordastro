@@ -45,7 +45,8 @@ const { title } = Astro.props
     expect(prepared.document.props).toEqual([{ name: "title", type: "string", required: true }])
     expect(prepared.assets.map((asset) => asset.path)).toEqual(["islands/site-Counter.js"])
     expect(prepared.assets[0]?.content).toContain("site/Counter")
-    expect(prepared.assets[0]?.content.length).toBeGreaterThan(100)
+    expect(prepared.assets[0]?.content).not.toContain("svelte/internal")
+    expect(prepared.assets[0]?.content.length).toBeGreaterThan(1000)
   })
 
   it("returns needs-deploy for Astro outside the template subset", async () => {

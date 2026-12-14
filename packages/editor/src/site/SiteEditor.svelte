@@ -2,12 +2,12 @@
 // Appearance → Editor island (docs/09 AIB6): header, the canvas iframe with the home design and
 // the AI panel. The canvas reports its tree on every change; Save / Publish post it as the
 // surrounding form's hidden `content`.
-import { type BlockNode, createCoreRegistry } from "@wa/blocks"
+import { type BlockNode, createCoreRegistry, registerComponentBlocks } from "@wa/blocks"
 import { createI18n } from "@wa/i18n"
 import AiPanel from "../ai/AiPanel.svelte"
 import ImageEditor from "../ai/ImageEditor.svelte"
 import { Slash } from "../canvas/slash.svelte.ts"
-import { type LibraryImage, setEditorContext } from "../context.ts"
+import { type ComponentCatalogItem, type LibraryImage, setEditorContext } from "../context.ts"
 import Inserter from "../panels/Inserter.svelte"
 import { EditorState } from "../state/editor.svelte.ts"
 import { EditorPrefs } from "../state/prefs.svelte.ts"
@@ -26,14 +26,35 @@ interface Props {
   canLaunch?: boolean
   /** Recent library images for the left panel's Media tab. */
   images?: LibraryImage[]
+  /** Template components for the Components tab and the block registry. */
+  components?: ComponentCatalogItem[]
 }
 
-let { content: initial, locale, canvasUrl, canLaunch = false, images = [] }: Props = $props()
+let {
+  content: initial,
+  locale,
+  canvasUrl,
+  canLaunch = false,
+  images = [],
+  components = [],
+}: Props = $props()
 // svelte-ignore state_referenced_locally
 const { t } = createI18n(locale)
 // The left panel reuses the block inserter, which reads the registry and images from the editor
 // context; the tree itself lives in the canvas iframe.
-const store = new EditorState(createCoreRegistry())
+// svelte-ignore state_referenced_locally
+const registry = createCoreRegistry()
+// svelte-ignore state_referenced_locally
+registerComponentBlocks(
+  registry,
+  components.map((component) => ({
+    name: component.name,
+    title: component.label,
+    description: component.description ?? undefined,
+  })),
+)
+// svelte-ignore state_referenced_locally
+const store = new EditorState(registry)
 // svelte-ignore state_referenced_locally
 setEditorContext({
   store,
@@ -44,6 +65,8 @@ setEditorContext({
   slash: new Slash(),
   images,
   prefs: new EditorPrefs(),
+  components,
+  locale,
 })
 /** Blocks that need data first (an image without a URL) come from the Media tab instead. */
 const ready = (type: string) => store.registry.get(type)?.attrs.safeParse({}).success ?? false
@@ -151,6 +174,7 @@ const WIDTHS: Record<Device, string> = {
             site
             accepts={ready}
             onpick={(type, attrs) => send(frame?.contentWindow ?? null, { wa: "insert", type, attrs })}
+            onpattern={(template) => send(frame?.contentWindow ?? null, { wa: "insert-section", template })}
             onclose={() => (inserter = false)}
           />
         </aside>

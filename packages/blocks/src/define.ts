@@ -45,7 +45,7 @@ export interface BlockDefinition<A extends z.ZodType<Attrs> = z.ZodType<Attrs>> 
   example?: { attrs?: z.input<A>; children?: BlockNode[] }
 }
 
-const NAME = /^[a-z0-9-]+\/[a-z0-9-]+$/
+const NAME = /^[a-z0-9-]+\/[A-Za-z][A-Za-z0-9-]*$/
 
 export function defineBlock<A extends z.ZodType<Attrs>>(
   definition: BlockDefinition<A>,

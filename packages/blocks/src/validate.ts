@@ -122,6 +122,19 @@ export function validateDocument(
     if (node.children?.length && !definition.allowedBlocks) {
       return fail(`${definition.name} cannot contain blocks`, ["children"])
     }
+    const rawSlots = (raw as { slots?: unknown }).slots
+    if (rawSlots !== undefined) {
+      if (!definition.allowedBlocks) return fail(`${definition.name} cannot have slots`, ["slots"])
+      if (typeof rawSlots !== "object" || rawSlots === null || Array.isArray(rawSlots)) {
+        return fail("Slots must be an object", ["slots"])
+      }
+      for (const [name, list] of Object.entries(rawSlots)) {
+        if (!/^[A-Za-z_$][\w$]*$/.test(name)) {
+          return fail(`Invalid slot name "${name}"`, ["slots"])
+        }
+        if (!Array.isArray(list)) return fail("A slot must be an array of blocks", ["slots", name])
+      }
+    }
 
     let key = typeof node._key === "string" ? node._key : ""
     if (!KEY_PATTERN.test(key) || keys.has(key)) {
@@ -150,6 +163,13 @@ export function validateDocument(
     }
     if (definition.allowedBlocks)
       out.children = walk(node.children ?? [], definition, [...at, "children"])
+    if (definition.allowedBlocks && rawSlots && typeof rawSlots === "object") {
+      const slots: Record<string, BlockNode[]> = {}
+      for (const [name, list] of Object.entries(rawSlots as Record<string, unknown[]>)) {
+        slots[name] = walk(list, definition, [...at, "slots", name])
+      }
+      if (Object.keys(slots).length > 0) out.slots = slots
+    }
     return out
   }
 

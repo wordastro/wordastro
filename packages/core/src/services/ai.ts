@@ -15,7 +15,7 @@ export const aiChatSchema = z.object({
     )
     .min(1)
     .max(40),
-  mode: z.enum(["builder", "assistant"]).optional(),
+  mode: z.enum(["builder", "assistant", "component"]).optional(),
   context: z.string().trim().max(4_000).optional(),
   locale: z.string().trim().min(2).max(35).optional(),
 })
@@ -104,6 +104,9 @@ function systemPrompt(
   locale: string | undefined,
 ): string {
   const rule = languageRule(locale)
+  if (mode === "component") {
+    return `You generate one restricted Astro component source file for the WordAstro template component subset. Reply with ONLY the .astro source code, without markdown fences or explanations. Allowed subset: frontmatter may contain only interface Props, type imports, default imports of .astro or .svelte components, and const { ... } = Astro.props with literal defaults. Markup allows HTML elements, {expressions}, class:list, slots and imported components. Expressions allow prop/member access, literals, ternaries, &&, ||, ??, !, comparisons, +, template literals, .map((item, index) => ...) and .length. Do not use function calls, new, assignments, <style>, set:html, event handler attributes, spreads or scripts. ${rule}`
+  }
   if (mode === "builder") {
     return `You are the WordAstro AI website builder. Help the user describe their site (name, purpose, audience, location, pages, tone). Ask one or two concise follow-up questions at a time. When you know enough, summarize the site details as a short plain-text list. ${rule}`
   }

@@ -20,7 +20,7 @@ interface ChatEnvelope {
 }
 
 export interface ChatRequestOptions {
-  mode?: "builder" | "assistant"
+  mode?: "builder" | "assistant" | "component"
   context?: string
   locale?: string
 }

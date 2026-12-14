@@ -12,6 +12,7 @@ import ListItem from "../list-item/Render.astro"
 import Navigation from "../navigation/Render.astro"
 import Paragraph from "../paragraph/Render.astro"
 import Quote from "../quote/Render.astro"
+import TemplateBlock from "./TemplateBlock.astro"
 
 interface Props {
   blocks: BlockNode[]
@@ -42,14 +43,31 @@ const classesOf = (block: BlockNode) =>
 
 {blocks.map((block) => {
   const Render = renderers[block._type]
-  if (!Render) return null
-  const rendered = block.children?.length ? (
-    <Render block={block} class={classesOf(block)}>
+  const isTemplate =
+    !Render &&
+    !block._type.startsWith("core/") &&
+    (block._type.startsWith("theme/") || block._type.startsWith("site/"))
+  // `core/missing` has no renderer: a disabled plugin's block stays stored but invisible.
+  if (!Render && !isTemplate) return null
+  const classes = classesOf(block)
+  const rendered = isTemplate ? (
+    <TemplateBlock block={block} class={classes} slotNames={Object.keys(block.slots ?? {})}>
+      {block.children?.length ? (
+        <Astro.self slot="default" blocks={block.children} editable={editable} />
+      ) : null}
+      {Object.entries(block.slots ?? {}).map(([name, nodes]) => (
+        <Fragment slot={name}>
+          <Astro.self blocks={nodes} editable={editable} />
+        </Fragment>
+      ))}
+    </TemplateBlock>
+  ) : Render && block.children?.length ? (
+    <Render block={block} class={classes}>
       <Astro.self blocks={block.children} editable={editable} />
     </Render>
-  ) : (
-    <Render block={block} class={classesOf(block)} />
-  )
+  ) : Render ? (
+    <Render block={block} class={classes} />
+  ) : null
   return editable ? (
     <div class="contents" data-wa-block={block._key} data-wa-type={block._type}>{rendered}</div>
   ) : (

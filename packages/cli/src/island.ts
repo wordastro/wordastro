@@ -1,10 +1,34 @@
 // Island build for template components (docs/21 §10.1): compile a Svelte component and bundle it
 // with the Svelte runtime into one browser ES module uploaded as `islands/<name>.js`.
 import { readFileSync } from "node:fs"
-import { resolve } from "node:path"
+import { createRequire } from "node:module"
+import { dirname, resolve } from "node:path"
 import { islandAssetPath } from "@wa/component-template"
 import { rolldown } from "rolldown"
 import { compile } from "svelte/compiler"
+
+const require = createRequire(import.meta.url)
+const svelteDir = dirname(require.resolve("svelte/package.json"))
+interface ExportTarget {
+  browser?: string
+  "svelte-custom-renderer"?: string
+  import?: string
+  default?: string
+}
+const sveltePkg = JSON.parse(readFileSync(resolve(svelteDir, "package.json"), "utf8")) as {
+  exports?: Record<string, string | ExportTarget>
+}
+/** Resolve Svelte's browser client entry even when the island lives outside the monorepo. */
+function resolveSvelte(source: string): string | null {
+  if (source !== "svelte" && !source.startsWith("svelte/")) return null
+  const key = source === "svelte" ? "." : `./${source.slice("svelte/".length)}`
+  const entry = sveltePkg.exports?.[key]
+  const target =
+    typeof entry === "string"
+      ? entry
+      : (entry?.browser ?? entry?.["svelte-custom-renderer"] ?? entry?.default ?? entry?.import)
+  return target ? resolve(svelteDir, target) : null
+}
 
 export interface BuiltAsset {
   path: string
@@ -42,7 +66,8 @@ else boot();
       {
         name: "wa-island",
         resolveId(id) {
-          return id === entryId ? entryId : null
+          if (id === entryId) return entryId
+          return resolveSvelte(id)
         },
         load(id) {
           return id === entryId ? entry : null

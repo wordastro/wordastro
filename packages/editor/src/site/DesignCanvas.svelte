@@ -5,11 +5,16 @@
 // Structural changes re-render the design on the server; the tree goes to the editor screen
 // with every change.
 import type { BlockNode, RichText as Text } from "@wa/blocks"
-import { createCoreRegistry } from "@wa/blocks"
+import { createCoreRegistry, registerComponentBlocks } from "@wa/blocks"
 import { createI18n } from "@wa/i18n"
 import { tick, untrack } from "svelte"
 import { Slash } from "../canvas/slash.svelte.ts"
-import { type EditorContext, type LibraryImage, setEditorContext } from "../context.ts"
+import {
+  type ComponentCatalogItem,
+  type EditorContext,
+  type LibraryImage,
+  setEditorContext,
+} from "../context.ts"
 import RichText from "../rich-text/RichText.svelte"
 import { EditorState } from "../state/editor.svelte.ts"
 import { shortcutOf } from "../state/keys.ts"
@@ -30,14 +35,26 @@ interface Props {
   images?: LibraryImage[]
   /** The sample pattern: "Reset" restores an image from the block with the same key. */
   pattern?: BlockNode[]
+  components?: ComponentCatalogItem[]
 }
 
-let { content, locale, canvasUrl, images = [], pattern = [] }: Props = $props()
+let { content, locale, canvasUrl, images = [], pattern = [], components = [] }: Props = $props()
 
 // svelte-ignore state_referenced_locally
 const { t } = createI18n(locale)
 // svelte-ignore state_referenced_locally
-const store = new EditorState(createCoreRegistry(), loadBlocks(content))
+const registry = createCoreRegistry()
+// svelte-ignore state_referenced_locally
+registerComponentBlocks(
+  registry,
+  components.map((component) => ({
+    name: component.name,
+    title: component.label,
+    description: component.description ?? undefined,
+  })),
+)
+// svelte-ignore state_referenced_locally
+const store = new EditorState(registry, loadBlocks(content))
 const rich = $state<EditorContext["rich"]>({ current: null, key: null, version: 0 })
 // svelte-ignore state_referenced_locally
 const context: EditorContext = {
@@ -128,6 +145,13 @@ function onmessage(event: MessageEvent) {
       message.targetKey,
       message.placement,
     )
+    store.commit(result.blocks)
+    if (result.insertedKey) store.select(result.insertedKey)
+    return
+  }
+  if (message?.wa === "insert-section") {
+    const target = store.selected ? sectionOf(store.selected) : null
+    const result = insertSection(store.blocks, message.template, target, target ? "after" : "end")
     store.commit(result.blocks)
     if (result.insertedKey) store.select(result.insertedKey)
     return

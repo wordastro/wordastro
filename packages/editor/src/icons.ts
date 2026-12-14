@@ -24,6 +24,7 @@ const ICONS: Record<string, Component> = {
   cover: Bookmark,
   "code-xml": CodeXml,
   "circle-help": CircleQuestionMark,
+  component: Bookmark,
 }
 
 export const blockIcon = (name: string | undefined): Component =>

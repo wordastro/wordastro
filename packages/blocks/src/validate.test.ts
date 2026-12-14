@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest"
 import { z } from "zod"
+import { defineComponentBlock } from "./component-block.ts"
 import { coreBlocks, createCoreRegistry } from "./core.ts"
 import { type BlockDefinition, createRegistry, defineBlock } from "./define.ts"
 import { MAX_DOCUMENT_BYTES } from "./document.ts"
@@ -167,5 +168,25 @@ describe("validateDocument", () => {
     const registry = createCoreRegistry()
     expect(registry.list("media").map((b) => b.name)).toEqual(["core/image", "core/cover"])
     expect(() => registry.register(coreBlocks[0] as BlockDefinition)).toThrow(/already registered/)
+  })
+
+  it("validates template component blocks with default and named slots", () => {
+    const registry = createCoreRegistry()
+    registry.register(defineComponentBlock({ name: "site/Price", title: "Price" }))
+    const { blocks } = ok(
+      [
+        {
+          _type: "site/Price",
+          _key: "p",
+          attrs: { title: "Pro" },
+          children: [para("child")],
+          slots: { footer: [para("foot")] },
+        },
+      ],
+      registry,
+    )
+    expect(blocks[0]?.children?.[0]?._key).toBe("child")
+    expect(blocks[0]?.slots?.footer?.[0]?._key).toBe("foot")
+    expect(issues([{ ...para("p"), slots: {} }])[0]?.path).toBe("0.slots")
   })
 })

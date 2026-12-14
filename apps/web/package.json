@@ -20,6 +20,7 @@
     "@tailwindcss/vite": "^4.3.3",
     "@wa/admin": "workspace:*",
     "@wa/blocks": "workspace:*",
+    "@wa/component-template": "workspace:*",
     "@wa/content": "workspace:*",
     "@wa/core": "workspace:*",
     "@wa/db": "workspace:*",
