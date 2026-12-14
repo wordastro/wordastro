@@ -6,6 +6,7 @@ import MarkdownEditor from "@wa/editor/MarkdownEditor.svelte"
 import { Alert, AlertDescription } from "@wa/ui"
 import type { EntryEditScreen } from "@/lib/entry-edit"
 import EditorPostPanel from "./EditorPostPanel.astro"
+import EntryLock from "./EntryLock.astro"
 
 interface Props {
   screen: EntryEditScreen
@@ -28,6 +29,7 @@ const action = entry ? `${screen.base}/${entry.id}` : `${screen.base}/new`
     <AlertDescription>{t(screen.notice.message)}</AlertDescription>
   </Alert>
 )}
+<EntryLock screen={screen} />
 <form method="post" action={action} class="flex min-h-0 flex-1 flex-col [&>astro-island]:contents">
   {entry && <input type="hidden" name="version" value={entry.version} />}
   <MarkdownEditor
@@ -36,6 +38,7 @@ const action = entry ? `${screen.base}/${entry.id}` : `${screen.base}/new`
     converted={screen.converted}
     locale={screen.admin.i18n.locale}
     previewUrl={screen.previewUrl}
+    autosaveUrl={entry ? `/wa-api/entries/${entry.id}/autosave` : null}
     published={entry?.status === "published"}
     canPublish={screen.canPublish}
     title={entry?.title ?? ""}

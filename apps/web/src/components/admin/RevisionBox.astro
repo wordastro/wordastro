@@ -1,0 +1,89 @@
+---
+// Post tab revisions panel (docs/07 §4.8): newest snapshots with a Restore action that calls the
+// revisions API and reloads the edit screen with the restored snapshot.
+import { formatDate } from "@/lib/admin"
+import type { EntryEditScreen } from "@/lib/entry-edit"
+
+interface Props {
+  screen: EntryEditScreen
+}
+
+const { screen } = Astro.props
+const { entry } = screen
+const { t, dateLocale } = screen.admin.i18n
+const KIND: Record<string, string> = {
+  manual: t("Manual save"),
+  publish: t("Published"),
+  autosave: t("Autosave"),
+  restore: t("Restored"),
+}
+---
+
+{entry && (
+  <details class="border-b border-wa-nav-tab p-4 text-admin" data-revisions>
+    <summary class="cursor-pointer font-semibold">{t("Revisions")} ({screen.revisionList.length})</summary>
+    {screen.revisionList.length === 0 ? (
+      <p class="mt-2 text-wa-table-cell">{t("No revisions yet.")}</p>
+    ) : (
+      <ul class="mt-3 flex max-h-72 flex-col gap-2 overflow-y-auto">
+        {screen.revisionList.slice(0, 25).map((revision) => (
+          <li class="flex items-start gap-2" data-revision={revision.id}>
+            <div class="flex min-w-0 flex-1 flex-col gap-0.5">
+              <span class="truncate">{revision.title || t("(no title)")}</span>
+              <span class="text-admin-xs text-wa-table-cell">
+                {KIND[revision.kind] ?? revision.kind} · {formatDate(revision.createdAt, dateLocale, true)}
+                {revision.authorName ? ` · ${revision.authorName}` : ""}
+              </span>
+            </div>
+            <button
+              type="button"
+              data-restore-revision={revision.id}
+              data-entry-id={entry.id}
+              data-version={String(entry.version)}
+              class="h-7 shrink-0 rounded-xs border border-wa-control px-2 font-medium hover:text-primary focus-visible:shadow-wa-focus disabled:opacity-40"
+            >
+              {t("Restore")}
+            </button>
+          </li>
+        ))}
+      </ul>
+    )}
+    <p data-revision-status role="status" class="mt-2 text-admin-xs text-destructive"></p>
+  </details>
+)}
+
+<script>
+  (() => {
+    document.addEventListener("click", async (event) => {
+      const target = event.target instanceof Element ? event.target : null
+      const button = target?.closest("[data-restore-revision]")
+      if (!(button instanceof HTMLButtonElement)) return
+      const entryId = button.dataset.entryId
+      const revisionId = button.dataset.restoreRevision
+      const version = Number(button.dataset.version)
+      const status = button.closest("[data-revisions]")?.querySelector("[data-revision-status]")
+      if (!entryId || !revisionId) return
+      button.disabled = true
+      try {
+        const response = await fetch(
+          `/wa-api/entries/${encodeURIComponent(entryId)}/revisions/${encodeURIComponent(revisionId)}/restore`,
+          {
+            method: "POST",
+            headers: { "content-type": "application/json", "X-WA-Request": "1" },
+            body: JSON.stringify(Number.isInteger(version) ? { version } : {}),
+          },
+        )
+        const body = await response.json().catch(() => null)
+        if (!response.ok || !body?.success) {
+          if (status) status.textContent = body?.error?.message ?? "Restore failed."
+          button.disabled = false
+          return
+        }
+        window.location.href = `${window.location.pathname}?message=restored`
+      } catch {
+        if (status) status.textContent = "Restore failed."
+        button.disabled = false
+      }
+    })
+  })()
+</script>

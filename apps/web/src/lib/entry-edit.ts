@@ -4,16 +4,17 @@ import { buildPermalink, loadPermalinkConfig } from "@wa/content"
 import {
   type CollectionWithFields,
   can,
-  countRevisions,
   createEntry,
   createPreviewUrl,
   type EntryView,
   ensureTerms,
+  getEditLock,
   getEntry,
   listAuthors,
   listEntries,
   listEntryTerms,
   listMedia,
+  listRevisions,
   listTerms,
   loadCollection,
   type MediaView,
@@ -55,6 +56,10 @@ export interface EntryEditScreen {
   /** Recent library images for the featured image picker and the inserter's Media tab. */
   images: MediaView[]
   revisions: number
+  /** Revision snapshots newest first, for the Post tab's Revisions panel. */
+  revisionList: Awaited<ReturnType<typeof listRevisions>>
+  /** Active edit lock on this entry (docs/07 §4.8). */
+  lock: { userName: string; mine: boolean } | null
   words: number
   canPublish: boolean
   /** Translated "Edit Post" / "Add New Post". */
@@ -66,6 +71,7 @@ const MESSAGES: Record<string, string> = {
   published: msg("{name} published."),
   updated: msg("{name} updated."),
   saved: msg("{name} draft saved."),
+  restored: msg("{name} restored."),
 }
 
 /** Post format names for the format pickers. */
@@ -244,6 +250,12 @@ async function sidePanel(
         (item) => item.id !== entry?.id,
       )
     : null
+  const revisionList = entry ? await listRevisions(ctx, entry.id) : []
+  const lock = entry
+    ? await getEditLock(ctx, entry.id)
+        .then((found) => (found ? { userName: found.userName, mine: found.mine } : null))
+        .catch(() => null)
+    : null
   return {
     admin,
     collection,
@@ -258,7 +270,9 @@ async function sidePanel(
     boxes,
     // shortcut: the latest 40 images only; a searchable library modal replaces it with more media.
     images: (await listMedia(ctx, { type: "images" }).catch(() => null))?.items ?? [],
-    revisions: entry ? await countRevisions(ctx, entry.id) : 0,
+    revisions: revisionList.length,
+    revisionList,
+    lock,
     // shortcut: whitespace word count; the reading-time recipe (docs/06 §3.2) replaces it.
     words: body ? body.trim().split(/\s+/).filter(Boolean).length : 0,
     canPublish: can(user, "content:publish_others", { authorId: entry?.authorId ?? user?.id }),

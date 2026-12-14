@@ -41,6 +41,7 @@ interface Props {
   entity?: string
   back?: string | null
   previewUrl?: string | null
+  autosaveUrl?: string | null
   published?: boolean
   canPublish?: boolean
   converted?: boolean
@@ -55,6 +56,7 @@ let {
   entity = "Post",
   back = null,
   previewUrl = null,
+  autosaveUrl = null,
   published = false,
   canPublish = true,
   converted = false,
@@ -76,6 +78,36 @@ let loading = $state(false)
 let mediaOpen = $state(false)
 let sidebar = $state(true)
 let textarea = $state<HTMLTextAreaElement | null>(null)
+let autosaveStatus = $state<"idle" | "saving" | "saved" | "error">("idle")
+let autosaveTimer: ReturnType<typeof setTimeout> | undefined
+let autosaveVersion = 0
+
+// Debounced autosave (docs/07 §4.8): edits become a separate autosave revision after 2 s.
+$effect(() => {
+  const nextBody = body
+  const nextTitle = title
+  if (!autosaveUrl) return
+  if (nextBody === initialBody && nextTitle === initialTitle) return
+  const mine = ++autosaveVersion
+  autosaveStatus = "saving"
+  if (autosaveTimer) clearTimeout(autosaveTimer)
+  autosaveTimer = setTimeout(async () => {
+    try {
+      const response = await fetch(autosaveUrl, {
+        method: "PUT",
+        headers: { "content-type": "application/json", "X-WA-Request": "1" },
+        body: JSON.stringify({ title: nextTitle, content: nextBody, contentFormat: "markdown" }),
+      })
+      if (mine !== autosaveVersion) return
+      autosaveStatus = response.ok ? "saved" : "error"
+    } catch {
+      if (mine === autosaveVersion) autosaveStatus = "error"
+    }
+  }, 2000)
+  return () => {
+    if (autosaveTimer) clearTimeout(autosaveTimer)
+  }
+})
 
 const tool =
   "flex size-8 items-center justify-center rounded-xs text-wa-control hover:bg-accent hover:text-primary focus-visible:shadow-wa-focus aria-pressed:bg-wa-control aria-pressed:text-white"
@@ -178,6 +210,15 @@ async function showPreview() {
         {#if converted}
           <p role="status" class="rounded-md border border-wa-nav-tab px-3 py-2 font-sans text-admin text-muted-foreground">
             {t("This entry used blocks; it is now edited as Markdown and will be saved as Markdown.")}
+          </p>
+        {/if}
+        {#if autosaveUrl && autosaveStatus !== "idle"}
+          <p role="status" class="font-sans text-admin-xs text-wa-table-cell">
+            {autosaveStatus === "saved"
+              ? t("Draft autosaved.")
+              : autosaveStatus === "error"
+                ? t("Autosave failed.")
+                : t("Saving draft…")}
           </p>
         {/if}
         <div class="flex flex-col gap-3">

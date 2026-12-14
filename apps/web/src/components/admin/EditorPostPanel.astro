@@ -11,6 +11,7 @@ import PostFields from "./PostFields.astro"
 import PostPopover from "./PostPopover.astro"
 import PostRow from "./PostRow.astro"
 import PostStatus from "./PostStatus.astro"
+import RevisionBox from "./RevisionBox.astro"
 import TermBox from "./TermBox.astro"
 
 interface Props {
@@ -102,6 +103,7 @@ const ITEM =
       <PostFields screen={screen} />
     </div>
   </div>
+  <RevisionBox screen={screen} />
   {screen.boxes.map((box) => <TermBox box={box} flat />)}
 </div>
 

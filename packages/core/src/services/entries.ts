@@ -38,6 +38,7 @@ import {
   splitContent,
   submitted,
 } from "./entry-input.ts"
+import { assertNotLocked } from "./locks.ts"
 import { validateData } from "./validate-data.ts"
 
 export async function listEntries(
@@ -138,6 +139,7 @@ export async function updateEntry(
   const data = parseInput(entryUpdateSchema, input)
   const row = await loadEntry(ctx, id)
   assertCanEdit(ctx, row)
+  await assertNotLocked(ctx, id, row.locale)
   if (data.version !== undefined && data.version !== row.version) {
     throw new ServiceError(409, "VERSION_CONFLICT", msg("The entry was changed by someone else"))
   }

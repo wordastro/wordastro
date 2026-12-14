@@ -14,10 +14,28 @@ import {
   trashEntry,
   unpublishEntry,
 } from "../services/entry-status.ts"
+import { acquireEditLock, releaseEditLock } from "../services/locks.ts"
+import {
+  autosaveEntry,
+  autosaveSchema,
+  getRevision,
+  listRevisions,
+  restoreRevision,
+  revisionRestoreSchema,
+} from "../services/revisions.ts"
 import { invalidInput, serviceContext } from "./service-context.ts"
 
 const idParam = z.object({ id: z.string().min(1).max(64) })
 const deleteQuery = z.object({ permanent: z.enum(["0", "1"]).optional() })
+const revisionParam = z.object({
+  id: z.string().min(1).max(64),
+  revisionId: z.string().min(1).max(64),
+})
+const lockSchema = z.object({
+  locale: z.string().min(2).max(35).optional(),
+  steal: z.boolean().optional(),
+})
+const lockQuery = z.object({ locale: z.string().min(2).max(35).optional() })
 
 /** Admin RPC `entries` (docs/13 §3); capabilities and hooks are enforced by the services. */
 export function entryRoutes(hooks: HookEngine) {
@@ -80,5 +98,69 @@ export function entryRoutes(hooks: HookEngine) {
       zValidator("param", idParam, invalidInput),
       async (c) =>
         ok(c, await unpublishEntry(await serviceContext(c, hooks), c.req.valid("param").id)),
+    )
+    .get(
+      "/entries/:id/revisions",
+      requireUser(),
+      zValidator("param", idParam, invalidInput),
+      async (c) =>
+        ok(c, await listRevisions(await serviceContext(c, hooks), c.req.valid("param").id)),
+    )
+    .get(
+      "/entries/:id/revisions/:revisionId",
+      requireUser(),
+      zValidator("param", revisionParam, invalidInput),
+      async (c) => {
+        const { id, revisionId } = c.req.valid("param")
+        return ok(c, await getRevision(await serviceContext(c, hooks), id, revisionId))
+      },
+    )
+    .post(
+      "/entries/:id/revisions/:revisionId/restore",
+      requireUser(),
+      zValidator("param", revisionParam, invalidInput),
+      zValidator("json", revisionRestoreSchema, invalidInput),
+      async (c) => {
+        const { id, revisionId } = c.req.valid("param")
+        return ok(
+          c,
+          await restoreRevision(
+            await serviceContext(c, hooks),
+            id,
+            revisionId,
+            c.req.valid("json"),
+          ),
+        )
+      },
+    )
+    .put(
+      "/entries/:id/autosave",
+      requireUser(),
+      zValidator("param", idParam, invalidInput),
+      zValidator("json", autosaveSchema, invalidInput),
+      async (c) => {
+        const ctx = await serviceContext(c, hooks)
+        return ok(c, await autosaveEntry(ctx, c.req.valid("param").id, c.req.valid("json")))
+      },
+    )
+    .post(
+      "/entries/:id/lock",
+      requireUser(),
+      zValidator("param", idParam, invalidInput),
+      zValidator("json", lockSchema, invalidInput),
+      async (c) => {
+        const ctx = await serviceContext(c, hooks)
+        return ok(c, await acquireEditLock(ctx, c.req.valid("param").id, c.req.valid("json")))
+      },
+    )
+    .delete(
+      "/entries/:id/lock",
+      requireUser(),
+      zValidator("param", idParam, invalidInput),
+      zValidator("query", lockQuery, invalidInput),
+      async (c) => {
+        const ctx = await serviceContext(c, hooks)
+        return ok(c, await releaseEditLock(ctx, c.req.valid("param").id, c.req.valid("query")))
+      },
     )
 }

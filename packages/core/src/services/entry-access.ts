@@ -99,7 +99,7 @@ export async function writeEntryWithRevision(
           excerpt: value(next.excerpt, "excerpt"),
           content: value(json(next.content), "content"),
           data: value(json(next.data), "data"),
-          meta: value(null, "meta"),
+          meta: value(json({ contentFormat: next.contentFormat }), "meta"),
           authorId: value(ctx.user?.id ?? null, "author_id"),
           note: value(null, "note"),
           createdAt: value(now, "created_at"),
