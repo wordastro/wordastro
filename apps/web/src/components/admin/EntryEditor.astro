@@ -1,5 +1,6 @@
 ---
 import { POST_FORMATS } from "@wa/core"
+import BlockEditor from "@wa/editor/BlockEditor.svelte"
 import { msg } from "@wa/i18n"
 import {
   Alert,
@@ -28,7 +29,7 @@ const { entry, collection } = screen
 const { t } = screen.admin.i18n
 const singular = t(collection.labelSingular)
 const action = entry ? `${screen.base}/${entry.id}` : `${screen.base}/new`
-// shortcut: the body is a plain textarea stored in `content`; the block editor (docs/07) replaces it.
+// Block entries (and new posts/pages) open the block editor; other formats keep the textarea.
 const formats = collection.slug === "posts" ? POST_FORMATS : null
 const FORMAT_LABELS: Record<string, string> = {
   standard: msg("Standard"),
@@ -64,14 +65,26 @@ const FORMAT_LABELS: Record<string, string> = {
         </p>
       )}
     </div>
-    <div class="flex flex-col gap-1">
-      <Label for="entry-content">{t("Content")}</Label>
-      {screen.body === null ? (
-        <p class="text-admin text-muted-foreground">{t("This entry uses blocks; it opens in the block editor.")}</p>
-      ) : (
-        <Textarea id="entry-content" name="content" value={screen.body} rows={14} />
-      )}
-    </div>
+    {screen.blocks ? (
+      <BlockEditor
+        client:only="svelte"
+        content={screen.blocks.content}
+        fields={screen.blocks.fields}
+        locale={screen.admin.i18n.locale}
+        previewUrl={screen.previewUrl}
+        published={entry?.status === "published"}
+        canPublish={screen.canPublish}
+      />
+    ) : (
+      <div class="flex flex-col gap-1">
+        <Label for="entry-content">{t("Content")}</Label>
+        {screen.body === null ? (
+          <p class="text-admin text-muted-foreground">{t("This entry uses blocks; it opens in the block editor.")}</p>
+        ) : (
+          <Textarea id="entry-content" name="content" value={screen.body} rows={14} />
+        )}
+      </div>
+    )}
     <div class="flex flex-col gap-1">
       <Label for="entry-excerpt">{t("Excerpt")}</Label>
       <Textarea id="entry-excerpt" name="excerpt" value={entry?.excerpt ?? ""} rows={3} placeholder={t("Add an excerpt…")} />

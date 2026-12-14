@@ -1,0 +1,6 @@
+export { default as BlockEditor } from "./BlockEditor.svelte"
+export { fromProseMirror, toProseMirror } from "./rich-text/convert.ts"
+export { EditorState } from "./state/editor.svelte.ts"
+export { issuesByKey, loadBlocks } from "./state/load.ts"
+export * from "./state/transform.ts"
+export * from "./state/tree.ts"

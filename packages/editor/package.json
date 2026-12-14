@@ -1,0 +1,39 @@
+{
+  "name": "@wa/editor",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./BlockEditor.svelte": "./src/BlockEditor.svelte"
+  },
+  "scripts": {
+    "check-types": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run --root ../.. --project admin packages/editor"
+  },
+  "dependencies": {
+    "@tiptap/core": "^3.35.2",
+    "@tiptap/extension-bold": "^3.35.2",
+    "@tiptap/extension-code": "^3.35.2",
+    "@tiptap/extension-document": "^3.35.2",
+    "@tiptap/extension-hard-break": "^3.35.2",
+    "@tiptap/extension-italic": "^3.35.2",
+    "@tiptap/extension-link": "^3.35.2",
+    "@tiptap/extension-paragraph": "^3.35.2",
+    "@tiptap/extension-strike": "^3.35.2",
+    "@tiptap/extension-subscript": "^3.35.2",
+    "@tiptap/extension-superscript": "^3.35.2",
+    "@tiptap/extension-text": "^3.35.2",
+    "@tiptap/extension-underline": "^3.35.2",
+    "@tiptap/pm": "^3.35.2",
+    "@wa/blocks": "workspace:*",
+    "@wa/i18n": "workspace:*",
+    "@wa/ui": "workspace:*",
+    "svelte": "^5.57.3",
+    "zod": "^4.0.0"
+  },
+  "devDependencies": {
+    "@astrojs/svelte": "^9.1.7",
+    "typescript": "^6.0.3"
+  }
+}

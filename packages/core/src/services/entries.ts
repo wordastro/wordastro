@@ -91,7 +91,7 @@ export async function createEntry(
   const fields = splitContent(content)
   validateData(collection.fields, fields.data)
   const contentFormat = data.contentFormat ?? "blocks"
-  const body = checkContent(contentFormat, data.content)
+  const body = await checkContent(contentFormat, data.content)
   const columns = await columnChanges(ctx, data, null, collection.slug)
   const now = nowIso()
   const row = {
@@ -153,7 +153,7 @@ export async function updateEntry(
   const fields = splitContent(content)
   const merged = { ...row.data, ...fields.data }
   validateData(collection.fields, fields.data, merged)
-  const body = checkContent(row.contentFormat, data.content)
+  const body = await checkContent(row.contentFormat, data.content)
   if (data.slug && data.slug !== row.slug)
     await assertSlugFree(ctx, { ...row, slug: data.slug }, id)
   const columns = await columnChanges(ctx, data, row, row.collection)

@@ -2,6 +2,7 @@
 import { createCoreRegistry, validateDocument } from "@wa/blocks"
 import type { Entry } from "@wa/db"
 import { entries } from "@wa/db"
+import { loadClassValidator } from "@wa/style/delta"
 import { and, eq, ne } from "drizzle-orm"
 import { z } from "zod"
 import { msg } from "../msg.ts"
@@ -143,14 +144,16 @@ const blockRegistry = createCoreRegistry()
 
 /**
  * Validates block content (docs/07 §5.8) and returns the normalised tree to store; 422 with
- * `content.<path>` fields on failure. Other formats and empty content (`null`, or the "" the
- * admin textarea sends) pass through unchanged.
+ * `content.<path>` fields on failure. "Additional CSS class" entries Tailwind does not know are
+ * dropped (docs/08 §4.3). Other formats and empty content (`null`, or the "" the admin textarea
+ * sends) pass through unchanged.
  */
-export function checkContent(format: string, content: unknown): unknown {
+export async function checkContent(format: string, content: unknown): Promise<unknown> {
   if (format !== "blocks" || content === null || content === undefined || content === "") {
     return content
   }
-  const result = validateDocument(content, blockRegistry)
+  const isValidClass = await loadClassValidator()
+  const result = validateDocument(content, blockRegistry, { isValidClass })
   if (result.ok) return result.blocks
   const fields: Record<string, string> = {}
   for (const issue of result.issues) {

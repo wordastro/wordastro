@@ -170,6 +170,16 @@ export async function getWaEntry(
   }
 }
 
+/** A public entry by DB id, without preview: drafts, private and trashed entries give null. */
+export async function getPublishedEntry(id: string): Promise<WaEntry | null> {
+  const platform = await contentPlatform()
+  const [row] = await platform.db.client
+    .select()
+    .from(entries)
+    .where(and(eq(entries.id, id), isNull(entries.deletedAt)))
+  return row ? ((await presentEntry(platform, row, null)).entry ?? null) : null
+}
+
 /** Applies the publication and preview rules to a loaded row. */
 export async function presentEntry(
   platform: Platform,

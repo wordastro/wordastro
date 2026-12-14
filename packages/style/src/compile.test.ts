@@ -1,16 +1,16 @@
 import { describe, expect, it } from "vitest"
 import { MALICIOUS } from "../test/malicious"
-import { compileStyle, toClasses } from "./compile"
+import { collectCandidates, compileStyle, toClasses } from "./compile"
 import { RULES } from "./rules"
 
 describe("toClasses", () => {
   it("compiles tokens, free values and variants (docs/08 §3 example)", () => {
     const style = {
       spacing: { padding: { x: { base: "4", md: "[3vw]" } } },
-      color: { text: { base: "contrast", hover: "#1e40af", dark: "base" } },
+      color: { text: { base: "contrast", hover: "#1e40af", dark: "surface" } },
     }
     expect(toClasses(style)).toBe(
-      "px-4 md:px-[3vw] text-contrast hover:text-[#1e40af] dark:text-base",
+      "px-4 md:px-[3vw] text-contrast hover:text-[#1e40af] dark:text-surface",
     )
   })
 
@@ -38,6 +38,12 @@ describe("toClasses", () => {
     expect(
       toClasses({ color: { link: { md: { hover: "accent-2" } } }, border: { width: "1" } }),
     ).toBe("md:hover:[&_a]:text-accent-2 border")
+  })
+
+  it("keeps a colour token and a font size apart", () => {
+    expect(toClasses({ color: { text: "surface" }, typography: { fontSize: "base" } })).toBe(
+      "text-surface text-base",
+    )
   })
 
   it("keeps the last value on conflicts", () => {
@@ -69,5 +75,20 @@ describe("toClasses", () => {
         expect(toClasses(leaf as never), `${path}: ${value}`).toBe("")
       }
     }
+  })
+})
+
+describe("collectCandidates", () => {
+  it("gathers style and className classes from the whole tree, once each", () => {
+    const blocks = [
+      { style: { spacing: { padding: { all: "13px" } } }, className: "md:p-4 text-accent-1" },
+      {
+        style: { color: { text: "accent-1" } },
+        children: [{ className: " md:p-4 " }, { style: { nope: "1" } }],
+      },
+      {},
+    ]
+    expect(collectCandidates(blocks)).toEqual(["md:p-4", "p-[13px]", "text-accent-1"])
+    expect(collectCandidates([])).toEqual([])
   })
 })

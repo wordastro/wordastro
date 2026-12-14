@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest"
 import { MALICIOUS } from "../test/malicious"
 import { toClasses } from "./compile"
-import { clearDeltaCache, compile } from "./delta"
+import { clearDeltaCache, compile, loadClassValidator } from "./delta"
 import { SPACING_TOKENS } from "./rules"
 
 describe("delta compile", () => {
@@ -65,5 +65,21 @@ describe("delta compile", () => {
     ]) {
       expect(css.toLowerCase()).not.toContain(bad)
     }
+  })
+})
+
+describe("loadClassValidator", () => {
+  it("falls back to the syntax check when the stylesheets cannot load", async () => {
+    const fail = () => Promise.reject(new Error("no stylesheet"))
+    const isValid = await loadClassValidator({ loadStylesheet: fail })
+    // Runs first: the design system is cached per process once it loads.
+    expect(isValid("my-class")).toBe(true)
+    expect(isValid("[behavior:x]")).toBe(false)
+  })
+
+  it("keeps Tailwind classes and drops unknown or unsafe ones", async () => {
+    const isValid = await loadClassValidator()
+    expect(["p-[13px]", "text-accent-1", "md:hover:underline"].every(isValid)).toBe(true)
+    expect(["text-accent1", "my-class", "[behavior:x]", "p-[13px] m-4"].some(isValid)).toBe(false)
   })
 })

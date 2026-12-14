@@ -6,3 +6,4 @@
 @source "../../../apps/**/*.{ts,tsx,astro,svelte}";
 @source "../**/*.{ts,tsx,astro,svelte}";
 @source "../../../admin/src/**/*.{ts,astro,svelte}";
+@source "../../../editor/src/**/*.{ts,svelte}";

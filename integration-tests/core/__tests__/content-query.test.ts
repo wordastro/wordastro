@@ -1,4 +1,4 @@
-import { getSiteSettings, getWaCollection, getWaEntry } from "@wa/content"
+import { getPublishedEntry, getSiteSettings, getWaCollection, getWaEntry } from "@wa/content"
 import { createEntry, publishEntry, type ServiceContext } from "@wa/core"
 import { entries } from "@wa/db"
 import { eq } from "drizzle-orm"
@@ -82,6 +82,28 @@ await describeEachTarget("content query helpers", (open) => {
     const draft = await createEntry(admin, { collection: "posts", title: "Hidden", slug: "hidden" })
     expect((await getWaEntry("posts", draft.slug)).entry).toBeUndefined()
     expect((await getWaEntry("pages", "hello-world")).entry).toBeUndefined()
+  })
+
+  it("gets a public entry by id only (delta CSS rebuilds)", async () => {
+    db = await open()
+    const { admin } = await contentSetup(db)
+    const live = await post(admin, "live", "2026-03-01T00:00:00.000Z")
+    expect((await getPublishedEntry(live.id))?.data.slug).toBe("live")
+    const draft = await createEntry(admin, { collection: "posts", title: "Draft", slug: "draft" })
+    const hidden = await createEntry(admin, {
+      collection: "posts",
+      title: "Private",
+      slug: "private",
+      status: "private",
+    })
+    const trashed = await post(admin, "trashed", "2026-03-02T00:00:00.000Z")
+    await admin.platform.db.client
+      .update(entries)
+      .set({ deletedAt: "2026-03-03T00:00:00.000Z" })
+      .where(eq(entries.id, trashed.id))
+    for (const id of [draft.id, hidden.id, trashed.id, "missing"]) {
+      expect(await getPublishedEntry(id), id).toBeNull()
+    }
   })
 
   it("reads site settings without the prefix", async () => {

@@ -1,6 +1,7 @@
 // @ts-check
 import cloudflare from "@astrojs/cloudflare"
 import node from "@astrojs/node"
+import svelte from "@astrojs/svelte"
 import tailwindcss from "@tailwindcss/vite"
 import { defineConfig } from "astro/config"
 
@@ -10,7 +11,8 @@ const isCloudflare = process.env.WA_PLATFORM === "cloudflare"
 export default defineConfig({
   output: "server",
   adapter: isCloudflare ? cloudflare() : node({ mode: "standalone" }),
-  integrations: [],
+  // Svelte islands: the block editor (docs/17 §2).
+  integrations: [svelte()],
   vite: {
     plugins: [tailwindcss()],
     define: {

@@ -29,7 +29,11 @@
     "hono": "^5.0.0",
     "@libsql/client": "^0.18.0",
     "@wa/i18n": "workspace:*",
-    "@wa/blocks": "workspace:*"
+    "@wa/blocks": "workspace:*",
+    "@wa/style": "workspace:*",
+    "@astrojs/svelte": "^9.1.7",
+    "@wa/editor": "workspace:*",
+    "svelte": "^5.57.3"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.10",

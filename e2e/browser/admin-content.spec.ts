@@ -40,11 +40,14 @@ test("creates a category, publishes, edits and trashes a post", async ({ page })
   // Add New Post with body, excerpt, category and tags, then Publish.
   await page.goto("/wa-admin/posts/new")
   await page.getByLabel("Title", { exact: true }).fill(TITLE)
-  await page.getByLabel("Content", { exact: true }).fill(BODY)
+  // New posts open the block editor: the empty canvas starts a paragraph.
+  await page.getByRole("button", { name: "Type / to choose a block" }).click()
+  await page.keyboard.type(BODY)
   await page.getByLabel("Excerpt", { exact: true }).fill("Burrow notes.")
   await page.getByRole("checkbox", { name: CATEGORY }).check()
   await page.getByLabel("Tags", { exact: true }).fill("wombat, burrow")
-  await page.getByRole("button", { name: "Publish" }).click()
+  const bar = page.getByRole("toolbar", { name: "Editor toolbar" })
+  await bar.getByRole("button", { name: "Publish" }).click()
   await expect(page.getByText("Post published.")).toBeVisible()
   await expect(page).toHaveURL(/\/wa-admin\/posts\/[0-9A-Z]+\?message=published$/)
   const editUrl = page.url().split("?")[0] ?? ""
@@ -69,7 +72,7 @@ test("creates a category, publishes, edits and trashes a post", async ({ page })
   // Rename and Update; the list follows.
   await page.goto(editUrl)
   await page.getByLabel("Title", { exact: true }).fill(RENAMED)
-  await page.getByRole("button", { name: "Update" }).click()
+  await bar.getByRole("button", { name: "Update" }).click()
   await expect(page.getByText("Post updated.")).toBeVisible()
   await page.goto("/wa-admin/posts")
   await expect(

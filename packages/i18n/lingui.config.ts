@@ -18,6 +18,7 @@ export default {
       include: [
         "<rootDir>/src",
         "<rootDir>/../admin/src",
+        "<rootDir>/../editor/src",
         "<rootDir>/../core/src",
         "<rootDir>/../../apps/web/src/pages/wa-admin",
         "<rootDir>/../../apps/web/src/components/admin",

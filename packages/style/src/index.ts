@@ -6,8 +6,10 @@ export {
   validateClassName,
 } from "./class-name"
 export {
+  collectCandidates,
   compileStyle,
   ruleClass,
+  type StyledNode,
   type StyleIssue,
   type StyleObject,
   toClasses,

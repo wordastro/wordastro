@@ -12,6 +12,7 @@
     "test": "vitest run --root ../.. --project unit packages/blocks"
   },
   "dependencies": {
+    "@wa/style": "workspace:*",
     "zod": "^4.0.0"
   },
   "devDependencies": {

@@ -1,6 +1,7 @@
 ---
 // Renders a validated block tree (validateDocument output). Containers get their children as a slot.
-import type { BlockNode, StyleValue } from "../document.ts"
+import { type StyleObject, toClasses } from "@wa/style"
+import type { BlockNode } from "../document.ts"
 import Group from "../group/Render.astro"
 import Heading from "../heading/Render.astro"
 import Html from "../html/Render.astro"
@@ -12,11 +13,9 @@ import Quote from "../quote/Render.astro"
 
 interface Props {
   blocks: BlockNode[]
-  /** `@wa/style` compiler (docs/08 §3); without it `style` is not rendered. */
-  styleClasses?: (style: Record<string, StyleValue>) => string
 }
 
-const { blocks, styleClasses } = Astro.props
+const { blocks } = Astro.props
 // `core/missing` has no renderer: a disabled plugin's block stays stored but invisible.
 const renderers: Record<string, typeof Paragraph> = {
   "core/paragraph": Paragraph,
@@ -28,8 +27,9 @@ const renderers: Record<string, typeof Paragraph> = {
   "core/group": Group,
   "core/html": Html,
 }
+// `style` compiles through `@wa/style` (docs/08 §3); `className` was validated with the document.
 const classesOf = (block: BlockNode) =>
-  [block.style && styleClasses ? styleClasses(block.style) : "", block.className ?? ""]
+  [block.style ? toClasses(block.style as StyleObject) : "", block.className ?? ""]
     .filter(Boolean)
     .join(" ") || undefined
 ---
@@ -39,7 +39,7 @@ const classesOf = (block: BlockNode) =>
   if (!Render) return null
   return block.children?.length ? (
     <Render block={block} class={classesOf(block)}>
-      <Astro.self blocks={block.children} styleClasses={styleClasses} />
+      <Astro.self blocks={block.children} />
     </Render>
   ) : (
     <Render block={block} class={classesOf(block)} />

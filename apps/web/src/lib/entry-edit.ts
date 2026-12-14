@@ -41,6 +41,8 @@ export interface EntryEditScreen {
   entry: EntryView | null
   /** Text body for the textarea; `null` when the stored content is not plain text. */
   body: string | null
+  /** Block editor data when the entry uses blocks; `null` keeps the textarea. */
+  blocks: { content: unknown; fields: Record<string, string> } | null
   permalink: string | null
   previewUrl: string | null
   authors: { id: string; name: string }[] | null
@@ -83,7 +85,7 @@ async function applySave(
     saved = await createEntry(ctx, {
       ...form.input,
       collection: slug,
-      contentFormat: "markdown",
+      contentFormat: form.blocks ? "blocks" : "markdown",
       status: plain ?? "draft",
     })
     track(saved.id)
@@ -131,10 +133,13 @@ export async function loadEntryEditor(
   if (!isNew && !entry) return new Response(null, { status: 404 })
 
   let notice: EntryEditScreen["notice"] = null
+  /** A rejected block tree, shown again so the 422 paths point at what the user wrote. */
+  let rejected: EntryEditScreen["blocks"] = null
   if (Astro.request.method === "POST") {
     const created = { id: "" }
+    const data = await Astro.request.formData()
     try {
-      const form = parseEntryForm(await Astro.request.formData(), entry)
+      const form = parseEntryForm(data, entry)
       return Astro.redirect(
         await applySave(admin, slug, entry, form, (value) => {
           created.id = value
@@ -152,6 +157,16 @@ export async function loadEntryEditor(
           : `${t(error.message)}${fields.length ? `: ${fields.join(" ")}` : ""}`
       notice = { kind: "error", message }
       Astro.response.status = error.status
+      const body = data.get("content")
+      if (data.get("content_format") === "blocks" && typeof body === "string") {
+        let content: unknown = []
+        try {
+          content = JSON.parse(body)
+        } catch {
+          // Not JSON: the notice says so and the editor starts empty.
+        }
+        rejected = { content, fields: error.fields ?? {} }
+      }
       if (created.id) entry = await find(created.id)
       else if (entry) entry = await find(entry.id)
       if (!isNew && !entry) return Astro.redirect(listBase(slug), 303)
@@ -162,7 +177,8 @@ export async function loadEntryEditor(
   const heading = entry
     ? t("Edit {name}", { name: singular })
     : t("Add New {name}", { name: singular, lower: singular.toLocaleLowerCase(dateLocale) })
-  return { ...(await sidePanel(admin, collection, entry)), heading, notice }
+  const panel = await sidePanel(admin, collection, entry)
+  return { ...panel, blocks: rejected ?? panel.blocks, heading, notice }
 }
 
 async function sidePanel(
@@ -174,6 +190,10 @@ async function sidePanel(
   const user = ctx.user
   const content = entry?.content ?? null
   const body = typeof content === "string" || content === null ? (content ?? "") : null
+  // New posts and pages start in the block editor; stored entries keep their format.
+  const usesBlocks = entry
+    ? entry.contentFormat === "blocks"
+    : collection.slug === "posts" || collection.slug === "pages"
   let permalink: string | null = null
   let previewUrl: string | null = null
   if (entry) {
@@ -203,6 +223,7 @@ async function sidePanel(
     base: listBase(collection.slug),
     entry,
     body,
+    blocks: usesBlocks ? { content: content ?? [], fields: {} } : null,
     permalink,
     previewUrl,
     authors: can(user, "content:edit_others") ? await listAuthors(ctx) : null,

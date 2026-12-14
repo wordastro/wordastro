@@ -6,6 +6,7 @@ import { ensureCoreContent, entries, migrate, type SeedInput, seed } from "@wa/d
 import example from "@wa/db/seeds/example.json"
 import type { Platform } from "@wa/platform"
 import config from "../../wa.config"
+import { useBundledStylesheets } from "./style"
 
 async function runtimeEnv(): Promise<Record<string, unknown>> {
   if (config.platform.kind !== "cloudflare") return process.env
@@ -26,6 +27,7 @@ async function seedIfRequested(platform: Platform, env: Record<string, unknown>)
 }
 
 async function build() {
+  useBundledStylesheets()
   const factory = config.platform
   const env = await runtimeEnv()
   if (factory.kind !== "cloudflare") {

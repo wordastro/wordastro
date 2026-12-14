@@ -25,7 +25,7 @@ const MAX_DEPTH = 4
 
 // Theme variables a value may read through var(). Element variables (§5) use the --wa- prefix.
 export const ALLOWED_VAR =
-  /^--(color-(base|contrast|accent-[1-6])|font-(heading|body|mono)|radius-wa|container-(content|wide)|spacing|wa-[a-z][a-z0-9-]{0,40})$/
+  /^--(color-(surface|contrast|accent-[1-6])|font-(heading|body|mono)|radius-wa|container-(content|wide)|spacing|wa-[a-z][a-z0-9-]{0,40})$/
 
 const set = (...items: string[]) => new Set(items)
 const LENGTH_UNITS = set(

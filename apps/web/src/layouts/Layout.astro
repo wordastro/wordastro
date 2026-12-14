@@ -31,6 +31,7 @@ const noindex =
     <meta name="generator" content={Astro.generator} />
     {noindex && <meta name="robots" content="noindex" />}
     <title>{title ? `${title} | ${siteName}` : siteName}</title>
+    <slot name="head" />
   </head>
   <body>
     <slot />

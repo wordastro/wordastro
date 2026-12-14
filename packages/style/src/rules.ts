@@ -19,7 +19,8 @@ export interface StyleRule {
 }
 
 export const COLOR_TOKENS = [
-  ...["base", "contrast", "accent-1", "accent-2", "accent-3", "accent-4", "accent-5", "accent-6"],
+  ...["surface", "contrast", "accent-1", "accent-2", "accent-3"],
+  ...["accent-4", "accent-5", "accent-6"],
 ] as const
 export const SPACING_TOKENS = [
   ...["0", "px", "0.5", "1", "1.5", "2", "2.5", "3", "4", "5", "6", "8", "10", "12", "16", "20"],

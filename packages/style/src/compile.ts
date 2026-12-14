@@ -96,3 +96,24 @@ export function compileStyle(
 export function toClasses(style: StyleObject, options: ValidateOptions = {}): string {
   return compileStyle(style, options).className
 }
+
+/** The part of a block node the collector reads (`@wa/blocks` BlockNode fits). */
+export interface StyledNode {
+  style?: Record<string, unknown> | undefined
+  className?: string | undefined
+  children?: StyledNode[] | undefined
+}
+
+/** Every class a block tree renders with: compiled `style` plus `className` (docs/08 §2.3). */
+export function collectCandidates(nodes: readonly StyledNode[], options: ValidateOptions = {}) {
+  const found = new Set<string>()
+  const walk = (list: readonly StyledNode[]) => {
+    for (const node of list) {
+      const classes = `${node.style ? toClasses(node.style as StyleObject, options) : ""} ${node.className ?? ""}`
+      for (const cls of classes.split(/\s+/)) if (cls) found.add(cls)
+      if (node.children) walk(node.children)
+    }
+  }
+  walk(nodes)
+  return [...found].sort()
+}

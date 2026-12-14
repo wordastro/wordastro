@@ -32,6 +32,8 @@ const statuses = [
 ]
 // About 200 words a minute.
 const minutes = Math.max(1, Math.ceil(screen.words / 200))
+// Block entries save, preview and publish from the editor's top bar (docs/07 §4.1).
+const actions = !screen.blocks
 ---
 
 <Card class="gap-2 py-3">
@@ -39,12 +41,12 @@ const minutes = Math.max(1, Math.ceil(screen.words / 200))
     <CardTitle class="text-admin-lg">{t("Publish")}</CardTitle>
   </CardHeader>
   <CardContent class="flex flex-col gap-3 px-3 text-admin">
-    <div class="flex items-center justify-between gap-2">
+    {actions && <div class="flex items-center justify-between gap-2">
       {!published && <Button type="submit" name="do" value="save" variant="outline">{t("Save Draft")}</Button>}
       {screen.previewUrl && (
         <Button as="a" href={screen.previewUrl} target="_blank" rel="noopener" variant="outline">{t("Preview")}</Button>
       )}
-    </div>
+    </div>}
     <div class="flex flex-col gap-1">
       <Label for="entry-status">{t("Status")}</Label>
       <NativeSelect id="entry-status" name="status" size="sm">
@@ -88,7 +90,7 @@ const minutes = Math.max(1, Math.ceil(screen.words / 200))
       ) : (
         <span></span>
       )}
-      {published ? (
+      {!actions ? null : published ? (
         <Button type="submit" name="do" value="save">{t("Update")}</Button>
       ) : canPublish ? (
         <Button type="submit" name="do" value="publish">{t("Publish")}</Button>

@@ -1,24 +1,20 @@
 ---
-import { createCoreRegistry, validateDocument } from "@wa/blocks"
+import type { BlockNode } from "@wa/blocks"
 import Blocks from "@wa/blocks/Blocks.astro"
 import type { WaEntry } from "@wa/content"
 
 interface Props {
   entry: WaEntry
   preview: boolean
+  /** Validated block tree (SitePage, which also links its delta CSS in the head). */
+  blocks: BlockNode[]
 }
 
-const { entry, preview } = Astro.props
-const { title, content, contentFormat, publishedAt } = entry.data
+const { entry, preview, blocks } = Astro.props
+const { title, content, publishedAt } = entry.data
 // shortcut: text content shows as plain paragraphs; the Markdown pipeline (docs/05 §6) replaces this.
 const paragraphs =
   typeof content === "string" ? content.split(/\n\s*\n/).filter((part) => part.trim()) : []
-// Saves validate blocks already; re-checking guards rows written around the services (seed, import).
-const checked =
-  contentFormat === "blocks" && Array.isArray(content)
-    ? validateDocument(content, createCoreRegistry())
-    : null
-const blocks = checked?.ok ? checked.blocks : []
 ---
 
 <article class="space-y-6">

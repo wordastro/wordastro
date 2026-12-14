@@ -74,4 +74,29 @@ await describeEachTarget("block content on entries", (open) => {
     })
     expect(markdown.status).toBe(201)
   })
+
+  it("keeps Tailwind classes and drops the rest of className on save", async () => {
+    db = await open()
+    const { app } = await openAuthApp(db)
+    const admin = await signUp(app, "admin@example.com")
+    await call(app, "/wa-api/collections", {
+      cookie: admin,
+      body: { slug: "posts", label: "Posts", labelSingular: "Post" },
+    })
+    const paragraph = {
+      _type: "core/paragraph",
+      _key: "p1",
+      attrs: { text: { spans: [{ text: "Hi" }] } },
+      style: { spacing: { padding: { all: "13px" } } },
+      className: "p-[13px] text-accent1 my-class text-accent-1 [behavior:x]",
+    }
+    const created = await call(app, "/wa-api/entries", {
+      cookie: admin,
+      body: { collection: "posts", title: "Styled", content: [paragraph] },
+    })
+    expect(created.status).toBe(201)
+    const [block] = (await json<Envelope<EntryBody>>(created)).data.content as [typeof paragraph]
+    expect(block.className).toBe("p-[13px] text-accent-1")
+    expect(block.style).toEqual(paragraph.style)
+  })
 })
