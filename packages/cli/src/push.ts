@@ -65,6 +65,7 @@ export async function preparePush(
       name: string
       document: TemplateDocument
       assets: BuiltAsset[]
+      source: string
       sourceHash: string
     }
 > {
@@ -97,6 +98,7 @@ export async function preparePush(
     name,
     document: compiled.doc,
     assets,
+    source,
     sourceHash: createHash("sha256").update(source).digest("hex").slice(0, 16),
   }
 }
@@ -121,6 +123,7 @@ export async function pushFile(file: string, options: PushOptions): Promise<Push
         contentType,
       })),
       sourceHash: options.sourceHash ?? prepared.sourceHash,
+      source: prepared.source,
     }),
   })
   const body = (await response.json().catch(() => null)) as {

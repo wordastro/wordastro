@@ -13,6 +13,7 @@ const component = (
   version: 1,
   hash: "abc123abc123",
   assets,
+  hasSource: false,
   document: {
     version: 1,
     props: [{ name: "title", type: "string", required: true }],

@@ -108,6 +108,7 @@ export interface EditorComponent {
   }[]
   slots: string[]
   source: "template" | "compiled"
+  hasSource?: boolean
   overriddenBy?: string | null
 }
 
@@ -175,6 +176,7 @@ export async function editorComponents(admin: AdminContext): Promise<EditorCompo
       })),
       slots: component.document.slots,
       source: "template",
+      hasSource: component.hasSource,
     })
   }
   for (const component of deployed.values()) {

@@ -53,6 +53,7 @@ export const componentPushSchema = z.object({
   document: z.unknown(),
   assets: z.array(componentAssetSchema).max(20).optional(),
   sourceHash: z.string().trim().max(128).optional(),
+  source: z.string().max(256_000).optional(),
 })
 
 export interface ComponentAssetView {
@@ -70,11 +71,14 @@ export interface ComponentSummary {
   props: TemplateDocument["props"]
   slots: string[]
   assets: ComponentAssetView[]
+  /** The original source is stored for the panel code editor (true when present). */
+  hasSource: boolean
   updatedAt: string
 }
 
 export interface ComponentDetail extends ComponentSummary {
   document: TemplateDocument
+  source: string | null
 }
 
 export interface ComponentPushResult {
@@ -141,6 +145,7 @@ function summaryOf(
     props: document.props,
     slots: document.slots,
     assets,
+    hasSource: row.source !== null && row.source !== undefined,
     updatedAt: row.updatedAt,
   }
 }
@@ -209,6 +214,7 @@ export async function pushComponent(
     version,
     hash,
     document,
+    source: data.source ?? existing?.source ?? null,
     sourceHash: data.sourceHash ?? existing?.sourceHash ?? null,
     status: "active",
     createdAt: existing?.createdAt ?? now,
@@ -223,6 +229,7 @@ export async function pushComponent(
         version: row.version,
         hash: row.hash,
         document: row.document,
+        source: row.source,
         sourceHash: row.sourceHash,
         updatedAt: now,
       })
@@ -236,6 +243,7 @@ export async function pushComponent(
     version,
     hash,
     document,
+    source: row.source,
     sourceHash: row.sourceHash,
     createdAt: now,
   })
@@ -285,7 +293,11 @@ export async function getComponent(ctx: ServiceContext, name: string): Promise<C
   const [row] = await db.select().from(components).where(eq(components.name, name))
   if (!row) throw notFound("Component")
   const document = checkedDocument(row.document)
-  return { ...summaryOf(row, await assetsFor(db, row.name, row.version), document), document }
+  return {
+    ...summaryOf(row, await assetsFor(db, row.name, row.version), document),
+    document,
+    source: row.source ?? null,
+  }
 }
 
 export interface ActiveComponent {
@@ -296,6 +308,7 @@ export interface ActiveComponent {
   hash: string
   document: TemplateDocument
   assets: ComponentAssetView[]
+  hasSource: boolean
 }
 
 /** Active template components for runtime rendering and design validation (no auth check). */
@@ -319,6 +332,7 @@ export async function loadActiveComponents(
       hash: row.hash,
       document: checked.doc,
       assets: await assetsFor(db, row.name, row.version),
+      hasSource: row.source !== null && row.source !== undefined,
     })
   }
   return out

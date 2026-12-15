@@ -2,7 +2,7 @@
 // Block inserter (docs/07 §4.3) with the reference's Blocks / Patterns / Media tabs: blocks are
 // searched over titles and keywords and grouped by category, Media inserts a library image.
 import type { BlockNode } from "@wa/blocks"
-import { Search, X } from "@wa/icons/svelte"
+import { Pencil, Search, X } from "@wa/icons/svelte"
 import { onMount } from "svelte"
 import { getEditorContext } from "../context.ts"
 import { CATEGORIES } from "../labels.ts"
@@ -37,6 +37,7 @@ let search = $state<HTMLInputElement>()
 let tablist = $state<HTMLElement>()
 
 let editorOpen = $state(false)
+let editingComponent = $state<string | null>(null)
 
 const catalogNames = new Set(catalog.map((component) => component.name))
 const found = $derived(
@@ -143,17 +144,20 @@ onMount(() =>
         {#if tab === "components"}
           <div class="flex items-center justify-between gap-2">
             <span class="text-admin-xs font-medium uppercase text-wa-table-cell">{t("Components")}</span>
-            <button type="button" class="h-8 rounded-xs border border-wa-control px-2 text-admin font-medium hover:text-primary focus-visible:shadow-wa-focus" onclick={() => (editorOpen = true)}>{t("New component")}</button>
+            <button type="button" class="h-8 rounded-xs border border-wa-control px-2 text-admin font-medium hover:text-primary focus-visible:shadow-wa-focus" onclick={() => {
+              editingComponent = null
+              editorOpen = true
+            }}>{t("New component")}</button>
           </div>
           {#if filteredComponents.length === 0}
             <p class="py-4 text-center text-wa-table-cell">{t("No components found.")}</p>
           {:else}
             <ul class="flex flex-col gap-2" aria-label={t("Components")}>
               {#each filteredComponents as component (component.name)}
-                <li>
+                <li class="flex items-stretch gap-1">
                   <button
                     type="button"
-                    class="flex h-10 w-full items-center gap-2 rounded-xs border border-wa-nav-tab px-3 text-start hover:text-primary focus-visible:shadow-wa-focus"
+                    class="flex h-10 min-w-0 flex-1 items-center gap-2 rounded-xs border border-wa-nav-tab px-3 text-start hover:text-primary focus-visible:shadow-wa-focus"
                     draggable={site}
                     ondragstart={(event) => event.dataTransfer?.setData(DRAG_TYPE, JSON.stringify({ type: component.name, attrs: defaultsOf(component) }))}
                     onclick={() => onpick(component.name, defaultsOf(component))}
@@ -165,6 +169,18 @@ onMount(() =>
                       title={component.overriddenBy ? `Overridden by ${component.overriddenBy}` : component.source === "compiled" ? "Deployed component" : "Template component"}
                     >{component.overriddenBy || component.source === "compiled" ? "D" : "T"}</span>
                   </button>
+                  {#if component.source === "template" && component.hasSource !== false}
+                    <button
+                      type="button"
+                      aria-label={t("Edit source")}
+                      title={t("Edit source")}
+                      class="flex size-10 shrink-0 items-center justify-center rounded-xs border border-wa-nav-tab hover:text-primary focus-visible:shadow-wa-focus"
+                      onclick={() => {
+                        editingComponent = component.name
+                        editorOpen = true
+                      }}
+                    ><Pencil size={18} strokeWidth={1.5} /></button>
+                  {/if}
                 </li>
               {/each}
             </ul>
@@ -238,4 +254,4 @@ onMount(() =>
     {/if}
   </div>
 </section>
-{#if editorOpen}<ComponentEditorModal onclose={() => (editorOpen = false)} />{/if}
+{#if editorOpen}<ComponentEditorModal editName={editingComponent} onclose={() => (editorOpen = false)} />{/if}

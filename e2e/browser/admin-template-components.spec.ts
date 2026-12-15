@@ -174,9 +174,35 @@ const { title = "Editor card" } = Astro.props
   await page.waitForLoadState("networkidle")
   await page.getByRole("button", { name: "Block inserter" }).click()
   await page.getByRole("tab", { name: "Components" }).click()
-  await expect(page.getByRole("button", { name: new RegExp(name.split("/")[1]) })).toContainText(
-    "T",
+  const shortName = name.split("/")[1] ?? name
+  const item = page.getByRole("button", { name: new RegExp(shortName) })
+  await expect(item).toContainText("T")
+  const row = page.locator("li", { has: item })
+  await row.getByRole("button", { name: "Edit source" }).click()
+  const editDialog = page.getByRole("dialog", { name: "Edit component" })
+  await expect(editDialog).toBeVisible()
+  const editSource = editDialog.locator("textarea").last()
+  await expect(editSource).toHaveValue(/Editor card/)
+  await editSource.fill((await editSource.inputValue()).replace("Editor card", "Edited card"))
+  await editDialog.getByRole("button", { name: "Save component" }).click()
+  await expect(editDialog).toBeHidden({ timeout: 10_000 })
+  await page.waitForLoadState("networkidle")
+  const detailResponse = await page.request.get(
+    `/wa-api/components/${name.split("/")[0]}/${shortName}`,
   )
+  const detail = (await detailResponse.json()).data as { version: number; source: string }
+  expect(detail.version).toBe(2)
+  expect(detail.source).toContain("Edited card")
+
+  await page.getByRole("button", { name: "Block inserter" }).click()
+  await page.getByRole("tab", { name: "Components" }).click()
+  await page.getByRole("button", { name: new RegExp(shortName) }).click()
+  const canvas = page.frameLocator("iframe[title='Editor canvas']")
+  const rendered = canvas.locator(`[data-wa-component="${name}"]`)
+  await expect(rendered).toContainText("Edited card")
+  await rendered.locator("h3").click()
+  await canvas.getByRole("button", { name: "Delete" }).click()
+  await expect(rendered).toHaveCount(0)
 })
 
 test("edits a template component prop from the block settings panel", async ({

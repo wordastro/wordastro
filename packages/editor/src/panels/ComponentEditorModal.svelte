@@ -3,14 +3,18 @@
 // Astro subset through the admin compiler endpoint, validates it, and saves the document through
 // the versioned components API.
 import { X } from "@wa/icons/svelte"
+import { onMount } from "svelte"
 import { chatErrorText, requestChat } from "../ai/chat.ts"
 import { getEditorContext } from "../context.ts"
 
 interface Props {
   onclose: () => void
+  /** Existing template component name to edit; null creates a new component. */
+  editName?: string | null
 }
 
-let { onclose }: Props = $props()
+let { onclose, editName = null }: Props = $props()
+const editing = Boolean(editName)
 const { t, locale = "en" } = getEditorContext()
 
 const DEFAULT_SOURCE = `---
@@ -24,12 +28,39 @@ const { title = "Hello" } = Astro.props
   <slot />
 </section>`
 
-let componentName = $state("site/HelloCard")
+// svelte-ignore state_referenced_locally
+let componentName = $state(editName ?? "site/HelloCard")
 let source = $state(DEFAULT_SOURCE)
 let aiPrompt = $state("")
 let errors = $state<string[]>([])
 let notice = $state("")
 let busy = $state(false)
+
+onMount(async () => {
+  if (!editName) return
+  busy = true
+  try {
+    const [namespace = "site", name = ""] = editName.split("/")
+    const response = await fetch(
+      `/wa-api/components/${encodeURIComponent(namespace)}/${encodeURIComponent(name)}`,
+    )
+    const body = (await response.json().catch(() => null)) as {
+      success?: boolean
+      data?: { source?: string | null }
+      error?: { message?: string }
+    } | null
+    if (!response.ok || !body?.success || !body.data) {
+      errors = [body?.error?.message ?? `Load failed (${response.status})`]
+      return
+    }
+    source = body.data.source ?? ""
+    if (!source) errors = [t("This component has no stored source.")]
+  } catch (error) {
+    errors = [error instanceof Error ? error.message : String(error)]
+  } finally {
+    busy = false
+  }
+})
 
 async function compileSource(): Promise<unknown> {
   const response = await fetch("/wa-admin/appearance/components/compile", {
@@ -106,7 +137,7 @@ async function saveComponent() {
     const response = await fetch("/wa-api/components", {
       method: "POST",
       headers: { "content-type": "application/json", "X-WA-Request": "1" },
-      body: JSON.stringify({ name, document }),
+      body: JSON.stringify({ name, document, source }),
     })
     const body = (await response.json().catch(() => null)) as {
       success?: boolean
@@ -128,11 +159,11 @@ async function saveComponent() {
   <div
     role="dialog"
     aria-modal="true"
-    aria-label={t("New component")}
+    aria-label={editing ? t("Edit component") : t("New component")}
     class="flex max-h-[90vh] w-full max-w-[720px] flex-col gap-3 overflow-y-auto rounded-sm border border-wa-control bg-card p-4 text-admin text-wa-control shadow-lg"
   >
     <div class="flex items-center justify-between gap-3">
-      <h2 class="font-semibold">{t("New component")}</h2>
+      <h2 class="font-semibold">{editing ? t("Edit component") : t("New component")}</h2>
       <button
         type="button"
         aria-label={t("Close")}

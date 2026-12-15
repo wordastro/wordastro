@@ -25,6 +25,7 @@ export interface ComponentCatalogItem {
   }[]
   slots: string[]
   source: "template" | "compiled"
+  hasSource?: boolean
   overriddenBy?: string | null
 }
 

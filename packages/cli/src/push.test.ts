@@ -80,9 +80,14 @@ const { title } = Astro.props
     const [url, init] = fetchMock.mock.calls[0] as unknown as [string, RequestInit]
     expect(url).toBe("http://site.test/wa-api/components")
     expect((init.headers as Record<string, string>).authorization).toBe("Bearer wa_test")
-    const body = JSON.parse(String(init.body)) as { name: string; document: { version: number } }
+    const body = JSON.parse(String(init.body)) as {
+      name: string
+      document: { version: number }
+      source: string
+    }
     expect(body.name).toBe("site/Snippet")
     expect(body.document.version).toBe(1)
+    expect(body.source).toContain("interface Props")
   })
 })
 
