@@ -59,6 +59,37 @@ export const seoFields: SettingDef[] = [
     default: true,
   },
   {
+    key: "seo_kg_type",
+    label: msg("Site entity type"),
+    type: "select",
+    default: "Organization",
+    options: [
+      { value: "Organization", label: msg("Organization") },
+      { value: "Person", label: msg("Person") },
+    ],
+    description: msg("Used in the JSON-LD knowledge graph."),
+  },
+  {
+    key: "seo_kg_name",
+    label: msg("Site entity name"),
+    type: "text",
+    default: "",
+    description: msg("Defaults to the site title."),
+  },
+  {
+    key: "seo_kg_logo",
+    label: msg("Site entity logo URL"),
+    type: "text",
+    default: "",
+  },
+  {
+    key: "seo_social_profiles",
+    label: msg("Social profile URLs"),
+    type: "textarea",
+    default: "",
+    description: msg("One URL per line; added to the knowledge graph sameAs list."),
+  },
+  {
     key: "seo_google_verify",
     label: msg("Google verification code"),
     type: "text",

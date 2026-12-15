@@ -98,16 +98,64 @@ const socialImage = seo.ogImage
   : defaultSocialImage
     ? new URL(defaultSocialImage, Astro.url).href
     : undefined
-const jsonLd =
+const origin = Astro.url.origin
+const kgType = settings.seo_kg_type === "Person" ? "Person" : "Organization"
+const kgName =
+  typeof settings.seo_kg_name === "string" && settings.seo_kg_name.trim()
+    ? settings.seo_kg_name.trim()
+    : siteName
+const kgLogo =
+  typeof settings.seo_kg_logo === "string" && settings.seo_kg_logo.trim()
+    ? new URL(settings.seo_kg_logo.trim(), origin).href
+    : undefined
+const sameAs =
+  typeof settings.seo_social_profiles === "string"
+    ? settings.seo_social_profiles
+        .split(/\r?\n/)
+        .map((line) => line.trim())
+        .filter((line) => /^https?:\/\//i.test(line))
+    : []
+const webSiteNode = {
+  "@type": "WebSite",
+  "@id": `${origin}/#website`,
+  url: `${origin}/`,
+  name: siteName,
+  description: typeof settings.blogdescription === "string" ? settings.blogdescription : undefined,
+  inLanguage: typeof settings.locale === "string" ? settings.locale : "en",
+}
+const entityNode = {
+  "@type": kgType,
+  "@id": `${origin}/#${kgType === "Person" ? "person" : "organization"}`,
+  name: kgName,
+  url: origin,
+  ...(kgLogo ? { logo: kgLogo } : {}),
+  ...(sameAs.length > 0 ? { sameAs } : {}),
+}
+const pageNode =
   resolved.kind === "entry"
-    ? JSON.stringify({
-        "@context": "https://schema.org",
+    ? {
         "@type": "Article",
         headline: fallbackTitle,
         description: description || undefined,
         url: canonical,
         datePublished: resolved.entry.data.publishedAt ?? undefined,
         dateModified: resolved.entry.data.updatedAt ?? undefined,
+        isPartOf: { "@id": `${origin}/#website` },
+        publisher: { "@id": entityNode["@id"] },
+      }
+    : {
+        "@type": "WebPage",
+        name: pageTitle,
+        description: pageDescription || undefined,
+        url: canonical,
+        isPartOf: { "@id": `${origin}/#website` },
+        about: { "@id": entityNode["@id"] },
+      }
+const jsonLd =
+  resolved.kind === "entry" || resolved.kind === "home"
+    ? JSON.stringify({
+        "@context": "https://schema.org",
+        "@graph": [webSiteNode, entityNode, pageNode],
       }).replaceAll("<", "\\u003c")
     : null
 ---

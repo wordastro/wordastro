@@ -15,6 +15,11 @@ test("saves SEO settings and applies them to the site, robots.txt and llms.txt",
   await page.getByLabel("Google verification code").fill("google-token")
   await page.getByLabel("Bing verification code").fill("bing-token")
   await page.getByLabel("Default social image").fill("https://example.com/card.png")
+  await page.getByLabel("Site entity name").fill("Ridge Trail")
+  await page.getByLabel("Site entity logo URL").fill("https://example.com/logo.png")
+  await page
+    .getByLabel("Social profile URLs")
+    .fill("https://x.com/ridgetrail\nhttps://github.com/ridgetrail")
   await page.getByLabel("Custom robots.txt").fill("User-agent: *\nAllow: /search")
   await page.getByRole("button", { name: "Save Changes" }).click()
   await expect(page.getByText("Settings saved.")).toBeVisible()
@@ -46,6 +51,19 @@ test("saves SEO settings and applies them to the site, robots.txt and llms.txt",
     "https://example.com/card.png",
   )
 
+  const graph = JSON.parse(
+    (await page.locator('script[type="application/ld+json"]').first().textContent()) ?? "{}",
+  ) as { "@graph": Record<string, unknown>[] }
+  const website = graph["@graph"].find((node) => node["@type"] === "WebSite")
+  const organization = graph["@graph"].find((node) => node["@type"] === "Organization")
+  expect(website?.["@id"]).toContain("/#website")
+  expect(organization).toMatchObject({
+    name: "Ridge Trail",
+    logo: "https://example.com/logo.png",
+    sameAs: ["https://x.com/ridgetrail", "https://github.com/ridgetrail"],
+  })
+  expect(graph["@graph"].some((node) => node["@type"] === "WebPage")).toBe(true)
+
   const robots = await (await page.request.get("/robots.txt")).text()
   expect(robots).toContain("Allow: /search")
   expect(robots).toContain("Sitemap: ")
@@ -61,6 +79,9 @@ test("saves SEO settings and applies them to the site, robots.txt and llms.txt",
   await page.getByLabel("Google verification code").fill("")
   await page.getByLabel("Bing verification code").fill("")
   await page.getByLabel("Default social image").fill("")
+  await page.getByLabel("Site entity name").fill("")
+  await page.getByLabel("Site entity logo URL").fill("")
+  await page.getByLabel("Social profile URLs").fill("")
   await page.getByLabel("Custom robots.txt").fill("")
   await page.getByRole("button", { name: "Save Changes" }).click()
   await expect(page.getByText("Settings saved.")).toBeVisible()
