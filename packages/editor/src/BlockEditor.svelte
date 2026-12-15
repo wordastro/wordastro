@@ -32,6 +32,8 @@ interface Props {
   canPublish?: boolean
   /** The entry title; the canvas edits it as the form's `title` field. */
   title?: string
+  /** Hide the editable title textarea (template canvases keep their title fixed). */
+  hideTitle?: boolean
   /** Singular name of the entry type ("Post"), for the document bar and the sidebar tab. */
   entity?: string
   /** Where the header's back button leads (the entry list). */
@@ -51,6 +53,7 @@ let {
   published = false,
   canPublish = true,
   title: initialTitle = "",
+  hideTitle = false,
   entity = "Post",
   back = null,
   post,
@@ -173,16 +176,18 @@ function titleKeydown(event: KeyboardEvent) {
     <!-- svelte-ignore a11y_no_static_element_interactions -->
     <div class="group/canvas min-w-0 flex-1 overflow-y-auto font-(family-name:--wa-font-body)" data-typing={typing || undefined} data-spotlight={prefs.values.spotlight || undefined} onmousemove={() => (typing = false)}>
       <div class="mx-auto flex max-w-[677px] flex-col gap-[30px] px-4 pt-16 pb-40">
-        <textarea
-          name="title"
-          rows="1"
-          aria-label={t("Add title")}
-          placeholder={t("Add title")}
-          class="field-sizing-content resize-none overflow-hidden bg-transparent p-0 text-[46px] leading-[51px] outline-none placeholder:text-wa-table-cell"
-          bind:value={title}
-          onkeydown={titleKeydown}
-          onfocus={() => store.select(null)}
-        ></textarea>
+        {#if !hideTitle}
+          <textarea
+            name="title"
+            rows="1"
+            aria-label={t("Add title")}
+            placeholder={t("Add title")}
+            class="field-sizing-content resize-none overflow-hidden bg-transparent p-0 text-[46px] leading-[51px] outline-none placeholder:text-wa-table-cell"
+            bind:value={title}
+            onkeydown={titleKeydown}
+            onfocus={() => store.select(null)}
+          ></textarea>
+        {/if}
         <div class="flex flex-col gap-5 text-[21px] font-light leading-[1.4]" aria-label={t("Content")} role="region">
           {#each general as message}
             <p role="alert" class="font-sans text-admin text-destructive">{t(message)}</p>

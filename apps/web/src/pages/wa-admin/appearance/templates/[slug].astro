@@ -1,0 +1,261 @@
+---
+// Appearance → Templates editor inside the Design shell: a theme template or custom template
+// opens in the block editor; saving stores the block tree in `theme_templates`.
+import AdminLayout from "@wa/admin/AdminLayout.astro"
+import { createCoreRegistry, fromMarkdown } from "@wa/blocks"
+import { checkDesign, ServiceError, SITE_THEME } from "@wa/core"
+import { nowIso, themeDocumentRevisions, themeTemplates, ulid } from "@wa/db"
+import BlockEditor from "@wa/editor/BlockEditor.svelte"
+import { Check, ChevronLeft, LayoutGrid, LayoutTemplate } from "@wa/icons/astro"
+import { Alert, AlertDescription } from "@wa/ui"
+import { and, eq } from "drizzle-orm"
+import { requireAdmin } from "@/lib/admin"
+
+export const prerender = false
+
+const admin = await requireAdmin(Astro, "theme:edit_styles")
+if (admin instanceof Response) return admin
+const { ctx, manifest } = admin
+const { t } = admin.i18n
+const slug = Astro.params.slug ?? ""
+const seed: Record<string, { title: string; description: string; sample: string }> = {
+  "all-archives": {
+    title: "All Archives",
+    description:
+      "Displays any archive, including posts by a single author, category, tag, taxonomy, custom post type, and date.",
+    sample: "## Archive: Name\n\nPosts from this archive.",
+  },
+  home: {
+    title: "Blog Home",
+    description:
+      'Displays the latest posts as either the site homepage or as the "Posts page" as defined under reading settings.',
+    sample: "## Blog\n\nLatest posts appear here.",
+  },
+  index: {
+    title: "Index",
+    description:
+      "Used as a fallback template for all pages when a more specific template is not defined.",
+    sample: "## Blog\n\nLatest posts.",
+  },
+  "page-no-title": {
+    title: "Page No Title",
+    description: "",
+    sample: "Template preview.",
+  },
+  "404": {
+    title: "Page: 404",
+    description:
+      "Displays when a visitor views a non-existent page, such as a dead link or a mistyped URL.",
+    sample: "## Page not found\n\nTry a search.",
+  },
+  page: {
+    title: "Pages",
+    description:
+      "Displays a static page unless a custom template has been applied to that page or a dedicated template exists.",
+    sample: "## Title\n\nPage content.",
+  },
+  search: {
+    title: "Search Results",
+    description:
+      "Displays a single post on your website unless a custom template has been applied.",
+    sample: '## Search results for "search term"\n\nNo results.',
+  },
+  single: {
+    title: "Single Posts",
+    description:
+      "Displays a single post on your website unless a custom template has been applied.",
+    sample: "## Post title\n\nPost content.",
+  },
+}
+const storedRows = await ctx.platform.db.client
+  .select()
+  .from(themeTemplates)
+  .where(eq(themeTemplates.theme, SITE_THEME))
+  .catch(() => [])
+let stored = storedRows.find((row) => row.slug === slug) ?? null
+const preset = seed[slug]
+if (!preset && !stored) return new Response(null, { status: 404 })
+
+let notice: { kind: "success" | "error"; message: string } | null = null
+let submittedBlocks: unknown[] | null = null
+
+if (Astro.request.method === "POST") {
+  const form = await Astro.request.formData()
+  const rawContent = String(form.get("content") ?? "[]")
+  try {
+    const parsed = JSON.parse(rawContent)
+    const blocks = await checkDesign(parsed, ctx.platform.db)
+    const now = nowIso()
+    const id = stored?.id ?? ulid()
+    const title = stored?.title ?? preset?.title ?? slug
+    const description = stored?.description ?? preset?.description ?? ""
+    if (stored) {
+      await ctx.platform.db.client
+        .update(themeTemplates)
+        .set({
+          content: blocks,
+          status: "publish",
+          revision: (stored.revision ?? 0) + 1,
+          modified: now,
+          modifiedBy: admin.state.user.id,
+          updatedAt: now,
+        })
+        .where(eq(themeTemplates.id, stored.id))
+    } else {
+      await ctx.platform.db.client.insert(themeTemplates).values({
+        id,
+        theme: SITE_THEME,
+        slug,
+        title,
+        description,
+        content: blocks,
+        status: "publish",
+        source: "user",
+        revision: 1,
+        modified: now,
+        modifiedBy: admin.state.user.id,
+        createdAt: now,
+        updatedAt: now,
+      })
+    }
+    await ctx.platform.db.client.insert(themeDocumentRevisions).values({
+      id: ulid(),
+      documentKind: "template",
+      documentId: id,
+      kind: "manual",
+      content: blocks as never,
+      authorId: admin.state.user.id,
+      createdAt: now,
+      updatedAt: now,
+    })
+    stored =
+      (
+        await ctx.platform.db.client
+          .select()
+          .from(themeTemplates)
+          .where(and(eq(themeTemplates.theme, SITE_THEME), eq(themeTemplates.slug, slug)))
+          .catch(() => [])
+      )[0] ?? stored
+    notice = { kind: "success", message: t("Template saved.") }
+  } catch (error) {
+    if (error instanceof ServiceError) {
+      notice = {
+        kind: "error",
+        message: Object.values(error.fields ?? {})[0] ?? t(error.message),
+      }
+      try {
+        const parsed = JSON.parse(rawContent)
+        if (Array.isArray(parsed)) submittedBlocks = parsed
+      } catch {
+        submittedBlocks = null
+      }
+      Astro.response.status = error.status
+    } else {
+      throw error
+    }
+  }
+}
+
+const title = stored?.title ?? preset?.title ?? slug
+const registry = createCoreRegistry()
+let content: unknown = submittedBlocks
+if (!content) {
+  if (Array.isArray(stored?.content)) content = stored.content
+  else {
+    try {
+      content = fromMarkdown(preset?.sample ?? "Template preview.", registry)
+    } catch {
+      content = []
+    }
+  }
+}
+const sidebarRow =
+  "flex h-10 items-center gap-3 rounded-xs px-3 text-sidebar-foreground hover:bg-white/10 focus-visible:shadow-wa-focus focus-visible:outline-none"
+---
+
+<AdminLayout manifest={manifest} title={title} design>
+  <div class="flex h-[calc(100dvh-2rem)] min-h-[560px]" data-design-shell>
+    <aside
+      class="hidden w-[295px] shrink-0 flex-col bg-sidebar text-sidebar-foreground lg:flex"
+      data-templates-sidebar
+    >
+      <div class="flex flex-col gap-5 px-5 pt-5 pb-4">
+        <a
+          href="/wa-admin/appearance/templates"
+          aria-label={t("Back to templates")}
+          class="flex size-6 items-center justify-start rounded-xs text-sidebar-foreground hover:text-sidebar-primary focus-visible:shadow-wa-focus"
+        >
+          <ChevronLeft size={24} aria-hidden="true" />
+        </a>
+        <div>
+          <h1 class="text-[23px] leading-tight font-normal text-sidebar-foreground">
+            {t("Templates")}
+          </h1>
+          <p class="mt-2 max-w-[230px] text-admin leading-snug text-sidebar-accent-foreground">
+            {t("Edit this template's blocks. Changes are stored as a site override.")}
+          </p>
+        </div>
+      </div>
+      <nav aria-label={t("Template navigation")} class="flex-1 px-3 pb-4">
+        <ul class="flex flex-col gap-0.5 text-admin-lg">
+          <li>
+            <a href="/wa-admin/appearance/templates" class={sidebarRow}>
+              <LayoutGrid size={20} aria-hidden="true" class="shrink-0 opacity-80" />
+              <span>{t("All templates")}</span>
+            </a>
+          </li>
+          <li>
+            <a
+              href={`/wa-admin/appearance/templates/${slug}`}
+              aria-current="page"
+              class:list={[sidebarRow, "bg-white/10"]}
+            >
+              <LayoutTemplate size={20} aria-hidden="true" class="shrink-0 opacity-80" />
+              <span class="truncate">{title}</span>
+            </a>
+          </li>
+        </ul>
+      </nav>
+      <div class="mt-auto flex items-center gap-2 border-t border-white/10 px-5 py-4 text-admin text-sidebar-foreground">
+        <Check size={16} aria-hidden="true" />
+        <span>{t("Saved")}</span>
+      </div>
+    </aside>
+
+    <div class="flex min-w-0 flex-1 bg-background p-2.5">
+      <section
+        class="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden rounded-lg bg-card text-wa-control"
+        aria-label={title}
+        data-template-editor-panel
+      >
+        {notice && (
+          <div class="px-4 pt-3">
+            <Alert
+              variant={notice.kind === "success" ? "success" : "destructive"}
+              role="status"
+              class="w-fit max-w-2xl"
+            >
+              <AlertDescription>{notice.message}</AlertDescription>
+            </Alert>
+          </div>
+        )}
+        <form
+          method="post"
+          class="flex min-h-0 flex-1 flex-col [&>astro-island]:contents"
+          data-template-form
+        >
+          <BlockEditor
+            client:only="svelte"
+            content={content}
+            locale={admin.i18n.locale}
+            title={title}
+            hideTitle
+            entity={t("Template")}
+            back="/wa-admin/appearance/templates"
+            canPublish
+          />
+        </form>
+      </section>
+    </div>
+  </div>
+</AdminLayout>
