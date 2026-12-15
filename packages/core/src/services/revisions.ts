@@ -9,6 +9,8 @@ import { updateEntry } from "./entries.ts"
 import { assertCanEdit, canRead, loadEntry } from "./entry-access.ts"
 import { checkContent, type EntryUpdateInput } from "./entry-input.ts"
 import { assertNotLocked } from "./locks.ts"
+import { contentAsText } from "./revision-text.ts"
+import { type DiffLine, diffCounts, diffLines } from "./text-diff.ts"
 import { validateData } from "./validate-data.ts"
 
 export const revisionRestoreSchema = z.object({ version: z.number().int().optional() })
@@ -116,6 +118,34 @@ export async function getRevision(
     content: row.content,
     data: row.data ?? null,
     meta: row.meta ?? null,
+  }
+}
+
+export interface RevisionDiff {
+  lines: DiffLine[]
+  added: number
+  removed: number
+  beforeFormat: string
+  afterFormat: string
+}
+
+/** Line diff between a revision snapshot and the current saved entry. */
+export async function getRevisionDiff(
+  ctx: ServiceContext,
+  entryId: string,
+  revisionId: string,
+): Promise<RevisionDiff> {
+  requireCan(ctx, "content:read")
+  const { entry, row } = await loadRevision(ctx, entryId, revisionId)
+  const beforeFormat = formatOf({ content: row.content, meta: row.meta }, entry.contentFormat)
+  const before = contentAsText(row.content, beforeFormat)
+  const after = contentAsText(entry.content, entry.contentFormat)
+  const lines = diffLines(before, after)
+  return {
+    lines,
+    ...diffCounts(lines),
+    beforeFormat,
+    afterFormat: entry.contentFormat,
   }
 }
 

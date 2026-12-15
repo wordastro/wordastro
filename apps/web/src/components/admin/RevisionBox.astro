@@ -45,6 +45,14 @@ const KIND: Record<string, string> = {
             </button>
             <button
               type="button"
+              data-compare-revision={revision.id}
+              data-entry-id={entry.id}
+              class="h-7 shrink-0 rounded-xs border border-wa-control px-2 font-medium hover:text-primary focus-visible:shadow-wa-focus disabled:opacity-40"
+            >
+              {t("Compare")}
+            </button>
+            <button
+              type="button"
               data-restore-revision={revision.id}
               data-entry-id={entry.id}
               data-version={String(entry.version)}
@@ -74,6 +82,27 @@ const KIND: Record<string, string> = {
       </div>
       <p class="text-admin text-wa-table-cell" data-preview-excerpt hidden></p>
       <pre class="max-h-72 overflow-auto whitespace-pre-wrap break-words font-mono text-admin-xs" data-preview-content></pre>
+    </div>
+    <div
+      data-revision-diff
+      hidden
+      class="mt-3 flex flex-col gap-2 rounded-xs border border-wa-nav-tab bg-background p-3"
+    >
+      <div class="flex items-start justify-between gap-2">
+        <div class="flex min-w-0 flex-col gap-0.5">
+          <strong>{t("Compare with current")}</strong>
+          <span class="text-admin-xs text-wa-table-cell" data-diff-meta></span>
+        </div>
+        <button
+          type="button"
+          data-close-revision-diff
+          class="h-7 shrink-0 rounded-xs border border-wa-control px-2 font-medium hover:text-primary focus-visible:shadow-wa-focus"
+        >{t("Close")}</button>
+      </div>
+      <div
+        class="flex max-h-72 flex-col overflow-auto font-mono text-admin-xs [&>div]:whitespace-pre-wrap [&>div]:break-words"
+        data-diff-lines
+      ></div>
     </div>
     <p data-revision-status role="status" class="mt-2 text-admin-xs text-destructive"></p>
   </details>
@@ -135,6 +164,66 @@ const KIND: Record<string, string> = {
       }
       return content === null || content === undefined ? "" : JSON.stringify(content, null, 2)
     }
+
+    document.addEventListener("click", (event) => {
+      const target = event.target instanceof Element ? event.target : null
+      const close = target?.closest("[data-close-revision-diff]")
+      if (close) {
+        const panel = close.closest("[data-revision-diff]")
+        if (panel instanceof HTMLElement) panel.hidden = true
+      }
+    })
+
+    document.addEventListener("click", async (event) => {
+      const target = event.target instanceof Element ? event.target : null
+      const button = target?.closest("[data-compare-revision]")
+      if (!(button instanceof HTMLButtonElement)) return
+      const entryId = button.dataset.entryId
+      const revisionId = button.dataset.compareRevision
+      const section = button.closest("[data-revisions]")
+      const panel = section?.querySelector<HTMLElement>("[data-revision-diff]")
+      const linesBox = panel?.querySelector<HTMLElement>("[data-diff-lines]")
+      const meta = panel?.querySelector<HTMLElement>("[data-diff-meta]")
+      const status = section?.querySelector("[data-revision-status]")
+      if (!entryId || !revisionId || !panel || !linesBox) return
+      button.disabled = true
+      if (status) status.textContent = ""
+      try {
+        const response = await fetch(
+          `/wa-api/entries/${encodeURIComponent(entryId)}/revisions/${encodeURIComponent(revisionId)}/diff`,
+        )
+        const body = await response.json().catch(() => null)
+        if (!response.ok || !body?.success) {
+          if (status) status.textContent = body?.error?.message ?? "Compare failed."
+          return
+        }
+        const result = body.data as {
+          added: number
+          removed: number
+          lines: { kind: "same" | "add" | "remove"; text: string }[]
+        }
+        if (meta) {
+          meta.textContent = `+${result.added} / -${result.removed}`
+        }
+        linesBox.replaceChildren()
+        for (const line of result.lines) {
+          const row = document.createElement("div")
+          row.className =
+            line.kind === "add"
+              ? "bg-wa-notice-success text-wa-table-cell"
+              : line.kind === "remove"
+                ? "bg-wa-notice-error text-wa-table-cell"
+                : "text-wa-table-cell"
+          row.textContent = `${line.kind === "add" ? "+" : line.kind === "remove" ? "-" : " "} ${line.text}`
+          linesBox.append(row)
+        }
+        panel.hidden = false
+      } catch {
+        if (status) status.textContent = "Compare failed."
+      } finally {
+        button.disabled = false
+      }
+    })
 
     document.addEventListener("click", async (event) => {
       const target = event.target instanceof Element ? event.target : null

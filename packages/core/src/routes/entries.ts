@@ -20,6 +20,7 @@ import {
   autosaveEntry,
   autosaveSchema,
   getRevision,
+  getRevisionDiff,
   listRevisions,
   restoreRevision,
   revisionRestoreSchema,
@@ -133,6 +134,15 @@ export function entryRoutes(hooks: HookEngine) {
       async (c) => {
         const { id, revisionId } = c.req.valid("param")
         return ok(c, await getRevision(await serviceContext(c, hooks), id, revisionId))
+      },
+    )
+    .get(
+      "/entries/:id/revisions/:revisionId/diff",
+      requireUser(),
+      zValidator("param", revisionParam, invalidInput),
+      async (c) => {
+        const { id, revisionId } = c.req.valid("param")
+        return ok(c, await getRevisionDiff(await serviceContext(c, hooks), id, revisionId))
       },
     )
     .post(

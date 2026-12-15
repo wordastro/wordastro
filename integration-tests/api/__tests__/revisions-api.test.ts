@@ -90,6 +90,24 @@ await describeEachTarget("revisions, autosave and edit locks API", (openDb) => {
     })
     expect(detail.status).toBe(200)
     expect((await json<Envelope<RevisionBody>>(detail)).data.content).toBe("# Two")
+    const diff = await call(app, `/wa-api/entries/${entry.id}/revisions/${older.id}/diff`, {
+      cookie: admin,
+    })
+    expect(diff.status).toBe(200)
+    const diffBody = (
+      await json<
+        Envelope<{
+          added: number
+          removed: number
+          lines: { kind: string; text: string }[]
+        }>
+      >(diff)
+    ).data
+    expect(diffBody).toMatchObject({ added: 1, removed: 1 })
+    expect(diffBody.lines).toEqual([
+      { kind: "remove", text: "# Two" },
+      { kind: "add", text: "# Three" },
+    ])
 
     const restored = await call(app, `/wa-api/entries/${entry.id}/revisions/${older.id}/restore`, {
       cookie: admin,
