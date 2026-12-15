@@ -102,6 +102,7 @@ let componentsOpen = $state(false)
 let sidebar = $state(true)
 let textarea = $state<HTMLTextAreaElement | null>(null)
 let autosaveStatus = $state<"idle" | "saving" | "saved" | "error">("idle")
+let copyNotice = $state("")
 let autosaveTimer: ReturnType<typeof setTimeout> | undefined
 let autosaveVersion = 0
 
@@ -317,6 +318,22 @@ function updateCode(value: string) {
   for (const field of fields) applyFieldValue(field, parsed.data[field.slug])
 }
 
+async function copyMarkdown() {
+  const documentText = formatFrontMatter(
+    title,
+    excerptInput()?.value ?? "",
+    readFieldValues(),
+    fields,
+    body,
+  )
+  try {
+    await navigator.clipboard.writeText(documentText)
+    copyNotice = t("Markdown copied.")
+  } catch {
+    copyNotice = t("Could not copy Markdown.")
+  }
+}
+
 async function showPreview() {
   mode = "preview"
   loading = true
@@ -351,6 +368,7 @@ async function showPreview() {
     {sidebar}
     dirty={body !== initialBody || title !== initialTitle}
     onsidebar={() => (sidebar = !sidebar)}
+    oncopy={copyMarkdown}
   />
   <div class="flex min-h-0 flex-1">
     <div
@@ -374,6 +392,9 @@ async function showPreview() {
           <p role="status" class="rounded-md border border-wa-nav-tab px-3 py-2 font-sans text-admin text-muted-foreground">
             {t("This entry used blocks; it is now edited as Markdown and will be saved as Markdown.")}
           </p>
+        {/if}
+        {#if copyNotice}
+          <p role="status" class="font-sans text-admin-xs text-wa-table-cell">{copyNotice}</p>
         {/if}
         {#if autosaveUrl && autosaveStatus !== "idle"}
           <p role="status" class="font-sans text-admin-xs text-wa-table-cell">

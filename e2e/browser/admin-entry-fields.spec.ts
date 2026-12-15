@@ -79,6 +79,17 @@ test("edits custom fields in the entry Post tab and saves typed data", async ({
     .click()
   await expect(page.getByRole("region", { name: "Content" })).toContainText("Price: 12")
 
+  await page.context().grantPermissions(["clipboard-read", "clipboard-write"])
+  await page
+    .getByRole("toolbar", { name: "Editor toolbar" })
+    .getByRole("button", { name: "Copy as Markdown" })
+    .click()
+  await expect(page.getByText("Markdown copied.")).toBeVisible()
+  const copied = await page.evaluate(() => navigator.clipboard.readText())
+  expect(copied).toContain('title: "Test dish"')
+  expect(copied).toContain("price: 12")
+  expect(copied).toContain('Price: :field{name="price"}')
+
   // Code view shows frontmatter + body and maps edits back to the title and field inputs.
   const engine = page.getByRole("group", { name: "Editor mode" })
   await engine.getByRole("button", { name: "Code" }).click()

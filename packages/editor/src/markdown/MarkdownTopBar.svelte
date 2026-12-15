@@ -3,7 +3,7 @@
 // like the block editor's top bar so the entry screens keep their full-screen shell.
 
 import { createI18n } from "@wa/i18n"
-import { ChevronLeft, Laptop, PanelRight } from "@wa/icons/svelte"
+import { ChevronLeft, Copy, Laptop, PanelRight } from "@wa/icons/svelte"
 import Button from "@wa/ui/svelte/Button"
 
 interface Props {
@@ -17,6 +17,7 @@ interface Props {
   sidebar: boolean
   dirty: boolean
   onsidebar: () => void
+  oncopy?: () => void
 }
 
 let {
@@ -30,6 +31,7 @@ let {
   sidebar,
   dirty,
   onsidebar,
+  oncopy,
 }: Props = $props()
 const { t } = createI18n(locale)
 const icon =
@@ -46,6 +48,11 @@ const main = "h-8 px-3 text-admin font-semibold"
       {title.trim() || t("No title")} · {entity}
     </span>
   </div>
+  {#if oncopy}
+    <button type="button" aria-label={t("Copy as Markdown")} title={t("Copy as Markdown")} class={icon} onclick={oncopy}>
+      <Copy size={20} strokeWidth={1.5} />
+    </button>
+  {/if}
   {#if !published}
     <button type="submit" name="do" value="save" class="h-8 px-3 font-medium hover:text-primary focus-visible:shadow-wa-focus {dirty ? 'text-primary' : 'text-wa-table-cell'}">{t("Save draft")}</button>
   {/if}

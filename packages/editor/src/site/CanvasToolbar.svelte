@@ -178,6 +178,9 @@ const button =
         <button type="button" aria-label={t("Move down")} class="flex h-4 items-center justify-center hover:text-primary focus-visible:shadow-wa-focus" onclick={() => store.move(node._key, 1)}><ChevronDown size={18} /></button>
       </div>
     </div>
+    <div class={group}>
+      <button type="button" aria-label={t("Duplicate")} title={t("Duplicate")} class={button} onclick={() => store.duplicate(node._key)}><Copy size={20} /></button>
+    </div>
     {#if node._type === "core/cover"}
       <div class={group}><ReplaceMenu {node} {pattern} /></div>
     {/if}

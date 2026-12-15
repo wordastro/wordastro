@@ -81,9 +81,22 @@ export function moveBlock(blocks: Tree, key: string, delta: number): Tree {
   })
 }
 
-/** A deep copy with fresh keys. */
+function cloneValue<T>(value: T): T {
+  if (Array.isArray(value)) return value.map((item) => cloneValue(item)) as T
+  if (value && typeof value === "object") {
+    return Object.fromEntries(
+      Object.entries(value as Record<string, unknown>).map(([key, inner]) => [
+        key,
+        cloneValue(inner),
+      ]),
+    ) as T
+  }
+  return value
+}
+
+/** A deep copy with fresh keys (works on Svelte state proxies too, unlike structuredClone). */
 export function cloneBlock(node: BlockNode): BlockNode {
-  const copy: BlockNode = { ...structuredClone(node), _key: newKey() }
+  const copy: BlockNode = { ...cloneValue(node), _key: newKey() }
   if (copy.children) copy.children = copy.children.map(cloneBlock)
   return copy
 }

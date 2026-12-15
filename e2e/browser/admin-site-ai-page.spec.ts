@@ -28,3 +28,23 @@ test("creates a draft page from the AI assistant quick action", async ({
     await request.delete(`/wa-api/entries/${created.id}?permanent=1`, { headers: jsonHeaders })
   }
 })
+
+test("duplicates a section from the section toolbar", async ({ page }) => {
+  test.setTimeout(120_000)
+  await page.goto("/wa-admin/appearance/editor")
+  const canvas = page.frameLocator("iframe[title='Editor canvas']")
+  const groups = canvas.locator("[data-wa-type='core/group']", { hasText: "Services" })
+  await expect(groups).toHaveCount(1)
+  await groups
+    .first()
+    .locator("div")
+    .first()
+    .click({ position: { x: 4, y: 4 } })
+  await canvas.getByRole("button", { name: "Duplicate" }).click()
+  await expect(groups).toHaveCount(2)
+  await canvas
+    .locator("[data-wa-design]")
+    .evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight))
+  await canvas.getByRole("button", { name: "Delete" }).click()
+  await expect(groups).toHaveCount(1)
+})
