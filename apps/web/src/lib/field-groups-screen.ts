@@ -155,12 +155,40 @@ function parseFieldRows(raw: unknown): FieldDefInput[] {
             .map((value) => value.trim())
             .filter(Boolean)
         : undefined
+    const kind = String(type)
+    const rawDefault =
+      typeof row.defaultValue === "string" ? row.defaultValue.trim() : row.defaultValue
+    let defaultValue: unknown
+    if (rawDefault !== undefined && rawDefault !== null && rawDefault !== "") {
+      if (kind === "boolean" || kind === "trueFalse") {
+        defaultValue = rawDefault === true || rawDefault === "true" || rawDefault === "1"
+      } else if (kind === "number" || kind === "integer" || kind === "range") {
+        const number = Number(rawDefault)
+        defaultValue = Number.isFinite(number) ? number : undefined
+      } else if (
+        kind === "json" ||
+        kind === "repeater" ||
+        kind === "group" ||
+        kind === "flexibleContent" ||
+        kind === "blocks" ||
+        kind === "object"
+      ) {
+        try {
+          defaultValue = JSON.parse(String(rawDefault))
+        } catch {
+          defaultValue = String(rawDefault)
+        }
+      } else {
+        defaultValue = String(rawDefault)
+      }
+    }
     out.push({
       ...(typeof row.key === "string" && row.key ? { key: row.key } : {}),
       name,
       label: String(row.label ?? "").trim() || undefined,
       type,
       required: Boolean(row.required),
+      ...(defaultValue !== undefined ? { defaultValue } : {}),
       ...(typeof row.instructions === "string" && row.instructions.trim()
         ? { instructions: row.instructions.trim() }
         : {}),

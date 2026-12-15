@@ -96,7 +96,16 @@ const rowClass =
               value={(field.options ?? []).map((option) => (typeof option === "string" ? option : option.value)).join(", ")}
             />
           </label>
-          <label class="md:col-span-8">
+          <label class="md:col-span-3">
+            <span class="sr-only">{t("Default value")}</span>
+            <input
+              class={FIELD}
+              data-field-default
+              placeholder={t("Default value")}
+              value={field.defaultValue === undefined || field.defaultValue === null ? "" : typeof field.defaultValue === "string" ? field.defaultValue : typeof field.defaultValue === "boolean" ? String(field.defaultValue) : JSON.stringify(field.defaultValue)}
+            />
+          </label>
+          <label class="md:col-span-5">
             <span class="sr-only">{t("Instructions")}</span>
             <input class={FIELD} data-field-instructions placeholder={t("Instructions")} value={field.instructions ?? ""} />
           </label>
@@ -147,7 +156,11 @@ const rowClass =
       <span class="sr-only">{t("Options")}</span>
       <input class={FIELD} data-field-options placeholder={t("Options (comma separated)")} />
     </label>
-    <label class="md:col-span-8">
+    <label class="md:col-span-3">
+      <span class="sr-only">{t("Default value")}</span>
+      <input class={FIELD} data-field-default placeholder={t("Default value")} />
+    </label>
+    <label class="md:col-span-5">
       <span class="sr-only">{t("Instructions")}</span>
       <input class={FIELD} data-field-instructions placeholder={t("Instructions")} />
     </label>
@@ -170,6 +183,8 @@ const rowClass =
           const type = row.querySelector<HTMLSelectElement>("[data-field-type]")?.value ?? "text"
           const required = row.querySelector<HTMLInputElement>("[data-field-required]")?.checked ?? false
           const options = row.querySelector<HTMLInputElement>("[data-field-options]")?.value.trim() ?? ""
+          const defaultValue =
+            row.querySelector<HTMLInputElement>("[data-field-default]")?.value.trim() ?? ""
           const instructions =
             row.querySelector<HTMLInputElement>("[data-field-instructions]")?.value.trim() ?? ""
           if (!name) return null
@@ -178,6 +193,7 @@ const rowClass =
             ...(label ? { label } : {}),
             type,
             ...(required ? { required: true } : {}),
+            ...(defaultValue ? { defaultValue } : {}),
             ...(options
               ? {
                   options: options
