@@ -1,0 +1,43 @@
+import { expect, test } from "./admin-session.ts"
+
+// Markdown import (docs/21 §9.1): loading a `.md` file maps frontmatter into the title/excerpt
+// fields and puts the body into the editor.
+test("imports a Markdown file with frontmatter into the entry editor", async ({
+  page,
+  request,
+}, testInfo) => {
+  test.setTimeout(120_000)
+  const origin = testInfo.project.use.baseURL
+  if (typeof origin !== "string") throw new Error("the project needs a baseURL")
+  await page.goto("/wa-admin/posts/new")
+  await page.locator("[data-markdown-import]").setInputFiles({
+    name: "imported.md",
+    mimeType: "text/markdown",
+    buffer: Buffer.from(
+      '---\ntitle: "Imported post"\nexcerpt: "Imported excerpt"\n---\n\n# Imported body\n\nSome text.\n',
+    ),
+  })
+  await expect(
+    page.getByText("Document source").or(page.getByRole("textbox", { name: "Document source" })),
+  ).toBeVisible()
+  const engine = page.getByRole("group", { name: "Editor mode" })
+  await engine.getByRole("button", { name: "Write" }).click()
+  await expect(page.getByLabel("Add title")).toHaveValue("Imported post")
+  await expect(page.getByRole("textbox", { name: "Content" })).toHaveValue(
+    "# Imported body\n\nSome text.\n",
+  )
+  await page.getByRole("button", { name: "Save draft" }).click()
+  await expect(page.getByText(/draft saved\./i)).toBeVisible()
+  const entryId = new URL(page.url()).pathname.split("/").pop() ?? ""
+  const headers = { "X-WA-Request": "1", Origin: origin }
+  const entry = (await (await request.get(`/wa-api/entries/${entryId}`, { headers })).json())
+    .data as { title: string; excerpt: string; content: string }
+  expect(entry).toMatchObject({
+    title: "Imported post",
+    excerpt: "Imported excerpt",
+    content: "# Imported body\n\nSome text.\n",
+  })
+  const jsonHeaders = { ...headers, "Content-Type": "application/json" }
+  await request.delete(`/wa-api/entries/${entryId}`, { headers: jsonHeaders })
+  await request.delete(`/wa-api/entries/${entryId}?permanent=1`, { headers: jsonHeaders })
+})

@@ -31,6 +31,9 @@ const text = (form: FormData, name: string) => {
   return typeof value === "string" ? value : null
 }
 
+/** Browsers submit form line breaks as CRLF; store Markdown and text fields with LF. */
+const lf = (value: string) => value.replace(/\r\n?/g, "\n")
+
 const LAYOUT_TYPES = new Set(["message", "accordion", "tab"])
 
 /** Reads custom field inputs (`field:<slug>`) into typed `data` values for the service validator. */
@@ -80,7 +83,7 @@ export function parseFieldData(
         data[field.slug] = text
       }
     } else {
-      data[field.slug] = text
+      data[field.slug] = lf(text)
     }
   }
   return data
@@ -100,12 +103,12 @@ export function parseEntryForm(
     action === "publish" ? "published" : STATUSES.includes(status) ? status : current
   const input: EntryUpdateInput = {
     title: text(form, "title")?.trim() || null,
-    excerpt: text(form, "excerpt")?.trim() || null,
+    excerpt: text(form, "excerpt")?.replace(/\r\n?/g, "\n").trim() || null,
     commentStatus: form.get("comment_status") === "open" ? "open" : "closed",
   }
   const body = text(form, "content")
   if (body !== null) {
-    input.content = body
+    input.content = lf(body)
     input.contentFormat = "markdown"
   }
   const slug = slugify(text(form, "slug") ?? "")

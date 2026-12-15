@@ -106,6 +106,7 @@ let sidebar = $state(true)
 let textarea = $state<HTMLTextAreaElement | null>(null)
 let autosaveStatus = $state<"idle" | "saving" | "saved" | "error">("idle")
 let copyNotice = $state("")
+let fileInput = $state<HTMLInputElement | null>(null)
 let autosaveTimer: ReturnType<typeof setTimeout> | undefined
 let autosaveVersion = 0
 
@@ -337,6 +338,18 @@ async function copyMarkdown() {
   }
 }
 
+async function importMarkdown(event: Event) {
+  const input = event.currentTarget as HTMLInputElement
+  const file = input.files?.[0]
+  if (!file) return
+  const value = await file.text()
+  input.value = ""
+  openCode()
+  code = value
+  updateCode(value)
+  if (!codeError) copyNotice = t("Markdown imported.")
+}
+
 async function showPreview() {
   mode = "preview"
   loading = true
@@ -360,6 +373,14 @@ async function showPreview() {
 
 <div class="flex min-h-0 flex-1 flex-col bg-card text-wa-control" data-markdown-editor>
   <input type="hidden" name="content" value={body} />
+  <input
+    bind:this={fileInput}
+    type="file"
+    accept=".md,text/markdown,text/plain"
+    class="hidden"
+    data-markdown-import
+    onchange={importMarkdown}
+  />
   <MarkdownTopBar
     {locale}
     {title}
@@ -372,6 +393,7 @@ async function showPreview() {
     dirty={body !== initialBody || title !== initialTitle}
     onsidebar={() => (sidebar = !sidebar)}
     oncopy={copyMarkdown}
+    onimport={() => fileInput?.click()}
     {markdownUrl}
   />
   <div class="flex min-h-0 flex-1">
