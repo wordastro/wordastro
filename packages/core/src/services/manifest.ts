@@ -236,6 +236,12 @@ const coreTail: MenuDef[] = [
         capability: "settings:manage",
       },
       {
+        id: "tools-seo",
+        label: "SEO",
+        href: "/wa-admin/tools/seo",
+        capability: "settings:manage",
+      },
+      {
         id: "tools-redirects",
         label: "Redirections",
         href: "/wa-admin/tools/redirects",
