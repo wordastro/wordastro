@@ -3,6 +3,7 @@
 // synced sections reuse this source, so saving updates every page that references it.
 import AdminLayout from "@wa/admin/AdminLayout.astro"
 import { getPattern, ServiceError, updatePattern } from "@wa/core"
+import { Check, ChevronLeft } from "@wa/icons/astro"
 import { Alert, AlertDescription } from "@wa/ui"
 import { requireAdmin } from "@/lib/admin"
 
@@ -84,60 +85,108 @@ const FIELD =
 const LABEL = "flex flex-col gap-1 text-admin"
 ---
 
-<AdminLayout manifest={admin.manifest} title={t("Edit Pattern")} current="/wa-admin/appearance/patterns">
-  <div class="flex flex-wrap items-center justify-between gap-2 pb-3">
-    <h1 class="text-admin-title font-normal text-wa-heading">{t("Edit Pattern")}</h1>
-    <a href="/wa-admin/appearance/patterns" class="text-primary underline hover:no-underline">{t("Back to patterns")}</a>
+<AdminLayout manifest={admin.manifest} title={t("Edit Pattern")} design>
+  <div class="flex h-[calc(100dvh-2rem)] min-h-[560px]" data-design-shell>
+    <aside
+      class="hidden w-[295px] shrink-0 flex-col bg-sidebar text-sidebar-foreground lg:flex"
+      data-pattern-edit-sidebar
+    >
+      <div class="flex flex-col gap-5 px-5 pt-5 pb-4">
+        <a
+          href="/wa-admin/appearance/patterns"
+          aria-label={t("Back to patterns")}
+          class="flex size-6 items-center justify-start rounded-xs text-sidebar-foreground hover:text-sidebar-primary focus-visible:shadow-wa-focus"
+        >
+          <ChevronLeft size={24} aria-hidden="true" />
+        </a>
+        <div>
+          <h2 class="text-[23px] leading-tight font-normal text-sidebar-foreground">{t("Patterns")}</h2>
+          <p class="mt-2 max-w-[230px] text-admin leading-snug text-sidebar-accent-foreground">
+            {t("Edit the stored pattern metadata and block content.")}
+          </p>
+        </div>
+        <div class="flex flex-col gap-1 rounded-xs border border-white/10 px-3 py-2 text-admin">
+          <span class="truncate font-medium">{form.title || pattern.title}</span>
+          <span class="text-admin-xs text-sidebar-accent-foreground">
+            {form.synced ? t("Synced") : t("Unsynced")}
+          </span>
+        </div>
+      </div>
+      <div class="mt-auto flex items-center gap-2 border-t border-white/10 px-5 py-4 text-admin text-sidebar-foreground">
+        <Check size={16} aria-hidden="true" />
+        <span>{t("Saved")}</span>
+      </div>
+    </aside>
+
+    <div class="flex min-w-0 flex-1 gap-2.5 bg-background p-2.5">
+      <section
+        class="flex w-[520px] max-w-[56%] shrink-0 flex-col overflow-hidden rounded-lg bg-card text-wa-control"
+        data-pattern-edit-panel
+      >
+        <header class="flex h-14 shrink-0 items-center border-b border-wa-nav-tab px-5">
+          <h1 class="text-admin-lg font-semibold text-wa-heading">{t("Edit Pattern")}</h1>
+        </header>
+        <div class="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto px-5 py-4 text-admin">
+          {(error || saved) && (
+            <Alert variant={error ? "destructive" : "success"} role="status" class="w-full">
+              <AlertDescription>{error ?? t("Pattern saved.")}</AlertDescription>
+            </Alert>
+          )}
+          <form method="post" data-pattern-form class="flex flex-col gap-3">
+            <div class="grid gap-3 md:grid-cols-2">
+              <label class={LABEL}>
+                <span class="font-medium">{t("Title")} *</span>
+                <input class={FIELD} name="title" value={form.title} required maxlength="200" />
+              </label>
+              <label class={LABEL}>
+                <span>{t("Slug")}</span>
+                <input class={`${FIELD} bg-background font-mono`} value={pattern.slug} readonly disabled />
+              </label>
+            </div>
+            <label class={LABEL}>
+              <span>{t("Description")}</span>
+              <textarea class={`${FIELD} h-20 py-2`} name="description" maxlength="2000" set:text={form.description} />
+            </label>
+            <div class="grid gap-3 md:grid-cols-2">
+              <label class={LABEL}>
+                <span>{t("Keywords (comma separated)")}</span>
+                <input class={FIELD} name="keywords" value={form.keywords} />
+              </label>
+              <label class={LABEL}>
+                <span>{t("Categories (comma separated)")}</span>
+                <input class={FIELD} name="categories" value={form.categories} />
+              </label>
+            </div>
+            <label class="flex items-center gap-2">
+              <input type="checkbox" name="synced" value="1" checked={form.synced} />
+              <span>{t("Synced section (pages reference this pattern)")}</span>
+            </label>
+            <label class={LABEL}>
+              <span class="font-medium">{t("Block content (JSON)")}</span>
+              <textarea
+                class={`${FIELD} h-[360px] py-2 font-mono text-admin-xs`}
+                name="content"
+                spellcheck="false"
+                data-pattern-content
+                set:text={form.content}
+              />
+            </label>
+            <div class="flex items-center gap-2">
+              <button
+                type="submit"
+                class="h-9 rounded-xs bg-primary px-3 font-medium text-primary-foreground hover:bg-wa-primary-hover focus-visible:shadow-wa-focus"
+              >{t("Save Changes")}</button>
+              <a href="/wa-admin/appearance/patterns" class="text-admin text-primary underline hover:no-underline">
+                {t("Back to patterns")}
+              </a>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <div class="min-w-0 flex-1 overflow-hidden rounded-lg border border-wa-nav-tab bg-card">
+        <iframe src="/" title={t("Site preview")} class="h-full w-full bg-card"></iframe>
+      </div>
+    </div>
   </div>
-  {(error || saved) && (
-    <Alert variant={error ? "destructive" : "success"} role="status" class="mb-3 w-fit max-w-4xl">
-      <AlertDescription>{error ?? t("Pattern saved.")}</AlertDescription>
-    </Alert>
-  )}
-  <form method="post" data-pattern-form class="flex max-w-4xl flex-col gap-3 text-admin">
-    <div class="grid gap-3 md:grid-cols-2">
-      <label class={LABEL}>
-        <span class="font-medium">{t("Title")} *</span>
-        <input class={FIELD} name="title" value={form.title} required maxlength="200" />
-      </label>
-      <label class={LABEL}>
-        <span>{t("Slug")}</span>
-        <input class={`${FIELD} bg-background font-mono`} value={pattern.slug} readonly disabled />
-      </label>
-    </div>
-    <label class={LABEL}>
-      <span>{t("Description")}</span>
-      <textarea class={`${FIELD} h-20 py-2`} name="description" maxlength="2000" set:text={form.description} />
-    </label>
-    <div class="grid gap-3 md:grid-cols-2">
-      <label class={LABEL}>
-        <span>{t("Keywords (comma separated)")}</span>
-        <input class={FIELD} name="keywords" value={form.keywords} />
-      </label>
-      <label class={LABEL}>
-        <span>{t("Categories (comma separated)")}</span>
-        <input class={FIELD} name="categories" value={form.categories} />
-      </label>
-    </div>
-    <label class="flex items-center gap-2">
-      <input type="checkbox" name="synced" value="1" checked={form.synced} />
-      <span>{t("Synced section (pages reference this pattern)")}</span>
-    </label>
-    <label class={LABEL}>
-      <span class="font-medium">{t("Block content (JSON)")}</span>
-      <textarea
-        class={`${FIELD} h-[420px] py-2 font-mono text-admin-xs`}
-        name="content"
-        spellcheck="false"
-        data-pattern-content
-        set:text={form.content}
-      />
-    </label>
-    <div class="flex items-center gap-2">
-      <button
-        type="submit"
-        class="h-9 rounded-xs bg-primary px-3 font-medium text-primary-foreground hover:bg-wa-primary-hover focus-visible:shadow-wa-focus"
-      >{t("Save Changes")}</button>
-    </div>
-  </form>
 </AdminLayout>
