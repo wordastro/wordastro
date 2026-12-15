@@ -445,7 +445,7 @@ async function showPreview() {
       aria-label={t("Content")}
       class="min-w-0 flex-1 overflow-y-auto font-(family-name:--wa-font-body)"
     >
-      <div class="mx-auto flex max-w-[677px] flex-col gap-[30px] px-4 pt-16 pb-40">
+      <div class="mx-auto flex max-w-[1060px] flex-col gap-[30px] px-4 pt-16 pb-40">
         {#if mode !== "code"}
           <textarea
             name="title"
@@ -550,7 +550,7 @@ async function showPreview() {
               <CartaEditor
                 {carta}
                 bind:value={body}
-                mode="auto"
+                mode="split"
                 disableToolbar
                 placeholder={t("Write in Markdown…")}
                 textarea={{ "aria-label": t("Content") }}

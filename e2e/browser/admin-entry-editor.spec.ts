@@ -55,6 +55,10 @@ test("writes Markdown with the toolbar, previews, publishes and renders on the s
   await expect(editor).toHaveValue(/- Claws\n- Snout/)
   await expect(editor).toHaveValue(/\*\*deep\*\*/)
   await expect(editor).toHaveValue(/!\[[^\]]*\]\([^)]+\)/)
+  // Carta renders the live preview next to the Markdown text while typing.
+  await expect(
+    page.locator(".carta-renderer").getByRole("heading", { level: 2, name: "Field log" }),
+  ).toBeVisible()
 
   // Preview renders through the site's Markdown converter and Blocks renderer.
   await tools.getByRole("button", { name: "Preview", exact: true }).click()
