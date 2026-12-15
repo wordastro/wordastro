@@ -29,10 +29,18 @@ test("lists, toggles and deletes a stored pattern", async ({ page, request }, te
   })
   expect(created.status(), await created.text()).toBe(201)
   const id = (await created.json()).data.id as string
+  let themeCopyId = ""
   try {
     await page.goto("/wa-admin/appearance/patterns")
-    await expect(page.locator('[data-pattern="theme-about"]')).toContainText("About Row")
+    const themeCard = page.locator('[data-pattern="theme-about"]')
+    await expect(themeCard).toContainText("About Row")
     await expect(page.locator("[data-patterns-sidebar]")).toContainText("About")
+    await themeCard.getByRole("button", { name: "Duplicate" }).click()
+    await expect(page.locator('[role="status"]')).toContainText("About Row copy")
+    const afterDuplicate = await request.get("/wa-api/patterns", { headers })
+    const copies = (await afterDuplicate.json()).data as { id: string; title: string }[]
+    themeCopyId = copies.find((item) => item.title === "About Row copy")?.id ?? ""
+    expect(themeCopyId).toBeTruthy()
     const row = page.locator(`[data-pattern="${id}"]`)
     await expect(row).toContainText(title)
     await expect(row).toContainText("Synced")
@@ -68,8 +76,11 @@ test("lists, toggles and deletes a stored pattern", async ({ page, request }, te
     await expect(page.getByText("Pattern deleted.")).toBeVisible()
     await expect(row).toHaveCount(0)
   } finally {
-    await request.delete(`/wa-api/patterns/${id}`, {
-      headers: { ...headers, "Content-Type": "application/json" },
-    })
+    for (const patternId of [id, themeCopyId]) {
+      if (!patternId) continue
+      await request.delete(`/wa-api/patterns/${patternId}`, {
+        headers: { ...headers, "Content-Type": "application/json" },
+      })
+    }
   }
 })
