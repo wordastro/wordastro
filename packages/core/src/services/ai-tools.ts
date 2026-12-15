@@ -15,8 +15,9 @@ import {
   listFieldGroups,
   updateFieldGroup,
 } from "./field-groups.ts"
-import { getMenuLocations } from "./menu-locations.ts"
-import { getMenu, listMenus, MENU_CAPABILITY } from "./menus.ts"
+import { addMenuItem, deleteMenuItem } from "./menu-items.ts"
+import { getMenuLocations, setMenuLocations } from "./menu-locations.ts"
+import { createMenu, getMenu, listMenus, MENU_CAPABILITY, updateMenu } from "./menus.ts"
 import { getOptions, setOptions } from "./options.ts"
 import { listPatterns } from "./patterns.ts"
 import { searchEntries, searchInputSchema } from "./search.ts"
@@ -59,6 +60,21 @@ const menuQueryInput = z
     locale: z.string().min(2).max(35).optional(),
   })
   .optional()
+
+const menuSetInput = z.object({
+  location: z.enum(["primary", "footer"]).default("primary"),
+  locale: z.string().min(2).max(35).default("en"),
+  label: z.string().min(1).max(200).optional(),
+  replace: z.boolean().default(false),
+  items: z
+    .array(
+      z.object({
+        label: z.string().trim().min(1).max(200),
+        url: z.string().trim().min(1).max(2000),
+      }),
+    )
+    .max(50),
+})
 
 export const AI_TOOLS: AiTool[] = [
   {
@@ -198,6 +214,41 @@ export const AI_TOOLS: AiTool[] = [
         menus: await listMenus(ctx),
         locations: (await getMenuLocations(ctx, { locale })).locations,
       }
+    },
+  },
+  {
+    name: "menus.set",
+    description:
+      "Assign a menu to a location and append or replace its link items; creates the menu when the location is empty.",
+    capability: MENU_CAPABILITY,
+    input: menuSetInput,
+    run: async (ctx, input) => {
+      const value = input as z.infer<typeof menuSetInput>
+      const locations = await getMenuLocations(ctx, { locale: value.locale })
+      const assigned = locations.locations.find((item) => item.location === value.location)
+      let menuId = assigned?.menuId ?? null
+      if (!menuId) {
+        const created = await createMenu(ctx, {
+          label: value.label ?? (value.location === "primary" ? "Primary" : "Footer"),
+          locale: value.locale,
+        })
+        await setMenuLocations(ctx, {
+          locale: value.locale,
+          locations: { [value.location]: created.id },
+        })
+        menuId = created.id
+      } else if (value.label) {
+        await updateMenu(ctx, menuId, { label: value.label })
+      }
+      const targetId: string = menuId
+      if (value.replace) {
+        const current = await getMenu(ctx, targetId)
+        for (const item of current.items) await deleteMenuItem(ctx, targetId, item.id)
+      }
+      for (const item of value.items) {
+        await addMenuItem(ctx, targetId, { kind: "custom", label: item.label, url: item.url })
+      }
+      return getMenu(ctx, targetId)
     },
   },
   {

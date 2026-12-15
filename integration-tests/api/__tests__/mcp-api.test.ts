@@ -318,4 +318,65 @@ await describeEachTarget("MCP server API", (openDb) => {
       expect.objectContaining({ slug: "price", type: "number" }),
     ])
   })
+
+  it("sets and reads a location menu through MCP tools", async () => {
+    db = await openDb()
+    const { app } = await openAuthApp(db)
+    const admin = await signUp(app, "admin@example.com")
+    const full = await createToken(app, admin, ["full"])
+    const saved = await rpc(app, full, {
+      jsonrpc: "2.0",
+      id: 1,
+      method: "tools/call",
+      params: {
+        name: "menus.set",
+        arguments: {
+          location: "primary",
+          items: [
+            { label: "Home", url: "/" },
+            { label: "About", url: "/about/" },
+          ],
+        },
+      },
+    })
+    const menu = JSON.parse(
+      (await json<JsonRpcResponse>(saved)).result?.content?.[0]?.text ?? "{}",
+    ) as { id: string; label: string; items: { label: string }[] }
+    expect(menu.label).toBe("Primary")
+    expect(menu.items.map((item) => item.label)).toEqual(["Home", "About"])
+
+    const replaced = await rpc(app, full, {
+      jsonrpc: "2.0",
+      id: 2,
+      method: "tools/call",
+      params: {
+        name: "menus.set",
+        arguments: {
+          location: "primary",
+          label: "Top menu",
+          replace: true,
+          items: [{ label: "Contact", url: "/contact/" }],
+        },
+      },
+    })
+    const next = JSON.parse(
+      (await json<JsonRpcResponse>(replaced)).result?.content?.[0]?.text ?? "{}",
+    ) as { id: string; label: string; items: { label: string }[] }
+    expect(next.id).toBe(menu.id)
+    expect(next.label).toBe("Top menu")
+    expect(next.items.map((item) => item.label)).toEqual(["Contact"])
+
+    const read = await rpc(app, full, {
+      jsonrpc: "2.0",
+      id: 3,
+      method: "tools/call",
+      params: { name: "menus.get", arguments: { location: "primary" } },
+    })
+    const loaded = JSON.parse(
+      (await json<JsonRpcResponse>(read)).result?.content?.[0]?.text ?? "{}",
+    ) as { id: string; items: { label: string }[] }
+    expect(loaded.id).toBe(menu.id)
+    expect(loaded.items.map((item) => item.label)).toEqual(["Contact"])
+    expect((await db.all("SELECT id FROM menus")).length).toBe(1)
+  })
 })
