@@ -16,6 +16,9 @@ export const entrySeoSchema = z.object({
   ogDescription: z.string().trim().max(500).optional(),
   ogImage: z.string().trim().max(2000).refine(safeUrl, "must be a URL or site path").optional(),
   excludeFromSitemap: z.boolean().optional(),
+  schemaType: z
+    .enum(["Article", "BlogPosting", "NewsArticle", "WebPage", "FAQPage", "None"])
+    .optional(),
 })
 
 export type EntrySeo = z.infer<typeof entrySeoSchema>

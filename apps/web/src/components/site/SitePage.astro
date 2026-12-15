@@ -131,18 +131,30 @@ const entityNode = {
   ...(kgLogo ? { logo: kgLogo } : {}),
   ...(sameAs.length > 0 ? { sameAs } : {}),
 }
+const entrySchema = seo.schemaType ?? "Article"
 const pageNode =
   resolved.kind === "entry"
-    ? {
-        "@type": "Article",
-        headline: fallbackTitle,
-        description: description || undefined,
-        url: canonical,
-        datePublished: resolved.entry.data.publishedAt ?? undefined,
-        dateModified: resolved.entry.data.updatedAt ?? undefined,
-        isPartOf: { "@id": `${origin}/#website` },
-        publisher: { "@id": entityNode["@id"] },
-      }
+    ? entrySchema === "None"
+      ? null
+      : entrySchema === "WebPage"
+        ? {
+            "@type": "WebPage",
+            name: pageTitle,
+            description: pageDescription || undefined,
+            url: canonical,
+            isPartOf: { "@id": `${origin}/#website` },
+            about: { "@id": entityNode["@id"] },
+          }
+        : {
+            "@type": entrySchema,
+            headline: fallbackTitle,
+            description: description || undefined,
+            url: canonical,
+            datePublished: resolved.entry.data.publishedAt ?? undefined,
+            dateModified: resolved.entry.data.updatedAt ?? undefined,
+            isPartOf: { "@id": `${origin}/#website` },
+            publisher: { "@id": entityNode["@id"] },
+          }
     : {
         "@type": "WebPage",
         name: pageTitle,
@@ -172,7 +184,7 @@ const jsonLd =
   resolved.kind === "entry" || resolved.kind === "home"
     ? JSON.stringify({
         "@context": "https://schema.org",
-        "@graph": [webSiteNode, entityNode, pageNode],
+        "@graph": [webSiteNode, entityNode, ...(pageNode ? [pageNode] : [])],
       }).replaceAll("<", "\\u003c")
     : null
 ---

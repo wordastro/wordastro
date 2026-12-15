@@ -99,6 +99,7 @@ export function parseSeoForm(form: FormData): EntrySeo | null {
   const ogTitle = text(form, "seo_og_title")?.trim()
   const ogDescription = text(form, "seo_og_description")?.replace(/\r\n?/g, "\n").trim()
   const ogImage = text(form, "seo_og_image")?.trim()
+  const schemaType = text(form, "seo_schema_type")?.trim()
   if (title) seo.title = title
   if (description) seo.description = description
   if (focusKeyphrase) seo.focusKeyphrase = focusKeyphrase
@@ -106,6 +107,7 @@ export function parseSeoForm(form: FormData): EntrySeo | null {
   if (ogTitle) seo.ogTitle = ogTitle
   if (ogDescription) seo.ogDescription = ogDescription
   if (ogImage) seo.ogImage = ogImage
+  if (schemaType) seo.schemaType = schemaType as EntrySeo["schemaType"]
   if (form.get("seo_noindex") === "1") seo.noindex = true
   if (form.get("seo_nofollow") === "1") seo.nofollow = true
   if (form.get("seo_exclude_sitemap") === "1") seo.excludeFromSitemap = true

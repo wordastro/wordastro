@@ -143,6 +143,18 @@ const LABEL = "flex flex-col gap-1 text-admin"
         />
       </label>
     </div>
+    <label class="flex max-w-xs flex-col gap-1 text-admin">
+      <span>{t("Schema type")}</span>
+      <select class={FIELD} name="seo_schema_type" data-seo-field="schema-type">
+        <option value="" selected={!seo.schemaType}>{t("Default (Article)")}</option>
+        {["Article", "BlogPosting", "NewsArticle", "WebPage", "FAQPage", "None"].map((type) => (
+          <option value={type} selected={seo.schemaType === type}>{type}</option>
+        ))}
+      </select>
+      <span class="text-admin-xs text-muted-foreground">
+        {t("Choose None to omit the page schema node.")}
+      </span>
+    </label>
     <div class="flex flex-wrap items-center gap-4 text-admin">
       <label class="flex items-center gap-2">
         <input type="checkbox" name="seo_noindex" value="1" checked={seo.noindex === true} />
