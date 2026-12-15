@@ -601,4 +601,49 @@ await describeEachTarget("MCP server API", (openDb) => {
     const linked = await db.all("SELECT term_group FROM entry_terms WHERE taxonomy = 'category'")
     expect(linked).toHaveLength(1)
   })
+
+  it("creates and duplicates section patterns through MCP tools", async () => {
+    db = await openDb()
+    const { app } = await openAuthApp(db)
+    const admin = await signUp(app, "admin@example.com")
+    const full = await createToken(app, admin, ["full"])
+    const callTool = async (name: string, args: Record<string, unknown>) => {
+      const response = await rpc(app, full, {
+        jsonrpc: "2.0",
+        id: 1,
+        method: "tools/call",
+        params: { name, arguments: args },
+      })
+      const body = await json<JsonRpcResponse>(response)
+      return {
+        isError: body.result?.isError,
+        value: JSON.parse(body.result?.content?.[0]?.text ?? "{}"),
+      }
+    }
+    const paragraph = {
+      _type: "core/paragraph",
+      _key: "p1",
+      _version: 1,
+      attrs: { text: { spans: [{ text: "Pattern block" }] } },
+    }
+    const created = await callTool("patterns.create", {
+      title: "Hero section",
+      synced: true,
+      content: [paragraph],
+    })
+    expect(created.isError).toBeUndefined()
+    const pattern = created.value as { id: string; slug: string; title: string }
+    expect(pattern).toMatchObject({ slug: "hero-section", title: "Hero section" })
+    const duplicated = await callTool("patterns.duplicate", { id: pattern.id })
+    expect(duplicated.isError).toBeUndefined()
+    expect((duplicated.value as { title: string; content: unknown[] }).title).toBe(
+      "Hero section copy",
+    )
+    expect((duplicated.value as { content: unknown[] }).content).toHaveLength(1)
+    const listed = await callTool("patterns.list", {})
+    expect((listed.value as { title: string }[]).map((item) => item.title)).toEqual([
+      "Hero section",
+      "Hero section copy",
+    ])
+  })
 })

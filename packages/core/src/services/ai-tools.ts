@@ -26,7 +26,7 @@ import { addMenuItem, deleteMenuItem } from "./menu-items.ts"
 import { getMenuLocations, setMenuLocations } from "./menu-locations.ts"
 import { createMenu, getMenu, listMenus, MENU_CAPABILITY, updateMenu } from "./menus.ts"
 import { getOptions, setOptions } from "./options.ts"
-import { listPatterns } from "./patterns.ts"
+import { createPattern, duplicatePattern, listPatterns, patternCreateSchema } from "./patterns.ts"
 import { searchEntries, searchInputSchema } from "./search.ts"
 import { createTerm, listTaxonomies, listTerms, termCreateSchema } from "./taxonomies.ts"
 
@@ -480,6 +480,20 @@ export const AI_TOOLS: AiTool[] = [
     capability: "content:read",
     input: z.object({}),
     run: async (ctx) => listPatterns(ctx),
+  },
+  {
+    name: "patterns.create",
+    description: "Create a reusable or synced section pattern from a block array.",
+    capability: "patterns:manage",
+    input: patternCreateSchema,
+    run: async (ctx, input) => createPattern(ctx, input as z.input<typeof patternCreateSchema>),
+  },
+  {
+    name: "patterns.duplicate",
+    description: "Duplicate a stored pattern as <title> copy.",
+    capability: "patterns:manage",
+    input: idInput,
+    run: async (ctx, input) => duplicatePattern(ctx, (input as { id: string }).id),
   },
 ]
 
