@@ -82,6 +82,8 @@ await describeEachTarget("MCP server API", (openDb) => {
       )
     ).result?.tools
     expect(listedFull?.map((tool) => tool.name)).toContain("site.getInfo")
+    expect(listedFull?.map((tool) => tool.name)).toContain("media.list")
+    expect(listedFull?.map((tool) => tool.name)).toContain("menus.set")
     expect(listedFull?.map((tool) => tool.name)).toContain("content.create")
 
     const listedContent = (
@@ -378,5 +380,29 @@ await describeEachTarget("MCP server API", (openDb) => {
     expect(loaded.id).toBe(menu.id)
     expect(loaded.items.map((item) => item.label)).toEqual(["Contact"])
     expect((await db.all("SELECT id FROM menus")).length).toBe(1)
+  })
+
+  it("lists media through MCP tools", async () => {
+    db = await openDb()
+    const { app } = await openAuthApp(db)
+    const admin = await signUp(app, "admin@example.com")
+    const full = await createToken(app, admin, ["full"])
+    const listedMedia = await rpc(app, full, {
+      jsonrpc: "2.0",
+      id: 1,
+      method: "tools/call",
+      params: { name: "media.list", arguments: { page: 1, perPage: 10 } },
+    })
+    const page = JSON.parse(
+      (await json<JsonRpcResponse>(listedMedia)).result?.content?.[0]?.text ?? "{}",
+    ) as { items: unknown[]; page: number; pages: number; total: number }
+    expect(page).toMatchObject({ items: [], page: 1, pages: 1, total: 0 })
+    const missing = await rpc(app, full, {
+      jsonrpc: "2.0",
+      id: 2,
+      method: "tools/call",
+      params: { name: "media.get", arguments: { id: "missing" } },
+    })
+    expect((await json<JsonRpcResponse>(missing)).result?.isError).toBe(true)
   })
 })

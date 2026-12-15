@@ -15,6 +15,7 @@ import {
   listFieldGroups,
   updateFieldGroup,
 } from "./field-groups.ts"
+import { getMedia, listMedia, mediaListSchema, mediaUpdateSchema, updateMedia } from "./media.ts"
 import { addMenuItem, deleteMenuItem } from "./menu-items.ts"
 import { getMenuLocations, setMenuLocations } from "./menu-locations.ts"
 import { createMenu, getMenu, listMenus, MENU_CAPABILITY, updateMenu } from "./menus.ts"
@@ -188,6 +189,30 @@ export const AI_TOOLS: AiTool[] = [
     capability: "content:read",
     input: searchInputSchema,
     run: async (ctx, input) => searchEntries(ctx, input as z.input<typeof searchInputSchema>),
+  },
+  {
+    name: "media.list",
+    description: "List media library files with optional type, month and search filters.",
+    capability: "media:upload",
+    input: mediaListSchema,
+    run: async (ctx, input) => listMedia(ctx, input as z.input<typeof mediaListSchema>),
+  },
+  {
+    name: "media.get",
+    description: "Get one media item including its URL, alt text and metadata.",
+    capability: "media:upload",
+    input: z.object({ id: z.string().min(1).max(64) }),
+    run: async (ctx, input) => getMedia(ctx, (input as { id: string }).id),
+  },
+  {
+    name: "media.updateMeta",
+    description: "Update a media item's alt text, title, caption or description.",
+    capability: "media:upload",
+    input: mediaUpdateSchema.extend({ id: z.string().min(1).max(64) }),
+    run: async (ctx, input) => {
+      const { id, ...patch } = input as z.infer<typeof mediaUpdateSchema> & { id: string }
+      return updateMedia(ctx, id, patch)
+    },
   },
   {
     name: "taxonomies.list",
