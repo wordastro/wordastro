@@ -4,7 +4,9 @@
 import AdminLayout from "@wa/admin/AdminLayout.astro"
 import { getMenu, getMenuLocations, listMenus, type MenuDetail } from "@wa/core"
 import { Check, ChevronLeft, EllipsisVertical, FileText } from "@wa/icons/astro"
+import MenuEditor from "@/components/admin/MenuEditor.astro"
 import { requireAdmin } from "@/lib/admin"
+import { loadMenusScreen } from "@/lib/menus-screen"
 
 export const prerender = false
 
@@ -41,6 +43,11 @@ const flatten = (
     ])
 const items = menu ? flatten(menu.items) : []
 const selectedId = Astro.url.searchParams.get("item") ?? ""
+const editingMenu = Astro.url.searchParams.has("menu")
+const editorScreen = editingMenu
+  ? await loadMenusScreen(Astro, "/wa-admin/appearance/navigation")
+  : null
+if (editorScreen instanceof Response) return editorScreen
 ---
 
 <AdminLayout manifest={manifest} title="Navigation" design>
@@ -59,7 +66,7 @@ const selectedId = Astro.url.searchParams.get("item") ?? ""
             <ChevronLeft size={24} aria-hidden="true" />
           </a>
           <a
-            href="/wa-admin/nav-menus"
+            href={`/wa-admin/appearance/navigation?menu=${encodeURIComponent(menu?.id ?? "new")}`}
             aria-label={t("Manage menus")}
             class="flex size-7 items-center justify-center rounded-xs text-sidebar-foreground hover:bg-white/10 focus-visible:shadow-wa-focus"
           >
@@ -104,7 +111,7 @@ const selectedId = Astro.url.searchParams.get("item") ?? ""
                 </a>
                 {selectedId === item.id && (
                   <a
-                    href="/wa-admin/nav-menus"
+                    href={`/wa-admin/appearance/navigation?menu=${encodeURIComponent(menu?.id ?? "new")}&item=${encodeURIComponent(item.id)}`}
                     aria-label={t("Edit {label}", { label: item.label })}
                     class="px-2 text-admin-xs text-primary-foreground underline focus-visible:shadow-wa-focus"
                   >{t("Edit")}</a>
@@ -120,10 +127,27 @@ const selectedId = Astro.url.searchParams.get("item") ?? ""
       </div>
     </aside>
 
-    <div class="flex min-w-0 flex-1 bg-background p-2.5">
-      <div class="min-w-0 flex-1 overflow-hidden rounded-lg border border-wa-nav-tab bg-card" data-navigation-preview-wrap>
-        <iframe src="/" title={t("Site preview")} class="h-full w-full bg-card" data-navigation-preview></iframe>
-      </div>
+    <div class="flex min-w-0 flex-1 gap-2.5 bg-background p-2.5">
+      {editorScreen && editorScreen.notice && (
+        <div class="sr-only" role="status">{editorScreen.notice.message}</div>
+      )}
+      {editorScreen?.menu ? (
+        <section
+          class="min-h-0 min-w-0 flex-1 overflow-y-auto rounded-lg border border-wa-nav-tab bg-card p-4 text-wa-control"
+          data-navigation-editor
+        >
+          {editorScreen.notice && (
+            <p role="status" class="mb-3 rounded-xs border border-wa-nav-tab px-3 py-2 text-admin">
+              {editorScreen.notice.message}
+            </p>
+          )}
+          <MenuEditor screen={editorScreen} base="/wa-admin/appearance/navigation" />
+        </section>
+      ) : (
+        <div class="min-w-0 flex-1 overflow-hidden rounded-lg border border-wa-nav-tab bg-card" data-navigation-preview-wrap>
+          <iframe src="/" title={t("Site preview")} class="h-full w-full bg-card" data-navigation-preview></iframe>
+        </div>
+      )}
     </div>
   </div>
 </AdminLayout>

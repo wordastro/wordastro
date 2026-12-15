@@ -18,11 +18,12 @@ interface Props {
   menuId: string
   /** The panel to open first: the one just searched, else the first. */
   open: string
+  base?: string
 }
 
-const { panels, menuId, open } = Astro.props
+const { panels, menuId, open, base = NAV_MENUS } = Astro.props
 const { t } = i18nOf(Astro.locals)
-const action = `${NAV_MENUS}?menu=${encodeURIComponent(menuId)}`
+const action = `${base}?menu=${encodeURIComponent(menuId)}`
 const slug = (key: string) => key.replace(/[^a-z0-9]+/g, "-")
 ---
 
@@ -45,7 +46,7 @@ const slug = (key: string) => key.replace(/[^a-z0-9]+/g, "-")
             </form>
           ) : (
             <>
-              <form method="get" action={NAV_MENUS} role="search" class="flex items-center gap-1">
+              <form method="get" action={base} role="search" class="flex items-center gap-1">
                 <input type="hidden" name="menu" value={menuId} />
                 <input type="hidden" name="source" value={panel.key} />
                 <label for={`search-${slug(panel.key)}`} class="sr-only">{t("Search {name}", { name: t(panel.label) })}</label>

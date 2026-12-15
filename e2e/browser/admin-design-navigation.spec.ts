@@ -26,10 +26,13 @@ test("shows navigation items inside the Design shell", async ({ page, request },
     await itemLink.click()
     if (item.id) await expect(page).toHaveURL(new RegExp(`item=${item.id}`))
     await expect(itemLink).toHaveAttribute("aria-current", "page")
-    await expect(tree.getByRole("link", { name: `Edit ${label}` })).toHaveAttribute(
-      "href",
-      "/wa-admin/nav-menus",
-    )
+    const editLink = tree.getByRole("link", { name: `Edit ${label}` })
+    await expect(editLink).toHaveAttribute("href", /\/wa-admin\/appearance\/navigation\?menu=/)
+    await editLink.click()
+    await expect(page.locator("[data-navigation-editor]")).toBeVisible()
+    await expect(page.getByRole("heading", { name: "Add menu items" })).toBeVisible()
+    await expect(page.locator("form[data-menu-form]")).toBeVisible()
+    await expect(page.locator("#menu-name")).toBeVisible()
   } finally {
     if (item.id) {
       await request.delete(`${origin}/wa-api/menus/primary/items/${item.id}`, { headers })

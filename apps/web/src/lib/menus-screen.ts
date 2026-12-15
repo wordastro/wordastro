@@ -124,7 +124,10 @@ async function applyPost(admin: AdminContext, form: FormData, menuId: string): P
 }
 
 /** Loads the screen, or returns the redirect to send instead (after a POST or without access). */
-export async function loadMenusScreen(Astro: AstroGlobal): Promise<MenusScreen | Response> {
+export async function loadMenusScreen(
+  Astro: AstroGlobal,
+  base: string = NAV_MENUS,
+): Promise<MenusScreen | Response> {
   const admin = await requireAdmin(Astro, "menus:manage")
   if (admin instanceof Response) return admin
   const params = Astro.url.searchParams
@@ -133,7 +136,7 @@ export async function loadMenusScreen(Astro: AstroGlobal): Promise<MenusScreen |
   if (Astro.request.method === "POST") {
     try {
       const query = await applyPost(admin, await Astro.request.formData(), params.get("menu") ?? "")
-      return Astro.redirect(`${NAV_MENUS}?${query}`, 303)
+      return Astro.redirect(`${base}?${query}`, 303)
     } catch (error) {
       if (!(error instanceof ServiceError)) throw error
       notice = { kind: "error", message: Object.values(error.fields ?? {})[0] ?? error.message }
