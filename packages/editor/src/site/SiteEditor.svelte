@@ -237,6 +237,8 @@ const WIDTHS: Record<Device, string> = {
       {selected}
       node={selectedNode}
       component={selectedComponent}
+      {components}
+      {patterns}
       onupdate={updateSelected}
       onclose={() => (settingsOpen = false)}
     />

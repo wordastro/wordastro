@@ -22,6 +22,7 @@ export interface ComponentCatalogItem {
     default?: unknown
     options?: string[]
     label?: string
+    overridable?: boolean
   }[]
   slots: string[]
   source: "template" | "compiled"

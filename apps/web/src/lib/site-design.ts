@@ -105,6 +105,7 @@ export interface EditorComponent {
     default?: unknown
     options?: string[]
     label?: string
+    overridable?: boolean
   }[]
   slots: string[]
   source: "template" | "compiled"
@@ -173,6 +174,7 @@ export async function editorComponents(admin: AdminContext): Promise<EditorCompo
         ...(prop.default !== undefined ? { default: prop.default } : {}),
         ...(prop.options ? { options: prop.options } : {}),
         ...(prop.label ? { label: prop.label } : {}),
+        ...(prop.overridable ? { overridable: true } : {}),
       })),
       slots: component.document.slots,
       source: "template",
@@ -193,6 +195,7 @@ export async function editorComponents(admin: AdminContext): Promise<EditorCompo
         ...(prop.default !== undefined ? { default: prop.default } : {}),
         ...(prop.options ? { options: prop.options } : {}),
         ...(prop.label ? { label: prop.label } : {}),
+        ...(prop.overridable ? { overridable: true } : {}),
       })),
       slots: component.slots,
       source: "compiled",
