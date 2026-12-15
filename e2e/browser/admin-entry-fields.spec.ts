@@ -85,6 +85,9 @@ test("edits custom fields in the entry Post tab and saves typed data", async ({
     .getByRole("button", { name: "Copy as Markdown" })
     .click()
   await expect(page.getByText("Markdown copied.")).toBeVisible()
+  await expect
+    .poll(() => page.evaluate(() => navigator.clipboard.readText()))
+    .toContain('title: "Test dish"')
   const copied = await page.evaluate(() => navigator.clipboard.readText())
   expect(copied).toContain('title: "Test dish"')
   expect(copied).toContain("price: 12")
