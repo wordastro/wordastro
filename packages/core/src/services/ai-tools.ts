@@ -27,7 +27,10 @@ import { getMenuLocations, setMenuLocations } from "./menu-locations.ts"
 import { createMenu, getMenu, listMenus, MENU_CAPABILITY, updateMenu } from "./menus.ts"
 import { getOptions, setOptions } from "./options.ts"
 import { createPattern, duplicatePattern, listPatterns, patternCreateSchema } from "./patterns.ts"
+import { createRedirect, listNotFound, listRedirects, redirectInputSchema } from "./redirects.ts"
 import { searchEntries, searchInputSchema } from "./search.ts"
+import { entrySeoSchema, seoOf } from "./seo.ts"
+import { analyzeSeo } from "./seo-analysis.ts"
 import { createTerm, listTaxonomies, listTerms, termCreateSchema } from "./taxonomies.ts"
 
 export interface AiTool {
@@ -494,6 +497,67 @@ export const AI_TOOLS: AiTool[] = [
     capability: "patterns:manage",
     input: idInput,
     run: async (ctx, input) => duplicatePattern(ctx, (input as { id: string }).id),
+  },
+
+  {
+    name: "seo.get",
+    description: "Read the search metadata saved on an entry.",
+    capability: "content:read",
+    input: idInput,
+    run: async (ctx, input) => {
+      const entry = await getEntry(ctx, (input as { id: string }).id)
+      return seoOf(entry.data as Record<string, unknown>)
+    },
+  },
+  {
+    name: "seo.update",
+    description:
+      "Replace an entry's search metadata (title, description, canonical, robots, social).",
+    capability: "content:edit_own",
+    input: z.object({ id: z.string().min(1).max(64), seo: entrySeoSchema }),
+    run: async (ctx, input) => {
+      const value = input as { id: string; seo: unknown }
+      return updateEntry(ctx, value.id, { data: { seo: value.seo } })
+    },
+  },
+  {
+    name: "seo.analyze",
+    description:
+      "Run the on-page checks (focus keyphrase, length, links, alt text, readability) on an entry.",
+    capability: "content:read",
+    input: idInput,
+    run: async (ctx, input) => {
+      const entry = await getEntry(ctx, (input as { id: string }).id)
+      const seo = seoOf(entry.data as Record<string, unknown>)
+      return analyzeSeo({
+        title: entry.title,
+        description: seo.description,
+        keyphrase: seo.focusKeyphrase,
+        slug: entry.slug,
+        body: typeof entry.content === "string" ? entry.content : "",
+      })
+    },
+  },
+  {
+    name: "seo.listRedirects",
+    description: "List redirect rules with their match type, status code and hit count.",
+    capability: "settings:manage",
+    input: z.object({}),
+    run: async (ctx) => listRedirects(ctx),
+  },
+  {
+    name: "seo.createRedirect",
+    description: "Create a redirect rule (exact, contains, startsWith, endsWith or regex).",
+    capability: "settings:manage",
+    input: redirectInputSchema,
+    run: async (ctx, input) => createRedirect(ctx, input as z.input<typeof redirectInputSchema>),
+  },
+  {
+    name: "seo.list404",
+    description: "List the most recent 404 misses with hit counts.",
+    capability: "settings:manage",
+    input: z.object({}),
+    run: async (ctx) => listNotFound(ctx),
   },
 ]
 

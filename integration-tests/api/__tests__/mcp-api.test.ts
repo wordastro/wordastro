@@ -90,6 +90,10 @@ await describeEachTarget("MCP server API", (openDb) => {
     expect(listedFull?.map((tool) => tool.name)).toContain("media.edit")
     expect(listedFull?.map((tool) => tool.name)).toContain("menus.set")
     expect(listedFull?.map((tool) => tool.name)).toContain("content.create")
+    expect(listedFull?.map((tool) => tool.name)).toContain("seo.get")
+    expect(listedFull?.map((tool) => tool.name)).toContain("seo.update")
+    expect(listedFull?.map((tool) => tool.name)).toContain("seo.createRedirect")
+    expect(listedFull?.map((tool) => tool.name)).toContain("seo.analyze")
 
     const listedContent = (
       await json<JsonRpcResponse>(
@@ -98,6 +102,8 @@ await describeEachTarget("MCP server API", (openDb) => {
     ).result?.tools
     expect(listedContent?.map((tool) => tool.name)).toContain("content.list")
     expect(listedContent?.map((tool) => tool.name)).not.toContain("site.getInfo")
+    expect(listedContent?.map((tool) => tool.name)).toContain("seo.get")
+    expect(listedContent?.map((tool) => tool.name)).not.toContain("seo.createRedirect")
 
     const createdResponse = await rpc(app, contentOnly, {
       jsonrpc: "2.0",
@@ -607,6 +613,20 @@ await describeEachTarget("MCP server API", (openDb) => {
     const { app } = await openAuthApp(db)
     const admin = await signUp(app, "admin@example.com")
     const full = await createToken(app, admin, ["full"])
+    expect(
+      (
+        await call(app, "/wa-api/collections", {
+          cookie: admin,
+          body: { slug: "posts", label: "Posts", labelSingular: "Post" },
+        })
+      ).status,
+    ).toBe(201)
+    const entryResponse = await call(app, "/wa-api/entries", {
+      cookie: admin,
+      body: { collection: "posts", title: "MCP SEO" },
+    })
+    expect(entryResponse.status).toBe(201)
+    const createdEntry = (await json<Envelope<{ id: string }>>(entryResponse)).data
     const callTool = async (name: string, args: Record<string, unknown>) => {
       const response = await rpc(app, full, {
         jsonrpc: "2.0",
@@ -645,5 +665,27 @@ await describeEachTarget("MCP server API", (openDb) => {
       "Hero section",
       "Hero section copy",
     ])
+
+    const savedSeo = await callTool("seo.update", {
+      id: createdEntry.id,
+      seo: { title: "%title% | MCP", description: "From the assistant", noindex: true },
+    })
+    expect(savedSeo.isError).toBeUndefined()
+    const readSeo = await callTool("seo.get", { id: createdEntry.id })
+    expect(readSeo.value).toMatchObject({ title: "%title% | MCP", noindex: true })
+    const analysis = await callTool("seo.analyze", { id: createdEntry.id })
+    expect(analysis.value).toMatchObject({ score: null })
+    const redirect = await callTool("seo.createRedirect", {
+      source: "/mcp-old/",
+      target: "/hello-world/",
+    })
+    expect(redirect.isError).toBeUndefined()
+    expect((redirect.value as { source: string; hits: number }).source).toBe("/mcp-old/")
+    const redirects = await callTool("seo.listRedirects", {})
+    expect((redirects.value as { source: string }[]).map((rule) => rule.source)).toContain(
+      "/mcp-old/",
+    )
+    const misses = await callTool("seo.list404", {})
+    expect(Array.isArray(misses.value)).toBe(true)
   })
 })

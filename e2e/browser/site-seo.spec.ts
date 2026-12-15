@@ -10,6 +10,7 @@ test("saves entry SEO fields and reflects them in head, sitemap and robots", asy
   await page.getByRole("textbox", { name: "Content" }).fill("A short route through the dunes.")
   await page.locator("[data-seo-panel] summary").click()
   await page.getByLabel("SEO title").fill("%title% | Tunnel notes")
+  await page.getByLabel("Focus keyphrase").fill("trail report")
   await page.getByLabel("Meta description").fill("A field report from the ridge.")
   await page.getByLabel("Canonical URL").fill("/trail-report/")
   await page.getByLabel("Social title").fill("Trail report")
@@ -42,6 +43,23 @@ test("saves entry SEO fields and reflects them in head, sitemap and robots", asy
     "Read the ridge report.",
   )
   await expect(page.locator('head meta[name="twitter:card"]')).toHaveAttribute("content", "summary")
+
+  const entries = await (await page.request.get("/wa-api/entries?collection=posts")).json()
+  const saved = (entries.data.items as { id: string; title: string }[]).find(
+    (item) => item.title === title,
+  )
+  if (!saved) throw new Error("the saved entry is missing")
+  await page.goto(`/wa-admin/posts/${saved.id}`)
+  await page.locator("[data-seo-panel] summary").click()
+  await expect(page.locator("[data-seo-analysis]")).toContainText("SEO score")
+  await expect(page.locator('[data-seo-check="keyphrase-title"]')).toHaveAttribute(
+    "data-status",
+    "bad",
+  )
+  await expect(page.locator('[data-seo-check="content-length"]')).toHaveAttribute(
+    "data-status",
+    "bad",
+  )
 
   const sitemap = await (await page.request.get("/sitemap.xml")).text()
   expect(sitemap).toContain(permalink)

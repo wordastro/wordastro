@@ -1,6 +1,6 @@
 ---
 // Post tab SEO panel (docs/11 seo): writes per-entry meta fields into `entries.data.seo`.
-import { seoOf } from "@wa/core"
+import { analyzeSeo, seoOf } from "@wa/core"
 import type { EntryEditScreen } from "@/lib/entry-edit"
 
 interface Props {
@@ -11,6 +11,23 @@ const { screen } = Astro.props
 const { entry, images } = screen
 const { t } = screen.admin.i18n
 const seo = seoOf((entry?.data ?? {}) as Record<string, unknown>)
+const analysis = analyzeSeo({
+  title: entry?.title,
+  description: seo.description,
+  keyphrase: seo.focusKeyphrase,
+  slug: entry?.slug,
+  body: screen.body,
+})
+const STATUS: Record<string, string> = {
+  good: "text-primary",
+  ok: "text-muted-foreground",
+  bad: "text-destructive",
+}
+const STATUS_LABEL: Record<string, string> = {
+  good: "Good",
+  ok: "OK",
+  bad: "Needs improvement",
+}
 const FIELD =
   "h-9 w-full rounded-xs border border-input bg-card px-2 text-admin text-wa-control outline-none placeholder:text-muted-foreground focus-visible:border-primary focus-visible:shadow-wa-focus"
 const LABEL = "flex flex-col gap-1 text-admin"
@@ -19,6 +36,31 @@ const LABEL = "flex flex-col gap-1 text-admin"
 <details class="border-b border-wa-nav-tab p-4 text-admin" data-seo-panel>
   <summary class="cursor-pointer font-semibold">{t("Search optimization")}</summary>
   <div class="mt-3 flex flex-col gap-3">
+    <div
+      class="flex flex-col gap-2 border border-wa-nav-tab p-3"
+      data-seo-analysis
+      data-score={analysis.score ?? ""}
+    >
+      <p class="flex flex-wrap items-center gap-x-3 gap-y-1 text-admin">
+        <span class="font-semibold" data-seo-score>
+          {analysis.score === null ? t("No focus keyphrase yet") : `${t("SEO score")}: ${analysis.score}`}
+        </span>
+        <span class="text-muted-foreground">{t("Readability")}: {analysis.readability}</span>
+        <span class="text-muted-foreground">
+          {t("{count, plural, one {# word} other {# words}}", { count: analysis.wordCount })}
+        </span>
+      </p>
+      <ul class="grid gap-1 text-admin md:grid-cols-2">
+        {analysis.checks.map((check) => (
+          <li class="flex items-start gap-2" data-seo-check={check.id} data-status={check.status}>
+            <span class={`font-semibold ${STATUS[check.status] ?? ""}`}>
+              {t(STATUS_LABEL[check.status] ?? check.status)}
+            </span>
+            <span>{t(check.label)}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
     <div class="grid gap-3 md:grid-cols-2">
       <label class={LABEL}>
         <span>{t("SEO title")}</span>

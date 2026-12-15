@@ -64,6 +64,8 @@ bun packages/mcp/src/bridge.ts --url ${base} --token wa_...
    \`content.list\` / \`content.get\` / \`search.query\` to look things up first.
 5. Customize fields with \`fields.listGroups\`, \`fields.saveGroup\` and \`schema.getCollection\`.
 6. Adjust navigation with \`menus.get\` / \`menus.set\` (use \`replace: true\` to rewrite a menu).
+7. Improve search results with \`seo.get\` / \`seo.update\` / \`seo.analyze\`, and manage
+   \`seo.listRedirects\` / \`seo.createRedirect\` / \`seo.list404\`.
 
 ## Block JSON
 
