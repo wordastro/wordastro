@@ -267,4 +267,37 @@ export const THEME_VARIATIONS: readonly { id: string; tokens: ThemeTokens }[] = 
       border: "#374151",
     },
   },
+  {
+    id: "sand",
+    tokens: {
+      background: "#f6f1e7",
+      foreground: "#2b2118",
+      primary: "#8a5a2b",
+      card: "#fffaf2",
+      muted: "#ede3d2",
+      border: "#d5c3a8",
+    },
+  },
+  {
+    id: "berry",
+    tokens: {
+      background: "#fbf4f7",
+      foreground: "#2a1620",
+      primary: "#9d174d",
+      card: "#fffafc",
+      muted: "#f4e4eb",
+      border: "#dfc0ce",
+    },
+  },
+  {
+    id: "slate",
+    tokens: {
+      background: "#f3f4f6",
+      foreground: "#111827",
+      primary: "#334155",
+      card: "#ffffff",
+      muted: "#e5e7eb",
+      border: "#cbd5e1",
+    },
+  },
 ]

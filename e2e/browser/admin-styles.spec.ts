@@ -85,7 +85,8 @@ test("applies a style variation from Browse styles and resets it", async ({ page
   test.setTimeout(120_000)
   try {
     await page.goto("/wa-admin/appearance/styles?section=browse")
-    await expect(page.locator("[data-style-variation]")).toHaveCount(5)
+    await expect(page.locator("[data-style-variation]")).toHaveCount(8)
+    await expect(page.locator('[data-style-variation="slate"]')).toBeVisible()
     await page.locator('[data-style-variation="warm"]').click()
     await expect(page.getByText("Style variation applied.")).toBeVisible()
     await page.goto("/")
