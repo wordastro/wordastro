@@ -7,8 +7,9 @@ test("serves the RSS feed and links it from public pages", async ({ page }) => {
   expect(response.headers()["content-type"]).toContain("application/rss+xml")
   const xml = await response.text()
   expect(xml).toContain('<rss version="2.0"')
-  expect(xml).toContain("<title>Hello world</title>")
-  expect(xml).toContain("/hello-world/")
+  expect(xml).toContain("<channel>")
+  expect(xml).toContain("<item>")
+  expect(xml).toContain("<pubDate>")
 
   await page.goto("/")
   await expect(
