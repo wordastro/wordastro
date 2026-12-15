@@ -1,25 +1,38 @@
 import { expect, test } from "./admin-session.ts"
 
-// Appearance → Styles (docs/12 §5): saved tokens become CSS variables on public pages, and the
-// reset action drops the overrides again.
+// Appearance → Styles (docs/12 §5): the styles panel opens sections, saves tokens
+// that become CSS variables on public pages, and resets them again.
 test("saves site style tokens and resets them", async ({ page }) => {
   test.setTimeout(120_000)
-  const fill = async () => {
-    await page.goto("/wa-admin/appearance/styles")
+  await page.goto("/wa-admin/appearance/styles")
+  await expect(page.locator("[data-design-sidebar]")).toBeVisible()
+  await expect(page.getByRole("heading", { name: "Styles", level: 2 })).toBeVisible()
+  await expect(page.getByRole("link", { name: "Typography", exact: true })).toBeVisible()
+  await expect(page.getByRole("link", { name: "Colors", exact: true })).toBeVisible()
+  await expect(page.getByRole("link", { name: "Blocks & Elements" })).toBeVisible()
+  await expect(page.locator("iframe[data-style-preview]")).toBeVisible()
+  try {
+    await page.getByRole("link", { name: "Colors", exact: true }).click()
+    await expect(page).toHaveURL(/\?section=colors/)
     await page.locator('[data-style-token="background"]').fill("#faf7f0")
     await page.locator('[data-style-token="foreground"]').fill("#1f2937")
     await page.locator('[data-style-token="primary"]').fill("#7c3aed")
+    await page.getByRole("button", { name: "Save Styles" }).click()
+    await expect(page.getByText("Styles saved.")).toBeVisible()
+
+    await page.getByRole("link", { name: "Back to Styles" }).click()
+    await page.getByRole("link", { name: "Typography", exact: true }).click()
     await page.locator('[data-style-token="fontBody"]').fill("Georgia, serif")
+    await page.getByRole("button", { name: "Save Styles" }).click()
+    await expect(page.getByText("Styles saved.")).toBeVisible()
+
+    await page.getByRole("link", { name: "Back to Styles" }).click()
+    await page.getByRole("link", { name: "Layout", exact: true }).click()
     await page.locator('[data-style-token="radius"]').fill("0.75rem")
     await page.getByRole("button", { name: "Save Styles" }).click()
     await expect(page.getByText("Styles saved.")).toBeVisible()
-  }
-  try {
-    await fill()
+
     await page.goto("/")
-    const themeStyle = page.locator("style[data-wa-theme]")
-    await expect(themeStyle).toHaveCount(1)
-    expect(await themeStyle.innerHTML()).toContain("--background: #faf7f0")
     const background = await page.evaluate(() =>
       getComputedStyle(document.documentElement).getPropertyValue("--background").trim(),
     )
@@ -36,13 +49,13 @@ test("saves site style tokens and resets them", async ({ page }) => {
     )
     expect(radius).toBe("0.75rem")
   } finally {
-    await page.goto("/wa-admin/appearance/styles")
+    await page.goto("/wa-admin/appearance/styles?section=colors")
     await page.getByRole("button", { name: "Reset to theme defaults" }).click()
     await expect(page.getByText("Styles reset.")).toBeVisible()
   }
   await page.goto("/")
   const after = await page.evaluate(() =>
-    getComputedStyle(document.documentElement).getPropertyValue("--color-surface").trim(),
+    getComputedStyle(document.documentElement).getPropertyValue("--background").trim(),
   )
   expect(after).not.toBe("#faf7f0")
 })

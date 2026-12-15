@@ -18,9 +18,17 @@ interface Props {
   current?: string
   /** Full-screen editor: admin bar over the slot, no menu, no footer (block editor). */
   fullscreen?: boolean
+  /** Site editor / Design screens: admin bar over a full-width slot without the main menu. */
+  design?: boolean
 }
 
-const { manifest, title, current = Astro.url.pathname, fullscreen = false } = Astro.props
+const {
+  manifest,
+  title,
+  current = Astro.url.pathname,
+  fullscreen = false,
+  design = false,
+} = Astro.props
 const { locale, dir, t } = i18nOf(Astro.locals)
 ---
 
@@ -34,7 +42,12 @@ const { locale, dir, t } = i18nOf(Astro.locals)
     <title>{`${t(title)} ‹ ${manifest.siteName} — WordAstro`}</title>
   </head>
   <body>
-    {fullscreen ? (
+    {design ? (
+      <div data-wa-shell data-collapsed="false" class="group/shell flex min-h-dvh flex-col bg-background">
+        <AdminBar manifest={manifest} />
+        <slot />
+      </div>
+    ) : fullscreen ? (
       <div data-wa-shell data-collapsed="false" class="group/shell flex h-dvh flex-col">
         <script is:inline>
           // The editor's "Fullscreen mode" preference (off shows the admin menu), applied before first paint.

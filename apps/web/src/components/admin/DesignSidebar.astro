@@ -1,0 +1,97 @@
+---
+// Site editor Design sidebar for the Appearance screens.
+import { i18nOf } from "@wa/i18n"
+import {
+  Check,
+  ChevronLeft,
+  ChevronRight,
+  Contrast,
+  FileText,
+  LayoutGrid,
+  LayoutTemplate,
+  Menu,
+  UsersRound,
+} from "@wa/icons/astro"
+
+type Section = "identity" | "styles" | "pages" | "navigation" | "patterns" | "templates"
+
+interface Props {
+  active?: Section
+  savedLabel?: string
+}
+
+const { active = "styles", savedLabel } = Astro.props
+const { t } = i18nOf(Astro.locals)
+const items = [
+  { id: "identity", label: t("Identity"), href: "/wa-admin/settings/site", Icon: UsersRound },
+  { id: "styles", label: t("Styles"), href: "/wa-admin/appearance/styles", Icon: Contrast },
+  { id: "pages", label: t("Pages"), href: "/wa-admin/pages", Icon: FileText, arrow: true },
+  {
+    id: "navigation",
+    label: t("Navigation"),
+    href: "/wa-admin/nav-menus",
+    Icon: Menu,
+    arrow: true,
+  },
+  {
+    id: "patterns",
+    label: t("Patterns"),
+    href: "/wa-admin/appearance/patterns",
+    Icon: LayoutGrid,
+    arrow: true,
+  },
+  {
+    id: "templates",
+    label: t("Templates"),
+    href: "/wa-admin/appearance/editor",
+    Icon: LayoutTemplate,
+    arrow: true,
+  },
+] as const
+const row =
+  "flex h-10 items-center gap-3 rounded-xs px-3 text-sidebar-foreground hover:bg-white/10 focus-visible:shadow-wa-focus focus-visible:outline-none"
+---
+
+<aside
+  class="hidden w-[295px] shrink-0 flex-col bg-sidebar text-sidebar-foreground lg:flex"
+  data-design-sidebar
+>
+  <div class="flex flex-col gap-5 px-5 pt-5 pb-4">
+    <a
+      href="/wa-admin"
+      aria-label={t("Back to the dashboard")}
+      class="flex size-6 items-center justify-start rounded-xs text-sidebar-foreground hover:text-sidebar-primary focus-visible:shadow-wa-focus"
+    >
+      <ChevronLeft size={24} aria-hidden="true" />
+    </a>
+    <div>
+      <h1 class="text-[23px] leading-tight font-normal text-sidebar-foreground">{t("Design")}</h1>
+      <p class="mt-2 max-w-[230px] text-admin leading-snug text-sidebar-accent-foreground">
+        {t("Customize the appearance of your website using the block editor.")}
+      </p>
+    </div>
+    <nav aria-label={t("Design sections")}>
+      <ul class="flex flex-col gap-0.5 text-admin-lg">
+        {items.map((item) => (
+          <li>
+            <a
+              href={item.href}
+              aria-current={item.id === active ? "page" : undefined}
+              class:list={[row, item.id === active && "bg-white/10"]}
+            >
+              <item.Icon size={20} aria-hidden="true" class="shrink-0 opacity-90" />
+              <span>{item.label}</span>
+              {"arrow" in item && item.arrow && (
+                <ChevronRight size={18} aria-hidden="true" class="ms-auto shrink-0 opacity-80" />
+              )}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  </div>
+  <div class="mt-auto flex items-center gap-2 border-t border-white/10 px-5 py-4 text-admin text-sidebar-foreground">
+    <Check size={16} aria-hidden="true" />
+    <span>{savedLabel ?? t("Saved")}</span>
+  </div>
+</aside>

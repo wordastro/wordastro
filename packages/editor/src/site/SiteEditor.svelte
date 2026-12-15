@@ -4,6 +4,17 @@
 // surrounding form's hidden `content`.
 import { type BlockNode, createCoreRegistry, registerComponentBlocks } from "@wa/blocks"
 import { createI18n } from "@wa/i18n"
+import {
+  Check,
+  ChevronLeft,
+  ChevronRight,
+  Contrast,
+  FileText,
+  LayoutGrid,
+  LayoutTemplate,
+  Menu,
+  UsersRound,
+} from "@wa/icons/svelte"
 import Popover from "@wa/ui/svelte/Popover.svelte"
 import AiPanel from "../ai/AiPanel.svelte"
 import ImageEditor from "../ai/ImageEditor.svelte"
@@ -106,7 +117,7 @@ let draft = $state<{ content: BlockNode[]; savedAt: string } | null>(
 )
 let draftStatus = $state<string | null>(null)
 let selected = $state<CanvasSelection | null>(null)
-let ai = $state(true)
+let ai = $state(false)
 let device = $state<Device>("desktop")
 let image = $state<{ key: string; url: string; alt: string } | null>(null)
 let commands = $state<"commands" | "help" | null>(null)
@@ -299,71 +310,142 @@ const WIDTHS: Record<Device, string> = {
     >{t("Discard draft")}</button>
   </div>
 {/if}
-<div class="flex min-h-0 flex-1 bg-wa-control" data-site-editor>
-  <div class="flex min-w-0 flex-1 flex-col overflow-hidden bg-card">
-    <SiteTopBar
-      {t}
-      {canUndo}
-      {canRedo}
-      dirty={content !== stored}
-      {draftStatus}
-      {canLaunch}
-      {ai}
-      settings={settingsOpen}
-      {inserter}
-      {device}
-      onai={() => (ai = !ai)}
-      onsettings={() => (settingsOpen = !settingsOpen)}
-      oninserter={() => (inserter = !inserter)}
-      onhistory={canvas}
-      oncommand={() => (commands = "commands")}
-      onhelp={() => (commands = "help")}
-      onrevisions={() => (revisionsOpen = true)}
-      ondevice={(next) => (device = next)}
-      onfullscreen={() => document.documentElement.requestFullscreen?.().catch(() => {})}
-    />
-    <div class="flex min-h-0 flex-1 border-t border-wa-nav-tab">
-      {#if inserter}
-        <Popover
-          open={inserter}
-          onclose={() => (inserter = false)}
-          label={t("Block inserter")}
-          ignoreSelector="[data-inserter-trigger]"
-          ignoreFocusOut
-          side="bottom"
-          align="start"
-          class="w-[350px] shrink-0 overflow-hidden rounded-none border-e border-wa-nav-tab bg-card text-wa-control shadow-none"
-        >
-          <Inserter
-            site
-            accepts={ready}
-            onpick={(type, attrs) => send(frame?.contentWindow ?? null, { wa: "insert", type, attrs })}
-            onpattern={(template) => send(frame?.contentWindow ?? null, { wa: "insert-section", template })}
-            onblocks={(blocks) => send(frame?.contentWindow ?? null, { wa: "insert-blocks", blocks })}
+<div class="flex min-h-0 flex-1 bg-background" data-site-editor>
+  <aside
+    class="w-[240px] shrink-0 flex-col bg-sidebar text-sidebar-foreground xl:w-[248px] 2xl:w-[295px] {ai || settingsOpen || inserter ? 'hidden 2xl:flex' : 'hidden lg:flex'}"
+    data-design-sidebar
+  >
+    <div class="flex flex-col gap-5 px-5 pt-5 pb-4">
+      <a
+        href="/wa-admin"
+        aria-label={t("Back to the dashboard")}
+        class="flex size-6 items-center justify-start rounded-xs text-sidebar-foreground hover:text-sidebar-primary focus-visible:shadow-wa-focus"
+      >
+        <ChevronLeft size={24} aria-hidden="true" />
+      </a>
+      <div>
+        <h1 class="text-[23px] leading-tight font-normal text-sidebar-foreground">{t("Design")}</h1>
+        <p class="mt-2 max-w-[230px] text-admin leading-snug text-sidebar-accent-foreground">
+          {t("Customize the appearance of your website using the block editor.")}
+        </p>
+      </div>
+      <nav aria-label={t("Design sections")}>
+        <ul class="flex flex-col gap-0.5 text-admin-lg">
+          <li>
+            <a href="/wa-admin/settings/site" class="flex h-10 items-center gap-3 rounded-xs px-3 text-sidebar-foreground hover:bg-white/10 focus-visible:shadow-wa-focus focus-visible:outline-none">
+              <UsersRound size={20} aria-hidden="true" class="shrink-0 opacity-90" />
+              <span>{t("Identity")}</span>
+            </a>
+          </li>
+          <li>
+            <a href="/wa-admin/appearance/styles" class="flex h-10 items-center gap-3 rounded-xs px-3 text-sidebar-foreground hover:bg-white/10 focus-visible:shadow-wa-focus focus-visible:outline-none">
+              <Contrast size={20} aria-hidden="true" class="shrink-0 opacity-90" />
+              <span>{t("Styles")}</span>
+            </a>
+          </li>
+          <li>
+            <a href="/wa-admin/pages" class="flex h-10 items-center gap-3 rounded-xs px-3 text-sidebar-foreground hover:bg-white/10 focus-visible:shadow-wa-focus focus-visible:outline-none">
+              <FileText size={20} aria-hidden="true" class="shrink-0 opacity-90" />
+              <span>{t("Pages")}</span>
+              <ChevronRight size={18} aria-hidden="true" class="ms-auto shrink-0 opacity-80" />
+            </a>
+          </li>
+          <li>
+            <a href="/wa-admin/nav-menus" class="flex h-10 items-center gap-3 rounded-xs px-3 text-sidebar-foreground hover:bg-white/10 focus-visible:shadow-wa-focus focus-visible:outline-none">
+              <Menu size={20} aria-hidden="true" class="shrink-0 opacity-90" />
+              <span>{t("Navigation")}</span>
+              <ChevronRight size={18} aria-hidden="true" class="ms-auto shrink-0 opacity-80" />
+            </a>
+          </li>
+          <li>
+            <a href="/wa-admin/appearance/patterns" class="flex h-10 items-center gap-3 rounded-xs px-3 text-sidebar-foreground hover:bg-white/10 focus-visible:shadow-wa-focus focus-visible:outline-none">
+              <LayoutGrid size={20} aria-hidden="true" class="shrink-0 opacity-90" />
+              <span>{t("Patterns")}</span>
+              <ChevronRight size={18} aria-hidden="true" class="ms-auto shrink-0 opacity-80" />
+            </a>
+          </li>
+          <li>
+            <a href="/wa-admin/appearance/editor" class="flex h-10 items-center gap-3 rounded-xs px-3 text-sidebar-foreground hover:bg-white/10 focus-visible:shadow-wa-focus focus-visible:outline-none">
+              <LayoutTemplate size={20} aria-hidden="true" class="shrink-0 opacity-90" />
+              <span>{t("Templates")}</span>
+              <ChevronRight size={18} aria-hidden="true" class="ms-auto shrink-0 opacity-80" />
+            </a>
+          </li>
+        </ul>
+      </nav>
+    </div>
+    <div class="mt-auto flex items-center gap-2 border-t border-white/10 px-5 py-4 text-admin text-sidebar-foreground">
+      <Check size={16} aria-hidden="true" />
+      <span>{content === stored ? t("Saved") : t("Unsaved changes")}</span>
+    </div>
+  </aside>
+
+  <div class="flex min-h-0 min-w-0 flex-1 gap-2.5 p-2.5">
+    <div class="flex min-w-0 flex-1 flex-col overflow-hidden rounded-lg bg-card">
+      <SiteTopBar
+        {t}
+        {canUndo}
+        {canRedo}
+        dirty={content !== stored}
+        {draftStatus}
+        {canLaunch}
+        {ai}
+        settings={settingsOpen}
+        {inserter}
+        {device}
+        onai={() => (ai = !ai)}
+        onsettings={() => (settingsOpen = !settingsOpen)}
+        oninserter={() => (inserter = !inserter)}
+        onhistory={canvas}
+        oncommand={() => (commands = "commands")}
+        onhelp={() => (commands = "help")}
+        onrevisions={() => (revisionsOpen = true)}
+        ondevice={(next) => (device = next)}
+        onfullscreen={() => document.documentElement.requestFullscreen?.().catch(() => {})}
+      />
+      <div class="flex min-h-0 flex-1 border-t border-wa-nav-tab">
+        {#if inserter}
+          <Popover
+            open={inserter}
             onclose={() => (inserter = false)}
-          />
-        </Popover>
-      {/if}
-      <div class="flex min-w-0 flex-1 justify-center bg-background">
-      <iframe bind:this={frame} src={canvasUrl} title={t("Editor canvas")} class="h-full bg-card {WIDTHS[device]}"></iframe>
+            label={t("Block inserter")}
+            ignoreSelector="[data-inserter-trigger]"
+            ignoreFocusOut
+            side="bottom"
+            align="start"
+            class="w-[350px] shrink-0 overflow-hidden rounded-none border-e border-wa-nav-tab bg-card text-wa-control shadow-none"
+          >
+            <Inserter
+              site
+              accepts={ready}
+              onpick={(type, attrs) => send(frame?.contentWindow ?? null, { wa: "insert", type, attrs })}
+              onpattern={(template) => send(frame?.contentWindow ?? null, { wa: "insert-section", template })}
+              onblocks={(blocks) => send(frame?.contentWindow ?? null, { wa: "insert-blocks", blocks })}
+              onclose={() => (inserter = false)}
+            />
+          </Popover>
+        {/if}
+        <div class="flex min-w-0 flex-1 justify-center bg-background">
+          <iframe bind:this={frame} src={canvasUrl} title={t("Editor canvas")} class="h-full bg-card {WIDTHS[device]}"></iframe>
+        </div>
       </div>
     </div>
+    {#if settingsOpen}
+      <BlockSettings
+        {t}
+        {selected}
+        node={selectedNode}
+        component={selectedComponent}
+        definition={selectedNode ? (registry.get(selectedNode._type) ?? null) : null}
+        {components}
+        {patterns}
+        onupdate={updateSelected}
+        onclose={() => (settingsOpen = false)}
+      />
+    {:else if ai}
+      <AiPanel {t} {selected} {locale} context={assistantState} blocks={designBlocks} palettes={paletteOptions} onpalette={applyPalette} oncolor={applyColor} oninsert={insertSection} onclose={() => (ai = false)} onclearcontext={() => canvas("deselect")} />
+    {/if}
   </div>
-  {#if settingsOpen}
-    <BlockSettings
-      {t}
-      {selected}
-      node={selectedNode}
-      component={selectedComponent}
-      definition={selectedNode ? (registry.get(selectedNode._type) ?? null) : null}
-      {components}
-      {patterns}
-      onupdate={updateSelected}
-      onclose={() => (settingsOpen = false)}
-    />
-  {:else if ai}
-    <AiPanel {t} {selected} {locale} context={assistantState} blocks={designBlocks} palettes={paletteOptions} onpalette={applyPalette} oncolor={applyColor} oninsert={insertSection} onclose={() => (ai = false)} onclearcontext={() => canvas("deselect")} />
-  {/if}
 </div>
 {#if image}
   <ImageEditor

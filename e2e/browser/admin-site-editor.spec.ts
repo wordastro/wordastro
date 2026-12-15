@@ -115,7 +115,9 @@ test("applies a palette from the assistant chat and auto-scrolls new messages", 
   await heading.waitFor({ timeout: 15_000 })
   await heading.click()
 
+  await page.getByRole("button", { name: "AI assistant" }).click()
   const panel = page.locator('aside[aria-label="AI assistant"]')
+  await expect(panel).toBeVisible()
   await panel.getByRole("button", { name: "Customize colors" }).click()
   const picker = panel.locator("[data-palette-picker]")
   await expect(picker).toBeVisible()
@@ -152,7 +154,9 @@ test("applies a custom color and adds a section before the selected section", as
   await heading.waitFor({ timeout: 15_000 })
   await heading.click()
 
+  await page.getByRole("button", { name: "AI assistant" }).click()
   const panel = page.locator('aside[aria-label="AI assistant"]')
+  await expect(panel).toBeVisible()
   await panel.getByRole("button", { name: "Customize colors" }).click()
   const custom = panel.locator("[data-custom-color]")
   await expect(custom).toBeVisible()

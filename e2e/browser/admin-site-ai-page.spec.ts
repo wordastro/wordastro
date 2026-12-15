@@ -14,6 +14,7 @@ test("creates a draft page from the AI assistant quick action", async ({
     ((await before.json()).data.items as { id: string }[]).map((entry) => entry.id),
   )
   await page.goto("/wa-admin/appearance/editor")
+  await page.getByRole("button", { name: "AI assistant" }).click()
   const panel = page.locator('aside[aria-label="AI assistant"]')
   await panel.getByRole("button", { name: "Add new page" }).click()
   await expect(panel.getByText(/Created a draft page/)).toBeVisible({ timeout: 10_000 })
@@ -42,6 +43,7 @@ test("creates a draft post from the AI assistant quick action", async ({
     ((await before.json()).data.items as { id: string }[]).map((entry) => entry.id),
   )
   await page.goto("/wa-admin/appearance/editor")
+  await page.getByRole("button", { name: "AI assistant" }).click()
   const panel = page.locator('aside[aria-label="AI assistant"]')
   await panel.getByRole("button", { name: "Add new post" }).click()
   await expect(panel.getByText(/Created a draft post/)).toBeVisible({ timeout: 10_000 })

@@ -53,11 +53,9 @@ test("drags blocks and patterns onto the canvas and closes the popover on outsid
     frame.locator("[data-wa-type='core/group']", { hasText: "New section" }).first(),
   ).toBeVisible({ timeout: 10_000 })
 
-  // Click outside in the AI panel closes the popover.
-  await page
-    .locator('aside[aria-label="AI assistant"]')
-    .getByRole("button", { name: "Customize colors" })
-    .click()
+  // Opening the AI panel from the toolbar closes the popover.
+  await page.getByRole("button", { name: "AI assistant" }).click()
+  await expect(page.locator('aside[aria-label="AI assistant"]')).toBeVisible()
   await expect(panel).toBeHidden()
   // Clicking inside the canvas iframe also closes it.
   await toggle.click()

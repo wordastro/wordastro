@@ -1,10 +1,23 @@
 ---
-// Appearance → Styles (docs/12 §5): site design tokens stored in `site:theme_tokens` and emitted
-// as CSS variables on public pages. Values are validated by the shared core schema.
+// Appearance → Styles (docs/12 §5): site editor styles panel with a live site
+// preview. Tokens are stored in `site:theme_tokens` and emitted as CSS variables on public pages.
 import AdminLayout from "@wa/admin/AdminLayout.astro"
 import { getOptions, setOptions, themeTokensSchema } from "@wa/core"
 import { msg } from "@wa/i18n"
+import {
+  Baseline,
+  ChevronLeft,
+  ChevronRight,
+  CircleCheck,
+  Contrast,
+  EllipsisVertical,
+  Eye,
+  Image,
+  LayoutGrid,
+  LayoutTemplate,
+} from "@wa/icons/astro"
 import { Alert, AlertDescription, Button, Input } from "@wa/ui"
+import DesignSidebar from "@/components/admin/DesignSidebar.astro"
 import { requireAdmin } from "@/lib/admin"
 
 export const prerender = false
@@ -33,8 +46,34 @@ const COLORS = [
 const TYPE = [
   { key: "fontHeading", label: msg("Heading font"), hint: msg("CSS font-family list") },
   { key: "fontBody", label: msg("Body font"), hint: msg("CSS font-family list") },
+] as const
+const BACKGROUND = [
+  { key: "surface", label: msg("Site background"), hint: msg("Used behind page content") },
+  { key: "background", label: msg("Interface background"), hint: msg("Used behind panels") },
+] as const
+const LAYOUT = [
   { key: "radius", label: msg("Corner radius"), hint: msg("For example 0.5rem") },
 ] as const
+
+const SECTION_KEYS: Record<string, readonly string[]> = {
+  colors: COLORS.map((field) => field.key),
+  typography: TYPE.map((field) => field.key),
+  background: BACKGROUND.map((field) => field.key),
+  layout: LAYOUT.map((field) => field.key),
+}
+const SECTIONS = [
+  { id: "styles", label: msg("Styles"), Icon: Contrast },
+  { id: "browse", label: msg("Browse styles"), Icon: LayoutGrid },
+  { id: "typography", label: msg("Typography"), Icon: Baseline },
+  { id: "colors", label: msg("Colors"), Icon: Contrast },
+  { id: "background", label: msg("Background"), Icon: Image },
+  { id: "shadows", label: msg("Shadows"), Icon: CircleCheck },
+  { id: "layout", label: msg("Layout"), Icon: LayoutGrid },
+  { id: "blocks", label: msg("Blocks & Elements"), Icon: LayoutTemplate },
+] as const
+const requested = Astro.url.searchParams.get("section") ?? "styles"
+const section = SECTIONS.some((item) => item.id === requested) ? requested : "styles"
+const sectionLabel = t(SECTIONS.find((item) => item.id === section)?.label ?? msg("Styles"))
 
 let notice: { kind: "success" | "error"; message: string } | null = null
 let errors: Record<string, string> = {}
@@ -49,10 +88,15 @@ if (Astro.request.method === "POST") {
     stored = {}
     notice = { kind: "success", message: msg("Styles reset.") }
   } else {
-    const raw: Record<string, string> = {}
-    for (const field of [...COLORS, ...TYPE]) {
-      const value = String(form.get(field.key) ?? "").trim()
-      if (value) raw[field.key] = value
+    const present = String(form.get("present") ?? "")
+      .split(",")
+      .map((key) => key.trim())
+      .filter(Boolean)
+    const raw: Record<string, string> = { ...stored }
+    for (const key of present) {
+      const value = String(form.get(key) ?? "").trim()
+      if (value) raw[key] = value
+      else delete raw[key]
     }
     const parsed = themeTokensSchema.safeParse(raw)
     if (parsed.success) {
@@ -76,73 +120,310 @@ if (Astro.request.method === "POST") {
 }
 const FIELD =
   "h-9 w-full rounded-xs border border-input bg-card px-2 text-admin text-wa-control outline-none placeholder:text-muted-foreground focus-visible:border-primary focus-visible:shadow-wa-focus"
+const rowClass =
+  "flex h-12 w-full items-center gap-3 rounded-xs px-2 text-start text-admin-lg text-wa-control hover:bg-background focus-visible:shadow-wa-focus"
+const blocks = [
+  "Paragraph",
+  "Image",
+  "Heading",
+  "Gallery",
+  "List",
+  "Quote",
+  "Accordion",
+  "Button",
+  "Columns",
+  "Cover",
+  "Navigation",
+  "Query Loop",
+]
 ---
 
-<AdminLayout manifest={manifest} title="Styles" current="/wa-admin/appearance/styles">
-  <div class="flex flex-wrap items-center justify-between gap-2 pb-2">
-    <h1 class="text-admin-title font-normal text-wa-heading">{t("Styles")}</h1>
-    <a href="/wa-admin/appearance/editor" class="inline-flex h-8 items-center rounded-xs border border-wa-control px-3 text-admin font-medium hover:text-primary focus-visible:shadow-wa-focus">{t("Open site editor")}</a>
-  </div>
-  <p class="max-w-3xl text-admin text-muted-foreground">
-    {t("Override the site palette and typography. Links and buttons use the primary colour; empty fields keep the theme default.")}
-  </p>
-  {notice && (
-    <Alert variant={notice.kind === "success" ? "success" : "destructive"} role="status" class="my-3 w-fit">
-      <AlertDescription>{t(notice.message)}</AlertDescription>
-    </Alert>
-  )}
+<AdminLayout manifest={manifest} title="Styles" design>
+  <div class="flex h-[calc(100dvh-2rem)] min-h-[560px]" data-design-shell>
+    <DesignSidebar active="styles" />
 
-  <form method="post" class="mt-3 flex max-w-4xl flex-col gap-5 text-admin" data-style-form>
-    <section class="flex flex-col gap-2">
-      <h2 class="font-semibold text-wa-heading">{t("Colours")}</h2>
-      <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-        {COLORS.map((field) => (
-          <label class="flex flex-col gap-1">
-            <span>{t(field.label)}</span>
-            <Input
-              name={field.key}
-              value={stored[field.key] ?? ""}
-              placeholder={t("Theme colour")}
-              class={FIELD}
-              data-style-token={field.key}
-            />
-            {field.hint && <span class="text-admin-xs text-muted-foreground">{t(field.hint)}</span>}
-            {errors[field.key] && (
-              <span role="alert" class="text-destructive">{t(errors[field.key])}</span>
+    <div class="flex min-w-0 flex-1 gap-2.5 bg-background p-2.5">
+      <section
+        class="flex w-[380px] max-w-[46%] shrink-0 flex-col overflow-hidden rounded-lg bg-card text-wa-control"
+        aria-label={t("Styles panel")}
+        data-styles-panel
+      >
+        <header class="flex h-14 shrink-0 items-center justify-between border-b border-wa-nav-tab px-5">
+          <div class="flex min-w-0 items-center gap-2">
+            {section !== "styles" && (
+              <a
+                href="/wa-admin/appearance/styles"
+                aria-label={t("Back to Styles")}
+                class="flex size-7 items-center justify-center rounded-xs text-wa-control hover:text-primary focus-visible:shadow-wa-focus"
+              >
+                <ChevronLeft size={20} aria-hidden="true" />
+              </a>
             )}
-          </label>
-        ))}
-      </div>
-    </section>
-    <section class="flex flex-col gap-2">
-      <h2 class="font-semibold text-wa-heading">{t("Typography")}</h2>
-      <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-        {TYPE.map((field) => (
-          <label class="flex flex-col gap-1">
-            <span>{t(field.label)}</span>
-            <Input
-              name={field.key}
-              value={stored[field.key] ?? ""}
-              class={FIELD}
-              data-style-token={field.key}
+            <h2 class="truncate text-admin-lg font-semibold text-wa-heading">
+              {section === "styles" ? t("Styles") : sectionLabel}
+            </h2>
+          </div>
+          <div class="flex items-center gap-1 text-wa-table-cell" aria-hidden="true">
+            <span class="flex size-8 items-center justify-center"><Eye size={20} /></span>
+            <span class="flex size-8 items-center justify-center"><EllipsisVertical size={20} /></span>
+          </div>
+        </header>
+
+        {notice && (
+          <div class="px-5 pt-3">
+            <Alert
+              variant={notice.kind === "success" ? "success" : "destructive"}
+              role="status"
+              class="w-full"
+            >
+              <AlertDescription>{t(notice.message)}</AlertDescription>
+            </Alert>
+          </div>
+        )}
+
+        {section === "styles" ? (
+          <div class="flex flex-1 flex-col overflow-y-auto px-5 py-5" data-styles-root>
+            <div class="mx-1 flex h-[180px] items-center justify-between rounded-sm border border-wa-nav-tab bg-muted px-8">
+              <span class="text-[92px] leading-none font-normal tracking-tight text-wa-control">Aa</span>
+              <span class="flex flex-col gap-4">
+                <span class="size-9 rounded-full bg-wa-control"></span>
+                <span class="size-9 rounded-full bg-wa-control"></span>
+              </span>
+            </div>
+            <nav aria-label={t("Style sections")} class="mt-4 flex flex-col">
+              <a href="/wa-admin/appearance/styles?section=browse" class={rowClass}>
+                <span class="flex-1">{t("Browse styles")}</span>
+                <ChevronRight size={18} aria-hidden="true" class="text-wa-table-cell" />
+              </a>
+              {SECTIONS.filter((item) =>
+                ["typography", "colors", "background", "shadows", "layout"].includes(item.id),
+              ).map((item) => (
+                <a href={`/wa-admin/appearance/styles?section=${item.id}`} class={rowClass}>
+                  <item.Icon size={20} aria-hidden="true" class="shrink-0 text-wa-control" />
+                  <span class="flex-1">{t(item.label)}</span>
+                </a>
+              ))}
+            </nav>
+            <p class="mt-4 px-2 text-admin leading-snug text-wa-table-cell">
+              {t("Customize the appearance of specific blocks for the whole site.")}
+            </p>
+            <a href="/wa-admin/appearance/styles?section=blocks" class={rowClass}>
+              <span class="flex-1">{t("Blocks & Elements")}</span>
+              <ChevronRight size={18} aria-hidden="true" class="text-wa-table-cell" />
+            </a>
+          </div>
+        ) : (
+          <form method="post" class="flex min-h-0 flex-1 flex-col" data-style-form>
+            <input
+              type="hidden"
+              name="present"
+              value={(SECTION_KEYS[section] ?? []).join(",")}
             />
-            <span class="text-admin-xs text-muted-foreground">{t(field.hint)}</span>
-            {errors[field.key] && (
-              <span role="alert" class="text-destructive">{t(errors[field.key])}</span>
+            <div class="flex flex-1 flex-col gap-4 overflow-y-auto px-5 py-5 text-admin">
+              {section === "browse" && (
+                <div class="flex flex-col gap-3">
+                  <p class="text-wa-table-cell">
+                    {t("The default Twenty Twenty-Five style is active. Adjust Typography and Colors to create your own variation.")}
+                  </p>
+                  <div class="flex items-center justify-between rounded-sm border border-wa-nav-tab bg-muted px-4 py-3">
+                    <span class="font-medium">{t("Default")}</span>
+                    <span class="rounded-full border border-wa-nav-tab px-2 py-0.5 text-admin-xs">
+                      {t("Active")}
+                    </span>
+                  </div>
+                  <div class="flex gap-2">
+                    <a href="?section=typography" class="text-primary underline">{t("Typography")}</a>
+                    <a href="?section=colors" class="text-primary underline">{t("Colors")}</a>
+                  </div>
+                </div>
+              )}
+              {section === "colors" && (
+                <div class="grid gap-3 sm:grid-cols-2">
+                  {COLORS.map((field) => (
+                    <label class="flex flex-col gap-1">
+                      <span>{t(field.label)}</span>
+                      <Input
+                        name={field.key}
+                        value={stored[field.key] ?? ""}
+                        placeholder={t("Theme colour")}
+                        class={FIELD}
+                        data-style-token={field.key}
+                      />
+                      {field.hint && (
+                        <span class="text-admin-xs text-wa-table-cell">{t(field.hint)}</span>
+                      )}
+                      {errors[field.key] && (
+                        <span role="alert" class="text-destructive">{t(errors[field.key])}</span>
+                      )}
+                    </label>
+                  ))}
+                </div>
+              )}
+              {section === "typography" && (
+                <div class="flex flex-col gap-3">
+                  {TYPE.map((field) => (
+                    <label class="flex flex-col gap-1">
+                      <span>{t(field.label)}</span>
+                      <Input
+                        name={field.key}
+                        value={stored[field.key] ?? ""}
+                        placeholder={t("Theme font family")}
+                        class={FIELD}
+                        data-style-token={field.key}
+                      />
+                      <span class="text-admin-xs text-wa-table-cell">{t(field.hint)}</span>
+                      {errors[field.key] && (
+                        <span role="alert" class="text-destructive">{t(errors[field.key])}</span>
+                      )}
+                    </label>
+                  ))}
+                  <p class="text-wa-table-cell">
+                    {t("Fonts apply to the whole site through CSS variables; empty fields keep the theme default.")}
+                  </p>
+                </div>
+              )}
+              {section === "background" && (
+                <div class="flex flex-col gap-3">
+                  <p class="text-wa-table-cell">
+                    {t("Set the colour behind page content and panels. A custom background image can be added later.")}
+                  </p>
+                  {BACKGROUND.map((field) => (
+                    <label class="flex flex-col gap-1">
+                      <span>{t(field.label)}</span>
+                      <Input
+                        name={field.key}
+                        value={stored[field.key] ?? ""}
+                        placeholder={t("Theme colour")}
+                        class={FIELD}
+                        data-style-token={field.key}
+                      />
+                      <span class="text-admin-xs text-wa-table-cell">{t(field.hint)}</span>
+                      {errors[field.key] && (
+                        <span role="alert" class="text-destructive">{t(errors[field.key])}</span>
+                      )}
+                    </label>
+                  ))}
+                </div>
+              )}
+              {section === "shadows" && (
+                <div class="flex flex-col gap-3 text-wa-table-cell">
+                  <p>{t("The default style uses borders instead of heavy shadows.")}</p>
+                  <div class="rounded-sm border border-wa-nav-tab bg-card p-4 shadow-wa-table">
+                    {t("Cards")}
+                  </div>
+                  <div class="rounded-sm border border-wa-nav-tab bg-card p-4 shadow-wa-flyout">
+                    {t("Popovers")}
+                  </div>
+                </div>
+              )}
+              {section === "layout" && (
+                <div class="flex flex-col gap-3">
+                  {LAYOUT.map((field) => (
+                    <label class="flex flex-col gap-1">
+                      <span>{t(field.label)}</span>
+                      <Input
+                        name={field.key}
+                        value={stored[field.key] ?? ""}
+                        placeholder="0.5rem"
+                        class={FIELD}
+                        data-style-token={field.key}
+                      />
+                      <span class="text-admin-xs text-wa-table-cell">{t(field.hint)}</span>
+                      {errors[field.key] && (
+                        <span role="alert" class="text-destructive">{t(errors[field.key])}</span>
+                      )}
+                    </label>
+                  ))}
+                  <p class="text-wa-table-cell">
+                    {t("The content width follows the theme container tokens.")}
+                  </p>
+                </div>
+              )}
+              {section === "blocks" && (
+                <div class="flex flex-col gap-2">
+                  <p class="text-wa-table-cell">
+                    {t("Customize the appearance of specific blocks for the whole site. Choose a block to inspect its style tokens.")}
+                  </p>
+                  <ul class="flex flex-col divide-y divide-wa-nav-tab">
+                    {blocks.map((block) => (
+                      <li class="flex items-center justify-between py-2.5 text-admin">
+                        <span>{t(block)}</span>
+                        <ChevronRight size={16} aria-hidden="true" class="text-wa-table-cell" />
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+            </div>
+            {section !== "blocks" && section !== "shadows" && section !== "browse" && (
+              <div class="flex flex-wrap items-center gap-2 border-t border-wa-nav-tab px-5 py-4">
+                <Button type="submit">{t("Save Styles")}</Button>
+                <button
+                  type="submit"
+                  name="do"
+                  value="reset"
+                  formnovalidate
+                  class="inline-flex h-9 items-center rounded-xs border border-wa-control px-3 font-medium hover:text-primary focus-visible:shadow-wa-focus"
+                >{t("Reset to theme defaults")}</button>
+              </div>
             )}
-          </label>
-        ))}
+          </form>
+        )}
+      </section>
+
+      <div
+        class="min-w-0 flex-1 overflow-hidden rounded-lg border border-wa-nav-tab bg-card"
+        data-style-preview-wrap
+      >
+        <iframe
+          src="/"
+          title={t("Site preview")}
+          class="h-full w-full bg-card"
+          data-style-preview
+        ></iframe>
       </div>
-    </section>
-    <div class="flex flex-wrap items-center gap-2">
-      <Button type="submit">{t("Save Styles")}</Button>
-      <button
-        type="submit"
-        name="do"
-        value="reset"
-        formnovalidate
-        class="inline-flex h-9 items-center rounded-xs border border-wa-control px-3 font-medium hover:text-primary focus-visible:shadow-wa-focus"
-      >{t("Reset to theme defaults")}</button>
     </div>
-  </form>
+  </div>
 </AdminLayout>
+
+<script>
+  ;(() => {
+    const frame = document.querySelector<HTMLIFrameElement>("[data-style-preview]")
+    const form = document.querySelector<HTMLFormElement>("[data-style-form]")
+    if (!frame) return
+    const VAR_NAMES: Record<string, string[]> = {
+      surface: ["--color-surface"],
+      contrast: ["--color-contrast"],
+      primary: ["--primary"],
+      background: ["--background"],
+      foreground: ["--foreground"],
+      card: ["--card"],
+      muted: ["--muted"],
+      border: ["--border"],
+      accent1: ["--color-accent-1"],
+      accent2: ["--color-accent-2"],
+      accent3: ["--color-accent-3"],
+      accent4: ["--color-accent-4"],
+      accent5: ["--color-accent-5"],
+      accent6: ["--color-accent-6"],
+      fontHeading: ["--wa-font-heading", "--font-heading"],
+      fontBody: ["--wa-font-body", "--font-sans"],
+      radius: ["--radius-wa", "--radius"],
+    }
+    const apply = () => {
+      const document_ = frame.contentDocument
+      if (!document_) return
+      const root = document_.documentElement
+      document_.querySelectorAll<HTMLInputElement>("[data-style-token]").forEach((input) => {
+        const names = VAR_NAMES[input.dataset.styleToken ?? ""] ?? []
+        for (const name of names) {
+          if (input.value.trim()) root.style.setProperty(name, input.value.trim())
+          else root.style.removeProperty(name)
+        }
+      })
+    }
+    frame.addEventListener("load", apply)
+    form?.addEventListener("input", apply)
+    form?.addEventListener("change", apply)
+  })()
+</script>

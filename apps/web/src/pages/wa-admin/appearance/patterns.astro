@@ -1,7 +1,10 @@
 ---
-// Appearance → Patterns (docs/21 §5): lists stored patterns and lets editors toggle synced mode or
-// delete them; sections are created from the site editor's toolbar.
+// Appearance → Patterns (docs/21 §5): site editor patterns grid
+// with category navigation, search, sync filters and preview cards. Stored patterns can be edited,
+// toggled, duplicated or deleted from each card.
 import AdminLayout from "@wa/admin/AdminLayout.astro"
+import type { BlockNode } from "@wa/blocks"
+import Blocks from "@wa/blocks/Blocks.astro"
 import {
   deletePattern,
   duplicatePattern,
@@ -9,6 +12,7 @@ import {
   ServiceError,
   updatePattern,
 } from "@wa/core"
+import { Check, ChevronLeft, LayoutGrid, List, Lock, Plus, Search } from "@wa/icons/astro"
 import { Alert, AlertDescription } from "@wa/ui"
 import { requireAdmin } from "@/lib/admin"
 
@@ -46,77 +50,297 @@ if (Astro.request.method === "POST") {
 }
 
 const patterns = await listPatterns(admin.ctx).catch(() => [])
-const formatDate = (iso: string) => {
-  try {
-    return new Date(iso).toLocaleString(admin.i18n.locale, {
-      dateStyle: "medium",
-      timeStyle: "short",
-    })
-  } catch {
-    return iso
+const search = (Astro.url.searchParams.get("s") ?? "").trim()
+const category = Astro.url.searchParams.get("cat") ?? ""
+const sync = Astro.url.searchParams.get("sync") ?? ""
+const categoryCounts = new Map<string, number>()
+for (const pattern of patterns) {
+  for (const value of pattern.categories) {
+    categoryCounts.set(value, (categoryCounts.get(value) ?? 0) + 1)
   }
 }
+const categories = [...categoryCounts.entries()].sort((a, b) => a[0].localeCompare(b[0]))
+const syncedCount = patterns.filter((pattern) => pattern.synced).length
+const query = search.toLowerCase()
+const filtered = patterns.filter((pattern) => {
+  if (
+    query &&
+    !`${pattern.title} ${pattern.description ?? ""} ${pattern.keywords.join(" ")}`
+      .toLowerCase()
+      .includes(query)
+  ) {
+    return false
+  }
+  if (category && !pattern.categories.includes(category)) return false
+  if (sync === "synced" && !pattern.synced) return false
+  if (sync === "unsynced" && pattern.synced) return false
+  return true
+})
+const linkFor = (next: { cat?: string; sync?: string; s?: string }) => {
+  const params = new URLSearchParams()
+  const cat = next.cat ?? category
+  const syncValue = next.sync ?? sync
+  const term = next.s ?? search
+  if (cat) params.set("cat", cat)
+  if (syncValue) params.set("sync", syncValue)
+  if (term) params.set("s", term)
+  const qs = params.toString()
+  return `/wa-admin/appearance/patterns${qs ? `?${qs}` : ""}`
+}
+const sidebarRow =
+  "flex h-10 items-center gap-3 rounded-xs px-3 text-sidebar-foreground hover:bg-white/10 focus-visible:shadow-wa-focus focus-visible:outline-none"
+const heading =
+  category ||
+  (sync === "synced" ? t("Synced") : sync === "unsynced" ? t("Not synced") : t("All patterns"))
+const description = category
+  ? t("Patterns in this category.")
+  : t("A list of all patterns from all sources.")
+const previewOf = (content: unknown): BlockNode[] =>
+  Array.isArray(content) ? (content as BlockNode[]) : []
 ---
 
-<AdminLayout manifest={admin.manifest} title="Patterns" current="/wa-admin/appearance/patterns">
-  <div class="flex flex-wrap items-center justify-between gap-2 pb-2">
-    <h1 class="text-admin-title font-normal text-wa-heading">{t("Patterns")}</h1>
-    <a href="/wa-admin/appearance/editor" class="inline-flex h-8 items-center rounded-xs border border-wa-control px-3 text-admin font-medium hover:text-primary focus-visible:shadow-wa-focus">{t("Open site editor")}</a>
-  </div>
-  {notice && (
-    <Alert variant={notice.kind === "success" ? "success" : "destructive"} role="status" class="mb-3 w-fit">
-      <AlertDescription>{notice.message}</AlertDescription>
-    </Alert>
-  )}
-  {patterns.length === 0 ? (
-    <p class="mt-3 text-admin text-muted-foreground">{t("No patterns yet. Create a synced section from the site editor.")}</p>
-  ) : (
-    <table class="mt-2 w-full max-w-4xl border-collapse text-admin">
-      <thead>
-        <tr class="border-b border-wa-nav-tab text-admin-xs uppercase text-wa-table-cell">
-          <th class="py-2 pe-3 text-start font-medium">{t("Title")}</th>
-          <th class="py-2 pe-3 text-start font-medium">{t("Slug")}</th>
-          <th class="py-2 pe-3 text-start font-medium">{t("Mode")}</th>
-          <th class="py-2 pe-3 text-start font-medium">{t("Updated")}</th>
-          <th class="py-2 text-start font-medium">{t("Actions")}</th>
-        </tr>
-      </thead>
-      <tbody>
-        {patterns.map((pattern) => (
-          <tr class="border-b border-wa-nav-tab align-top" data-pattern={pattern.id}>
-            <td class="py-3 pe-3 font-medium">{pattern.title}</td>
-            <td class="py-3 pe-3 font-mono text-admin-xs text-wa-table-cell">{pattern.slug}</td>
-            <td class="py-3 pe-3">{pattern.synced ? t("Synced") : t("Unsynced")}</td>
-            <td class="py-3 pe-3 text-wa-table-cell">{formatDate(pattern.updatedAt)}</td>
-            <td class="flex flex-wrap items-center gap-2 py-3">
+<AdminLayout manifest={admin.manifest} title="Patterns" design>
+  <div class="flex h-[calc(100dvh-2rem)] min-h-[560px]" data-design-shell>
+    <aside
+      class="hidden w-[295px] shrink-0 flex-col bg-sidebar text-sidebar-foreground lg:flex"
+      data-patterns-sidebar
+    >
+      <div class="flex flex-col gap-5 px-5 pt-5 pb-4">
+        <a
+          href="/wa-admin/appearance/editor"
+          aria-label={t("Open site editor")}
+          class="flex size-6 items-center justify-start rounded-xs text-sidebar-foreground hover:text-sidebar-primary focus-visible:shadow-wa-focus"
+        >
+          <ChevronLeft size={24} aria-hidden="true" />
+        </a>
+        <div>
+          <h1 class="text-[23px] leading-tight font-normal text-sidebar-foreground">{t("Patterns")}</h1>
+          <p class="mt-2 max-w-[230px] text-admin leading-snug text-sidebar-accent-foreground">
+            {t("Manage what patterns are available when editing your site.")}
+          </p>
+        </div>
+      </div>
+      <nav aria-label={t("Pattern categories")} class="min-h-0 flex-1 overflow-y-auto px-3 pb-4">
+        <ul class="flex flex-col gap-0.5 text-admin">
+          <li>
+            <a
+              href={linkFor({ cat: "", sync: "", s: search })}
+              aria-current={!category && !sync ? "page" : undefined}
+              class:list={[sidebarRow, "text-admin-lg", !category && !sync && "bg-white/10"]}
+            >
+              <LayoutGrid size={18} aria-hidden="true" class="shrink-0 opacity-90" />
+              <span class="flex-1">{t("All patterns")}</span>
+              <span class="text-sidebar-accent-foreground">{patterns.length}</span>
+            </a>
+          </li>
+          {categories.map(([name, count]) => (
+            <li>
               <a
-                href={`/wa-admin/appearance/patterns/${pattern.id}`}
-                class="inline-flex h-8 items-center rounded-xs border border-wa-control px-2 font-medium hover:text-primary focus-visible:shadow-wa-focus"
-              >{t("Edit")}</a>
-              <form method="post">
-                <input type="hidden" name="id" value={pattern.id} />
-                <input type="hidden" name="do" value="duplicate" />
-                <button type="submit" class="h-8 rounded-xs border border-wa-control px-2 font-medium hover:text-primary focus-visible:shadow-wa-focus">
-                  {t("Duplicate")}
-                </button>
-              </form>
-              <form method="post">
-                <input type="hidden" name="id" value={pattern.id} />
-                <input type="hidden" name="do" value="toggle" />
-                <input type="hidden" name="synced" value={pattern.synced ? "0" : "1"} />
-                <button type="submit" class="h-8 rounded-xs border border-wa-control px-2 font-medium hover:text-primary focus-visible:shadow-wa-focus">
-                  {pattern.synced ? t("Make unsynced") : t("Make synced")}
-                </button>
-              </form>
-              <form method="post">
-                <input type="hidden" name="id" value={pattern.id} />
-                <input type="hidden" name="do" value="delete" />
-                <button type="submit" class="h-8 rounded-xs border border-wa-control px-2 font-medium text-destructive hover:text-primary focus-visible:shadow-wa-focus">{t("Delete")}</button>
-              </form>
-            </td>
-          </tr>
-        ))}
-      </tbody>
-    </table>
-  )}
+                href={linkFor({ cat: name, sync: "" })}
+                aria-current={category === name ? "page" : undefined}
+                class:list={[sidebarRow, category === name && "bg-white/10"]}
+              >
+                <LayoutGrid size={18} aria-hidden="true" class="shrink-0 opacity-70" />
+                <span class="flex-1 truncate">{name}</span>
+                <span class="text-sidebar-accent-foreground">{count}</span>
+              </a>
+            </li>
+          ))}
+          <li class="my-2 border-t border-white/10"></li>
+          <li>
+            <a
+              href={linkFor({ cat: "", sync: "synced" })}
+              aria-current={sync === "synced" ? "page" : undefined}
+              class:list={[sidebarRow, sync === "synced" && "bg-white/10"]}
+            >
+              <Lock size={18} aria-hidden="true" class="shrink-0 opacity-70" />
+              <span class="flex-1">{t("Synced")}</span>
+              <span class="text-sidebar-accent-foreground">{syncedCount}</span>
+            </a>
+          </li>
+          <li>
+            <a
+              href={linkFor({ cat: "", sync: "unsynced" })}
+              aria-current={sync === "unsynced" ? "page" : undefined}
+              class:list={[sidebarRow, sync === "unsynced" && "bg-white/10"]}
+            >
+              <LayoutGrid size={18} aria-hidden="true" class="shrink-0 opacity-70" />
+              <span class="flex-1">{t("Not synced")}</span>
+              <span class="text-sidebar-accent-foreground">{patterns.length - syncedCount}</span>
+            </a>
+          </li>
+        </ul>
+      </nav>
+      <div class="mt-auto flex items-center gap-2 border-t border-white/10 px-5 py-4 text-admin text-sidebar-foreground">
+        <Check size={16} aria-hidden="true" />
+        <span>{t("Saved")}</span>
+      </div>
+    </aside>
+
+    <div class="flex min-w-0 flex-1 flex-col bg-background p-2.5">
+      <div
+        class="flex min-h-0 flex-1 flex-col overflow-hidden rounded-lg bg-card text-wa-control"
+        data-patterns-panel
+      >
+        <div class="flex flex-wrap items-start justify-between gap-3 px-6 pt-4 pb-3">
+          <div>
+            <h2 class="text-admin-title font-normal text-wa-heading">{heading}</h2>
+            <p class="mt-1 text-admin text-wa-table-cell">{description}</p>
+          </div>
+          <a
+            href="/wa-admin/appearance/editor"
+            class="inline-flex h-9 items-center gap-1.5 rounded-xs bg-primary px-3 text-admin font-medium text-primary-foreground hover:bg-wa-primary-hover focus-visible:shadow-wa-focus"
+          >
+            <Plus size={16} aria-hidden="true" />
+            {t("Add Pattern")}
+          </a>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2 border-b border-wa-nav-tab px-6 py-3">
+          <form method="get" role="search" class="flex items-center gap-2">
+            {category && <input type="hidden" name="cat" value={category} />}
+            {sync && <input type="hidden" name="sync" value={sync} />}
+            <div class="relative flex items-center">
+              <Search
+                size={18}
+                aria-hidden="true"
+                class="pointer-events-none absolute start-3 text-wa-table-cell"
+              />
+              <input
+                type="search"
+                name="s"
+                value={search}
+                placeholder={t("Search")}
+                aria-label={t("Search patterns")}
+                class="h-9 w-64 rounded-xs border border-wa-control bg-card ps-9 pe-3 text-admin text-wa-control placeholder:text-wa-table-cell focus-visible:shadow-wa-focus"
+              />
+            </div>
+          </form>
+          <div class="ms-auto flex items-center gap-2 text-wa-table-cell" aria-hidden="true">
+            <span class="flex size-8 items-center justify-center rounded-xs border border-wa-nav-tab">
+              <LayoutGrid size={18} />
+            </span>
+            <span class="flex size-8 items-center justify-center rounded-xs text-wa-table-cell">
+              <List size={18} />
+            </span>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap gap-2 px-6 pt-3">
+          <a
+            href={linkFor({ sync: "" })}
+            class:list={[
+              "inline-flex h-8 items-center rounded-xs border px-3 text-admin",
+              sync ? "border-wa-nav-tab text-wa-control" : "border-wa-control font-medium",
+            ]}
+          >{t("Sync status")}</a>
+          {sync && (
+            <a href={linkFor({ sync: "" })} class="inline-flex h-8 items-center text-admin text-primary underline">
+              {t("Clear filter")}
+            </a>
+          )}
+        </div>
+
+        {notice && (
+          <div class="px-6 pt-3">
+            <Alert
+              variant={notice.kind === "success" ? "success" : "destructive"}
+              role="status"
+              class="w-fit"
+            >
+              <AlertDescription>{notice.message}</AlertDescription>
+            </Alert>
+          </div>
+        )}
+
+        {filtered.length === 0 ? (
+          <div class="flex flex-1 flex-col items-center justify-center gap-2 px-6 py-16 text-center text-admin text-wa-table-cell">
+            <p>
+              {patterns.length === 0
+                ? t("No patterns yet. Create a synced section from the site editor.")
+                : t("No patterns match your search.")}
+            </p>
+            <a href="/wa-admin/appearance/editor" class="text-primary underline hover:no-underline">
+              {t("Open site editor")}
+            </a>
+          </div>
+        ) : (
+          <div
+            class="grid flex-1 grid-cols-1 gap-x-5 gap-y-7 overflow-y-auto p-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
+            data-patterns-grid
+          >
+            {filtered.map((pattern) => (
+              <article class="flex min-w-0 flex-col" data-pattern={pattern.id}>
+                <div class="relative aspect-[4/3] overflow-hidden rounded-sm border border-wa-nav-tab bg-background">
+                  {previewOf(pattern.content).length > 0 ? (
+                    <div class="pointer-events-none absolute start-0 top-0 w-[250%] origin-top-left scale-[0.4] p-4 select-none">
+                      <Blocks blocks={previewOf(pattern.content)} />
+                    </div>
+                  ) : (
+                    <div class="flex h-full items-center justify-center text-admin text-wa-table-cell">
+                      {t("Empty pattern")}
+                    </div>
+                  )}
+                </div>
+                <div class="mt-3 flex items-start justify-between gap-2">
+                  <div class="min-w-0">
+                    <a
+                      href={`/wa-admin/appearance/patterns/${pattern.id}`}
+                      class="block truncate text-admin font-medium text-wa-heading hover:underline"
+                    >{pattern.title}</a>
+                    <span class="mt-1.5 inline-flex h-6 items-center rounded-full border border-wa-nav-tab px-2.5 text-admin-xs text-wa-table-cell">
+                      {pattern.synced ? t("Synced") : t("Unsynced")}
+                    </span>
+                  </div>
+                  {pattern.synced && (
+                    <Lock
+                      size={16}
+                      aria-label={t("Synced pattern")}
+                      class="mt-0.5 shrink-0 text-wa-table-cell"
+                    />
+                  )}
+                </div>
+                <div class="mt-2 flex flex-wrap items-center gap-1.5 text-admin-xs">
+                  <a
+                    href={`/wa-admin/appearance/patterns/${pattern.id}`}
+                    class="inline-flex h-7 items-center rounded-xs border border-wa-nav-tab px-2 font-medium hover:text-primary focus-visible:shadow-wa-focus"
+                  >{t("Edit")}</a>
+                  <form method="post">
+                    <input type="hidden" name="id" value={pattern.id} />
+                    <input type="hidden" name="do" value="toggle" />
+                    <input type="hidden" name="synced" value={pattern.synced ? "0" : "1"} />
+                    <button
+                      type="submit"
+                      class="inline-flex h-7 items-center rounded-xs border border-wa-nav-tab px-2 font-medium hover:text-primary focus-visible:shadow-wa-focus"
+                    >{pattern.synced ? t("Make unsynced") : t("Make synced")}</button>
+                  </form>
+                  <form method="post">
+                    <input type="hidden" name="id" value={pattern.id} />
+                    <input type="hidden" name="do" value="duplicate" />
+                    <button
+                      type="submit"
+                      class="inline-flex h-7 items-center rounded-xs border border-wa-nav-tab px-2 font-medium hover:text-primary focus-visible:shadow-wa-focus"
+                    >{t("Duplicate")}</button>
+                  </form>
+                  <form method="post">
+                    <input type="hidden" name="id" value={pattern.id} />
+                    <input type="hidden" name="do" value="delete" />
+                    <button
+                      type="submit"
+                      class="inline-flex h-7 items-center rounded-xs border border-wa-nav-tab px-2 font-medium text-destructive hover:text-primary focus-visible:shadow-wa-focus"
+                    >{t("Delete")}</button>
+                  </form>
+                </div>
+              </article>
+            ))}
+          </div>
+        )}
+
+        <div class="flex items-center justify-between border-t border-wa-nav-tab px-6 py-3 text-admin text-wa-table-cell">
+          <span>{t("Page 1")}</span>
+          <span>{filtered.length} {filtered.length === 1 ? t("pattern") : t("patterns")}</span>
+        </div>
+      </div>
+    </div>
+  </div>
 </AdminLayout>
