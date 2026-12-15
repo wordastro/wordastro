@@ -1,6 +1,7 @@
 // MCP Streamable HTTP endpoint (docs/09 §4): JSON-RPC initialize/list/call over the shared AI
 // tool registry, authenticated by an admin session or Bearer API token; every tool call is logged
 // in `mcp_activity`. OAuth 2.1 dynamic registration is still open.
+import { createCoreRegistry } from "@wa/blocks"
 import { mcpActivity, nowIso, ulid } from "@wa/db"
 import { desc } from "drizzle-orm"
 import { z } from "zod"
@@ -78,6 +79,7 @@ export async function handleMcp(
       resources: [
         { uri: "wa://schema", name: "Site schema", mimeType: "application/json" },
         { uri: "wa://site", name: "Site settings", mimeType: "application/json" },
+        { uri: "wa://blocks", name: "Core block catalog", mimeType: "application/json" },
       ],
     })
   }
@@ -93,6 +95,22 @@ export async function handleMcp(
           name: "write-post",
           description: "Write a post in a collection",
           arguments: [{ name: "title", required: true }],
+        },
+        {
+          name: "seo-audit",
+          description: "Audit a page or entry for search and accessibility",
+          arguments: [
+            { name: "url", required: false },
+            { name: "title", required: false },
+          ],
+        },
+        {
+          name: "translate-page",
+          description: "Translate an entry to another locale",
+          arguments: [
+            { name: "id", required: true },
+            { name: "locale", required: true },
+          ],
         },
       ],
     })
@@ -148,6 +166,21 @@ export async function handleMcp(
         contents: [{ uri, mimeType: "application/json", text: JSON.stringify(data) }],
       })
     }
+    if (uri === "wa://blocks" && ctx.user) {
+      const data = createCoreRegistry()
+        .list()
+        .map((block) => ({
+          name: block.name,
+          title: block.title,
+          description: block.description ?? null,
+          category: block.category,
+          version: block.version,
+          allowedBlocks: block.allowedBlocks ?? null,
+        }))
+      return reply(id, {
+        contents: [{ uri, mimeType: "application/json", text: JSON.stringify({ blocks: data }) }],
+      })
+    }
     if (
       uri === "wa://schema" &&
       ctx.user &&
@@ -189,6 +222,35 @@ export async function handleMcp(
           {
             role: "user",
             content: { type: "text", text: `Write a post titled: ${String(args.title ?? "")}` },
+          },
+        ],
+      })
+    }
+    if (name === "seo-audit") {
+      const target = [args.url, args.title].filter(Boolean).join(" — ") || "the home page"
+      return reply(id, {
+        description: "Audit a page or entry for search and accessibility",
+        messages: [
+          {
+            role: "user",
+            content: {
+              type: "text",
+              text: `Audit ${target} for search basics (title, description, headings, internal links) and report concrete fixes.`,
+            },
+          },
+        ],
+      })
+    }
+    if (name === "translate-page") {
+      return reply(id, {
+        description: "Translate an entry to another locale",
+        messages: [
+          {
+            role: "user",
+            content: {
+              type: "text",
+              text: `Translate entry ${String(args.id ?? "")} into ${String(args.locale ?? "")} while keeping its formatting.`,
+            },
           },
         ],
       })

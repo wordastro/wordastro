@@ -3,14 +3,17 @@
 import { z } from "zod"
 import { can } from "../auth/capabilities.ts"
 import { builderBriefSchema, builderBuildSchema, buildSite, planSite } from "./ai-builder.ts"
-import { listCollections } from "./collections.ts"
+import { getCollection, listCollections } from "./collections.ts"
 import { parseInput, requireCan, type ServiceContext, ServiceError } from "./context.ts"
 import { createEntry, getEntry, listEntries, updateEntry } from "./entries.ts"
 import { entryCreateSchema, entryListSchema, entryUpdateSchema } from "./entry-input.ts"
 import { publishEntry, unpublishEntry } from "./entry-status.ts"
-import { getOptions } from "./options.ts"
+import { getMenuLocations } from "./menu-locations.ts"
+import { getMenu, listMenus, MENU_CAPABILITY } from "./menus.ts"
+import { getOptions, setOptions } from "./options.ts"
 import { listPatterns } from "./patterns.ts"
 import { searchEntries, searchInputSchema } from "./search.ts"
+import { listTaxonomies } from "./taxonomies.ts"
 
 export interface AiTool {
   name: string
@@ -21,6 +24,24 @@ export interface AiTool {
 }
 
 const idInput = z.object({ id: z.string().min(1).max(64) })
+
+const settingsInput = z.object({
+  blogname: z.string().max(200).optional(),
+  blogdescription: z.string().max(500).optional(),
+  locale: z.string().max(35).optional(),
+  timezone: z.string().max(100).optional(),
+  show_on_front: z.enum(["posts", "page"]).optional(),
+  posts_per_page: z.number().int().min(1).max(100).optional(),
+  blog_public: z.boolean().optional(),
+})
+
+const menuQueryInput = z
+  .object({
+    menuId: z.string().min(1).max(64).optional(),
+    location: z.string().min(1).max(40).optional(),
+    locale: z.string().min(2).max(35).optional(),
+  })
+  .optional()
 
 export const AI_TOOLS: AiTool[] = [
   {
@@ -50,6 +71,31 @@ export const AI_TOOLS: AiTool[] = [
     capability: "ai:build",
     input: builderBuildSchema,
     run: async (ctx, input) => buildSite(ctx, input as z.input<typeof builderBuildSchema>),
+  },
+  {
+    name: "site.updateSettings",
+    description: "Update public site settings such as title, tagline, locale or front page mode.",
+    capability: "settings:manage",
+    input: settingsInput,
+    run: async (ctx, input) => {
+      const value = input as z.infer<typeof settingsInput>
+      const patch: Record<string, unknown> = {}
+      if (value.blogname !== undefined) patch["site:blogname"] = value.blogname
+      if (value.blogdescription !== undefined) patch["site:blogdescription"] = value.blogdescription
+      if (value.locale !== undefined) patch["site:locale"] = value.locale
+      if (value.timezone !== undefined) patch["site:timezone_string"] = value.timezone
+      if (value.show_on_front !== undefined) patch["site:show_on_front"] = value.show_on_front
+      if (value.posts_per_page !== undefined) patch["site:posts_per_page"] = value.posts_per_page
+      if (value.blog_public !== undefined) patch["site:blog_public"] = value.blog_public
+      return setOptions(ctx, patch)
+    },
+  },
+  {
+    name: "schema.getCollection",
+    description: "Get one collection definition including its custom fields.",
+    capability: "content:read",
+    input: z.object({ slug: z.string().min(1).max(100) }),
+    run: async (ctx, input) => getCollection(ctx, (input as { slug: string }).slug),
   },
   {
     name: "schema.listCollections",
@@ -109,6 +155,33 @@ export const AI_TOOLS: AiTool[] = [
     capability: "content:read",
     input: searchInputSchema,
     run: async (ctx, input) => searchEntries(ctx, input as z.input<typeof searchInputSchema>),
+  },
+  {
+    name: "taxonomies.list",
+    description: "List taxonomies (categories, tags and custom taxonomies) on the site.",
+    capability: "content:read",
+    input: z.object({}),
+    run: async (ctx) => listTaxonomies(ctx),
+  },
+  {
+    name: "menus.get",
+    description: "List menus and their locations, or read one menu with its item tree.",
+    capability: MENU_CAPABILITY,
+    input: menuQueryInput,
+    run: async (ctx, input) => {
+      const value = (input ?? {}) as z.infer<typeof menuQueryInput>
+      const locale = value?.locale ?? "en"
+      if (value?.menuId) return getMenu(ctx, value.menuId)
+      if (value?.location) {
+        const locations = await getMenuLocations(ctx, { locale })
+        const assigned = locations.locations.find((item) => item.location === value.location)
+        return assigned?.menuId ? getMenu(ctx, assigned.menuId) : null
+      }
+      return {
+        menus: await listMenus(ctx),
+        locations: (await getMenuLocations(ctx, { locale })).locations,
+      }
+    },
   },
   {
     name: "patterns.list",

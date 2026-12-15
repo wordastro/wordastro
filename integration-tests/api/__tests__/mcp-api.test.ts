@@ -132,7 +132,11 @@ await describeEachTarget("MCP server API", (openDb) => {
         await rpc(app, full, { jsonrpc: "2.0", id: 7, method: "resources/list" }),
       )
     ).result?.resources
-    expect(resources?.map((resource) => resource.uri)).toEqual(["wa://schema", "wa://site"])
+    expect(resources?.map((resource) => resource.uri)).toEqual([
+      "wa://schema",
+      "wa://site",
+      "wa://blocks",
+    ])
     const schemaResource = (
       await json<JsonRpcResponse>(
         await rpc(app, full, {
@@ -145,6 +149,17 @@ await describeEachTarget("MCP server API", (openDb) => {
     ).result?.contents?.[0]
     expect(schemaResource).toMatchObject({ uri: "wa://schema" })
     expect(schemaResource?.text).toContain('"slug":"posts"')
+    const blocksResource = (
+      await json<JsonRpcResponse>(
+        await rpc(app, full, {
+          jsonrpc: "2.0",
+          id: 81,
+          method: "resources/read",
+          params: { uri: "wa://blocks" },
+        }),
+      )
+    ).result?.contents?.[0]
+    expect(blocksResource?.text).toContain('"name":"core/heading"')
 
     const prompts = (
       await json<JsonRpcResponse>(
@@ -163,11 +178,49 @@ await describeEachTarget("MCP server API", (openDb) => {
       )
     ).result?.messages?.[0]
     expect(prompt?.content.text).toContain("A bakery")
+    const promptNames = (
+      await json<JsonRpcResponse>(
+        await rpc(app, full, { jsonrpc: "2.0", id: 11, method: "prompts/list" }),
+      )
+    ).result?.prompts?.map((prompt) => prompt.name)
+    expect(promptNames).toEqual(
+      expect.arrayContaining(["build-site", "write-post", "seo-audit", "translate-page"]),
+    )
+
+    const updated = await rpc(app, contentOnly, {
+      jsonrpc: "2.0",
+      id: 12,
+      method: "tools/call",
+      params: { name: "site.updateSettings", arguments: { blogname: "Not allowed" } },
+    })
+    expect((await json<JsonRpcResponse>(updated)).result?.isError).toBe(true)
+    const settingsUpdate = await rpc(app, full, {
+      jsonrpc: "2.0",
+      id: 13,
+      method: "tools/call",
+      params: { name: "site.updateSettings", arguments: { blogname: "Updated site" } },
+    })
+    const settingsResult = JSON.parse(
+      (await json<JsonRpcResponse>(settingsUpdate)).result?.content?.[0]?.text ?? "{}",
+    ) as Record<string, unknown>
+    expect(settingsResult["site:blogname"]).toBe("Updated site")
+    const info = await rpc(app, full, {
+      jsonrpc: "2.0",
+      id: 14,
+      method: "tools/call",
+      params: { name: "site.getInfo", arguments: {} },
+    })
+    expect(
+      JSON.parse((await json<JsonRpcResponse>(info)).result?.content?.[0]?.text ?? "{}"),
+    ).toMatchObject({ "site:blogname": "Updated site" })
 
     const activity = await db.all("SELECT tool, status FROM mcp_activity ORDER BY at")
     expect(activity.map((row) => [row.tool, row.status])).toEqual([
       ["content.create", "ok"],
       ["site.getInfo", "error"],
+      ["site.updateSettings", "error"],
+      ["site.updateSettings", "ok"],
+      ["site.getInfo", "ok"],
     ])
   })
 })
