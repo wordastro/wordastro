@@ -8,6 +8,7 @@ import { ok } from "../responses.ts"
 import {
   createRedirect,
   deleteRedirect,
+  importRedirects,
   listRedirects,
   REDIRECT_CAPABILITY,
   redirectInputSchema,
@@ -18,6 +19,10 @@ import { invalidInput, serviceContext } from "./service-context.ts"
 
 const idParam = z.object({ id: z.string().min(1).max(64) })
 const listQuery = z.object({ search: z.string().max(2048).optional() })
+const importInput = z.object({
+  format: z.enum(["csv", "json"]).default("csv"),
+  data: z.string().min(1).max(2_000_000),
+})
 const guard = requireCapability(REDIRECT_CAPABILITY)
 
 /** Redirect rules RPC (docs/11 seo §9): list, create, edit and delete. */
@@ -28,6 +33,9 @@ export function redirectRoutes(hooks: HookEngine) {
     )
     .post("/redirects", guard, zValidator("json", redirectInputSchema, invalidInput), async (c) =>
       ok(c, await createRedirect(await serviceContext(c, hooks), c.req.valid("json")), 201),
+    )
+    .post("/redirects/import", guard, zValidator("json", importInput, invalidInput), async (c) =>
+      ok(c, await importRedirects(await serviceContext(c, hooks), c.req.valid("json")), 201),
     )
     .patch(
       "/redirects/:id",

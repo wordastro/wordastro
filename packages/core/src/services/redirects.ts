@@ -12,6 +12,7 @@ import {
   type ServiceContext,
   ServiceError,
 } from "./context.ts"
+import { parseRedirectImport } from "./redirect-import.ts"
 import { REDIRECT_MATCHES, safeRedirectRegex } from "./redirect-match.ts"
 
 export type { NotFoundLog, Redirect } from "@wa/db"
@@ -180,6 +181,48 @@ export async function updateRedirect(
     }
     throw error
   }
+}
+
+export interface RedirectImportResult {
+  created: number
+  skipped: number
+  errors: string[]
+}
+
+/** Imports parsed CSV/JSON rules; duplicate sources are skipped and invalid rows reported. */
+export async function importRedirects(
+  ctx: ServiceContext,
+  input: { format: "csv" | "json"; data: string },
+): Promise<RedirectImportResult> {
+  requireCan(ctx, REDIRECT_CAPABILITY)
+  if (new TextEncoder().encode(input.data).byteLength > 2 * 1024 * 1024) {
+    throw new ServiceError(413, "PAYLOAD_TOO_LARGE", msg("The import file is larger than 2 MB."))
+  }
+  let items: ReturnType<typeof parseRedirectImport>
+  try {
+    items = parseRedirectImport(input.data, input.format)
+  } catch (error) {
+    throw new ServiceError(
+      422,
+      "VALIDATION_ERROR",
+      error instanceof Error ? error.message : msg("Invalid file"),
+    )
+  }
+  const result: RedirectImportResult = { created: 0, skipped: 0, errors: [] }
+  for (const item of items) {
+    try {
+      await createRedirect(ctx, item)
+      result.created += 1
+    } catch (error) {
+      if (error instanceof ServiceError && error.status === 409) result.skipped += 1
+      else {
+        result.errors.push(
+          `${item.source}: ${error instanceof Error ? error.message : msg("invalid rule")}`,
+        )
+      }
+    }
+  }
+  return result
 }
 
 export async function deleteRedirect(ctx: ServiceContext, id: string): Promise<void> {

@@ -3,6 +3,7 @@ import {
   clearNotFound,
   createRedirect,
   deleteRedirect,
+  importRedirects,
   listNotFound,
   listRedirects,
   type NotFoundLog,
@@ -59,6 +60,22 @@ export async function loadRedirectsScreen(Astro: AstroGlobal): Promise<Redirects
   if (Astro.request.method === "POST") {
     const form = await Astro.request.formData()
     try {
+      if (form.get("scope") === "import") {
+        const upload = form.get("file")
+        if (!(upload instanceof File) || upload.size === 0) {
+          throw new ServiceError(422, "VALIDATION_ERROR", "Choose a CSV or JSON file to import.")
+        }
+        const data = await upload.text()
+        const format = upload.name.toLowerCase().endsWith(".json") ? "json" : "csv"
+        const result = await importRedirects(ctx, { format, data })
+        const extra = result.errors.length ? ` ${result.errors[0]}` : ""
+        return Astro.redirect(
+          `${REDIRECTS}?message=${encodeURIComponent(
+            `Imported redirects: ${result.created} created, ${result.skipped} skipped.${extra}`,
+          )}`,
+          303,
+        )
+      }
       if (form.get("scope") === "404") {
         await clearNotFound(ctx, String(form.get("id") ?? "") || undefined)
         return Astro.redirect(

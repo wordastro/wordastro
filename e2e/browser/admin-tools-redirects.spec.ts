@@ -39,6 +39,20 @@ test("manages redirects and turns a 404 into a rule", async ({ page }, testInfo)
   expect(rules.find((rule) => rule.source === "/old-garden/")?.hits).toBe(1)
   expect(rules.find((rule) => rule.source === "^/garden/(\\d+)$")?.hits).toBe(1)
 
+  await page.locator("[data-redirect-import] summary").click()
+  await page.locator('[data-redirect-import] input[name="file"]').setInputFiles({
+    name: "redirects.csv",
+    mimeType: "text/csv",
+    buffer: Buffer.from("source,target,code\n/imported-old/,/hello-world/,301\n"),
+  })
+  await page
+    .locator("[data-redirect-import]")
+    .getByRole("button", { name: "Import", exact: true })
+    .click()
+  await expect(page.getByText(/Imported redirects: 1 created/)).toBeVisible()
+  const imported = await page.request.get("/imported-old/", { maxRedirects: 0, headers })
+  expect(imported.status()).toBe(301)
+
   // A miss is logged and the monitor prefills a rule for it.
   const missed = await page.request.get(missing, { maxRedirects: 0, headers })
   expect(missed.status()).toBe(404)

@@ -129,4 +129,55 @@ await describeEachTarget("redirects API", (open) => {
     expect(denied.status).toBe(403)
     expect((await call(app, "/wa-api/redirects", { cookie: editor })).status).toBe(403)
   })
+
+  it("imports redirects from JSON and CSV and skips duplicates", async () => {
+    db = await open()
+    const { app } = await openAuthApp(db)
+    const admin = await signUp(app, "admin@example.com")
+    await call(app, "/wa-api/redirects", {
+      cookie: admin,
+      body: { source: "/already/", target: "/hello-world/" },
+    })
+    const imported = await call(app, "/wa-api/redirects/import", {
+      cookie: admin,
+      body: {
+        format: "json",
+        data: JSON.stringify([
+          { source: "/already/", target: "/duplicate/" },
+          {
+            source: "^/legacy/(\\d+)$",
+            target: "/hello-world/?n=$1",
+            regex: true,
+            action_code: 302,
+          },
+          { source: "/removed-old/", action_code: 410 },
+        ]),
+      },
+    })
+    expect(imported.status, await imported.clone().text()).toBe(201)
+    expect(
+      (await json<Envelope<{ created: number; skipped: number }>>(imported)).data,
+    ).toMatchObject({
+      created: 2,
+      skipped: 1,
+    })
+    const csv = await call(app, "/wa-api/redirects/import", {
+      cookie: admin,
+      body: {
+        format: "csv",
+        data: 'source,target,code\n"/csv-old/","/hello-world/",301\nbad-target-only,,301\n',
+      },
+    })
+    expect(csv.status).toBe(201)
+    const result = (
+      await json<Envelope<{ created: number; skipped: number; errors: string[] }>>(csv)
+    ).data
+    expect(result.created).toBe(1)
+    expect(result.errors).toHaveLength(1)
+    const invalid = await call(app, "/wa-api/redirects/import", {
+      cookie: admin,
+      body: { format: "json", data: "{not json" },
+    })
+    expect(invalid.status).toBe(422)
+  })
 })

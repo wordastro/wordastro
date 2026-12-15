@@ -81,6 +81,27 @@ const when = (iso: string | null) => (iso ? formatDate(iso, dateLocale, true) : 
     </section>
   ) : (
     <section class="mt-4 flex max-w-5xl flex-col gap-5">
+      <details class="border border-border bg-card p-4" data-redirect-import>
+        <summary class="cursor-pointer text-admin font-semibold text-wa-heading">
+          {t("Import redirects")}
+        </summary>
+        <form method="post" enctype="multipart/form-data" class="mt-3 flex flex-wrap items-end gap-2">
+          <input type="hidden" name="scope" value="import" />
+          <input
+            type="file"
+            name="file"
+            accept=".csv,.json,text/csv,application/json"
+            required
+            aria-label={t("Redirect import file")}
+            class="h-9 rounded-xs border border-input bg-card px-2 text-admin text-wa-control"
+          />
+          <Button type="submit" variant="outline">{t("Import")}</Button>
+        </form>
+        <p class="mt-2 text-admin-xs text-muted-foreground">
+          {t("CSV columns: source, target, code, match. JSON accepts an array of redirect objects.")}
+        </p>
+      </details>
+
       <form method="post" class="flex flex-col gap-3 border border-border bg-card p-4" id="rule-form">
         <input type="hidden" name="action" value={editing?.id ? "update" : "create"} />
         {editing?.id && <input type="hidden" name="id" value={editing.id} />}
