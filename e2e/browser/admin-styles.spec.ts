@@ -14,6 +14,8 @@ test("saves site style tokens and resets them", async ({ page }) => {
   try {
     await page.getByRole("link", { name: "Colors", exact: true }).click()
     await expect(page).toHaveURL(/\?section=colors/)
+    await expect(page.getByText("Palette", { exact: true })).toBeVisible()
+    await page.getByText("Edit palette", { exact: true }).click()
     await page.locator('[data-style-token="background"]').fill("#faf7f0")
     await page.locator('[data-style-token="foreground"]').fill("#1f2937")
     await page.locator('[data-style-token="primary"]').fill("#7c3aed")

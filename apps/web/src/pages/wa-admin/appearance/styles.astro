@@ -71,6 +71,61 @@ const SECTIONS = [
   { id: "layout", label: msg("Layout"), Icon: LayoutGrid },
   { id: "blocks", label: msg("Blocks & Elements"), Icon: LayoutTemplate },
 ] as const
+const SECTION_DESCRIPTIONS: Record<string, string> = {
+  browse: msg("Browse style variations supplied by your theme."),
+  typography: msg("Available fonts, typographic styles, and the application of those styles."),
+  colors: msg("Palette colors and the application of those colors on site elements."),
+  background: msg("Set the colour behind page content and panels."),
+  shadows: msg("Shadows applied to blocks and elements across your site."),
+  layout: msg("Configure the width and alignment of content."),
+  blocks: msg("Customize the appearance of specific blocks for the whole site."),
+}
+const TYPESETS = [
+  { id: "default", heading: "", body: "", className: "font-sans" },
+  { id: "literata", heading: "Georgia, serif", body: "Georgia, serif", className: "font-serif" },
+  {
+    id: "fira",
+    heading: "ui-monospace, monospace",
+    body: "ui-monospace, monospace",
+    className: "font-mono",
+  },
+  {
+    id: "platypi",
+    heading: "Palatino, serif",
+    body: "ui-sans-serif, system-ui, sans-serif",
+    className: "font-serif",
+  },
+  {
+    id: "roboto",
+    heading: "ui-sans-serif, system-ui, sans-serif",
+    body: "Georgia, serif",
+    className: "font-sans",
+  },
+  {
+    id: "ysabeau",
+    heading: "Georgia, serif",
+    body: "ui-sans-serif, system-ui, sans-serif",
+    className: "font-serif italic",
+  },
+  {
+    id: "serif-bold",
+    heading: "Palatino, serif",
+    body: "Georgia, serif",
+    className: "font-serif font-bold",
+  },
+  {
+    id: "literata-mono",
+    heading: "Georgia, serif",
+    body: "ui-monospace, monospace",
+    className: "font-serif",
+  },
+] as const
+const ELEMENT_ROWS = [
+  { id: "link", label: "Link", className: "font-sans underline", color: "primary" },
+  { id: "captions", label: "Captions", className: "font-sans", color: "muted" },
+  { id: "button", label: "Button", className: "font-sans", color: "primary" },
+  { id: "heading", label: "Heading", className: "font-serif", color: "foreground" },
+] as const
 const requested = Astro.url.searchParams.get("section") ?? "styles"
 const section = SECTIONS.some((item) => item.id === requested) ? requested : "styles"
 const sectionLabel = t(SECTIONS.find((item) => item.id === section)?.label ?? msg("Styles"))
@@ -149,20 +204,7 @@ const blocks = [
         data-styles-panel
       >
         <header class="flex h-14 shrink-0 items-center justify-between border-b border-wa-nav-tab px-5">
-          <div class="flex min-w-0 items-center gap-2">
-            {section !== "styles" && (
-              <a
-                href="/wa-admin/appearance/styles"
-                aria-label={t("Back to Styles")}
-                class="flex size-7 items-center justify-center rounded-xs text-wa-control hover:text-primary focus-visible:shadow-wa-focus"
-              >
-                <ChevronLeft size={20} aria-hidden="true" />
-              </a>
-            )}
-            <h2 class="truncate text-admin-lg font-semibold text-wa-heading">
-              {section === "styles" ? t("Styles") : sectionLabel}
-            </h2>
-          </div>
+          <h2 class="truncate text-admin-lg font-semibold text-wa-heading">{t("Styles")}</h2>
           <div class="flex items-center gap-1 text-wa-table-cell" aria-hidden="true">
             <span class="flex size-8 items-center justify-center"><Eye size={20} /></span>
             <span class="flex size-8 items-center justify-center"><EllipsisVertical size={20} /></span>
@@ -220,6 +262,23 @@ const blocks = [
               value={(SECTION_KEYS[section] ?? []).join(",")}
             />
             <div class="flex flex-1 flex-col gap-4 overflow-y-auto px-5 py-5 text-admin">
+              <div class="flex flex-col gap-2">
+                <div class="flex items-center gap-3">
+                  <a
+                    href="/wa-admin/appearance/styles"
+                    aria-label={t("Back to Styles")}
+                    class="flex size-11 shrink-0 items-center justify-center rounded-xs border border-primary text-primary hover:bg-background focus-visible:shadow-wa-focus"
+                  >
+                    <ChevronLeft size={22} aria-hidden="true" />
+                  </a>
+                  <h3 class="text-admin-lg font-medium text-wa-heading">{sectionLabel}</h3>
+                </div>
+                {SECTION_DESCRIPTIONS[section] && (
+                  <p class="text-admin leading-snug text-wa-table-cell">
+                    {t(SECTION_DESCRIPTIONS[section])}
+                  </p>
+                )}
+              </div>
               {section === "browse" && (
                 <div class="flex flex-col gap-3">
                   <p class="text-wa-table-cell">
@@ -238,48 +297,168 @@ const blocks = [
                 </div>
               )}
               {section === "colors" && (
-                <div class="grid gap-3 sm:grid-cols-2">
-                  {COLORS.map((field) => (
-                    <label class="flex flex-col gap-1">
-                      <span>{t(field.label)}</span>
-                      <Input
-                        name={field.key}
-                        value={stored[field.key] ?? ""}
-                        placeholder={t("Theme colour")}
-                        class={FIELD}
-                        data-style-token={field.key}
-                      />
-                      {field.hint && (
-                        <span class="text-admin-xs text-wa-table-cell">{t(field.hint)}</span>
-                      )}
-                      {errors[field.key] && (
-                        <span role="alert" class="text-destructive">{t(errors[field.key])}</span>
-                      )}
-                    </label>
-                  ))}
+                <div class="flex flex-col gap-5">
+                  <div>
+                    <p class="text-admin-xs font-semibold uppercase tracking-wide text-wa-control">
+                      {t("Palette")}
+                    </p>
+                    <details class="group mt-2 rounded-xs border border-wa-nav-tab">
+                      <summary class="flex h-12 cursor-pointer list-none items-center gap-3 px-3 focus-visible:shadow-wa-focus">
+                        <span class="flex items-center gap-1">
+                          <span
+                            class="size-4 rounded-full border border-wa-nav-tab bg-[var(--wa-swatch)]"
+                            style:--wa-swatch={stored.primary || "var(--primary)"}
+                          ></span>
+                          <span
+                            class="size-4 rounded-full border border-wa-nav-tab bg-[var(--wa-swatch)]"
+                            style:--wa-swatch={stored.background || "var(--background)"}
+                          ></span>
+                          <span
+                            class="size-4 rounded-full border border-wa-nav-tab bg-[var(--wa-swatch)]"
+                            style:--wa-swatch={stored.foreground || "var(--foreground)"}
+                          ></span>
+                          <span
+                            class="size-4 rounded-full border border-wa-nav-tab bg-[var(--wa-swatch)]"
+                            style:--wa-swatch={stored.accent3 || "var(--color-accent-3)"}
+                          ></span>
+                        </span>
+                        <span class="flex-1 text-admin font-medium">{t("Edit palette")}</span>
+                        <ChevronRight
+                          size={18}
+                          aria-hidden="true"
+                          class="text-wa-table-cell transition-transform group-open:rotate-90"
+                        />
+                      </summary>
+                      <div class="grid gap-3 border-t border-wa-nav-tab p-3 sm:grid-cols-2">
+                        {COLORS.map((field) => (
+                          <label class="flex flex-col gap-1">
+                            <span class="flex items-center gap-2">
+                              <span
+                                class="size-4 rounded-xs border border-wa-nav-tab bg-[var(--wa-swatch)]"
+                                style:--wa-swatch={`var(--swatch-${field.key}, var(--background))`}
+                              ></span>
+                              <span>{t(field.label)}</span>
+                            </span>
+                            <Input
+                              name={field.key}
+                              value={stored[field.key] ?? ""}
+                              placeholder={t("Theme colour")}
+                              class={FIELD}
+                              data-style-token={field.key}
+                            />
+                            {errors[field.key] && (
+                              <span role="alert" class="text-destructive">{t(errors[field.key])}</span>
+                            )}
+                          </label>
+                        ))}
+                      </div>
+                    </details>
+                  </div>
+                  <div>
+                    <p class="text-admin-xs font-semibold uppercase tracking-wide text-wa-control">
+                      {t("Elements")}
+                    </p>
+                    <div class="mt-2 flex flex-col divide-y divide-wa-nav-tab rounded-xs border border-wa-nav-tab text-admin">
+                      {ELEMENT_ROWS.map((row) => (
+                        <span class="flex h-11 items-center gap-3 px-3">
+                          <span class="flex items-center gap-1">
+                            <span
+                              class="size-4 rounded-full border border-wa-nav-tab bg-[var(--wa-swatch)]"
+                              style:--wa-swatch={`var(--swatch-${row.color}, var(--${row.color}))`}
+                            ></span>
+                            <span
+                              class="size-4 rounded-full border border-wa-nav-tab bg-[var(--wa-swatch)]"
+                              style:--wa-swatch="var(--background)"
+                            ></span>
+                          </span>
+                          <span class={row.className}>{t(row.label)}</span>
+                        </span>
+                      ))}
+                    </div>
+                  </div>
                 </div>
               )}
               {section === "typography" && (
-                <div class="flex flex-col gap-3">
-                  {TYPE.map((field) => (
-                    <label class="flex flex-col gap-1">
-                      <span>{t(field.label)}</span>
-                      <Input
-                        name={field.key}
-                        value={stored[field.key] ?? ""}
-                        placeholder={t("Theme font family")}
-                        class={FIELD}
-                        data-style-token={field.key}
-                      />
-                      <span class="text-admin-xs text-wa-table-cell">{t(field.hint)}</span>
-                      {errors[field.key] && (
-                        <span role="alert" class="text-destructive">{t(errors[field.key])}</span>
-                      )}
-                    </label>
-                  ))}
-                  <p class="text-wa-table-cell">
-                    {t("Fonts apply to the whole site through CSS variables; empty fields keep the theme default.")}
-                  </p>
+                <div class="flex flex-col gap-5">
+                  <div>
+                    <p class="text-admin-xs font-semibold uppercase tracking-wide text-wa-control">
+                      {t("Typesets")}
+                    </p>
+                    <div class="mt-2 grid grid-cols-3 gap-2" data-typesets>
+                      {TYPESETS.map((typeset, index) => (
+                        <button
+                          type="button"
+                          data-typeset
+                          data-heading={typeset.heading}
+                          data-body={typeset.body}
+                          class:list={[
+                            "flex h-[52px] items-center justify-center rounded-xs border border-wa-nav-tab text-[22px] text-wa-control hover:border-wa-control focus-visible:shadow-wa-focus",
+                            index === 0 && "border-wa-control",
+                          ]}
+                          aria-label={t("Typeset {index}", { index: index + 1 })}
+                        >
+                          <span class={typeset.className}>Aa</span>
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                  <div>
+                    <p class="text-admin-xs font-semibold uppercase tracking-wide text-wa-control">
+                      {t("Fonts")}
+                    </p>
+                    <div class="mt-2 flex flex-col divide-y divide-wa-nav-tab rounded-xs border border-wa-nav-tab">
+                      {TYPE.map((field) => (
+                        <label class="flex items-center gap-3 px-3 py-2">
+                          <span class="w-20 shrink-0 text-admin text-wa-table-cell">
+                            {t(field.label)}
+                          </span>
+                          <Input
+                            name={field.key}
+                            value={stored[field.key] ?? ""}
+                            placeholder={t("Theme font family")}
+                            class={`${FIELD} h-8`}
+                            data-style-token={field.key}
+                          />
+                          <span class="shrink-0 text-admin-xs text-wa-table-cell">
+                            {t("1 variant")}
+                          </span>
+                        </label>
+                      ))}
+                    </div>
+                    {TYPE.map(
+                      (field) =>
+                        errors[field.key] && (
+                          <span role="alert" class="text-destructive">{t(errors[field.key])}</span>
+                        ),
+                    )}
+                  </div>
+                  <div>
+                    <p class="text-admin-xs font-semibold uppercase tracking-wide text-wa-control">
+                      {t("Elements")}
+                    </p>
+                    <div class="mt-2 flex flex-col divide-y divide-wa-nav-tab rounded-xs border border-wa-nav-tab text-admin">
+                      {[
+                        ["Text", "font-sans"],
+                        ["Links", "font-sans underline"],
+                        ["Headings", "font-serif font-bold"],
+                        ["Captions", "font-sans"],
+                        ["Buttons", "font-sans"],
+                      ].map(([label, className]) => (
+                        <span class="flex h-11 items-center gap-3 px-3">
+                          <span class={`w-5 text-center text-admin ${className}`}>Aa</span>
+                          <span>{t(label)}</span>
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                  <div>
+                    <p class="text-admin-xs font-semibold uppercase tracking-wide text-wa-control">
+                      {t("Font sizes")}
+                    </p>
+                    <div class="mt-2 rounded-xs border border-wa-nav-tab px-3 py-3 text-admin text-wa-table-cell">
+                      {t("Font size presets")}
+                    </div>
+                  </div>
                 </div>
               )}
               {section === "background" && (
@@ -425,5 +604,21 @@ const blocks = [
     frame.addEventListener("load", apply)
     form?.addEventListener("input", apply)
     form?.addEventListener("change", apply)
+
+    const typesetButtons = [...document.querySelectorAll<HTMLButtonElement>("[data-typeset]")]
+    typesetButtons.forEach((button) => {
+      button.addEventListener("click", () => {
+        const heading = form?.querySelector<HTMLInputElement>('input[name="fontHeading"]')
+        const body = form?.querySelector<HTMLInputElement>('input[name="fontBody"]')
+        if (heading) heading.value = button.dataset.heading ?? ""
+        if (body) body.value = button.dataset.body ?? ""
+        for (const other of typesetButtons) {
+          other.classList.toggle("border-wa-control", other === button)
+          if (other !== button) other.classList.add("border-wa-nav-tab")
+        }
+        button.classList.remove("border-wa-nav-tab")
+        apply()
+      })
+    })
   })()
 </script>
