@@ -8,6 +8,7 @@ import { ok } from "../responses.ts"
 import {
   createPattern,
   deletePattern,
+  duplicatePattern,
   getPattern,
   listPatterns,
   patternCreateSchema,
@@ -42,6 +43,15 @@ export function patternRoutes(hooks: HookEngine) {
       async (c) => {
         const ctx = await serviceContext(c, hooks)
         return ok(c, await updatePattern(ctx, c.req.valid("param").id, c.req.valid("json")))
+      },
+    )
+    .post(
+      "/patterns/:id/duplicate",
+      requireUser(),
+      zValidator("param", idParam, invalidInput),
+      async (c) => {
+        const ctx = await serviceContext(c, hooks)
+        return ok(c, await duplicatePattern(ctx, c.req.valid("param").id), 201)
       },
     )
     .delete(

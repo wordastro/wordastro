@@ -2,7 +2,13 @@
 // Appearance → Patterns (docs/21 §5): lists stored patterns and lets editors toggle synced mode or
 // delete them; sections are created from the site editor's toolbar.
 import AdminLayout from "@wa/admin/AdminLayout.astro"
-import { deletePattern, listPatterns, ServiceError, updatePattern } from "@wa/core"
+import {
+  deletePattern,
+  duplicatePattern,
+  listPatterns,
+  ServiceError,
+  updatePattern,
+} from "@wa/core"
 import { Alert, AlertDescription } from "@wa/ui"
 import { requireAdmin } from "@/lib/admin"
 
@@ -21,6 +27,12 @@ if (Astro.request.method === "POST") {
     if (action === "delete" && id) {
       await deletePattern(admin.ctx, id)
       notice = { kind: "success", message: t("Pattern deleted.") }
+    } else if (action === "duplicate" && id) {
+      const copy = await duplicatePattern(admin.ctx, id)
+      notice = {
+        kind: "success",
+        message: t("Pattern duplicated as {title}.", { title: copy.title }),
+      }
     } else if (action === "toggle" && id) {
       const synced = form.get("synced") === "1"
       await updatePattern(admin.ctx, id, { synced })
@@ -77,6 +89,17 @@ const formatDate = (iso: string) => {
             <td class="py-3 pe-3">{pattern.synced ? t("Synced") : t("Unsynced")}</td>
             <td class="py-3 pe-3 text-wa-table-cell">{formatDate(pattern.updatedAt)}</td>
             <td class="flex flex-wrap items-center gap-2 py-3">
+              <a
+                href={`/wa-admin/appearance/patterns/${pattern.id}`}
+                class="inline-flex h-8 items-center rounded-xs border border-wa-control px-2 font-medium hover:text-primary focus-visible:shadow-wa-focus"
+              >{t("Edit")}</a>
+              <form method="post">
+                <input type="hidden" name="id" value={pattern.id} />
+                <input type="hidden" name="do" value="duplicate" />
+                <button type="submit" class="h-8 rounded-xs border border-wa-control px-2 font-medium hover:text-primary focus-visible:shadow-wa-focus">
+                  {t("Duplicate")}
+                </button>
+              </form>
               <form method="post">
                 <input type="hidden" name="id" value={pattern.id} />
                 <input type="hidden" name="do" value="toggle" />

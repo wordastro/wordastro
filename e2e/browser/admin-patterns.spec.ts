@@ -8,6 +8,10 @@ test("lists, toggles and deletes a stored pattern", async ({ page, request }, te
   if (typeof origin !== "string") throw new Error("the project needs a baseURL")
   const headers = { "X-WA-Request": "1", Origin: origin }
   const title = `Pattern admin ${Date.now()}`
+  const slug = title
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "")
   const created = await request.post("/wa-api/patterns", {
     headers,
     data: {
@@ -35,7 +39,30 @@ test("lists, toggles and deletes a stored pattern", async ({ page, request }, te
     await expect(row).toContainText("Unsynced")
     const detail = await request.get(`/wa-api/patterns/${id}`, { headers })
     expect((await detail.json()).data.synced).toBe(false)
-    await row.getByRole("button", { name: "Delete" }).click()
+    await row.getByRole("link", { name: "Edit" }).click()
+    await expect(page.getByRole("heading", { name: "Edit Pattern" })).toBeVisible()
+    const titleInput = page.locator('input[name="title"]')
+    await expect(titleInput).toHaveValue(title)
+    await titleInput.fill(`${title} edited`)
+    await page.getByRole("button", { name: "Save Changes" }).click()
+    await expect(page.getByText("Pattern saved.")).toBeVisible()
+    await expect(page.locator('input[name="title"]')).toHaveValue(`${title} edited`)
+    const updated = await request.get(`/wa-api/patterns/${id}`, { headers })
+    expect((await updated.json()).data.title).toBe(`${title} edited`)
+    await page.goto("/wa-admin/appearance/patterns")
+    const editedRow = page.locator(`[data-pattern="${id}"]`)
+    await editedRow.getByRole("button", { name: "Duplicate" }).click()
+    await expect(page.locator('[role="status"]')).toContainText(`${title} edited copy`)
+    const list = await request.get("/wa-api/patterns", { headers })
+    const patterns = ((await list.json()) as { data: { id: string; title: string }[] }).data
+    const copy = patterns.find((item) => item.title === `${title} edited copy`)
+    expect(copy).toBeTruthy()
+    if (copy) {
+      await request.delete(`/wa-api/patterns/${copy.id}`, {
+        headers: { ...headers, "Content-Type": "application/json" },
+      })
+    }
+    await editedRow.getByRole("button", { name: "Delete" }).click()
     await expect(page.getByText("Pattern deleted.")).toBeVisible()
     await expect(row).toHaveCount(0)
   } finally {

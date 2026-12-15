@@ -169,6 +169,26 @@ export async function updatePattern(
   return viewOf(next)
 }
 
+/** Copies a pattern's content and metadata under "<title> copy" (docs/20 patterns/:id/duplicate). */
+export async function duplicatePattern(ctx: ServiceContext, id: string): Promise<PatternView> {
+  requireCan(ctx, "patterns:manage")
+  const source = await loadPatternRow(ctx, id)
+  const title = `${source.title} copy`.slice(0, 200)
+  const now = nowIso()
+  const row: Pattern = {
+    ...source,
+    id: ulid(),
+    slug: await freeSlug(ctx, title),
+    title,
+    content: source.content,
+    createdAt: now,
+    updatedAt: now,
+  }
+  await ctx.platform.db.client.insert(patterns).values(row)
+  await publishChange(ctx, [])
+  return viewOf(row)
+}
+
 export async function deletePattern(
   ctx: ServiceContext,
   id: string,

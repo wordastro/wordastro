@@ -69,6 +69,22 @@ await describeEachTarget("patterns API", (openDb) => {
       pattern.id,
     ])
 
+    const duplicated = await call(app, `/wa-api/patterns/${pattern.id}/duplicate`, {
+      cookie: admin,
+      body: {},
+    })
+    expect(duplicated.status).toBe(201)
+    const copy = (await json<Envelope<PatternBody>>(duplicated)).data
+    expect(copy.title).toBe("Services section copy")
+    expect(copy.slug).toBe("services-section-copy")
+    expect(copy.content).toEqual(pattern.content)
+    expect(copy.id).not.toBe(pattern.id)
+    const deniedDuplicate = await call(app, `/wa-api/patterns/${pattern.id}/duplicate`, {
+      cookie: subscriber,
+      body: {},
+    })
+    expect(deniedDuplicate.status).toBe(403)
+
     const updated = await call(app, `/wa-api/patterns/${pattern.id}`, {
       method: "PATCH",
       cookie: admin,
