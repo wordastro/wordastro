@@ -11,6 +11,7 @@ import {
   importFieldGroups,
   listCollections,
   listFieldGroups,
+  parseLegacyFieldGroups,
   ServiceError,
   updateFieldGroup,
 } from "@wa/core"
@@ -70,7 +71,33 @@ export async function loadFieldGroupsScreen(
           303,
         )
       }
-      if (form.get("do") === "import") {
+      if (form.get("do") === "import-legacy") {
+        const upload = form.get("file")
+        if (!(upload instanceof File) || upload.size === 0) {
+          notice = { kind: "error", message: "Choose a legacy field JSON file to import." }
+          Astro.response.status = 422
+        } else {
+          let parsed: ReturnType<typeof parseLegacyFieldGroups> | null = null
+          try {
+            parsed = parseLegacyFieldGroups(JSON.parse(await upload.text()))
+          } catch {
+            parsed = null
+          }
+          if (!parsed) {
+            notice = { kind: "error", message: "The file is not a legacy field group export." }
+            Astro.response.status = 422
+          } else {
+            const result = await importFieldGroups(admin.ctx, { groups: parsed.groups })
+            const unknown = parsed.unknownTypes.length
+              ? ` ${parsed.unknownTypes.length} unknown type(s) became JSON.`
+              : ""
+            return Astro.redirect(
+              `${FIELD_GROUPS}?message=${encodeURIComponent(`Imported legacy field groups: ${result.created} created, ${result.updated} updated.${unknown}`)}`,
+              303,
+            )
+          }
+        }
+      } else if (form.get("do") === "import") {
         const upload = form.get("file")
         if (!(upload instanceof File) || upload.size === 0) {
           notice = { kind: "error", message: "Choose a JSON file to import." }

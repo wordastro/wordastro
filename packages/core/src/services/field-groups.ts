@@ -50,6 +50,8 @@ export const CUSTOM_FIELD_TYPES = [
   "repeater",
   "flexibleContent",
   "clone",
+  "blocks",
+  "json",
 ] as const
 
 export const LOCATION_PARAMS = [

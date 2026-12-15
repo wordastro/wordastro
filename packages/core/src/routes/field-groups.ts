@@ -19,6 +19,7 @@ import {
   listFieldGroups,
   updateFieldGroup,
 } from "../services/field-groups.ts"
+import { parseLegacyFieldGroups } from "../services/legacy-fields-import.ts"
 import { invalidInput, serviceContext } from "./service-context.ts"
 
 const keyParam = z.object({ key: z.string().min(1).max(64) })
@@ -39,6 +40,17 @@ export function fieldGroupRoutes(hooks: HookEngine) {
       const ctx = await serviceContext(c, hooks)
       return ok(c, await exportFieldGroups(ctx))
     })
+    .post(
+      "/plugins/custom-fields/field-groups/import-legacy",
+      requireUser(),
+      zValidator("json", z.unknown(), invalidInput),
+      async (c) => {
+        const ctx = await serviceContext(c, hooks)
+        const parsed = parseLegacyFieldGroups(c.req.valid("json"))
+        const result = await importFieldGroups(ctx, { groups: parsed.groups })
+        return ok(c, { ...result, unknownTypes: parsed.unknownTypes }, 201)
+      },
+    )
     .post(
       "/plugins/custom-fields/field-groups/import",
       requireUser(),

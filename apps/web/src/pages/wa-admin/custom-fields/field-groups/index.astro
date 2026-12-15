@@ -32,6 +32,21 @@ const current = Astro.url.searchParams.get("status") ?? "all"
           class="h-8 rounded-xs border border-wa-control px-2 font-medium hover:text-primary focus-visible:shadow-wa-focus"
         >{t("Import JSON")}</button>
       </form>
+      <form method="post" enctype="multipart/form-data" class="flex items-center gap-1" data-import-legacy>
+        <input type="hidden" name="do" value="import-legacy" />
+        <input
+          type="file"
+          name="file"
+          accept=".json,application/json"
+          required
+          aria-label={t("Legacy field group JSON file")}
+          class="h-8 max-w-48 rounded-xs border border-wa-control px-2 text-admin-xs text-wa-control focus-visible:shadow-wa-focus"
+        />
+        <button
+          type="submit"
+          class="h-8 rounded-xs border border-wa-control px-2 font-medium hover:text-primary focus-visible:shadow-wa-focus"
+        >{t("Import legacy JSON")}</button>
+      </form>
       <a
         href="/wa-api/plugins/custom-fields/field-groups/export"
         class="inline-flex h-8 items-center rounded-xs border border-wa-control px-3 text-admin font-medium hover:text-primary focus-visible:shadow-wa-focus"

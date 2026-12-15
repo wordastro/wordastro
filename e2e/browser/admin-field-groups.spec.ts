@@ -10,6 +10,7 @@ test("creates a field group and uses its fields on a post", async ({ page, reque
   let groupKey = ""
   let copyKey = ""
   let importedKey = ""
+  let legacyKey = ""
   let entryId = ""
   try {
     await page.goto("/wa-admin/custom-fields/field-groups/new")
@@ -80,6 +81,33 @@ test("creates a field group and uses its fields on a post", async ({ page, reque
     importedKey =
       importedGroups.find((item) => item.title === "Dish details copy imported")?.key ?? ""
     expect(importedKey).toMatch(/^group_/)
+    const legacyFile = {
+      name: "legacy-fields.json",
+      mimeType: "application/json",
+      buffer: Buffer.from(
+        JSON.stringify([
+          {
+            key: "group_legacy_ui",
+            title: "Legacy imported",
+            active: true,
+            location: [[{ param: "post_type", operator: "==", value: "posts" }]],
+            fields: [
+              { key: "field_legacy_ui", label: "Launch", name: "launch", type: "date_picker" },
+            ],
+          },
+        ]),
+      ),
+    }
+    await page.locator('[data-import-legacy] input[name="file"]').setInputFiles(legacyFile)
+    await page
+      .locator("[data-import-legacy]")
+      .getByRole("button", { name: "Import legacy JSON" })
+      .click()
+    await expect(page.locator('[role="status"]')).toContainText("Imported legacy field groups")
+    const afterLegacy = await request.get("/wa-api/plugins/custom-fields/field-groups", { headers })
+    const legacyGroups = (await afterLegacy.json()).data.items as { key: string; title: string }[]
+    legacyKey = legacyGroups.find((item) => item.title === "Legacy imported")?.key ?? ""
+    expect(legacyKey).toMatch(/^group_/)
 
     await page.goto("/wa-admin/posts/new")
     await page.getByLabel("Add title").fill("Field group post")
@@ -101,7 +129,7 @@ test("creates a field group and uses its fields on a post", async ({ page, reque
     expect(saved.data).toMatchObject({ price: 14, notes: "Fresh bread" })
   } finally {
     const jsonHeaders = { ...headers, "Content-Type": "application/json" }
-    for (const key of [groupKey, copyKey, importedKey]) {
+    for (const key of [groupKey, copyKey, importedKey, legacyKey]) {
       if (!key) continue
       await request.delete(`/wa-api/plugins/custom-fields/field-groups/${key}`, {
         headers: jsonHeaders,

@@ -188,4 +188,81 @@ await describeEachTarget("field groups API", (openDb) => {
       ).status,
     ).toBe(404)
   })
+
+  it("imports legacy field groups with mapped types, choices and locations", async () => {
+    db = await openDb()
+    const { app } = await openAuthApp(db)
+    const admin = await signUp(app, "admin@example.com")
+    expect(
+      (
+        await call(app, "/wa-api/collections", {
+          cookie: admin,
+          body: { slug: "posts", label: "Posts", labelSingular: "Post" },
+        })
+      ).status,
+    ).toBe(201)
+    const legacy = [
+      {
+        key: "group_legacy1",
+        title: "Legacy event",
+        active: true,
+        location: [[{ param: "post_type", operator: "==", value: "posts" }]],
+        menu_order: 2,
+        description: "From a legacy export",
+        fields: [
+          {
+            key: "field_legacy1",
+            label: "Start",
+            name: "start",
+            type: "date_time_picker",
+            required: 1,
+          },
+          {
+            key: "field_legacy2",
+            label: "Difficulty",
+            name: "difficulty",
+            type: "select",
+            choices: { easy: "Easy", hard: "Hard" },
+            default_value: "easy",
+            wrapper: { width: "50", id: "difficulty-wrap" },
+          },
+          { key: "field_legacy3", label: "Weird", name: "weird", type: "color_palette" },
+        ],
+      },
+    ]
+    const imported = await call(app, "/wa-api/plugins/custom-fields/field-groups/import-legacy", {
+      cookie: admin,
+      body: legacy,
+    })
+    expect(imported.status, await imported.clone().text()).toBe(201)
+    const result = (
+      await json<
+        Envelope<{
+          created: number
+          updated: number
+          unknownTypes: string[]
+          groups: GroupBody[]
+        }>
+      >(imported)
+    ).data
+    expect(result).toMatchObject({ created: 1, updated: 0, unknownTypes: ["color_palette"] })
+    const group = result.groups[0]
+    expect(group?.title).toBe("Legacy event")
+    expect(group?.fields.map((field) => field.type)).toEqual(["dateTimePicker", "select", "json"])
+    expect(group?.fields[1]).toMatchObject({
+      name: "difficulty",
+      defaultValue: "easy",
+      wrapper: { width: 50, id: "difficulty-wrap" },
+    })
+    expect(group?.fields[1]?.options).toEqual([
+      { value: "easy", label: "Easy" },
+      { value: "hard", label: "Hard" },
+    ])
+    const fields = await call(app, "/wa-api/collections/posts", { cookie: admin })
+    expect(
+      ((await json<Envelope<{ fields: { slug: string }[] }>>(fields)).data.fields ?? []).map(
+        (field) => field.slug,
+      ),
+    ).toEqual(["start", "difficulty", "weird"])
+  })
 })
