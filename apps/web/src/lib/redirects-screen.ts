@@ -148,6 +148,23 @@ export async function loadRedirectsScreen(Astro: AstroGlobal): Promise<Redirects
     listRedirects(ctx, { search }),
     listNotFound(ctx, { search }),
   ])
+  if (tab === "redirects" && Astro.url.searchParams.get("export") === "csv") {
+    const cell = (value: unknown) => `"${String(value ?? "").replaceAll('"', '""')}"`
+    const lines = [
+      ["source", "target", "code", "match", "category", "enabled", "hits"].join(","),
+      ...items.map((row) =>
+        [row.source, row.target, row.code, row.match, row.category, row.enabled, row.hits]
+          .map(cell)
+          .join(","),
+      ),
+    ]
+    return new Response(`${lines.join("\n")}\n`, {
+      headers: {
+        "content-type": "text/csv; charset=utf-8",
+        "content-disposition": 'attachment; filename="redirects.csv"',
+      },
+    })
+  }
   const editId = Astro.url.searchParams.get("edit")
   const sourceParam = Astro.url.searchParams.get("source")
   const editing = editId

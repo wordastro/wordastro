@@ -25,6 +25,12 @@ test("manages redirects and turns a 404 into a rule", async ({ page }, testInfo)
   await add("/vanished/", "", "exact", "410")
   await expect(page.locator("[data-redirect-row]")).toHaveCount(3)
 
+  const exported = await page.request.get("/wa-admin/tools/redirects?export=csv")
+  expect(exported.status()).toBe(200)
+  const csvBody = await exported.text()
+  expect(csvBody).toContain('"source","target","code"')
+  expect(csvBody).toContain('"/old-garden/"')
+
   const exact = await page.request.get("/old-garden/", { maxRedirects: 0, headers })
   expect(exact.status()).toBe(301)
   expect(exact.headers().location).toContain("/hello-world/")

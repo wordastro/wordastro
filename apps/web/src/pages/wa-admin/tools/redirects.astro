@@ -176,10 +176,13 @@ const when = (iso: string | null) => (iso ? formatDate(iso, dateLocale, true) : 
         </p>
       </form>
 
-      <form method="get" role="search" class="flex items-center gap-1.5">
-        <Input name="s" value={search} placeholder={t("Search redirects")} class="h-8 w-64" aria-label={t("Search redirects")} />
-        <Button type="submit" variant="outline" size="sm">{t("Search")}</Button>
-      </form>
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <form method="get" role="search" class="flex items-center gap-1.5">
+          <Input name="s" value={search} placeholder={t("Search redirects")} class="h-8 w-64" aria-label={t("Search redirects")} />
+          <Button type="submit" variant="outline" size="sm">{t("Search")}</Button>
+        </form>
+        <a href={`${REDIRECTS}?export=csv`} class="text-primary underline">{t("Export CSV")}</a>
+      </div>
       {items.length === 0 ? (
         <p class="text-admin text-muted-foreground">{t("No redirects yet.")}</p>
       ) : (
