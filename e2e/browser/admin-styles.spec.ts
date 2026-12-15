@@ -11,6 +11,16 @@ test("saves site style tokens and resets them", async ({ page }) => {
   await expect(page.getByRole("link", { name: "Colors", exact: true })).toBeVisible()
   await expect(page.getByRole("link", { name: "Blocks & Elements" })).toBeVisible()
   await expect(page.locator("iframe[data-style-preview]")).toBeVisible()
+
+  await page.getByRole("link", { name: "Style Book" }).click()
+  await expect(page).toHaveURL(/preview=stylebook/)
+  const stylebook = page.locator("[data-stylebook]")
+  await expect(stylebook).toBeVisible()
+  await expect(stylebook.getByRole("heading", { name: "Heading 1" })).toBeVisible()
+  await stylebook.getByRole("link", { name: "Close Style Book" }).click()
+  await expect(page.locator("[data-stylebook]")).toHaveCount(0)
+  await expect(page.getByRole("heading", { name: "Styles", level: 2 })).toBeVisible()
+
   try {
     await page.getByRole("link", { name: "Colors", exact: true }).click()
     await expect(page).toHaveURL(/\?section=colors/)

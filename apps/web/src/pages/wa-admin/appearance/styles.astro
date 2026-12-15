@@ -126,6 +126,7 @@ const ELEMENT_ROWS = [
   { id: "button", label: "Button", className: "font-sans", color: "primary" },
   { id: "heading", label: "Heading", className: "font-serif", color: "foreground" },
 ] as const
+const stylebook = Astro.url.searchParams.get("preview") === "stylebook"
 const requested = Astro.url.searchParams.get("section") ?? "styles"
 const section = SECTIONS.some((item) => item.id === requested) ? requested : "styles"
 const sectionLabel = t(SECTIONS.find((item) => item.id === section)?.label ?? msg("Styles"))
@@ -197,6 +198,89 @@ const blocks = [
   <div class="flex h-[calc(100dvh-2rem)] min-h-[560px]" data-design-shell>
     <DesignSidebar active="styles" />
 
+    {stylebook && (
+      <div class="flex min-w-0 flex-1 bg-background p-2.5">
+        <section
+          class="flex min-h-0 flex-1 flex-col overflow-hidden rounded-lg bg-card text-wa-control"
+          aria-label={t("Style Book")}
+          data-stylebook
+        >
+          <header class="flex h-14 shrink-0 items-center justify-between border-b border-wa-nav-tab px-6">
+            <h2 class="text-admin-lg font-semibold text-wa-heading">{t("Style Book")}</h2>
+            <a
+              href="/wa-admin/appearance/styles"
+              aria-label={t("Close Style Book")}
+              class="inline-flex h-8 items-center rounded-xs border border-wa-nav-tab px-3 text-admin hover:text-primary focus-visible:shadow-wa-focus"
+            >{t("Close")}</a>
+          </header>
+          <div class="flex flex-1 flex-col gap-8 overflow-y-auto p-8">
+            <div class="border-b border-wa-nav-tab pb-6">
+              <p class="text-admin-xs font-semibold uppercase tracking-wide text-wa-table-cell">{t("Typography")}</p>
+              <h1 class="mt-3 text-4xl font-semibold tracking-tight">Heading 1</h1>
+              <h2 class="mt-2 text-3xl font-semibold tracking-tight">Heading 2</h2>
+              <h3 class="mt-2 text-2xl font-semibold">Heading 3</h3>
+              <p class="mt-3 max-w-2xl text-base leading-relaxed">
+                {t("Paragraph text shows the body font, size and line height used across the site. Use it to preview how long-form content reads.")}
+              </p>
+              <p class="mt-2 text-sm text-muted-foreground">{t("Small text and captions appear in a lighter tone.")}</p>
+              <blockquote class="mt-4 border-s-2 border-wa-control ps-4 text-base italic">
+                {t("A short quotation shows blockquote styling.")}
+              </blockquote>
+            </div>
+            <div class="border-b border-wa-nav-tab pb-6">
+              <p class="text-admin-xs font-semibold uppercase tracking-wide text-wa-table-cell">{t("Colors")}</p>
+              <div class="mt-3 flex flex-wrap gap-4">
+                {[
+                  ["Primary", "bg-primary"],
+                  ["Background", "bg-background"],
+                  ["Foreground", "bg-foreground"],
+                  ["Card", "bg-card"],
+                  ["Muted", "bg-muted"],
+                  ["Border", "bg-border"],
+                ].map(([label, swatch]) => (
+                  <span class="flex items-center gap-2 text-admin">
+                    <span class={`size-8 rounded-full border border-wa-nav-tab ${swatch}`}></span>
+                    <span>{t(label)}</span>
+                  </span>
+                ))}
+              </div>
+            </div>
+            <div class="border-b border-wa-nav-tab pb-6">
+              <p class="text-admin-xs font-semibold uppercase tracking-wide text-wa-table-cell">{t("Elements")}</p>
+              <div class="mt-3 flex flex-wrap items-center gap-3">
+                <a href="#" class="text-primary underline underline-offset-4">{t("Link")}</a>
+                <a
+                  href="#"
+                  class="inline-flex h-9 items-center rounded-xs bg-primary px-3 text-admin font-medium text-primary-foreground hover:bg-wa-primary-hover"
+                >{t("Button")}</a>
+                <a
+                  href="#"
+                  class="inline-flex h-9 items-center rounded-xs border border-wa-control px-3 text-admin font-medium hover:text-primary"
+                >{t("Outline button")}</a>
+                <input
+                  type="text"
+                  value={t("Input field")}
+                  aria-label={t("Input field")}
+                  class="h-9 w-48 rounded-xs border border-input bg-card px-2 text-admin text-wa-control"
+                />
+              </div>
+            </div>
+            <div>
+              <p class="text-admin-xs font-semibold uppercase tracking-wide text-wa-table-cell">{t("Layout")}</p>
+              <div class="mt-3 grid gap-4 sm:grid-cols-3">
+                {[1, 2, 3].map((column) => (
+                  <div class="rounded-xs border border-wa-nav-tab bg-background p-4 text-admin">
+                    <p class="font-medium">{t("Column {number}", { number: column })}</p>
+                    <p class="mt-1 text-wa-table-cell">{t("Content width and spacing preview.")}</p>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+    )}
+    {!stylebook && (
     <div class="flex min-w-0 flex-1 gap-2.5 bg-background p-2.5">
       <section
         class="flex w-[380px] max-w-[46%] shrink-0 flex-col overflow-hidden rounded-lg bg-card text-wa-control"
@@ -205,9 +289,18 @@ const blocks = [
       >
         <header class="flex h-14 shrink-0 items-center justify-between border-b border-wa-nav-tab px-5">
           <h2 class="truncate text-admin-lg font-semibold text-wa-heading">{t("Styles")}</h2>
-          <div class="flex items-center gap-1 text-wa-table-cell" aria-hidden="true">
-            <span class="flex size-8 items-center justify-center"><Eye size={20} /></span>
-            <span class="flex size-8 items-center justify-center"><EllipsisVertical size={20} /></span>
+          <div class="flex items-center gap-1 text-wa-table-cell">
+            <a
+              href="/wa-admin/appearance/styles?preview=stylebook"
+              aria-label={t("Style Book")}
+              title={t("Style Book")}
+              class="flex size-8 items-center justify-center rounded-xs hover:text-primary focus-visible:shadow-wa-focus"
+            >
+              <Eye size={20} aria-hidden="true" />
+            </a>
+            <span class="flex size-8 items-center justify-center" aria-hidden="true">
+              <EllipsisVertical size={20} />
+            </span>
           </div>
         </header>
 
@@ -562,6 +655,7 @@ const blocks = [
         ></iframe>
       </div>
     </div>
+    )}
   </div>
 </AdminLayout>
 
