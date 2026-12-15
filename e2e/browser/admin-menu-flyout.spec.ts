@@ -14,12 +14,12 @@ test("opens the Appearance submenu before navigating to a child", async ({ page 
   await expect(appearance).toHaveAttribute("aria-expanded", "true")
   await expect(submenu.getByRole("link", { name: "Editor" })).toBeVisible()
 
-  await submenu.getByRole("link", { name: "Styles" }).click()
-  await expect(page).toHaveURL(/\/wa-admin\/appearance\/styles$/)
+  await submenu.getByRole("link", { name: "Menus" }).click()
+  await expect(page).toHaveURL(/\/wa-admin\/nav-menus$/)
   await expect(appearance).toHaveAttribute("aria-expanded", "true")
 
   await appearance.click()
-  await expect(page).toHaveURL(/\/wa-admin\/appearance\/styles$/)
+  await expect(page).toHaveURL(/\/wa-admin\/nav-menus$/)
   await expect(submenu).toBeHidden()
   await expect(appearance).toHaveAttribute("aria-expanded", "false")
 })
