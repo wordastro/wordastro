@@ -18,6 +18,7 @@ const READ_TOOLS = new Set([
   "search.query",
   "patterns.list",
   "taxonomies.list",
+  "taxonomies.listTerms",
   "menus.get",
 ])
 

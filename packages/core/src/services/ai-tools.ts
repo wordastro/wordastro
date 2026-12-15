@@ -12,6 +12,7 @@ import { parseInput, requireCan, type ServiceContext, ServiceError } from "./con
 import { createEntry, getEntry, listEntries, updateEntry } from "./entries.ts"
 import { entryCreateSchema, entryListSchema, entryUpdateSchema } from "./entry-input.ts"
 import { publishEntry, unpublishEntry } from "./entry-status.ts"
+import { setEntryTerms } from "./entry-terms.ts"
 import {
   createFieldGroup,
   fieldGroupCreateSchema,
@@ -26,7 +27,7 @@ import { createMenu, getMenu, listMenus, MENU_CAPABILITY, updateMenu } from "./m
 import { getOptions, setOptions } from "./options.ts"
 import { listPatterns } from "./patterns.ts"
 import { searchEntries, searchInputSchema } from "./search.ts"
-import { listTaxonomies } from "./taxonomies.ts"
+import { createTerm, listTaxonomies, listTerms, termCreateSchema } from "./taxonomies.ts"
 
 export interface AiTool {
   name: string
@@ -353,6 +354,37 @@ export const AI_TOOLS: AiTool[] = [
     capability: "content:read",
     input: z.object({}),
     run: async (ctx) => listTaxonomies(ctx),
+  },
+  {
+    name: "taxonomies.listTerms",
+    description: "List terms of a taxonomy (for example categories or tags).",
+    capability: "content:read",
+    input: z.object({ taxonomy: z.string().min(1).max(64) }),
+    run: async (ctx, input) => listTerms(ctx, (input as { taxonomy: string }).taxonomy),
+  },
+  {
+    name: "terms.create",
+    description: "Create a term in a taxonomy.",
+    capability: "taxonomies:manage",
+    input: z.object({ taxonomy: z.string().min(1).max(64), ...termCreateSchema.shape }),
+    run: async (ctx, input) => {
+      const { taxonomy, ...term } = input as { taxonomy: string } & z.input<typeof termCreateSchema>
+      return createTerm(ctx, taxonomy, term)
+    },
+  },
+  {
+    name: "terms.assign",
+    description: "Replace an entry's terms in one taxonomy with the given term ids.",
+    capability: "taxonomies:assign",
+    input: z.object({
+      entryId: z.string().min(1).max(64),
+      taxonomy: z.string().min(1).max(64),
+      termIds: z.array(z.string().min(1).max(64)).max(100),
+    }),
+    run: async (ctx, input) => {
+      const value = input as { entryId: string; taxonomy: string; termIds: string[] }
+      return setEntryTerms(ctx, value.entryId, value.taxonomy, value.termIds)
+    },
   },
   {
     name: "menus.get",

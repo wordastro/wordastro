@@ -2,6 +2,7 @@ import { afterEach, expect, it, vi } from "vitest"
 import {
   call,
   describeEachTarget,
+  insertRows,
   json,
   openAuthApp,
   openRegistration,
@@ -526,5 +527,77 @@ await describeEachTarget("MCP server API", (openDb) => {
     const rejected = await tool("content.blocks.remove", { id: markdownId, key: "p1" })
     expect(rejected.isError).toBe(true)
     expect(rejected.value.error?.code).toBe("VALIDATION_ERROR")
+  })
+
+  it("creates terms and assigns them through MCP tools", async () => {
+    db = await openDb()
+    const { app } = await openAuthApp(db)
+    const admin = await signUp(app, "admin@example.com")
+    const full = await createToken(app, admin, ["full"])
+    expect(
+      (
+        await call(app, "/wa-api/collections", {
+          cookie: admin,
+          body: { slug: "posts", label: "Posts", labelSingular: "Post" },
+        })
+      ).status,
+    ).toBe(201)
+    const now = new Date().toISOString()
+    await insertRows(db, "taxonomies", [
+      {
+        name: "category",
+        label: "Categories",
+        label_singular: "Category",
+        collections: JSON.stringify(["posts"]),
+        translation_group: "category",
+        source: "core",
+        created_at: now,
+        updated_at: now,
+      },
+    ])
+    const entry = await call(app, "/wa-api/entries", {
+      cookie: admin,
+      body: {
+        collection: "posts",
+        title: "Term entry",
+        slug: "term-entry",
+        contentFormat: "markdown",
+        content: "Body",
+      },
+    })
+    expect(entry.status, await entry.clone().text()).toBe(201)
+    const entryId = ((await entry.json()) as Envelope<{ id: string }>).data.id
+    const tool = async (name: string, args: Record<string, unknown>) => {
+      const response = await rpc(app, full, {
+        jsonrpc: "2.0",
+        id: 1,
+        method: "tools/call",
+        params: { name, arguments: args },
+      })
+      const body = await json<JsonRpcResponse>(response)
+      return {
+        isError: body.result?.isError,
+        value: JSON.parse(body.result?.content?.[0]?.text ?? "{}"),
+      }
+    }
+    const created = await tool("terms.create", {
+      taxonomy: "category",
+      slug: "news",
+      label: "News",
+    })
+    expect(created.isError).toBeUndefined()
+    const termId = (created.value as { id: string }).id
+    expect(termId).toBeTruthy()
+    const assigned = await tool("terms.assign", {
+      entryId,
+      taxonomy: "category",
+      termIds: [termId],
+    })
+    expect(assigned.isError).toBeUndefined()
+    expect((assigned.value as { id: string }[]).map((term) => term.id)).toEqual([termId])
+    const listed = await tool("taxonomies.listTerms", { taxonomy: "category" })
+    expect((listed.value as { slug: string }[]).map((term) => term.slug)).toEqual(["news"])
+    const linked = await db.all("SELECT term_group FROM entry_terms WHERE taxonomy = 'category'")
+    expect(linked).toHaveLength(1)
   })
 })
