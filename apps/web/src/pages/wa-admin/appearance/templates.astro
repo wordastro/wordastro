@@ -1,0 +1,299 @@
+---
+// Appearance → Templates (site editor reference SE08): theme template cards with the Design
+// sidebar, search, Add Template dialog and links into the Site Editor.
+import AdminLayout from "@wa/admin/AdminLayout.astro"
+import { SITE_THEME } from "@wa/core"
+import { themeTemplates } from "@wa/db"
+import { Check, ChevronLeft, LayoutGrid, LayoutTemplate, Plus, Search, X } from "@wa/icons/astro"
+import { Button } from "@wa/ui"
+import { eq } from "drizzle-orm"
+import { requireAdmin } from "@/lib/admin"
+
+export const prerender = false
+
+const admin = await requireAdmin(Astro, "theme:edit_styles")
+if (admin instanceof Response) return admin
+const { ctx, manifest } = admin
+const { t } = admin.i18n
+
+const DEFAULT_TEMPLATES = [
+  {
+    slug: "all-archives",
+    title: "All Archives",
+    description:
+      "Displays any archive, including posts by a single author, category, tag, taxonomy, custom post type, and date. This template will serve as a fallback when more specific templates (e.g. Category or Tag) cannot be found.",
+  },
+  {
+    slug: "home",
+    title: "Blog Home",
+    description:
+      'Displays the latest posts as either the site homepage or as the "Posts page" as defined under reading settings. If it exists, the Front Page template overrides this template when posts are shown on the homepage.',
+  },
+  {
+    slug: "index",
+    title: "Index",
+    description:
+      "Used as a fallback template for all pages when a more specific template is not defined.",
+  },
+  { slug: "page-no-title", title: "Page No Title", description: "" },
+  {
+    slug: "404",
+    title: "Page: 404",
+    description:
+      "Displays when a visitor views a non-existent page, such as a dead link or a mistyped URL.",
+  },
+  {
+    slug: "page",
+    title: "Pages",
+    description:
+      "Displays a static page unless a custom template has been applied to that page or a dedicated template exists.",
+  },
+  { slug: "search", title: "Search Results", description: "" },
+  { slug: "single", title: "Single Posts", description: "" },
+]
+const storedTemplates = await ctx.platform.db.client
+  .select()
+  .from(themeTemplates)
+  .where(eq(themeTemplates.theme, SITE_THEME))
+  .catch(() => [])
+const extraTemplates = storedTemplates
+  .filter(
+    (row) => row.slug !== "front-page" && !DEFAULT_TEMPLATES.some((item) => item.slug === row.slug),
+  )
+  .map((row) => ({
+    slug: row.slug,
+    title: row.title,
+    description: row.description ?? "",
+  }))
+const allTemplates = [...DEFAULT_TEMPLATES, ...extraTemplates]
+const search = (Astro.url.searchParams.get("s") ?? "").trim().toLowerCase()
+const templates = allTemplates.filter(
+  (item) =>
+    !search || `${item.title} ${item.description} ${item.slug}`.toLowerCase().includes(search),
+)
+const themeLabel = t("Twenty Five")
+const previewLabel = (title: string) => {
+  if (title === "Blog Home") return ["Blog", "Hello world!", "Welcome to your site."]
+  if (title === "All Archives") return ["Archive type: Name", "Posts from this archive."]
+  if (title === "Index") return ["Blog", "Latest posts."]
+  if (title === "Page: 404") return ["Page not found", "Try a search."]
+  if (title === "Pages") return ["Title", "Page content."]
+  if (title === "Search Results") return ['Search results for "search term"', "No results."]
+  if (title === "Single Posts") return ["Post title", "Post content."]
+  return ["Title", "Template preview."]
+}
+const sidebarRow =
+  "flex h-10 items-center gap-3 rounded-xs px-3 text-sidebar-foreground hover:bg-white/10 focus-visible:shadow-wa-focus focus-visible:outline-none"
+const ADD_OPTIONS = [
+  "Front Page",
+  "Pages",
+  "Author Archives",
+  "Category Archives",
+  "Date Archives",
+  "Tag Archives",
+  "Single item: Post",
+  "Custom template",
+]
+---
+
+<AdminLayout manifest={manifest} title="Templates" design>
+  <div class="flex h-[calc(100dvh-2rem)] min-h-[560px]" data-design-shell>
+    <aside
+      class="hidden w-[295px] shrink-0 flex-col bg-sidebar text-sidebar-foreground lg:flex"
+      data-templates-sidebar
+    >
+      <div class="flex flex-col gap-5 px-5 pt-5 pb-4">
+        <a
+          href="/wa-admin/appearance/editor"
+          aria-label={t("Open site editor")}
+          class="flex size-6 items-center justify-start rounded-xs text-sidebar-foreground hover:text-sidebar-primary focus-visible:shadow-wa-focus"
+        >
+          <ChevronLeft size={24} aria-hidden="true" />
+        </a>
+        <div>
+          <h1 class="text-[23px] leading-tight font-normal text-sidebar-foreground">{t("Templates")}</h1>
+          <p class="mt-2 max-w-[230px] text-admin leading-snug text-sidebar-accent-foreground">
+            {t("Create new templates, or reset any customizations made to the templates supplied by your theme.")}
+          </p>
+        </div>
+      </div>
+      <nav aria-label={t("Template categories")} class="flex-1 px-3 pb-4">
+        <ul class="flex flex-col gap-0.5 text-admin-lg">
+          <li>
+            <a href="/wa-admin/appearance/templates" aria-current="page" class:list={[sidebarRow, "bg-white/10"]}>
+              <LayoutTemplate size={20} aria-hidden="true" class="shrink-0 opacity-90" />
+              <span>{t("All templates")}</span>
+            </a>
+          </li>
+          <li>
+            <a href="/wa-admin/appearance/templates?theme=twentyfive" class={sidebarRow}>
+              <LayoutGrid size={20} aria-hidden="true" class="shrink-0 opacity-70" />
+              <span>{themeLabel}</span>
+            </a>
+          </li>
+        </ul>
+      </nav>
+      <div class="mt-auto flex items-center gap-2 border-t border-white/10 px-5 py-4 text-admin text-sidebar-foreground">
+        <Check size={16} aria-hidden="true" />
+        <span>{t("Saved")}</span>
+      </div>
+    </aside>
+
+    <div class="flex min-w-0 flex-1 flex-col bg-background p-2.5">
+      <div
+        class="flex min-h-0 flex-1 flex-col overflow-hidden rounded-lg bg-card text-wa-control"
+        data-templates-panel
+      >
+        <div class="flex flex-wrap items-start justify-between gap-3 px-6 pt-4 pb-3">
+          <div>
+            <h2 class="text-admin-title font-normal text-wa-heading">{t("Templates")}</h2>
+            <p class="mt-1 text-admin text-wa-table-cell">
+              {t("A list of all templates from all sources.")}
+            </p>
+          </div>
+          <Button type="button" data-open-add-template class="h-9 gap-1.5 rounded-xs">
+            <Plus size={16} aria-hidden="true" />
+            {t("Add Template")}
+          </Button>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2 border-b border-wa-nav-tab px-6 py-3">
+          <form method="get" role="search" class="flex items-center gap-2">
+            <div class="relative flex items-center">
+              <Search
+                size={18}
+                aria-hidden="true"
+                class="pointer-events-none absolute start-3 text-wa-table-cell"
+              />
+              <input
+                type="search"
+                name="s"
+                value={search}
+                placeholder={t("Search")}
+                aria-label={t("Search templates")}
+                class="h-9 w-64 rounded-xs border border-wa-control bg-card ps-9 pe-3 text-admin text-wa-control placeholder:text-wa-table-cell focus-visible:shadow-wa-focus"
+              />
+            </div>
+          </form>
+          <div class="ms-auto flex items-center gap-2 text-wa-table-cell" aria-hidden="true">
+            <span class="flex size-8 items-center justify-center rounded-xs border border-wa-nav-tab">
+              <LayoutGrid size={18} />
+            </span>
+          </div>
+        </div>
+
+        <div
+          class="grid flex-1 grid-cols-1 gap-x-5 gap-y-7 overflow-y-auto p-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
+          data-templates-grid
+        >
+          {templates.map((template) => (
+            <article class="flex min-w-0 flex-col" data-template-card={template.slug}>
+              <a
+                href="/wa-admin/appearance/editor"
+                class="block aspect-[4/3] overflow-hidden rounded-sm border border-wa-nav-tab bg-background p-4 focus-visible:shadow-wa-focus"
+                aria-label={t("Open {title} template", { title: template.title })}
+              >
+                <div class="flex h-full flex-col gap-1.5 rounded-xs bg-card p-3 text-center">
+                  <span class="truncate text-admin-xs font-medium text-wa-control">
+                    {previewLabel(template.title)[0]}
+                  </span>
+                  <span class="mx-auto h-1 w-1/2 rounded-full bg-wa-nav-tab"></span>
+                  <span class="mx-auto h-1 w-1/3 rounded-full bg-wa-nav-tab"></span>
+                  <span class="mt-auto truncate text-admin-xs text-wa-table-cell">
+                    {template.slug === "404"
+                      ? previewLabel(template.title)[1]
+                      : "Hello world!"}
+                  </span>
+                </div>
+              </a>
+              <h3 class="mt-3 text-admin font-medium text-wa-heading">
+                <a
+                  href="/wa-admin/appearance/editor"
+                  class="hover:underline"
+                >{template.title}</a>
+              </h3>
+              {template.description && (
+                <p class="mt-1.5 text-admin leading-snug text-wa-control">
+                  {template.description}
+                </p>
+              )}
+              <div class="mt-2 flex items-center gap-2 text-admin-xs text-wa-table-cell">
+                <span>{t("Author")}</span>
+                <LayoutTemplate size={16} aria-hidden="true" />
+                <span>{themeLabel}</span>
+              </div>
+            </article>
+          ))}
+        </div>
+
+        {templates.length === 0 && (
+          <div class="flex flex-1 items-center justify-center px-6 py-16 text-admin text-wa-table-cell">
+            {t("No templates match your search.")}
+          </div>
+        )}
+
+        <div class="flex items-center justify-between border-t border-wa-nav-tab px-6 py-3 text-admin text-wa-table-cell">
+          <span>{t("Page 1")}</span>
+          <span>{templates.length} {templates.length === 1 ? t("template") : t("templates")}</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <dialog
+    class="m-auto w-[min(520px,92vw)] rounded-lg bg-card p-0 text-admin text-wa-control shadow-lg backdrop:bg-wa-control/40"
+    data-add-template-dialog
+    aria-label={t("Add Template")}
+  >
+    <div class="flex items-center justify-between border-b border-wa-nav-tab px-5 py-3">
+      <h2 class="text-admin-lg font-semibold text-wa-heading">{t("Add Template")}</h2>
+      <button
+        type="button"
+        data-close-add-template
+        class="flex size-8 items-center justify-center rounded-xs hover:text-primary focus-visible:shadow-wa-focus"
+        aria-label={t("Close")}
+      >
+        <X size={18} aria-hidden="true" />
+      </button>
+    </div>
+    <div class="p-5">
+      <p class="text-admin text-wa-control">{t("Select what the new template should apply to:")}</p>
+      <ul class="mt-3 flex flex-col gap-1">
+        {ADD_OPTIONS.map((option) => (
+          <li>
+            <button
+              type="button"
+              data-add-template-option={option}
+              class="flex h-10 w-full items-center justify-between rounded-xs px-3 text-start text-admin text-wa-control hover:bg-background focus-visible:shadow-wa-focus"
+            >
+              <span>{t(option)}</span>
+              <span aria-hidden="true">›</span>
+            </button>
+          </li>
+        ))}
+      </ul>
+      <p class="mt-3 text-admin-xs text-wa-table-cell" data-add-template-hint hidden></p>
+    </div>
+  </dialog>
+</AdminLayout>
+
+<script>
+  ;(() => {
+    const dialog = document.querySelector<HTMLDialogElement>("[data-add-template-dialog]")
+    const open = document.querySelector<HTMLButtonElement>("[data-open-add-template]")
+    if (!dialog || !open) return
+    open.addEventListener("click", () => dialog.showModal())
+    dialog.querySelector("[data-close-add-template]")?.addEventListener("click", () => dialog.close())
+    dialog.addEventListener("click", (event) => {
+      if (event.target === dialog) dialog.close()
+    })
+    const hint = dialog.querySelector<HTMLElement>("[data-add-template-hint]")
+    dialog.querySelectorAll<HTMLButtonElement>("[data-add-template-option]").forEach((button) => {
+      button.addEventListener("click", () => {
+        if (!hint) return
+        hint.hidden = false
+        hint.textContent = `${button.dataset.addTemplateOption ?? ""}: edit the template from the Site Editor canvas.`
+      })
+    })
+  })()
+</script>
