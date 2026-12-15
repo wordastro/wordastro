@@ -71,6 +71,19 @@ test("imports an MDX file and keeps the mdx content format", async ({
     contentFormat: "mdx",
     content: "# MDX body\n\nSome text.\n",
   })
+  await page
+    .getByRole("toolbar", { name: "Editor toolbar" })
+    .getByRole("button", { name: "Publish" })
+    .click()
+  await expect(page.getByText("Post published.")).toBeVisible()
+  const permalink = await page.getByTestId("permalink").getAttribute("href")
+  if (!permalink) throw new Error("the permalink is missing")
+  await page.goto(permalink)
+  await expect(page.getByRole("heading", { level: 1, name: "MDX post" })).toBeVisible()
+  await expect(page.getByRole("heading", { level: 1, name: "MDX body" })).toBeVisible()
+  await expect(page.getByText("Some text.")).toBeVisible()
+  const download = await request.get(`/wa-api/entries/${entryId}/markdown`, { headers })
+  expect(download.headers()["content-disposition"]).toContain(".mdx")
   const jsonHeaders = { ...headers, "Content-Type": "application/json" }
   await request.delete(`/wa-api/entries/${entryId}`, { headers: jsonHeaders })
   await request.delete(`/wa-api/entries/${entryId}?permanent=1`, { headers: jsonHeaders })

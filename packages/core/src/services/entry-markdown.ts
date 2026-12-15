@@ -41,5 +41,6 @@ export async function exportEntryMarkdown(
     fields,
     body,
   )
-  return { filename: `${entry.slug}.md`, markdown }
+  const extension = entry.contentFormat === "mdx" ? "mdx" : "md"
+  return { filename: `${entry.slug}.${extension}`, markdown }
 }
