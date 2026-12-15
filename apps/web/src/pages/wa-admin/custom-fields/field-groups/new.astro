@@ -1,0 +1,16 @@
+---
+import AdminLayout from "@wa/admin/AdminLayout.astro"
+import FieldGroupEditor from "@/components/admin/FieldGroupEditor.astro"
+import { FIELD_GROUPS, loadFieldGroupEditor } from "@/lib/field-groups-screen"
+
+export const prerender = false
+
+const screen = await loadFieldGroupEditor(Astro, null)
+if (screen instanceof Response) return screen
+const { t } = screen.admin.i18n
+---
+
+<AdminLayout manifest={screen.admin.manifest} title="Add New Field Group" current={FIELD_GROUPS}>
+  <h1 class="pb-3 text-admin-title font-normal text-wa-heading">{t("Add New Field Group")}</h1>
+  <FieldGroupEditor {screen} />
+</AdminLayout>

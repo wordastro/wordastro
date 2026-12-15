@@ -73,6 +73,7 @@ await describeEachTarget("admin shell API", (open) => {
       "dashboard",
       "posts",
       "media",
+      "custom-fields",
       "comments",
       "appearance",
       "users",

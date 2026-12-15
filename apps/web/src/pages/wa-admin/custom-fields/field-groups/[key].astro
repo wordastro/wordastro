@@ -1,0 +1,25 @@
+---
+import AdminLayout from "@wa/admin/AdminLayout.astro"
+import FieldGroupEditor from "@/components/admin/FieldGroupEditor.astro"
+import { FIELD_GROUPS, loadFieldGroupEditor } from "@/lib/field-groups-screen"
+
+export const prerender = false
+
+const screen = await loadFieldGroupEditor(Astro, Astro.params.key ?? null)
+if (screen instanceof Response) return screen
+const { t } = screen.admin.i18n
+---
+
+<AdminLayout manifest={screen.admin.manifest} title="Edit Field Group" current={FIELD_GROUPS}>
+  <div class="flex flex-wrap items-center justify-between gap-2 pb-3">
+    <h1 class="text-admin-title font-normal text-wa-heading">{t("Edit Field Group")}</h1>
+    <form method="post">
+      <input type="hidden" name="do" value="delete" />
+      <button
+        type="submit"
+        class="h-8 rounded-xs border border-wa-control px-3 text-admin font-medium text-destructive hover:text-primary focus-visible:shadow-wa-focus"
+      >{t("Delete")}</button>
+    </form>
+  </div>
+  <FieldGroupEditor {screen} />
+</AdminLayout>

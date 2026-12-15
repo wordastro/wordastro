@@ -1,0 +1,66 @@
+---
+import AdminLayout from "@wa/admin/AdminLayout.astro"
+import { Alert, AlertDescription } from "@wa/ui"
+import { FIELD_GROUPS, loadFieldGroupsScreen } from "@/lib/field-groups-screen"
+
+export const prerender = false
+
+const screen = await loadFieldGroupsScreen(Astro)
+if (screen instanceof Response) return screen
+const { t } = screen.admin.i18n
+const tabBase =
+  "-mb-px flex items-center border-b-2 border-transparent px-3 py-2 hover:text-primary aria-selected:border-wa-control aria-selected:font-medium"
+const current = Astro.url.searchParams.get("status") ?? "all"
+---
+
+<AdminLayout manifest={screen.admin.manifest} title="Field Groups" current={FIELD_GROUPS}>
+  <div class="flex flex-wrap items-center justify-between gap-2 pb-2">
+    <h1 class="text-admin-title font-normal text-wa-heading">{t("Field Groups")}</h1>
+    <a
+      href={`${FIELD_GROUPS}/new`}
+      class="inline-flex h-8 items-center rounded-xs border border-wa-control px-3 text-admin font-medium hover:text-primary focus-visible:shadow-wa-focus"
+    >{t("Add New")}</a>
+  </div>
+  {screen.notice && (
+    <Alert variant={screen.notice.kind === "success" ? "success" : "destructive"} role="status" class="mb-3 w-fit">
+      <AlertDescription>{t(screen.notice.message)}</AlertDescription>
+    </Alert>
+  )}
+  <div role="tablist" class="flex items-center border-b border-wa-nav-tab text-admin">
+    {[["all", t("All")], ["active", t("Active")], ["inactive", t("Inactive")]].map(([id, label]) => (
+      <a
+        role="tab"
+        href={`${FIELD_GROUPS}?status=${id}`}
+        aria-selected={current === id}
+        class={tabBase}
+      >{label} ({screen.counts[id as "all" | "active" | "inactive"]})</a>
+    ))}
+  </div>
+  {screen.items.length === 0 ? (
+    <p class="mt-4 text-admin text-muted-foreground">{t("No Field Groups found. Add your first Field Group")}</p>
+  ) : (
+    <table class="mt-3 w-full max-w-5xl border-collapse text-admin">
+      <thead>
+        <tr class="border-b border-wa-nav-tab text-start text-admin-xs uppercase text-wa-table-cell">
+          <th class="py-2 pe-3 text-start font-medium">{t("Title")}</th>
+          <th class="py-2 pe-3 text-start font-medium">{t("Key")}</th>
+          <th class="py-2 pe-3 text-start font-medium">{t("Location")}</th>
+          <th class="py-2 pe-3 text-start font-medium">{t("Fields")}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {screen.items.map((item) => (
+          <tr class="border-b border-wa-nav-tab align-top" data-field-group={item.key}>
+            <td class="py-3 pe-3">
+              <a href={`${FIELD_GROUPS}/${item.key}`} class="font-medium text-primary hover:text-wa-link-hover">{item.title}</a>
+              {!item.active && <span class="ms-2 rounded-xs border border-wa-nav-tab px-1.5 py-0.5 text-admin-xs text-wa-table-cell">{t("Inactive")}</span>}
+            </td>
+            <td class="py-3 pe-3 font-mono text-admin-xs text-wa-table-cell">{item.key}</td>
+            <td class="py-3 pe-3 text-wa-table-cell">{item.location}</td>
+            <td class="py-3 pe-3">{item.fieldCount}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  )}
+</AdminLayout>

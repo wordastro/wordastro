@@ -104,6 +104,21 @@ const coreTail: MenuDef[] = [
     ],
   },
   {
+    id: "custom-fields",
+    label: "Custom Fields",
+    href: "/wa-admin/custom-fields/field-groups",
+    icon: "Table",
+    capability: "schema:manage",
+    children: [
+      {
+        id: "field-groups",
+        label: "Field Groups",
+        href: "/wa-admin/custom-fields/field-groups",
+        capability: "schema:manage",
+      },
+    ],
+  },
+  {
     id: "comments",
     label: "Comments",
     href: "/wa-admin/comments",
