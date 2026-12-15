@@ -210,6 +210,8 @@ const SITE_SETTINGS: Record<string, z.ZodType> = {
   "site:seo_kg_name": text(200),
   "site:seo_kg_logo": text(2000),
   "site:seo_social_profiles": text(2000),
+  "site:seo_monitor_ignore": text(2000),
+  "site:seo_monitor_limit": integer(10, 100_000),
   // Appearance → Styles runtime token overrides (docs/12 §5).
   "site:theme_tokens": themeTokensSchema,
   // Other core settings written by existing screens.

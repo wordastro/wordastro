@@ -102,6 +102,22 @@ export const seoFields: SettingDef[] = [
     default: "",
   },
   {
+    key: "seo_monitor_ignore",
+    label: msg("404 monitor ignore patterns"),
+    type: "textarea",
+    default: "",
+    description: msg(
+      "One path pattern per line; * matches any prefix or suffix. Bot user agents are always skipped.",
+    ),
+  },
+  {
+    key: "seo_monitor_limit",
+    label: msg("404 monitor row limit"),
+    type: "text",
+    default: "1000",
+    description: msg("Between 10 and 100000 stored paths."),
+  },
+  {
     key: "robots_txt",
     label: msg("Custom robots.txt"),
     type: "textarea",

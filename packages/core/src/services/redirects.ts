@@ -242,6 +242,32 @@ export interface NotFoundInput {
   path: string
   referrer?: string | null
   userAgent?: string | null
+  /** Maximum stored paths; new paths are skipped once the log is full. */
+  limit?: number
+}
+
+const BOT_AGENT =
+  /bot|crawler|spider|crawl|slurp|bingpreview|facebookexternalhit|embedly|headless|lighthouse/i
+
+/** True when a miss is ignored by settings or comes from a bot/crawler. */
+export function shouldLogNotFound(input: {
+  path: string
+  userAgent?: string | null
+  ignore?: string | null
+}): boolean {
+  if (input.userAgent && BOT_AGENT.test(input.userAgent)) return false
+  for (const raw of (input.ignore ?? "").split(/\r?\n/)) {
+    const pattern = raw.trim()
+    if (!pattern) continue
+    if (pattern.startsWith("*")) {
+      if (input.path.endsWith(pattern.slice(1))) return false
+    } else if (pattern.endsWith("*")) {
+      if (input.path.startsWith(pattern.slice(0, -1))) return false
+    } else if (input.path.includes(pattern)) {
+      return false
+    }
+  }
+  return true
 }
 
 export async function listNotFound(
@@ -272,6 +298,15 @@ export async function recordNotFound(
   input: NotFoundInput,
 ): Promise<void> {
   const now = nowIso()
+  const limit = input.limit ?? 1000
+  const existing = await db
+    .select({ id: notFoundLog.id })
+    .from(notFoundLog)
+    .where(eq(notFoundLog.path, input.path.slice(0, 2048)))
+  if (existing.length === 0) {
+    const [countRow] = await db.select({ count: sql<number>`count(*)` }).from(notFoundLog)
+    if (Number(countRow?.count ?? 0) >= limit) return
+  }
   await db
     .insert(notFoundLog)
     .values({

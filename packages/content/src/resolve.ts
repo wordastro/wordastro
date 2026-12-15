@@ -1,8 +1,14 @@
 // Catch-all path resolver (docs/05 §7): redirects, entry permalinks, home, 404.
-import { matchRedirect, orderRedirects, recordNotFound, recordRedirectHit } from "@wa/core"
-import { type Entry, entries, redirects } from "@wa/db"
+import {
+  matchRedirect,
+  orderRedirects,
+  recordNotFound,
+  recordRedirectHit,
+  shouldLogNotFound,
+} from "@wa/core"
+import { type Entry, entries, options, redirects } from "@wa/db"
 import type { Platform } from "@wa/platform"
-import { and, eq, isNull, like, ne } from "drizzle-orm"
+import { and, eq, inArray, isNull, like, ne } from "drizzle-orm"
 import type { WaEntry } from "./entry.ts"
 import {
   compileRoutes,
@@ -158,11 +164,25 @@ export async function resolveUrl(url: URL, info: ResolveRequestInfo = {}): Promi
     }
   }
   try {
-    await recordNotFound(platform.db.client, {
-      path,
-      referrer: info.referrer,
-      userAgent: info.userAgent,
-    })
+    const settingRows = await db
+      .select({ key: options.key, value: options.value })
+      .from(options)
+      .where(inArray(options.key, ["site:seo_monitor_ignore", "site:seo_monitor_limit"]))
+    const settings = new Map(settingRows.map((row) => [row.key, row.value]))
+    const ignore =
+      typeof settings.get("site:seo_monitor_ignore") === "string"
+        ? (settings.get("site:seo_monitor_ignore") as string)
+        : ""
+    const rawLimit = Number(settings.get("site:seo_monitor_limit"))
+    const limit = Number.isFinite(rawLimit) && rawLimit >= 10 ? Math.min(rawLimit, 100_000) : 1000
+    if (shouldLogNotFound({ path, userAgent: info.userAgent, ignore })) {
+      await recordNotFound(platform.db.client, {
+        path,
+        referrer: info.referrer,
+        userAgent: info.userAgent,
+        limit,
+      })
+    }
   } catch {
     // The monitor is best-effort; a failed log must not hide the 404 page.
   }
