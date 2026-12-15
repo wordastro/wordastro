@@ -1,7 +1,8 @@
 // Catch-all path resolver (docs/05 §7): redirects, entry permalinks, home, 404.
+import { matchRedirect, orderRedirects, recordNotFound, recordRedirectHit } from "@wa/core"
 import { type Entry, entries, redirects } from "@wa/db"
 import type { Platform } from "@wa/platform"
-import { and, eq, isNull, like } from "drizzle-orm"
+import { and, eq, isNull, like, ne } from "drizzle-orm"
 import type { WaEntry } from "./entry.ts"
 import {
   compileRoutes,
@@ -21,16 +22,50 @@ export type Resolved =
 
 const PREVIEW_PARAM = "_preview"
 
+export interface ResolveRequestInfo {
+  referrer?: string | null
+  userAgent?: string | null
+}
+
+async function served(platform: Platform, id: string): Promise<void> {
+  try {
+    await recordRedirectHit(platform.db.client, id)
+  } catch {
+    // A hit counter must never break the redirect itself.
+  }
+}
+
+function resolvedHit(hit: ReturnType<typeof matchRedirect>): Resolved | null {
+  if (!hit) return null
+  if (hit.status === 410 || hit.status === 451 || !hit.location) {
+    return { kind: "gone", status: hit.status }
+  }
+  return { kind: "redirect", location: hit.location, status: hit.status }
+}
+
 async function tableRedirect(platform: Platform, path: string): Promise<Resolved | null> {
-  const [row] = await platform.db.client
+  const db = platform.db.client
+  const [exact] = await db
     .select()
     .from(redirects)
     .where(
       and(eq(redirects.source, path), eq(redirects.match, "exact"), eq(redirects.enabled, true)),
     )
-  if (!row) return null
-  if (!row.target || row.code === 410 || row.code === 451) return { kind: "gone", status: row.code }
-  return { kind: "redirect", location: row.target, status: row.code }
+  if (exact) {
+    await served(platform, exact.id)
+    return resolvedHit(matchRedirect(exact, path))
+  }
+  const patterns = await db
+    .select()
+    .from(redirects)
+    .where(and(ne(redirects.match, "exact"), eq(redirects.enabled, true)))
+  for (const row of orderRedirects(patterns)) {
+    const hit = matchRedirect(row, path)
+    if (!hit) continue
+    await served(platform, row.id)
+    return resolvedHit(hit)
+  }
+  return null
 }
 
 /** An old slug of a live entry 301s to its current permalink (G15); chains collapse by id. */
@@ -75,7 +110,7 @@ async function present(
   }
 }
 
-export async function resolveUrl(url: URL): Promise<Resolved> {
+export async function resolveUrl(url: URL, info: ResolveRequestInfo = {}): Promise<Resolved> {
   const platform = await contentPlatform()
   const path = url.pathname
   const token = url.searchParams.get(PREVIEW_PARAM)
@@ -121,6 +156,15 @@ export async function resolveUrl(url: URL): Promise<Resolved> {
       const moved = await slugRedirect(platform, config, route.collection, params.slug)
       if (moved) return moved
     }
+  }
+  try {
+    await recordNotFound(platform.db.client, {
+      path,
+      referrer: info.referrer,
+      userAgent: info.userAgent,
+    })
+  } catch {
+    // The monitor is best-effort; a failed log must not hide the 404 page.
   }
   return { kind: "404" }
 }

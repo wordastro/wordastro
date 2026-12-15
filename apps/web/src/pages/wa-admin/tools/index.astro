@@ -6,6 +6,7 @@ import { can, revisionsKeep } from "@wa/core"
 import { msg } from "@wa/i18n"
 import { Button, Card, CardContent, CardDescription, CardHeader, CardTitle } from "@wa/ui"
 import { requireAdmin } from "@/lib/admin"
+import { REDIRECTS } from "@/lib/redirects-screen"
 import { applyRevisionsPost, SCHEDULED, TOOLS } from "@/lib/tools-screen"
 
 export const prerender = false
@@ -59,6 +60,11 @@ const cards = [
     title: t("Scheduled Actions"),
     text: t("See, run, retry and delete background jobs."),
     href: SCHEDULED,
+  },
+  {
+    title: t("Redirections"),
+    text: t("Send old URLs to new pages and review 404 misses."),
+    href: REDIRECTS,
   },
 ].filter((card) => card !== false)
 ---

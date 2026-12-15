@@ -23,6 +23,7 @@ import { patternRoutes } from "./routes/patterns.ts"
 import { previewRoutes } from "./routes/preview.ts"
 import { privacyRoutes } from "./routes/privacy.ts"
 import { profileRoutes } from "./routes/profile.ts"
+import { redirectRoutes } from "./routes/redirects.ts"
 import { searchRoutes } from "./routes/search.ts"
 import { siteDesignRevisionRoutes } from "./routes/site-design-revisions.ts"
 import { toolRoutes } from "./routes/tools.ts"
@@ -56,6 +57,7 @@ const routeTable: Record<string, ReadonlySet<string>> = {
   "/wa-api/comments": new Set(["GET", "HEAD"]),
   "/wa-api/comments/bulk": new Set(["POST"]),
   "/wa-api/menus": new Set(["GET", "HEAD", "POST"]),
+  "/wa-api/redirects": new Set(["GET", "HEAD", "POST"]),
   "/wa-api/components": new Set(["GET", "HEAD", "POST"]),
   "/wa-api/patterns": new Set(["GET", "HEAD", "POST"]),
   "/wa-api/site-design/revisions": new Set(["GET", "HEAD"]),
@@ -137,6 +139,7 @@ function typedRoutes(
     .route("/", patternRoutes(hooks))
     .route("/", siteDesignRevisionRoutes(hooks))
     .route("/", menuRoutes(hooks))
+    .route("/", redirectRoutes(hooks))
     .route("/", userRoutes(hooks))
     .route("/", profileRoutes(hooks))
     .route("/", privacyRoutes(hooks))

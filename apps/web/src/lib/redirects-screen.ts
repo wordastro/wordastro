@@ -1,0 +1,126 @@
+// Tools → Redirections and 404 Monitor (docs/11 seo §9-§10): rule CRUD and the miss log.
+import {
+  clearNotFound,
+  createRedirect,
+  deleteRedirect,
+  listNotFound,
+  listRedirects,
+  type NotFoundLog,
+  type Redirect,
+  ServiceError,
+  updateRedirect,
+} from "@wa/core"
+import { msg } from "@wa/i18n"
+import type { AstroGlobal } from "astro"
+import { type AdminContext, requireAdmin } from "./admin"
+import { TOOLS } from "./tools-screen"
+
+export const REDIRECTS = `${TOOLS}/redirects`
+export const NOT_FOUND = `${REDIRECTS}?tab=404`
+
+export interface RedirectsNotice {
+  kind: "success" | "error"
+  message: string
+}
+
+export interface RedirectsScreen {
+  admin: AdminContext
+  tab: "redirects" | "404"
+  items: Redirect[]
+  notFound: NotFoundLog[]
+  editing: Partial<Redirect> | null
+  notice: RedirectsNotice | null
+}
+
+const CODES = ["301", "302", "307", "410", "451"]
+const MATCHES = ["exact", "contains", "startsWith", "endsWith", "regex"]
+
+function readRule(form: FormData): Parameters<typeof createRedirect>[1] {
+  const text = (name: string) => String(form.get(name) ?? "").trim()
+  const code = Number(text("code"))
+  return {
+    source: text("source"),
+    ...(text("target") ? { target: text("target") } : {}),
+    match: MATCHES.includes(text("match"))
+      ? (text("match") as (typeof MATCHES)[number] as "exact")
+      : "exact",
+    code: (CODES.includes(String(code)) ? code : 301) as 301,
+    ...(text("category") ? { category: text("category") } : {}),
+    enabled: form.get("enabled") === "1",
+  }
+}
+
+export async function loadRedirectsScreen(Astro: AstroGlobal): Promise<RedirectsScreen | Response> {
+  const admin = await requireAdmin(Astro, "settings:manage")
+  if (admin instanceof Response) return admin
+  const { ctx } = admin
+  const tab = Astro.url.searchParams.get("tab") === "404" ? "404" : "redirects"
+  let notice: RedirectsNotice | null = null
+  if (Astro.request.method === "POST") {
+    const form = await Astro.request.formData()
+    try {
+      if (form.get("scope") === "404") {
+        await clearNotFound(ctx, String(form.get("id") ?? "") || undefined)
+        return Astro.redirect(
+          `${REDIRECTS}?tab=404&message=${encodeURIComponent("Log cleared.")}`,
+          303,
+        )
+      }
+      const action = String(form.get("action") ?? "")
+      const id = String(form.get("id") ?? "")
+      if (action === "delete") {
+        await deleteRedirect(ctx, id)
+        return Astro.redirect(
+          `${REDIRECTS}?message=${encodeURIComponent("Redirect deleted.")}`,
+          303,
+        )
+      }
+      if (action === "toggle") {
+        await updateRedirect(ctx, id, { enabled: form.get("enabled") !== "1" })
+        return Astro.redirect(
+          `${REDIRECTS}?message=${encodeURIComponent("Redirect updated.")}`,
+          303,
+        )
+      }
+      if (action === "update") {
+        await updateRedirect(ctx, id, readRule(form))
+        return Astro.redirect(
+          `${REDIRECTS}?message=${encodeURIComponent("Redirect updated.")}`,
+          303,
+        )
+      }
+      await createRedirect(ctx, readRule(form))
+      return Astro.redirect(`${REDIRECTS}?message=${encodeURIComponent("Redirect created.")}`, 303)
+    } catch (error) {
+      if (!(error instanceof ServiceError)) throw error
+      notice = {
+        kind: "error",
+        message: Object.values(error.fields ?? {})[0] ?? error.message,
+      }
+      Astro.response.status = error.status
+    }
+  }
+  const [items, notFound] = await Promise.all([listRedirects(ctx), listNotFound(ctx)])
+  const editId = Astro.url.searchParams.get("edit")
+  const sourceParam = Astro.url.searchParams.get("source")
+  const editing = editId
+    ? (items.find((item) => item.id === editId) ?? null)
+    : sourceParam
+      ? { source: sourceParam }
+      : null
+  if (!notice) {
+    const message = Astro.url.searchParams.get("message")
+    if (message) notice = { kind: "success", message }
+  }
+  return { admin, tab, items, notFound, editing, notice }
+}
+
+export const redirectLabels = {
+  matches: {
+    exact: msg("Exact match"),
+    contains: msg("Contains"),
+    startsWith: msg("Starts with"),
+    endsWith: msg("Ends with"),
+    regex: msg("Regular expression"),
+  } as Record<string, string>,
+}

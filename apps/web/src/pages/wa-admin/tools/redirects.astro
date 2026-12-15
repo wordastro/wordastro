@@ -1,0 +1,197 @@
+---
+import AdminLayout from "@wa/admin/AdminLayout.astro"
+import { Alert, AlertDescription, Button, Input } from "@wa/ui"
+import { formatDate } from "@/lib/admin"
+import { loadRedirectsScreen, NOT_FOUND, REDIRECTS, redirectLabels } from "@/lib/redirects-screen"
+
+export const prerender = false
+
+const screen = await loadRedirectsScreen(Astro)
+if (screen instanceof Response) return screen
+const { admin, tab, items, notFound, editing, notice } = screen
+const { t, dateLocale } = admin.i18n
+const tabBase =
+  "-mb-px border border-transparent border-b-2 px-3 py-1.5 hover:text-primary aria-[current=page]:border-wa-control aria-[current=page]:font-semibold"
+const FIELD =
+  "h-9 w-full rounded-xs border border-input bg-card px-2 text-admin text-wa-control outline-none placeholder:text-muted-foreground focus-visible:border-primary focus-visible:shadow-wa-focus"
+const LABEL = "flex flex-col gap-1 text-admin"
+const when = (iso: string | null) => (iso ? formatDate(iso, dateLocale, true) : "—")
+---
+
+<AdminLayout manifest={admin.manifest} title="Redirections" current={REDIRECTS}>
+  <h1 class="pt-[9px] pb-1 text-admin-title font-normal text-wa-heading">{t("Redirections")}</h1>
+  <nav aria-label={t("SEO tools")} class="mt-2 flex gap-1 border-b border-border text-admin">
+    <a href={REDIRECTS} aria-current={tab === "redirects" ? "page" : undefined} class={tabBase}>
+      {t("Redirections")} ({items.length})
+    </a>
+    <a href={NOT_FOUND} aria-current={tab === "404" ? "page" : undefined} class={tabBase}>
+      {t("404 Monitor")} ({notFound.length})
+    </a>
+  </nav>
+  {notice && (
+    <Alert variant={notice.kind === "success" ? "success" : "destructive"} role="status" class="mt-3">
+      <AlertDescription>{t(notice.message)}</AlertDescription>
+    </Alert>
+  )}
+
+  {tab === "404" ? (
+    <section class="mt-4 flex max-w-5xl flex-col gap-3" data-404-monitor>
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <p class="text-admin text-muted-foreground">
+          {t("Paths visitors requested that do not exist. Create a redirect to fix a miss.")}
+        </p>
+        {notFound.length > 0 && (
+          <form method="post">
+            <input type="hidden" name="scope" value="404" />
+            <Button type="submit" variant="outline">{t("Clear log")}</Button>
+          </form>
+        )}
+      </div>
+      {notFound.length === 0 ? (
+        <p class="text-admin text-muted-foreground">{t("No 404s logged yet.")}</p>
+      ) : (
+        <table class="w-full border-collapse text-admin">
+          <thead>
+            <tr class="border-b border-wa-nav-tab text-start text-admin-xs uppercase text-wa-table-cell">
+              <th class="py-2 pe-3 text-start font-medium">{t("Path")}</th>
+              <th class="py-2 pe-3 text-start font-medium">{t("Hits")}</th>
+              <th class="py-2 pe-3 text-start font-medium">{t("Last accessed")}</th>
+              <th class="py-2 pe-3 text-start font-medium">{t("Referrer")}</th>
+              <th class="py-2 text-start font-medium">{t("Actions")}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {notFound.map((row) => (
+              <tr class="border-b border-wa-nav-tab align-top" data-404-row>
+                <td class="py-2 pe-3 font-mono text-admin-xs">{row.path}</td>
+                <td class="py-2 pe-3">{row.hits}</td>
+                <td class="py-2 pe-3">{when(row.lastSeen)}</td>
+                <td class="max-w-64 truncate py-2 pe-3 text-muted-foreground">{row.referrer ?? "—"}</td>
+                <td class="py-2">
+                  <a
+                    class="text-primary underline"
+                    href={`${REDIRECTS}?source=${encodeURIComponent(row.path)}`}
+                  >{t("Create redirect")}</a>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
+    </section>
+  ) : (
+    <section class="mt-4 flex max-w-5xl flex-col gap-5">
+      <form method="post" class="flex flex-col gap-3 border border-border bg-card p-4" id="rule-form">
+        <input type="hidden" name="action" value={editing?.id ? "update" : "create"} />
+        {editing?.id && <input type="hidden" name="id" value={editing.id} />}
+        <h2 class="text-admin-lg font-semibold text-wa-heading">
+          {editing?.id ? t("Edit redirect") : t("Add redirect")}
+        </h2>
+        <div class="grid gap-3 sm:grid-cols-2">
+          <label class={LABEL}>
+            <span>{t("Source")}</span>
+            <Input
+              name="source"
+              required
+              value={editing?.source ?? ""}
+              placeholder="/old-url/"
+              class={FIELD}
+            />
+          </label>
+          <label class={LABEL}>
+            <span>{t("Target")}</span>
+            <Input
+              name="target"
+              value={editing?.target ?? ""}
+              placeholder="/new-url/"
+              class={FIELD}
+            />
+          </label>
+          <label class={LABEL}>
+            <span>{t("Match")}</span>
+            <select name="match" class={FIELD}>
+              {Object.entries(redirectLabels.matches).map(([value, label]) => (
+                <option value={value} selected={(editing?.match ?? "exact") === value}>
+                  {t(label)}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label class={LABEL}>
+            <span>{t("Code")}</span>
+            <select name="code" class={FIELD}>
+              {[301, 302, 307, 410, 451].map((code) => (
+                <option value={code} selected={(editing?.code ?? 301) === code}>{code}</option>
+              ))}
+            </select>
+          </label>
+          <label class={LABEL}>
+            <span>{t("Category")}</span>
+            <Input name="category" value={editing?.category ?? ""} class={FIELD} />
+          </label>
+          <label class="flex items-end gap-2 text-admin">
+            <input type="checkbox" name="enabled" value="1" checked={editing ? editing.enabled !== false : true} />
+            <span>{t("Active")}</span>
+          </label>
+        </div>
+        <div class="flex gap-2">
+          <Button type="submit">{editing?.id ? t("Save Changes") : t("Add redirect")}</Button>
+          {editing && (
+            <Button as="a" href={REDIRECTS} variant="outline">{t("Cancel")}</Button>
+          )}
+        </div>
+        <p class="text-admin-xs text-muted-foreground">
+          {t("Codes 410 and 451 remove the page; a target is not needed. Regex targets can use $1 groups.")}
+        </p>
+      </form>
+
+      {items.length === 0 ? (
+        <p class="text-admin text-muted-foreground">{t("No redirects yet.")}</p>
+      ) : (
+        <table class="w-full border-collapse text-admin" data-redirects-table>
+          <thead>
+            <tr class="border-b border-wa-nav-tab text-start text-admin-xs uppercase text-wa-table-cell">
+              <th class="py-2 pe-3 text-start font-medium">{t("Source")}</th>
+              <th class="py-2 pe-3 text-start font-medium">{t("Target")}</th>
+              <th class="py-2 pe-3 text-start font-medium">{t("Match")}</th>
+              <th class="py-2 pe-3 text-start font-medium">{t("Code")}</th>
+              <th class="py-2 pe-3 text-start font-medium">{t("Hits")}</th>
+              <th class="py-2 pe-3 text-start font-medium">{t("Last accessed")}</th>
+              <th class="py-2 text-start font-medium">{t("Actions")}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {items.map((row) => (
+              <tr class="border-b border-wa-nav-tab" data-redirect-row data-source={row.source}>
+                <td class="py-2 pe-3 font-mono text-admin-xs">{row.source}</td>
+                <td class="py-2 pe-3 font-mono text-admin-xs">{row.target ?? "—"}</td>
+                <td class="py-2 pe-3">{t(redirectLabels.matches[row.match] ?? row.match)}</td>
+                <td class="py-2 pe-3">{row.code}</td>
+                <td class="py-2 pe-3">{row.hits}</td>
+                <td class="py-2 pe-3">{when(row.lastHitAt)}</td>
+                <td class="flex flex-wrap items-center gap-2 py-2">
+                  <a href={`${REDIRECTS}?edit=${row.id}#rule-form`} class="text-primary underline">
+                    {t("Edit")}
+                  </a>
+                  <form method="post">
+                    <input type="hidden" name="action" value="toggle" />
+                    <input type="hidden" name="id" value={row.id} />
+                    <input type="hidden" name="enabled" value={row.enabled ? "1" : "0"} />
+                    <button type="submit" class="text-primary underline">
+                      {row.enabled ? t("Deactivate") : t("Activate")}
+                    </button>
+                  </form>
+                  <form method="post">
+                    <input type="hidden" name="action" value="delete" />
+                    <input type="hidden" name="id" value={row.id} />
+                    <button type="submit" class="text-destructive underline">{t("Delete")}</button>
+                  </form>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
+    </section>
+  )}
+</AdminLayout>

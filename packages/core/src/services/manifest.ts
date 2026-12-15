@@ -229,6 +229,12 @@ const coreTail: MenuDef[] = [
         href: "/wa-admin/tools/scheduled-actions",
         capability: "settings:manage",
       },
+      {
+        id: "tools-redirects",
+        label: "Redirections",
+        href: "/wa-admin/tools/redirects",
+        capability: "settings:manage",
+      },
     ],
   },
   {

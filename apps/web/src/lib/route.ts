@@ -9,7 +9,10 @@ type RedirectStatus = 301 | 302 | 303 | 307 | 308
  * set the 404/410 status, rendered pages get their cache tags.
  */
 export async function routeRequest(Astro: AstroGlobal): Promise<Response | Resolved> {
-  const resolved = await resolveUrl(Astro.url)
+  const resolved = await resolveUrl(Astro.url, {
+    referrer: Astro.request.headers.get("referer"),
+    userAgent: Astro.request.headers.get("user-agent"),
+  })
   if (resolved.kind === "redirect") {
     return Astro.redirect(resolved.location, resolved.status as RedirectStatus)
   }
