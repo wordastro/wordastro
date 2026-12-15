@@ -133,6 +133,12 @@ const coreTail: MenuDef[] = [
     icon: "Palette",
     children: [
       {
+        id: "themes",
+        label: "Themes",
+        href: "/wa-admin/appearance/themes",
+        capability: "themes:manage",
+      },
+      {
         id: "editor",
         label: "Editor",
         href: "/wa-admin/appearance/editor",
@@ -142,6 +148,12 @@ const coreTail: MenuDef[] = [
         id: "styles",
         label: "Styles",
         href: "/wa-admin/appearance/styles",
+        capability: "theme:edit_styles",
+      },
+      {
+        id: "fonts",
+        label: "Fonts",
+        href: "/wa-admin/appearance/fonts",
         capability: "theme:edit_styles",
       },
       {

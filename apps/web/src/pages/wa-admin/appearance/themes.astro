@@ -1,0 +1,142 @@
+---
+// Appearance → Themes: active theme card, links into the Site Editor and Styles, and the
+// Add Theme dialog.
+import AdminLayout from "@wa/admin/AdminLayout.astro"
+import { Check, Contrast, LayoutTemplate, Palette, Plus, X } from "@wa/icons/astro"
+import { Button } from "@wa/ui"
+import { requireAdmin } from "@/lib/admin"
+
+export const prerender = false
+
+const admin = await requireAdmin(Astro, "themes:manage")
+if (admin instanceof Response) return admin
+const { t } = admin.i18n
+---
+
+<AdminLayout manifest={admin.manifest} title="Themes" current="/wa-admin/appearance/themes">
+  <div class="flex flex-wrap items-center justify-between gap-2 pb-1">
+    <h1 class="text-admin-title font-normal text-wa-heading">{t("Themes")}</h1>
+    <Button type="button" data-open-add-theme class="h-9 gap-1.5 rounded-xs">
+      <Plus size={16} aria-hidden="true" />
+      {t("Add Theme")}
+    </Button>
+  </div>
+  <p class="max-w-2xl text-admin text-wa-table-cell">
+    {t("The active theme supplies layouts, templates and style defaults. Edit its styles and templates from the Site Editor.")}
+  </p>
+
+  <div class="mt-4 grid max-w-5xl gap-4 md:grid-cols-2 xl:grid-cols-3" data-theme-grid>
+    <article
+      class="flex flex-col overflow-hidden rounded-lg border border-wa-control bg-card text-wa-control"
+      data-theme-card="twentyfive"
+    >
+      <div class="flex aspect-[4/3] flex-col gap-2 bg-background p-6">
+        <div class="flex items-center justify-between text-admin-xs font-medium">
+          <span>{typeof admin.manifest.siteName === "string" ? admin.manifest.siteName : t("My site")}</span>
+          <span class="text-wa-table-cell">{t("Home   About")}</span>
+        </div>
+        <div class="mt-4 flex flex-col gap-2">
+          <span class="font-serif text-3xl leading-tight font-bold">{t("Bread Worth Waking Up For")}</span>
+          <span class="text-admin text-wa-table-cell">
+            {t("A clean editorial starter with cover, services and story sections.")}
+          </span>
+        </div>
+        <div class="mt-auto flex gap-2">
+          <span class="h-12 flex-1 rounded-xs border border-wa-nav-tab bg-card"></span>
+          <span class="h-12 flex-1 rounded-xs border border-wa-nav-tab bg-card"></span>
+          <span class="hidden h-12 flex-1 rounded-xs border border-wa-nav-tab bg-card sm:block"></span>
+        </div>
+      </div>
+      <div class="flex flex-col gap-2 border-t border-wa-nav-tab p-4">
+        <div class="flex items-center justify-between gap-2">
+          <h2 class="text-admin-lg font-semibold text-wa-heading">{t("Twenty Five")}</h2>
+          <span class="inline-flex items-center gap-1 rounded-full border border-wa-nav-tab px-2 py-0.5 text-admin-xs">
+            <Check size={12} aria-hidden="true" />
+            {t("Active")}
+          </span>
+        </div>
+        <p class="text-admin text-wa-table-cell">
+          {t("Bundled block theme with serif headings, fluid type and warm cover layouts.")}
+        </p>
+        <div class="mt-1 flex flex-wrap items-center gap-2 text-admin">
+          <a
+            href="/wa-admin/appearance/editor"
+            class="inline-flex h-8 items-center gap-1.5 rounded-xs bg-primary px-3 font-medium text-primary-foreground hover:bg-wa-primary-hover focus-visible:shadow-wa-focus"
+          >
+            <LayoutTemplate size={15} aria-hidden="true" />
+            {t("Open Site Editor")}
+          </a>
+          <a
+            href="/wa-admin/appearance/styles"
+            class="inline-flex h-8 items-center gap-1.5 rounded-xs border border-wa-control px-3 font-medium hover:text-primary focus-visible:shadow-wa-focus"
+          >
+            <Contrast size={15} aria-hidden="true" />
+            {t("Customize styles")}
+          </a>
+          <a href="/wa-admin/appearance/fonts" class="text-primary underline hover:no-underline">
+            {t("Fonts")}
+          </a>
+        </div>
+      </div>
+    </article>
+
+    <button
+      type="button"
+      data-open-add-theme
+      class="flex min-h-[340px] flex-col items-center justify-center gap-3 rounded-lg border border-dashed border-wa-control bg-card p-6 text-center text-wa-control hover:border-primary focus-visible:shadow-wa-focus"
+    >
+      <span class="flex size-12 items-center justify-center rounded-full border border-wa-nav-tab bg-background">
+        <Palette size={22} aria-hidden="true" />
+      </span>
+      <span class="text-admin-lg font-medium">{t("Add Theme")}</span>
+      <span class="text-admin text-wa-table-cell">
+        {t("Install a theme package or upload a theme archive.")}
+      </span>
+    </button>
+  </div>
+
+  <dialog
+    class="m-auto w-[min(480px,92vw)] rounded-lg bg-card p-0 text-admin text-wa-control shadow-lg backdrop:bg-wa-control/40"
+    data-add-theme-dialog
+    aria-label={t("Add Theme")}
+  >
+    <div class="flex items-center justify-between border-b border-wa-nav-tab px-5 py-3">
+      <h2 class="text-admin-lg font-semibold text-wa-heading">{t("Add Theme")}</h2>
+      <button
+        type="button"
+        data-close-add-theme
+        class="flex size-8 items-center justify-center rounded-xs hover:text-primary focus-visible:shadow-wa-focus"
+        aria-label={t("Close")}
+      >
+        <X size={18} aria-hidden="true" />
+      </button>
+    </div>
+    <div class="flex flex-col gap-3 p-5">
+      <p>
+        {t("Theme archives and remote installs are not available in this build. Themes are installed as packages under themes/ and bundled into the build.")}
+      </p>
+      <p class="text-wa-table-cell">
+        {t("Use the Site Editor to customize the active Twenty Five theme now; additional themes can be added as packages later.")}
+      </p>
+      <div class="flex justify-end">
+        <Button type="button" data-close-add-theme variant="outline">{t("Close")}</Button>
+      </div>
+    </div>
+  </dialog>
+</AdminLayout>
+
+<script>
+  ;(() => {
+    const dialog = document.querySelector<HTMLDialogElement>("[data-add-theme-dialog]")
+    if (!dialog) return
+    document
+      .querySelectorAll<HTMLButtonElement>("[data-open-add-theme]")
+      .forEach((button) => button.addEventListener("click", () => dialog.showModal()))
+    dialog
+      .querySelectorAll<HTMLButtonElement>("[data-close-add-theme]")
+      .forEach((button) => button.addEventListener("click", () => dialog.close()))
+    dialog.addEventListener("click", (event) => {
+      if (event.target === dialog) dialog.close()
+    })
+  })()
+</script>
