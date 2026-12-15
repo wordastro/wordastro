@@ -2,7 +2,7 @@
 // Appearance → Styles (docs/12 §5): site editor styles panel with a live site
 // preview. Tokens are stored in `site:theme_tokens` and emitted as CSS variables on public pages.
 import AdminLayout from "@wa/admin/AdminLayout.astro"
-import { getOptions, setOptions, themeTokensSchema } from "@wa/core"
+import { getOptions, setOptions, THEME_VARIATIONS, themeTokensSchema } from "@wa/core"
 import { msg } from "@wa/i18n"
 import {
   Baseline,
@@ -126,6 +126,13 @@ const ELEMENT_ROWS = [
   { id: "button", label: "Button", className: "font-sans", color: "primary" },
   { id: "heading", label: "Heading", className: "font-serif", color: "foreground" },
 ] as const
+const VARIATION_LABELS: Record<string, string> = {
+  default: msg("Default"),
+  warm: msg("Warm"),
+  cool: msg("Cool"),
+  forest: msg("Forest"),
+  midnight: msg("Midnight"),
+}
 const stylebook = Astro.url.searchParams.get("preview") === "stylebook"
 const requested = Astro.url.searchParams.get("section") ?? "styles"
 const section = SECTIONS.some((item) => item.id === requested) ? requested : "styles"
@@ -139,7 +146,18 @@ let stored: Record<string, string> =
 
 if (Astro.request.method === "POST") {
   const form = await Astro.request.formData()
-  if (form.get("do") === "reset") {
+  if (form.get("do") === "variation") {
+    const chosen = THEME_VARIATIONS.find((item) => item.id === String(form.get("variation") ?? ""))
+    const parsed = chosen ? themeTokensSchema.safeParse(chosen.tokens) : null
+    if (parsed?.success) {
+      await setOptions(ctx, { "site:theme_tokens": parsed.data })
+      stored = parsed.data
+      notice = { kind: "success", message: msg("Style variation applied.") }
+    } else {
+      notice = { kind: "error", message: msg("Choose a style variation.") }
+      Astro.response.status = 422
+    }
+  } else if (form.get("do") === "reset") {
     await setOptions(ctx, { "site:theme_tokens": {} })
     stored = {}
     notice = { kind: "success", message: msg("Styles reset.") }
@@ -375,13 +393,54 @@ const blocks = [
               {section === "browse" && (
                 <div class="flex flex-col gap-3">
                   <p class="text-wa-table-cell">
-                    {t("The default Twenty Twenty-Five style is active. Adjust Typography and Colors to create your own variation.")}
+                    {t("Choose a style variation or adjust Typography and Colors to create your own.")}
                   </p>
-                  <div class="flex items-center justify-between rounded-sm border border-wa-nav-tab bg-muted px-4 py-3">
-                    <span class="font-medium">{t("Default")}</span>
-                    <span class="rounded-full border border-wa-nav-tab px-2 py-0.5 text-admin-xs">
-                      {t("Active")}
-                    </span>
+                  <div class="grid grid-cols-2 gap-3">
+                    {THEME_VARIATIONS.map((variation) => {
+                      const active =
+                        JSON.stringify(stored) === JSON.stringify(variation.tokens) ||
+                        (variation.id === "default" && Object.keys(stored).length === 0)
+                      return (
+                        <form method="post">
+                          <input type="hidden" name="do" value="variation" />
+                          <input type="hidden" name="variation" value={variation.id} />
+                          <button
+                            type="submit"
+                            data-style-variation={variation.id}
+                            class:list={[
+                              "flex w-full flex-col gap-2 rounded-xs border p-2 text-start focus-visible:shadow-wa-focus",
+                              active ? "border-wa-control" : "border-wa-nav-tab hover:border-wa-control",
+                            ]}
+                          >
+                            <span class="flex h-[86px] w-full flex-col rounded-xs border border-wa-nav-tab bg-background p-3">
+                              <span class="font-serif text-[32px] leading-none">Aa</span>
+                              <span class="mt-auto flex items-center gap-1">
+                                <span
+                                  class="size-4 rounded-full border border-wa-nav-tab bg-[var(--wa-swatch)]"
+                                  style:--wa-swatch={variation.tokens.primary || "var(--primary)"}
+                                ></span>
+                                <span
+                                  class="size-4 rounded-full border border-wa-nav-tab bg-[var(--wa-swatch)]"
+                                  style:--wa-swatch={variation.tokens.background || "var(--background)"}
+                                ></span>
+                                <span
+                                  class="size-4 rounded-full border border-wa-nav-tab bg-[var(--wa-swatch)]"
+                                  style:--wa-swatch={variation.tokens.foreground || "var(--foreground)"}
+                                ></span>
+                              </span>
+                            </span>
+                            <span class="flex w-full items-center justify-between text-admin">
+                              <span>{t(VARIATION_LABELS[variation.id] ?? variation.id)}</span>
+                              {active && (
+                                <span class="rounded-full border border-wa-nav-tab px-2 py-0.5 text-admin-xs">
+                                  {t("Active")}
+                                </span>
+                              )}
+                            </span>
+                          </button>
+                        </form>
+                      )
+                    })}
                   </div>
                   <div class="flex gap-2">
                     <a href="?section=typography" class="text-primary underline">{t("Typography")}</a>

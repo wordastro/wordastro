@@ -18,7 +18,7 @@ test("applies site favicon, touch icon and language", async ({ page }) => {
     await expect(page.getByText("Settings saved.")).toBeVisible()
 
     await page.goto("/")
-    await expect(page.locator('head link[rel="icon"]')).toHaveAttribute("href", "/bejamas.svg")
+    await expect(page.locator('head link[rel="icon"]')).toHaveAttribute("href", "/favicon.svg")
     await expect(page.locator('head link[rel="apple-touch-icon"]')).toHaveAttribute(
       "href",
       "/favicon.svg",

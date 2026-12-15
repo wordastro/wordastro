@@ -71,3 +71,27 @@ test("saves site style tokens and resets them", async ({ page }) => {
   )
   expect(after).not.toBe("#faf7f0")
 })
+
+test("applies a style variation from Browse styles and resets it", async ({ page }) => {
+  test.setTimeout(120_000)
+  try {
+    await page.goto("/wa-admin/appearance/styles?section=browse")
+    await expect(page.locator("[data-style-variation]")).toHaveCount(5)
+    await page.locator('[data-style-variation="warm"]').click()
+    await expect(page.getByText("Style variation applied.")).toBeVisible()
+    await page.goto("/")
+    const tokens = await page.evaluate(() => {
+      const style = getComputedStyle(document.documentElement)
+      return {
+        primary: style.getPropertyValue("--primary").trim(),
+        background: getComputedStyle(document.body).backgroundColor,
+      }
+    })
+    expect(tokens.primary).toBe("#b45309")
+    expect(tokens.background).toBe("rgb(250, 247, 240)")
+  } finally {
+    await page.goto("/wa-admin/appearance/styles?section=colors")
+    await page.getByRole("button", { name: "Reset to theme defaults" }).click()
+    await expect(page.getByText("Styles reset.")).toBeVisible()
+  }
+})

@@ -97,3 +97,52 @@ export function themeTokensCss(value: unknown): string {
     .flatMap(([key, token]) => (CSS_NAMES[key] ?? []).map((name) => `${name}: ${token};`))
   return declarations.length ? `html:root{${declarations.join("")}}` : ""
 }
+
+/** Ready-made style variations for Appearance → Styles → Browse styles. */
+export const THEME_VARIATIONS: readonly { id: string; tokens: ThemeTokens }[] = [
+  { id: "default", tokens: {} },
+  {
+    id: "warm",
+    tokens: {
+      background: "#faf7f0",
+      foreground: "#1f2937",
+      primary: "#b45309",
+      card: "#fffdf8",
+      muted: "#f3ece2",
+      border: "#d6c8b8",
+    },
+  },
+  {
+    id: "cool",
+    tokens: {
+      background: "#f4f7fb",
+      foreground: "#12212b",
+      primary: "#0e7490",
+      card: "#ffffff",
+      muted: "#e8eff6",
+      border: "#c3d1de",
+    },
+  },
+  {
+    id: "forest",
+    tokens: {
+      background: "#f5f7f2",
+      foreground: "#1f2a1f",
+      primary: "#2f6f3e",
+      card: "#ffffff",
+      muted: "#e9efe4",
+      border: "#c4d0bd",
+    },
+  },
+  {
+    id: "midnight",
+    tokens: {
+      background: "#111827",
+      foreground: "#f9fafb",
+      primary: "#a78bfa",
+      card: "#1f2937",
+      muted: "#1f2937",
+      border: "#374151",
+    },
+  },
+]

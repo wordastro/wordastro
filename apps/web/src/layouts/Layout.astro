@@ -28,11 +28,12 @@ const { blogname, blog_public } = settings
 // Admin pages on this layout (login, 403) set `locals.waI18n`; public pages pass the site locale.
 const { locale, dir } = i18nOf(Astro.locals)
 const htmlLocale = pageLocale || locale
-const favicon =
-  typeof settings.favicon === "string" && settings.favicon.trim()
-    ? settings.favicon.trim()
-    : "/favicon.svg"
 const siteIcon = typeof settings.site_icon === "string" ? settings.site_icon.trim() : ""
+const favicon =
+  siteIcon ||
+  (typeof settings.favicon === "string" && settings.favicon.trim()
+    ? settings.favicon.trim()
+    : "/favicon.svg")
 const siteName = typeof blogname === "string" && blogname ? blogname : "WordAstro"
 // Reading → Search engine visibility (docs/06 §11.3) asks crawlers to stay away.
 const noindex =
