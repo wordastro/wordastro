@@ -11,7 +11,7 @@ import {
   ulid,
 } from "@wa/db"
 import type { Platform } from "@wa/platform"
-import { and, eq } from "drizzle-orm"
+import { and, eq, isNull } from "drizzle-orm"
 import { TOKEN_SCOPES } from "../auth/capabilities.ts"
 import { issueToken, sha256Hex } from "../auth/tokens.ts"
 
@@ -514,4 +514,52 @@ export async function pollDeviceToken(
     .set({ status: "used", updatedAt: now })
     .where(eq(oauthDeviceCodes.id, row.id))
   return issueTokens(platform, client, row.userId, row.scope)
+}
+
+export interface OAuthClientSummary {
+  id: string
+  name: string
+  redirectUris: string[]
+  scopes: string[]
+  createdAt: string
+  grants: number
+  activeGrants: number
+}
+
+/** Registered MCP clients for the admin AI Access screen (newest first). */
+export async function listOAuthClients(platform: Platform): Promise<OAuthClientSummary[]> {
+  const db = platform.db.client
+  const [clients, grants] = await Promise.all([
+    db.select().from(oauthClients).orderBy(oauthClients.createdAt),
+    db
+      .select({ clientId: oauthGrants.clientId, revokedAt: oauthGrants.revokedAt })
+      .from(oauthGrants),
+  ])
+  const now = nowIso()
+  return clients.reverse().map((client) => {
+    const rows = grants.filter((grant) => grant.clientId === client.id)
+    return {
+      id: client.id,
+      name: client.name,
+      redirectUris: client.redirectUris ?? [],
+      scopes: client.scopes ?? [],
+      createdAt: client.createdAt,
+      grants: rows.length,
+      activeGrants: rows.filter((grant) => !grant.revokedAt).length,
+    }
+  })
+}
+
+/** Revokes refresh grants, pending codes and the client itself; access tokens expire within an hour. */
+export async function revokeOAuthClient(platform: Platform, clientId: string): Promise<void> {
+  if (!clientId) throw new OAuthError("invalid_client", "Missing client_id")
+  const db = platform.db.client
+  const now = nowIso()
+  await db
+    .update(oauthGrants)
+    .set({ revokedAt: now, updatedAt: now })
+    .where(and(eq(oauthGrants.clientId, clientId), isNull(oauthGrants.revokedAt)))
+  await db.delete(oauthAuthorizationCodes).where(eq(oauthAuthorizationCodes.clientId, clientId))
+  await db.delete(oauthDeviceCodes).where(eq(oauthDeviceCodes.clientId, clientId))
+  await db.delete(oauthClients).where(eq(oauthClients.id, clientId))
 }

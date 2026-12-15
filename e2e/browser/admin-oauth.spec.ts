@@ -150,3 +150,26 @@ test("approves a device flow code from the admin screen", async ({ page, request
   expect(tokens.access_token).toMatch(/^wa_/)
   expect(tokens.scope).toBe("content")
 })
+
+// Admin AI Access screen: dynamically registered clients are listed and can be revoked.
+test("lists and revokes a registered MCP client", async ({ page, request }, testInfo) => {
+  test.setTimeout(120_000)
+  const origin = originOf(testInfo)
+  const registered = await request.post(`${origin}/wa-api/oauth/register`, {
+    data: {
+      client_name: "Temporary MCP client",
+      redirect_uris: [`${origin}/wa-admin/`],
+      token_endpoint_auth_method: "none",
+    },
+  })
+  expect(registered.status()).toBe(201)
+  const client = (await registered.json()) as { client_id: string }
+
+  await page.goto("/wa-admin/tools/ai-access")
+  const row = page.locator(`[data-oauth-client-row][data-client-id="${client.client_id}"]`)
+  await expect(row).toBeVisible()
+  await expect(row).toContainText("Temporary MCP client")
+  await row.getByRole("button", { name: "Revoke" }).click()
+  await expect(page.getByText("Client revoked.")).toBeVisible()
+  await expect(row).toHaveCount(0)
+})
