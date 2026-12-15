@@ -1,6 +1,8 @@
 ---
 import Blocks from "@wa/blocks/Blocks.astro"
+import { getSiteSettings } from "@wa/content"
 import type { Resolved } from "@wa/content/resolve"
+import { applySeoTitle, seoOf, seoRobots } from "@wa/core"
 import Layout from "@/layouts/Layout.astro"
 import { designStylesheet, siteHomeDesign } from "@/lib/site-design"
 import { entryStyleBlocks, entryStylesheet, siteBlocks } from "@/lib/style"
@@ -13,6 +15,10 @@ interface Props {
 }
 
 const { resolved } = Astro.props
+const settings = await getSiteSettings()
+const siteName =
+  typeof settings.blogname === "string" && settings.blogname ? settings.blogname : "WordAstro"
+const seo = resolved.kind === "entry" ? seoOf(resolved.entry.data) : {}
 const title =
   resolved.kind === "entry"
     ? (resolved.entry.data.title ?? "Untitled")
@@ -30,9 +36,64 @@ const stylesheet = data
   : null
 const design = resolved.kind === "home" ? await siteHomeDesign() : null
 const designSheet = design ? await designStylesheet(design) : null
+const fallbackTitle =
+  resolved.kind === "entry" ? (resolved.entry.data.title ?? "Untitled") : undefined
+const documentTitle = seo.title
+  ? applySeoTitle(seo.title, {
+      title: fallbackTitle,
+      siteName,
+      excerpt: resolved.kind === "entry" ? resolved.entry.data.excerpt : null,
+    })
+  : undefined
+const description =
+  seo.description ||
+  (resolved.kind === "entry" ? resolved.entry.data.excerpt : undefined) ||
+  (typeof settings.blogdescription === "string" ? settings.blogdescription : "")
+const canonical = new URL(
+  seo.canonical || Astro.url.pathname,
+  seo.canonical?.startsWith("http") ? undefined : Astro.url,
+).href
+const socialTitle = seo.ogTitle || documentTitle || fallbackTitle || siteName
+const socialDescription = seo.ogDescription || description
+const socialImage = seo.ogImage
+  ? new URL(seo.ogImage, Astro.url).href
+  : typeof settings.default_social_image === "string"
+    ? new URL(settings.default_social_image, Astro.url).href
+    : undefined
+const robots = seoRobots(seo)
+const jsonLd =
+  resolved.kind === "entry"
+    ? JSON.stringify({
+        "@context": "https://schema.org",
+        "@type": "Article",
+        headline: fallbackTitle,
+        description: description || undefined,
+        url: canonical,
+        datePublished: resolved.entry.data.publishedAt ?? undefined,
+        dateModified: resolved.entry.data.updatedAt ?? undefined,
+      }).replaceAll("<", "\\u003c")
+    : null
 ---
 
-<Layout title={title} noindex={resolved.kind === "entry" && resolved.isPreview}>
+<Layout
+  title={title}
+  documentTitle={documentTitle}
+  noindex={resolved.kind === "entry" && resolved.isPreview}
+>
+  <link slot="head" rel="canonical" href={canonical} />
+  {description && <meta slot="head" name="description" content={description} />}
+  {robots && <meta slot="head" name="robots" content={robots} />}
+  <meta slot="head" property="og:site_name" content={siteName} />
+  <meta slot="head" property="og:type" content={resolved.kind === "entry" ? "article" : "website"} />
+  <meta slot="head" property="og:title" content={socialTitle} />
+  {socialDescription && <meta slot="head" property="og:description" content={socialDescription} />}
+  <meta slot="head" property="og:url" content={canonical} />
+  {socialImage && <meta slot="head" property="og:image" content={socialImage} />}
+  <meta slot="head" name="twitter:card" content={socialImage ? "summary_large_image" : "summary"} />
+  <meta slot="head" name="twitter:title" content={socialTitle} />
+  {socialDescription && <meta slot="head" name="twitter:description" content={socialDescription} />}
+  {socialImage && <meta slot="head" name="twitter:image" content={socialImage} />}
+  {jsonLd && <script slot="head" type="application/ld+json" set:html={jsonLd} />}
   {stylesheet && <link slot="head" rel="stylesheet" href={stylesheet} />}
   {designSheet && <link slot="head" rel="stylesheet" href={designSheet} />}
   {design && <div data-wa-design><Blocks blocks={design} /></div>}

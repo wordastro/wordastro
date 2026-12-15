@@ -1,5 +1,5 @@
 // Reads the Add/Edit entry form (docs/06 §3.2) into service input; services validate it.
-import { type EntryUpdateInput, type EntryView, slugify } from "@wa/core"
+import { type EntrySeo, type EntryUpdateInput, type EntryView, slugify } from "@wa/core"
 import type { Field } from "@wa/db"
 
 export type EntryAction = "save" | "publish" | "trash"
@@ -89,6 +89,29 @@ export function parseFieldData(
   return data
 }
 
+/** Reads the SEO panel inputs (`seo_*`) into the `data.seo` object, or null when all are empty. */
+export function parseSeoForm(form: FormData): EntrySeo | null {
+  const seo: EntrySeo = {}
+  const title = text(form, "seo_title")?.trim()
+  const description = text(form, "seo_description")?.replace(/\r\n?/g, "\n").trim()
+  const focusKeyphrase = text(form, "seo_focus_keyphrase")?.trim()
+  const canonical = text(form, "seo_canonical")?.trim()
+  const ogTitle = text(form, "seo_og_title")?.trim()
+  const ogDescription = text(form, "seo_og_description")?.replace(/\r\n?/g, "\n").trim()
+  const ogImage = text(form, "seo_og_image")?.trim()
+  if (title) seo.title = title
+  if (description) seo.description = description
+  if (focusKeyphrase) seo.focusKeyphrase = focusKeyphrase
+  if (canonical) seo.canonical = canonical
+  if (ogTitle) seo.ogTitle = ogTitle
+  if (ogDescription) seo.ogDescription = ogDescription
+  if (ogImage) seo.ogImage = ogImage
+  if (form.get("seo_noindex") === "1") seo.noindex = true
+  if (form.get("seo_nofollow") === "1") seo.nofollow = true
+  if (form.get("seo_exclude_sitemap") === "1") seo.excludeFromSitemap = true
+  return Object.keys(seo).length ? seo : null
+}
+
 export function parseEntryForm(
   form: FormData,
   entry: EntryView | null,
@@ -147,7 +170,13 @@ export function parseEntryForm(
       terms.push({ taxonomy, ids: form.getAll(`terms:${taxonomy}`).map(String) })
     }
   }
-  const data = parseFieldData(form, fields)
-  if (data) input.data = data
+  const data = parseFieldData(form, fields) ?? {}
+  const hasSeoPanel = form.has("seo_title") || form.has("seo_description")
+  if (hasSeoPanel) {
+    const seo = parseSeoForm(form)
+    if (seo) data.seo = seo
+    else if (entry?.data && Object.hasOwn(entry.data, "seo")) data.seo = null
+  }
+  if (Object.keys(data).length > 0) input.data = data
   return { action, desired, input, terms }
 }

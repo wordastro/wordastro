@@ -5,10 +5,12 @@ import { i18nOf } from "@wa/i18n"
 
 interface Props {
   title?: string
+  /** Full document title (SEO override); when unset Layout builds "title | siteName". */
+  documentTitle?: string
   noindex?: boolean
 }
 
-const { title, noindex: previewNoindex = false } = Astro.props
+const { title, documentTitle, noindex: previewNoindex = false } = Astro.props
 const { blogname, blog_public } = await getSiteSettings()
 // Admin pages on this layout (login, 403) set `locals.waI18n`; site pages stay English.
 const { locale, dir } = i18nOf(Astro.locals)
@@ -30,7 +32,7 @@ const noindex =
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="generator" content={Astro.generator} />
     {noindex && <meta name="robots" content="noindex" />}
-    <title>{title ? `${title} | ${siteName}` : siteName}</title>
+    <title>{documentTitle ?? (title ? `${title} | ${siteName}` : siteName)}</title>
     <slot name="head" />
   </head>
   <body>

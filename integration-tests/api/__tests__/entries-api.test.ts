@@ -124,4 +124,53 @@ await describeEachTarget("entries and collections API", (open) => {
     expect(denied.status).toBe(403)
     expect((await json<Envelope>(denied)).error?.code).toBe("FORBIDDEN")
   })
+
+  it("stores and validates entry SEO data", async () => {
+    db = await open()
+    const { app } = await openAuthApp(db)
+    const admin = await signUp(app, "admin@example.com")
+    await call(app, "/wa-api/collections", {
+      cookie: admin,
+      body: { slug: "posts", label: "Posts", labelSingular: "Post" },
+    })
+    const seo = {
+      focusKeyphrase: "burrow",
+      title: "%title% | Notes",
+      description: "A field report.",
+      canonical: "/trail-report/",
+      noindex: true,
+      ogTitle: "Trail report",
+      ogImage: "https://example.com/card.png",
+      excludeFromSitemap: true,
+    }
+    const created = await call(app, "/wa-api/entries", {
+      cookie: admin,
+      body: { collection: "posts", title: "Trail", data: { seo } },
+    })
+    expect(created.status, await created.clone().text()).toBe(201)
+    const entry = (await json<Envelope<{ id: string }>>(created)).data
+    const read = await json<Envelope<{ data: { seo: Record<string, unknown> } }>>(
+      await call(app, `/wa-api/entries/${entry.id}`, { cookie: admin }),
+    )
+    expect(read.data.data.seo).toMatchObject({ title: "%title% | Notes", noindex: true })
+
+    const invalid = await call(app, `/wa-api/entries/${entry.id}`, {
+      method: "PATCH",
+      cookie: admin,
+      body: { data: { seo: { canonical: "javascript:alert(1)" } } },
+    })
+    expect(invalid.status).toBe(422)
+    expect((await json<Envelope>(invalid)).error?.fields?.seo).toContain("canonical")
+
+    const cleared = await call(app, `/wa-api/entries/${entry.id}`, {
+      method: "PATCH",
+      cookie: admin,
+      body: { data: { seo: null } },
+    })
+    expect(cleared.status).toBe(200)
+    const after = await json<Envelope<{ data: Record<string, unknown> }>>(
+      await call(app, `/wa-api/entries/${entry.id}`, { cookie: admin }),
+    )
+    expect(after.data.data.seo ?? null).toBeNull()
+  })
 })

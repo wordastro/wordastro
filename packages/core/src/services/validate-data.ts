@@ -1,6 +1,7 @@
 import type { Field } from "@wa/db/schema"
 import { msg } from "../msg.ts"
 import { ServiceError } from "./context.ts"
+import { validateEntrySeo } from "./seo.ts"
 
 type Check = (value: unknown, rules: Record<string, unknown>) => string | null
 
@@ -230,6 +231,11 @@ export function validateData(
   const errors: Record<string, string> = {}
   const known = new Map(fields.map((field) => [field.slug, field]))
   for (const [key, value] of Object.entries(data)) {
+    if (key === "seo") {
+      const problem = validateEntrySeo(value)
+      if (problem) errors.seo = problem
+      continue
+    }
     const field = known.get(key)
     if (!field) {
       errors[key] = msg("is not a field of this collection")

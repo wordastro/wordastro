@@ -7,6 +7,7 @@ import { formatDate } from "@/lib/admin"
 import type { EntryEditScreen } from "@/lib/entry-edit"
 import { toLocalInput } from "@/lib/entry-form"
 import EntryFields from "./EntryFields.astro"
+import EntrySeo from "./EntrySeo.astro"
 import PostFeatured from "./PostFeatured.astro"
 import PostFields from "./PostFields.astro"
 import PostPopover from "./PostPopover.astro"
@@ -105,6 +106,7 @@ const ITEM =
     </div>
   </div>
   <EntryFields screen={screen} />
+  <EntrySeo screen={screen} />
   <RevisionBox screen={screen} />
   {screen.boxes.map((box) => <TermBox box={box} flat />)}
 </div>
