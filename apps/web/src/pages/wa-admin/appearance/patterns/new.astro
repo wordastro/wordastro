@@ -1,0 +1,206 @@
+---
+// Appearance → Patterns → Add Pattern: creates a stored user pattern in the Patterns Design shell.
+import AdminLayout from "@wa/admin/AdminLayout.astro"
+import { createPattern, ServiceError } from "@wa/core"
+import { Check, ChevronLeft } from "@wa/icons/astro"
+import { Alert, AlertDescription } from "@wa/ui"
+import { requireAdmin } from "@/lib/admin"
+
+export const prerender = false
+
+const admin = await requireAdmin(Astro, "patterns:manage")
+if (admin instanceof Response) return admin
+const { t } = admin.i18n
+
+const parseList = (value: FormDataEntryValue | null) =>
+  String(value ?? "")
+    .split(",")
+    .map((item) => item.trim())
+    .filter(Boolean)
+
+const SAMPLE = [
+  {
+    _type: "core/paragraph",
+    _key: "p1",
+    _version: 1,
+    attrs: {
+      text: { spans: [{ text: "New pattern text", marks: [] }], markDefs: [] },
+    },
+  },
+]
+let error: string | null = null
+let form = {
+  title: "",
+  description: "",
+  keywords: "",
+  categories: "",
+  synced: false,
+  content: JSON.stringify(SAMPLE, null, 2),
+}
+
+if (Astro.request.method === "POST") {
+  const data = await Astro.request.formData()
+  form = {
+    title: String(data.get("title") ?? "").trim(),
+    description: String(data.get("description") ?? "").trim(),
+    keywords: String(data.get("keywords") ?? "").trim(),
+    categories: String(data.get("categories") ?? "").trim(),
+    synced: data.get("synced") === "1",
+    content: String(data.get("content") ?? ""),
+  }
+  let parsed: unknown
+  try {
+    parsed = JSON.parse(form.content)
+  } catch {
+    parsed = null
+  }
+  if (!Array.isArray(parsed)) {
+    error = t("Content must be a JSON array of blocks.")
+    Astro.response.status = 422
+  } else {
+    try {
+      const created = await createPattern(admin.ctx, {
+        title: form.title,
+        description: form.description || null,
+        keywords: parseList(data.get("keywords")),
+        categories: parseList(data.get("categories")),
+        synced: form.synced,
+        content: parsed,
+      })
+      return Astro.redirect(`/wa-admin/appearance/patterns/${created.id}?message=created`, 303)
+    } catch (caught) {
+      if (!(caught instanceof ServiceError)) throw caught
+      error = Object.values(caught.fields ?? {})[0] ?? caught.message
+      Astro.response.status = caught.status
+    }
+  }
+}
+
+const FIELD =
+  "h-9 w-full rounded-xs border border-input bg-card px-2 text-admin text-wa-control outline-none placeholder:text-muted-foreground focus-visible:border-primary focus-visible:shadow-wa-focus"
+const LABEL = "flex flex-col gap-1 text-admin"
+---
+
+<AdminLayout manifest={admin.manifest} title={t("Add Pattern")} design>
+  <div class="flex h-[calc(100dvh-2rem)] min-h-[560px]" data-design-shell>
+    <aside
+      class="hidden w-[295px] shrink-0 flex-col bg-sidebar text-sidebar-foreground lg:flex"
+      data-pattern-edit-sidebar
+    >
+      <div class="flex flex-col gap-5 px-5 pt-5 pb-4">
+        <a
+          href="/wa-admin/appearance/patterns"
+          aria-label={t("Back to patterns")}
+          class="flex size-6 items-center justify-start rounded-xs text-sidebar-foreground hover:text-sidebar-primary focus-visible:shadow-wa-focus"
+        >
+          <ChevronLeft size={24} aria-hidden="true" />
+        </a>
+        <div>
+          <h2 class="text-[23px] leading-tight font-normal text-sidebar-foreground">
+            {t("Patterns")}
+          </h2>
+          <p class="mt-2 max-w-[230px] text-admin leading-snug text-sidebar-accent-foreground">
+            {t("Create a reusable pattern from a block JSON document.")}
+          </p>
+        </div>
+        <div class="flex flex-col gap-1 rounded-xs border border-white/10 px-3 py-2 text-admin">
+          <span class="truncate font-medium">{form.title || t("New Pattern")}</span>
+          <span class="text-admin-xs text-sidebar-accent-foreground">
+            {form.synced ? t("Synced") : t("Unsynced")}
+          </span>
+        </div>
+      </div>
+      <div class="mt-auto flex items-center gap-2 border-t border-white/10 px-5 py-4 text-admin text-sidebar-foreground">
+        <Check size={16} aria-hidden="true" />
+        <span>{t("Saved")}</span>
+      </div>
+    </aside>
+
+    <div class="flex min-w-0 flex-1 gap-2.5 bg-background p-2.5">
+      <section
+        class="flex w-[520px] max-w-[56%] shrink-0 flex-col overflow-hidden rounded-lg bg-card text-wa-control"
+        data-pattern-edit-panel
+      >
+        <header class="flex h-14 shrink-0 items-center border-b border-wa-nav-tab px-5">
+          <h1 class="text-admin-lg font-semibold text-wa-heading">{t("Add Pattern")}</h1>
+        </header>
+        <div class="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto px-5 py-4 text-admin">
+          {error && (
+            <Alert variant="destructive" role="status" class="w-full">
+              <AlertDescription>{error}</AlertDescription>
+            </Alert>
+          )}
+          <form method="post" data-pattern-form class="flex flex-col gap-3">
+            <div class="grid gap-3 md:grid-cols-2">
+              <label class={LABEL}>
+                <span class="font-medium">{t("Title")} *</span>
+                <input
+                  class={FIELD}
+                  name="title"
+                  value={form.title}
+                  required
+                  maxlength="200"
+                />
+              </label>
+              <label class={LABEL}>
+                <span>{t("Slug")}</span>
+                <input
+                  class={`${FIELD} bg-background font-mono`}
+                  value={t("Generated from title")}
+                  readonly
+                  disabled
+                />
+              </label>
+            </div>
+            <label class={LABEL}>
+              <span>{t("Description")}</span>
+              <textarea
+                class={`${FIELD} h-20 py-2`}
+                name="description"
+                maxlength="2000"
+                set:text={form.description}
+              />
+            </label>
+            <div class="grid gap-3 md:grid-cols-2">
+              <label class={LABEL}>
+                <span>{t("Keywords (comma separated)")}</span>
+                <input class={FIELD} name="keywords" value={form.keywords} />
+              </label>
+              <label class={LABEL}>
+                <span>{t("Categories (comma separated)")}</span>
+                <input class={FIELD} name="categories" value={form.categories} />
+              </label>
+            </div>
+            <label class="flex items-center gap-2">
+              <input type="checkbox" name="synced" value="1" checked={form.synced} />
+              <span>{t("Synced section (pages reference this pattern)")}</span>
+            </label>
+            <label class={LABEL}>
+              <span class="font-medium">{t("Block content (JSON)")}</span>
+              <textarea
+                class={`${FIELD} h-[360px] py-2 font-mono text-admin-xs`}
+                name="content"
+                spellcheck="false"
+                data-pattern-content
+                set:text={form.content}
+              />
+            </label>
+            <div class="flex items-center gap-2">
+              <button
+                type="submit"
+                class="h-9 rounded-xs bg-primary px-3 font-medium text-primary-foreground hover:bg-wa-primary-hover focus-visible:shadow-wa-focus"
+              >{t("Create Pattern")}</button>
+              <a
+                href="/wa-admin/appearance/patterns"
+                class="text-admin text-primary underline hover:no-underline"
+              >{t("Cancel")}</a>
+            </div>
+          </form>
+        </div>
+      </section>
+      <div class="min-w-0 flex-1 overflow-hidden rounded-lg border border-wa-nav-tab bg-card">
+        <iframe src="/" title={t("Site preview")} class="h-full w-full bg-card"></iframe>
+      </div>
+    </div>
+  </div>
+</AdminLayout>

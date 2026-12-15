@@ -95,3 +95,39 @@ test("lists, toggles and deletes a stored pattern", async ({ page, request }, te
     }
   }
 })
+
+test("creates a user pattern from the Patterns Design shell", async ({
+  page,
+  request,
+}, testInfo) => {
+  test.setTimeout(120_000)
+  const origin = testInfo.project.use.baseURL
+  if (typeof origin !== "string") throw new Error("the project needs a baseURL")
+  const headers = { "X-WA-Request": "1", Origin: origin }
+  const title = `Created pattern ${Date.now()}`
+  let createdId = ""
+  try {
+    await page.setViewportSize({ width: 1600, height: 920 })
+    await page.goto("/wa-admin/appearance/patterns")
+    await page.getByRole("link", { name: "Add Pattern" }).click()
+    await expect(page).toHaveURL(/\/wa-admin\/appearance\/patterns\/new$/)
+    await expect(page.locator("[data-design-shell]")).toBeVisible()
+    await expect(page.locator("[data-pattern-edit-sidebar]")).toBeVisible()
+    await page.locator('input[name="title"]').fill(title)
+    await page.getByRole("button", { name: "Create Pattern" }).click()
+    await expect(page).toHaveURL(/\/wa-admin\/appearance\/patterns\/[0-9A-Z]+\?message=created$/)
+    await expect(page.getByText("Pattern saved.")).toBeVisible()
+    createdId = new URL(page.url()).pathname.split("/").pop() ?? ""
+    const listed = (await (await request.get("/wa-api/patterns", { headers })).json()).data as {
+      id: string
+      title: string
+    }[]
+    expect(listed.some((pattern) => pattern.title === title)).toBe(true)
+  } finally {
+    if (createdId) {
+      await request.delete(`/wa-api/patterns/${createdId}`, {
+        headers: { ...headers, "Content-Type": "application/json" },
+      })
+    }
+  }
+})

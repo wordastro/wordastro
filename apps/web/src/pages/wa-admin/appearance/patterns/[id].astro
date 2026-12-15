@@ -76,7 +76,7 @@ if (Astro.request.method === "POST") {
       Astro.response.status = caught.status
     }
   }
-} else if (Astro.url.searchParams.get("message") === "saved") {
+} else if (["saved", "created"].includes(Astro.url.searchParams.get("message") ?? "")) {
   saved = true
 }
 
