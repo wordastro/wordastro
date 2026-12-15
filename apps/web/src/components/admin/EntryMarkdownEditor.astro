@@ -45,6 +45,7 @@ const action = entry ? `${screen.base}/${entry.id}` : `${screen.base}/new`
       props: component.props,
     }))}
     fieldData={(entry?.data ?? {}) as Record<string, unknown>}
+    fields={collection.fields.map((field) => ({ slug: field.slug, type: field.type }))}
     published={entry?.status === "published"}
     canPublish={screen.canPublish}
     title={entry?.title ?? ""}

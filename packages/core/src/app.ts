@@ -22,6 +22,7 @@ import { previewRoutes } from "./routes/preview.ts"
 import { privacyRoutes } from "./routes/privacy.ts"
 import { profileRoutes } from "./routes/profile.ts"
 import { searchRoutes } from "./routes/search.ts"
+import { siteDesignRevisionRoutes } from "./routes/site-design-revisions.ts"
 import { toolRoutes } from "./routes/tools.ts"
 import { userRoutes } from "./routes/users.ts"
 import { ServiceError } from "./services/context.ts"
@@ -53,6 +54,7 @@ const routeTable: Record<string, ReadonlySet<string>> = {
   "/wa-api/menus": new Set(["GET", "HEAD", "POST"]),
   "/wa-api/components": new Set(["GET", "HEAD", "POST"]),
   "/wa-api/patterns": new Set(["GET", "HEAD", "POST"]),
+  "/wa-api/site-design/revisions": new Set(["GET", "HEAD"]),
   "/wa-api/plugins/custom-fields/field-groups": new Set(["GET", "HEAD", "POST"]),
   "/wa-api/menus/locations": new Set(["GET", "HEAD", "PUT"]),
   "/wa-api/users": new Set(["GET", "HEAD", "POST"]),
@@ -118,6 +120,7 @@ function typedRoutes(
     .route("/", componentRoutes(hooks))
     .route("/", fieldGroupRoutes(hooks))
     .route("/", patternRoutes(hooks))
+    .route("/", siteDesignRevisionRoutes(hooks))
     .route("/", menuRoutes(hooks))
     .route("/", userRoutes(hooks))
     .route("/", profileRoutes(hooks))

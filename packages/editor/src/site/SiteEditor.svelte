@@ -20,6 +20,7 @@ import { assistantContext } from "./assistant-context.ts"
 import CommandDialog from "./CommandDialog.svelte"
 import { type ColorRole, type PaletteColors, suggestPalettes } from "./palette.ts"
 import { type CanvasSelection, type Device, type FromCanvas, received, send } from "./protocol.ts"
+import RevisionHistory from "./RevisionHistory.svelte"
 import SiteTopBar from "./SiteTopBar.svelte"
 import type { SectionPlacement, SectionTemplateId } from "./sections.ts"
 
@@ -35,6 +36,14 @@ interface Props {
   components?: ComponentCatalogItem[]
   /** Stored section patterns for the Patterns tab. */
   patterns?: PatternCatalogItem[]
+  /** Home design revision snapshots for the history dialog. */
+  revisions?: {
+    id: string
+    kind: string
+    summary: string
+    authorName: string | null
+    createdAt: string
+  }[]
 }
 
 let {
@@ -45,6 +54,7 @@ let {
   images = [],
   components = [],
   patterns = [],
+  revisions = [],
 }: Props = $props()
 // svelte-ignore state_referenced_locally
 const { t } = createI18n(locale)
@@ -90,6 +100,7 @@ let ai = $state(true)
 let device = $state<Device>("desktop")
 let image = $state<{ url: string; alt: string } | null>(null)
 let commands = $state<"commands" | "help" | null>(null)
+let revisionsOpen = $state(false)
 let frame = $state<HTMLIFrameElement>()
 
 const canvas = (cmd: "undo" | "redo" | "deselect") =>
@@ -118,7 +129,7 @@ function insertSection(
   send(frame?.contentWindow ?? null, { wa: "section", template, targetKey, placement })
 }
 
-const assistantState = $derived(assistantContext(content, selected))
+const assistantState = $derived(assistantContext(content, selected, { components, patterns }))
 const designBlocks = $derived.by<BlockNode[]>(() => {
   try {
     const parsed: unknown = JSON.parse(content)
@@ -173,6 +184,7 @@ const WIDTHS: Record<Device, string> = {
       onhistory={canvas}
       oncommand={() => (commands = "commands")}
       onhelp={() => (commands = "help")}
+      onrevisions={() => (revisionsOpen = true)}
       ondevice={(next) => (device = next)}
       onfullscreen={() => document.documentElement.requestFullscreen?.().catch(() => {})}
     />
@@ -200,6 +212,9 @@ const WIDTHS: Record<Device, string> = {
 </div>
 {#if image}
   <ImageEditor {t} url={image.url} alt={image.alt} onclose={() => (image = null)} />
+{/if}
+{#if revisionsOpen}
+  <RevisionHistory {t} {locale} {revisions} onclose={() => (revisionsOpen = false)} />
 {/if}
 <CommandDialog
   {t}

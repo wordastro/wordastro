@@ -104,7 +104,7 @@ export async function publishedDesign(db: Database): Promise<BlockNode[] | null>
 /** Writes the design (one revision row per save); `launch` also turns search visibility on. */
 export async function saveSiteDesign(
   ctx: ServiceContext,
-  input: { content: unknown; launch?: boolean },
+  input: { content: unknown; launch?: boolean; kind?: string },
 ): Promise<SiteDesign> {
   const user = requireCan(ctx, DESIGN_CAPABILITY)
   const content = await checkDesign(input.content, ctx.platform.db)
@@ -135,7 +135,7 @@ export async function saveSiteDesign(
     id: ulid(),
     documentKind: "template",
     documentId: id,
-    kind: input.launch ? "publish" : "manual",
+    kind: input.launch ? "publish" : (input.kind ?? "manual"),
     content,
     authorId: user.id,
     createdAt: now,

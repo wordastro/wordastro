@@ -39,6 +39,7 @@ interface Props {
   onhistory: (step: "undo" | "redo") => void
   oncommand: () => void
   onhelp: () => void
+  onrevisions: () => void
   ondevice: (device: Device) => void
   onfullscreen: () => void
 }
@@ -57,6 +58,7 @@ let {
   onhistory,
   oncommand,
   onhelp,
+  onrevisions,
   ondevice,
   onfullscreen,
 }: Props = $props()
@@ -75,6 +77,7 @@ const devices = $derived<MenuItem[]>(
 )
 const options = $derived<MenuItem[]>([
   { label: t("Command palette"), shortcut: "Ctrl+K", onselect: oncommand },
+  { label: t("Revision history"), onselect: onrevisions },
   { label: t("Keyboard shortcuts"), onselect: onhelp },
   { label: t("View site"), divided: true, onselect: () => window.open("/", "_blank", "noopener") },
 ])

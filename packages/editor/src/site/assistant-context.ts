@@ -2,6 +2,7 @@
 // the tree, and the default insertion rule, so replies name the exact target and whether new
 // content goes before or after it.
 import type { BlockNode, RichText } from "@wa/blocks"
+import type { ComponentCatalogItem, PatternCatalogItem } from "../context.ts"
 import type { CanvasSelection } from "./protocol.ts"
 
 interface Located {
@@ -46,9 +47,15 @@ function describe(node: BlockNode): string {
   return `${node._type}${text ? ` "${text}"` : ""}`
 }
 
+export interface AssistantCatalog {
+  components?: ComponentCatalogItem[]
+  patterns?: PatternCatalogItem[]
+}
+
 export function assistantContext(
   content: string,
   selected: CanvasSelection | null,
+  catalog: AssistantCatalog = {},
 ): string | undefined {
   let blocks: BlockNode[]
   try {
@@ -80,8 +87,25 @@ export function assistantContext(
   } else {
     lines.push("Selected block: none.")
   }
+  if (catalog.components?.length) {
+    const list = catalog.components.slice(0, 12).map((component) => {
+      const props = component.props
+        .slice(0, 6)
+        .map((prop) => `${prop.name}:${prop.type}`)
+        .join(", ")
+      const badge = component.overriddenBy || component.source === "compiled" ? "D" : "T"
+      return `${component.name} [${badge}]${props ? ` (${props})` : ""}`
+    })
+    lines.push(`Available components: ${list.join("; ")}`)
+  }
+  if (catalog.patterns?.length) {
+    const names = catalog.patterns
+      .slice(0, 12)
+      .map((pattern) => `${pattern.title}${pattern.synced ? " (synced)" : ""}`)
+    lines.push(`Available patterns: ${names.join("; ")}`)
+  }
   lines.push(
     "Default insertion rule: new content goes AFTER the selected block (before its next sibling) unless the user says before; without a selection it goes at the end of the top-level tree.",
   )
-  return lines.join("\n").slice(0, 3000)
+  return lines.join("\n").slice(0, 3800)
 }

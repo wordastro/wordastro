@@ -79,6 +79,32 @@ test("edits custom fields in the entry Post tab and saves typed data", async ({
     .click()
   await expect(page.getByRole("region", { name: "Content" })).toContainText("Price: 12")
 
+  // Code view shows frontmatter + body and maps edits back to the title and field inputs.
+  const engine = page.getByRole("group", { name: "Editor mode" })
+  await engine.getByRole("button", { name: "Code" }).click()
+  const source = page.getByRole("textbox", { name: "Document source" })
+  await expect(source).toHaveValue(/title: "Test dish"/)
+  await expect(source).toHaveValue(/price: 12/)
+  await expect(source).toHaveValue(/spicy: true/)
+  await source.fill(
+    `---\ntitle: "Edited via code"\nprice: 21\nspicy: false\nsize: "large"\nnotes: "Updated"\n---\n\n# From code\n`,
+  )
+  await engine.getByRole("button", { name: "Write" }).click()
+  await expect(page.getByLabel("Add title")).toHaveValue("Edited via code")
+  await expect(page.locator("#field-price")).toHaveValue("21")
+  await expect(page.locator("#field-spicy")).not.toBeChecked()
+  await page.getByRole("button", { name: "Save draft" }).click()
+  await expect(page.getByText(/draft saved\./i)).toBeVisible()
+  const reread = await request.get(`/wa-api/entries/${entry.id}`, { headers })
+  const resaved = (await reread.json()).data as {
+    title: string
+    content: string
+    data: Record<string, unknown>
+  }
+  expect(resaved.title).toBe("Edited via code")
+  expect(resaved.content.trim()).toBe("# From code")
+  expect(resaved.data).toMatchObject({ price: 21, spicy: false, notes: "Updated" })
+
   const jsonHeaders = { ...headers, "Content-Type": "application/json" }
   await request.delete(`/wa-api/entries/${entry.id}`, { headers: jsonHeaders })
   await request.delete(`/wa-api/entries/${entry.id}?permanent=1`, { headers: jsonHeaders })

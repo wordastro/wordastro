@@ -7,6 +7,7 @@ import {
   DESIGN_CAPABILITY,
   getSiteDesign,
   HOME_DESIGN_PATTERN,
+  listDesignRevisions,
   listMedia,
   listPatterns,
   loadActiveComponents,
@@ -45,6 +46,7 @@ export interface CanvasImage {
 const DONE: Record<string, string> = {
   saved: msg("Design saved."),
   published: msg("Site published."),
+  restored: msg("Revision restored."),
 }
 
 /** The home design's delta stylesheet URL, or null when its blocks use no free classes. */
@@ -127,6 +129,14 @@ export interface SiteEditorScreen {
     description: string | null
     synced: boolean
     content: BlockNode[]
+  }[]
+  /** Home design revision snapshots, newest first. */
+  revisions: {
+    id: string
+    kind: string
+    summary: string
+    authorName: string | null
+    createdAt: string
   }[]
 }
 
@@ -218,6 +228,13 @@ export async function loadSiteEditor(Astro: AstroGlobal): Promise<SiteEditorScre
     images: await images(admin),
     components: await editorComponents(admin),
     patterns: await patternCatalog(admin),
+    revisions: (await listDesignRevisions(admin.ctx).catch(() => [])).map((revision) => ({
+      id: revision.id,
+      kind: revision.kind,
+      summary: revision.summary,
+      authorName: revision.authorName,
+      createdAt: revision.createdAt,
+    })),
   }
 }
 

@@ -25,6 +25,11 @@ import {
   toggleLines,
   wrapSelection,
 } from "./markdown/commands.ts"
+import {
+  type FrontMatterField,
+  formatFrontMatter,
+  parseFrontMatter,
+} from "./markdown/frontmatter.ts"
 import MarkdownSidebar from "./markdown/MarkdownSidebar.svelte"
 import MarkdownTopBar from "./markdown/MarkdownTopBar.svelte"
 
@@ -57,6 +62,8 @@ interface Props {
   components?: MarkdownComponent[]
   /** Entry custom fields for `:field{name}` in the preview. */
   fieldData?: Record<string, unknown>
+  /** Collection field definitions for the Code view frontmatter mapping. */
+  fields?: FrontMatterField[]
 }
 
 let {
@@ -74,6 +81,7 @@ let {
   images = [],
   components = [],
   fieldData = {},
+  fields = [],
 }: Props = $props()
 
 // svelte-ignore state_referenced_locally
@@ -83,7 +91,9 @@ const initialBody = content
 // svelte-ignore state_referenced_locally
 let title = $state(initialTitle)
 let body = $state(initialBody)
-let mode = $state<"write" | "preview">("write")
+let mode = $state<"write" | "preview" | "code">("write")
+let code = $state("")
+let codeError = $state("")
 let previewHtml = $state("")
 let previewError = $state("")
 let loading = $state(false)
@@ -204,6 +214,109 @@ function pickComponent(component: MarkdownComponent) {
   })
 }
 
+type FieldInput = HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement
+
+function fieldInputs(slug: string): FieldInput[] {
+  return [...document.querySelectorAll<FieldInput>(`[name="field:${CSS.escape(slug)}"]`)]
+}
+
+function readFieldValues(): Record<string, unknown> {
+  const out: Record<string, unknown> = {}
+  for (const field of fields) {
+    const inputs = fieldInputs(field.slug)
+    if (inputs.length === 0) continue
+    if (field.type === "boolean" || field.type === "trueFalse") {
+      out[field.slug] = (inputs[0] as HTMLInputElement).checked
+      continue
+    }
+    if (field.type === "multiSelect" || field.type === "checkbox") {
+      out[field.slug] = inputs
+        .filter((input) => input instanceof HTMLInputElement && input.checked)
+        .map((input) => input.value)
+      continue
+    }
+    const text = inputs[0]?.value ?? ""
+    if (text === "") continue
+    if (field.type === "number" || field.type === "integer" || field.type === "range") {
+      const number = Number(text)
+      out[field.slug] = Number.isFinite(number) ? number : text
+    } else if (
+      field.type === "json" ||
+      field.type === "repeater" ||
+      field.type === "group" ||
+      field.type === "flexibleContent" ||
+      field.type === "blocks" ||
+      field.type === "object"
+    ) {
+      try {
+        out[field.slug] = JSON.parse(text)
+      } catch {
+        out[field.slug] = text
+      }
+    } else {
+      out[field.slug] = text
+    }
+  }
+  return out
+}
+
+function applyFieldValue(field: FrontMatterField, value: unknown) {
+  const inputs = fieldInputs(field.slug)
+  if (inputs.length === 0) return
+  if (field.type === "boolean" || field.type === "trueFalse") {
+    for (const input of inputs)
+      if (input instanceof HTMLInputElement) input.checked = Boolean(value)
+    return
+  }
+  if (field.type === "multiSelect" || field.type === "checkbox") {
+    const values = Array.isArray(value) ? value.map(String) : []
+    for (const input of inputs) {
+      if (input instanceof HTMLInputElement) input.checked = values.includes(input.value)
+    }
+    return
+  }
+  const text =
+    value === null || value === undefined
+      ? ""
+      : typeof value === "object"
+        ? JSON.stringify(value, null, 2)
+        : String(value)
+  const first = inputs[0]
+  if (first) first.value = text
+}
+
+function excerptInput(): HTMLInputElement | HTMLTextAreaElement | null {
+  return document.querySelector<HTMLInputElement | HTMLTextAreaElement>('[name="excerpt"]')
+}
+
+function openCode() {
+  const data = readFieldValues()
+  code = formatFrontMatter(title, excerptInput()?.value ?? "", data, fields, body)
+  codeError = ""
+  mode = "code"
+}
+
+function updateCode(value: string) {
+  code = value
+  const parsed = parseFrontMatter(value)
+  if (parsed.error) {
+    codeError = parsed.error
+    return
+  }
+  const known = new Set(["title", "excerpt", ...fields.map((field) => field.slug)])
+  const unknown = Object.keys(parsed.data).filter((key) => !known.has(key))
+  if (unknown.length > 0) {
+    codeError = `Unknown field: ${unknown.join(", ")}`
+    return
+  }
+  codeError = ""
+  body = parsed.body
+  if (typeof parsed.data.title === "string") title = parsed.data.title
+  const excerpt = excerptInput()
+  if (excerpt && typeof parsed.data.excerpt === "string") excerpt.value = parsed.data.excerpt
+  for (const field of fields) applyFieldValue(field, parsed.data[field.slug])
+}
+
 async function showPreview() {
   mode = "preview"
   loading = true
@@ -246,15 +359,17 @@ async function showPreview() {
       class="min-w-0 flex-1 overflow-y-auto font-(family-name:--wa-font-body)"
     >
       <div class="mx-auto flex max-w-[677px] flex-col gap-[30px] px-4 pt-16 pb-40">
-        <textarea
-          name="title"
-          rows="1"
-          aria-label={t("Add title")}
-          placeholder={t("Add title")}
-          class="w-full field-sizing-content resize-none overflow-hidden bg-transparent p-0 text-[46px] leading-[51px] outline-none placeholder:text-wa-table-cell"
-          bind:value={title}
-          onkeydown={titleKeydown}
-        ></textarea>
+        {#if mode !== "code"}
+          <textarea
+            name="title"
+            rows="1"
+            aria-label={t("Add title")}
+            placeholder={t("Add title")}
+            class="w-full field-sizing-content resize-none overflow-hidden bg-transparent p-0 text-[46px] leading-[51px] outline-none placeholder:text-wa-table-cell"
+            bind:value={title}
+            onkeydown={titleKeydown}
+          ></textarea>
+        {/if}
         {#if converted}
           <p role="status" class="rounded-md border border-wa-nav-tab px-3 py-2 font-sans text-admin text-muted-foreground">
             {t("This entry used blocks; it is now edited as Markdown and will be saved as Markdown.")}
@@ -289,6 +404,7 @@ async function showPreview() {
             <div role="group" aria-label={t("Editor mode")} class="flex items-center gap-1">
               <button type="button" aria-pressed={mode === "write"} class={tab} onclick={() => (mode = "write")}>{t("Write")}</button>
               <button type="button" aria-pressed={mode === "preview"} class={tab} onclick={showPreview}>{t("Preview")}</button>
+              <button type="button" aria-pressed={mode === "code"} class={tab} onclick={openCode}>{t("Code")}</button>
             </div>
           </div>
           {#if mediaOpen}
@@ -348,6 +464,16 @@ async function showPreview() {
               placeholder={t("Write in Markdown…")}
               class="min-h-[420px] w-full resize-y rounded-md border border-input bg-card px-3 py-2 font-mono text-admin leading-6 text-wa-control shadow-wa-none outline-none placeholder:text-muted-foreground focus-visible:border-primary focus-visible:shadow-wa-focus"
               onkeydown={onKeydown}
+            ></textarea>
+          {:else if mode === "code"}
+            {#if codeError}<p role="alert" class="text-admin text-destructive">{codeError}</p>{/if}
+            <textarea
+              value={code}
+              rows="24"
+              aria-label={t("Document source")}
+              spellcheck="false"
+              class="min-h-[480px] w-full resize-y rounded-md border border-input bg-card px-3 py-2 font-mono text-admin leading-6 text-wa-control outline-none focus-visible:border-primary focus-visible:shadow-wa-focus"
+              oninput={(event) => updateCode(event.currentTarget.value)}
             ></textarea>
           {:else}
             <div class="min-h-[420px] rounded-md border border-wa-nav-tab px-4 py-3">

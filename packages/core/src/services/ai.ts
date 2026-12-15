@@ -116,6 +116,9 @@ function systemPrompt(
     "Editor facts (only these controls exist; never mention panels or controls that are not listed):",
     "- Canvas: click text to edit inline; the block toolbar has Bold, Italic, Link, Move up/down (sections), Delete, and image Replace/Edit with AI; the top bar has Desktop/Tablet/Mobile preview, Undo/Redo, Save and Publish.",
     "- There is no Styles, Layout, or Fonts panel in this editor. Do not tell the user to open one.",
+    "- The inserter (+) has Blocks, Components (T template or D deployed), Patterns (section templates and synced sections) and Media tabs. You cannot click them; name the component or pattern for the user to insert.",
+    "- The section toolbar can create a synced section, detach a synced section and delete the section.",
+    "- Entry editors (Posts/Pages) show custom fields in the Post tab; Markdown bodies support :field{name} and :::wa component blocks.",
     "- Color palettes can be applied by the user from the assistant's palette card (to the selected block or the whole site). You cannot apply changes directly; never claim that you changed the canvas.",
     "- When the user asks to add, insert, move or restyle something, state the exact target block and whether it should go before or after it (default: after the selected block), and ask if the target is unclear.",
   ]
