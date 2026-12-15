@@ -78,6 +78,16 @@ const filteredComponents = $derived.by(() => {
       (component.description ?? "").toLowerCase().includes(needle),
   )
 })
+const componentGroups = $derived.by(() => {
+  const groups = new Map<string, typeof catalog>()
+  for (const component of filteredComponents) {
+    const label = component.group ?? (component.name.startsWith("theme/") ? t("Theme") : t("Site"))
+    groups.set(label, [...(groups.get(label) ?? []), component])
+  }
+  return [...groups.entries()]
+    .sort(([left], [right]) => left.localeCompare(right))
+    .map(([label, items]) => ({ label, items }))
+})
 const defaultsOf = (component: (typeof catalog)[number]) =>
   Object.fromEntries(
     component.props
@@ -152,8 +162,12 @@ onMount(() =>
           {#if filteredComponents.length === 0}
             <p class="py-4 text-center text-wa-table-cell">{t("No components found.")}</p>
           {:else}
-            <ul class="flex flex-col gap-2" aria-label={t("Components")}>
-              {#each filteredComponents as component (component.name)}
+            <div class="flex flex-col gap-4">
+              {#each componentGroups as group (group.label)}
+                <div class="flex flex-col gap-2">
+                  <h3 class="text-admin-xs font-medium uppercase text-wa-table-cell">{group.label}</h3>
+                  <ul class="flex flex-col gap-2" aria-label={t("Components")}>
+              {#each group.items as component (component.name)}
                 <li class="flex items-stretch gap-1">
                   <button
                     type="button"
@@ -183,7 +197,10 @@ onMount(() =>
                   {/if}
                 </li>
               {/each}
-            </ul>
+                  </ul>
+                </div>
+              {/each}
+            </div>
           {/if}
         {:else if tab === "patterns"}
           {#if site && onpattern}

@@ -96,6 +96,7 @@ export interface EditorComponent {
   name: string
   label: string
   description: string | null
+  group?: string
   version: number
   hash: string
   props: {
@@ -186,6 +187,7 @@ export async function editorComponents(admin: AdminContext): Promise<EditorCompo
       name: component.name,
       label: component.label,
       description: null,
+      ...(component.group ? { group: component.group } : {}),
       version: 1,
       hash: "deployed",
       props: component.props.map((prop) => ({

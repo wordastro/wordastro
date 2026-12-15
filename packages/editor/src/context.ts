@@ -13,6 +13,8 @@ export interface ComponentCatalogItem {
   name: string
   label: string
   description?: string | null
+  /** Folder or namespace group for the Components tab. */
+  group?: string
   version: number
   hash: string
   props: {

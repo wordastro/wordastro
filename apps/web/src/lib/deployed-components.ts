@@ -8,6 +8,7 @@ import { components as discovered } from "virtual:wa-components"
 export interface DeployedComponent {
   name: string
   label: string
+  group?: string
   path: string
   component: unknown
   props: DiscoveredComponent["props"]
@@ -20,6 +21,7 @@ const byName = new Map<string, DeployedComponent>(
     {
       name: component.name,
       label: component.label,
+      ...(component.group ? { group: component.group } : {}),
       path: component.path,
       component: component.component,
       props: component.props,
