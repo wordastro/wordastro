@@ -26,6 +26,17 @@ test("saves site style tokens and resets them", async ({ page }) => {
     await expect(page).toHaveURL(/\?section=colors/)
     await expect(page.getByText("Palette", { exact: true })).toBeVisible()
     await page.getByText("Edit palette", { exact: true }).click()
+    const primaryPicker = page
+      .locator("[data-color-field]")
+      .filter({ has: page.locator('[data-style-token="primary"]') })
+      .locator("[data-color-picker]")
+    await expect(primaryPicker).toBeVisible()
+    await primaryPicker.evaluate((node) => {
+      const input = node as HTMLInputElement
+      input.value = "#123456"
+      input.dispatchEvent(new Event("input", { bubbles: true }))
+    })
+    await expect(page.locator('[data-style-token="primary"]')).toHaveValue("#123456")
     await page.locator('[data-style-token="background"]').fill("#faf7f0")
     await page.locator('[data-style-token="foreground"]').fill("#1f2937")
     await page.locator('[data-style-token="primary"]').fill("#7c3aed")
@@ -150,6 +161,14 @@ test("browses block styles and saves a block-level typography override", async (
     await expect(page.locator("[data-block-detail]")).toBeVisible()
     await page.getByRole("button", { name: "Display" }).click()
     await expect(page.locator('[data-block-field="fontSize"]')).toHaveValue("XXL")
+    const blockPicker = page.locator("[data-block-color-picker]")
+    await expect(blockPicker).toBeVisible()
+    await blockPicker.evaluate((node) => {
+      const input = node as HTMLInputElement
+      input.value = "#334155"
+      input.dispatchEvent(new Event("input", { bubbles: true }))
+    })
+    await expect(page.locator('[data-block-field="color"]')).toHaveValue("#334155")
     await page.locator('[data-block-field="color"]').fill("#b45309")
     await page.locator('[data-block-field="lineHeight"]').fill("1.7")
     await page.getByRole("button", { name: "Save Styles" }).click()

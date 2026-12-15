@@ -25,6 +25,7 @@ import {
   Search,
 } from "@wa/icons/astro"
 import { Alert, AlertDescription, Button, Input } from "@wa/ui"
+import ColorField from "@/components/admin/ColorField.astro"
 import DesignSidebar from "@/components/admin/DesignSidebar.astro"
 import StyleTargetPanel from "@/components/admin/StyleTargetPanel.astro"
 import { requireAdmin } from "@/lib/admin"
@@ -613,19 +614,14 @@ const rowClass =
                       <div class="grid gap-3 border-t border-wa-nav-tab p-3 sm:grid-cols-2">
                         {COLORS.map((field) => (
                           <label class="flex flex-col gap-1">
-                            <span class="flex items-center gap-2">
-                              <span
-                                class="size-4 rounded-xs border border-wa-nav-tab bg-[var(--wa-swatch)]"
-                                style:--wa-swatch={`var(--swatch-${field.key}, var(--background))`}
-                              ></span>
-                              <span>{t(field.label)}</span>
-                            </span>
-                            <Input
+                            <span>{t(field.label)}</span>
+                            <ColorField
                               name={field.key}
                               value={stored[field.key] ?? ""}
                               placeholder={t("Theme colour")}
                               class={FIELD}
-                              data-style-token={field.key}
+                              token={field.key}
+                              pickerLabel={t(field.label)}
                             />
                             {errors[field.key] && (
                               <span role="alert" class="text-destructive">{t(errors[field.key])}</span>
@@ -838,19 +834,14 @@ const rowClass =
                       <div class="grid gap-3 border-t border-wa-nav-tab p-3 sm:grid-cols-2">
                         {BACKGROUND.map((field) => (
                           <label class="flex flex-col gap-1">
-                            <span class="flex items-center gap-2">
-                              <span
-                                class="size-4 rounded-xs border border-wa-nav-tab bg-[var(--wa-swatch)]"
-                                style:--wa-swatch={stored[field.key] || `var(--${field.key === "background" ? "background" : "color-surface"})`}
-                              ></span>
-                              <span>{t(field.label)}</span>
-                            </span>
-                            <Input
+                            <span>{t(field.label)}</span>
+                            <ColorField
                               name={field.key}
                               value={stored[field.key] ?? ""}
                               placeholder={t("Theme colour")}
                               class={FIELD}
-                              data-style-token={field.key}
+                              token={field.key}
+                              pickerLabel={t(field.label)}
                             />
                             {errors[field.key] && (
                               <span role="alert" class="text-destructive">
@@ -1105,6 +1096,30 @@ const rowClass =
     form?.addEventListener("input", apply)
     form?.addEventListener("change", apply)
 
+    const hexColor = (input: string) => {
+      const value = input.trim()
+      if (/^#[0-9a-f]{6}$/i.test(value)) return value.toLowerCase()
+      if (/^#[0-9a-f]{3}$/i.test(value)) {
+        return `#${value[1]}${value[1]}${value[2]}${value[2]}${value[3]}${value[3]}`.toLowerCase()
+      }
+      return ""
+    }
+    form?.querySelectorAll<HTMLElement>("[data-color-field]").forEach((wrapper) => {
+      const picker = wrapper.querySelector<HTMLInputElement>("[data-color-picker]")
+      const text = wrapper.querySelector<HTMLInputElement>("[data-style-token]")
+      if (!picker || !text) return
+      const syncFromText = () => {
+        const hex = hexColor(text.value)
+        if (hex) picker.value = hex
+      }
+      picker.addEventListener("input", () => {
+        text.value = picker.value
+        text.dispatchEvent(new Event("input", { bubbles: true }))
+      })
+      text.addEventListener("input", syncFromText)
+      syncFromText()
+    })
+
     const blockSearch = document.querySelector<HTMLInputElement>("[data-block-search]")
     if (blockSearch) {
       const rows = [...document.querySelectorAll<HTMLElement>("[data-block-row]")]
@@ -1178,6 +1193,28 @@ const rowClass =
           button.classList.toggle("bg-background", active)
           button.classList.toggle("font-semibold", active)
         })
+      }
+      const colorPicker = blockDetail.querySelector<HTMLInputElement>("[data-block-color-picker]")
+      const colorText = field("color")
+      if (colorPicker && colorText) {
+        const toHex = (input: string) => {
+          const value = input.trim()
+          if (/^#[0-9a-f]{6}$/i.test(value)) return value.toLowerCase()
+          if (/^#[0-9a-f]{3}$/i.test(value)) {
+            return `#${value[1]}${value[1]}${value[2]}${value[2]}${value[3]}${value[3]}`.toLowerCase()
+          }
+          return ""
+        }
+        const syncPicker = () => {
+          const hex = toHex(colorText.value)
+          if (hex) colorPicker.value = hex
+        }
+        colorPicker.addEventListener("input", () => {
+          colorText.value = colorPicker.value
+          applyBlock()
+        })
+        colorText.addEventListener("input", syncPicker)
+        syncPicker()
       }
       blockDetail.addEventListener("input", (event) => {
         const target = event.target as HTMLElement

@@ -13,7 +13,7 @@ interface Props {
 
 const { entry, preview, blocks } = Astro.props
 const { title, publishedAt, contentFormat } = entry.data
-const isMarkdown = contentFormat === "markdown"
+const isMarkdown = contentFormat === "markdown" || contentFormat === "mdx"
 const { Content } = isMarkdown && entry.rendered ? await render(entry) : { Content: null }
 const bound = resolveBindings(blocks, { entry: entry.data as Record<string, unknown> })
 ---

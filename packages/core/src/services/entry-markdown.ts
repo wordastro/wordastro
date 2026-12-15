@@ -14,7 +14,10 @@ export async function exportEntryMarkdown(
   if (!canRead(ctx, entry)) throw notFound("Entry")
   const collection = await loadCollection(ctx, entry.collection)
   let body = ""
-  if (entry.contentFormat === "markdown" && typeof entry.content === "string") {
+  if (
+    (entry.contentFormat === "markdown" || entry.contentFormat === "mdx") &&
+    typeof entry.content === "string"
+  ) {
     body = entry.content
   } else if (Array.isArray(entry.content)) {
     try {

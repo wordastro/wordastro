@@ -26,6 +26,11 @@ export async function renderMarkdown(
 export async function renderEntryMarkdown(
   entry: Pick<WaEntryData, "content" | "contentFormat"> & Record<string, unknown>,
 ): Promise<WaRendered | undefined> {
-  if (entry.contentFormat !== "markdown" || typeof entry.content !== "string") return undefined
+  if (
+    (entry.contentFormat !== "markdown" && entry.contentFormat !== "mdx") ||
+    typeof entry.content !== "string"
+  ) {
+    return undefined
+  }
   return renderMarkdown(entry.content, entry)
 }

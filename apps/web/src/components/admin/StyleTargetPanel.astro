@@ -28,6 +28,15 @@ const {
   previewVariant = "paragraph",
 } = Astro.props
 const { t } = i18nOf(Astro.locals)
+const hexOf = (input: string) => {
+  const trimmed = input.trim()
+  if (/^#[0-9a-f]{6}$/i.test(trimmed)) return trimmed.toLowerCase()
+  if (/^#[0-9a-f]{3}$/i.test(trimmed)) {
+    return `#${trimmed[1]}${trimmed[1]}${trimmed[2]}${trimmed[2]}${trimmed[3]}${trimmed[3]}`.toLowerCase()
+  }
+  return ""
+}
+const colorFallback = hexOf(values.color ?? "")
 const FIELD =
   "h-9 w-full rounded-xs border border-input bg-card px-2 text-admin text-wa-control outline-none placeholder:text-muted-foreground focus-visible:border-primary focus-visible:shadow-wa-focus"
 ---
@@ -99,10 +108,13 @@ const FIELD =
     <p class="font-medium">{t("Typography")}</p>
     <label class="flex flex-col gap-1">
       <span class="flex h-10 items-center gap-2 rounded-xs border border-wa-nav-tab px-2">
-        <span
-          class="size-4 rounded-full border border-wa-nav-tab bg-[var(--wa-swatch)]"
-          style:--wa-swatch={values.color || "var(--foreground)"}
-        ></span>
+        <input
+          type="color"
+          value={colorFallback || undefined}
+          aria-label={t("Color picker")}
+          data-block-color-picker
+          class="size-6 shrink-0 cursor-pointer rounded-full border border-wa-nav-tab bg-transparent p-0"
+        />
         <input
           type="text"
           name="blockColor"

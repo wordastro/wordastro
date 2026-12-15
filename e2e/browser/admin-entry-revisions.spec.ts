@@ -35,7 +35,7 @@ test("restores an earlier revision and autosaves edits", async ({ page, request 
   })
   expect(second.status()).toBe(200)
 
-  await page.goto(`/wa-admin/posts/${entry.id}`)
+  await page.goto(`/wa-admin/posts/${entry.id}?editor=markdown`)
   await expect(page.getByLabel("Add title")).toHaveValue("Revision three")
   await page.locator("details[data-revisions] summary").click()
   const older = page.locator("details[data-revisions] li", { hasText: "Revision two" })
@@ -118,7 +118,7 @@ test("shows another editor's lock banner and takes over", async ({ page, request
   const locked = await other.post(`/wa-api/entries/${entry.id}/lock`, { headers, data: {} })
   expect(locked.status(), await locked.text()).toBe(200)
 
-  await page.goto(`/wa-admin/posts/${entry.id}`)
+  await page.goto(`/wa-admin/posts/${entry.id}?editor=markdown`)
   const banner = page.locator("[data-lock-banner]")
   await expect(banner).toBeVisible()
   await expect(banner).toContainText("is editing this entry.")

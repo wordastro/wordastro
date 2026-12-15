@@ -55,7 +55,12 @@ export async function siteBlocks(
 export async function entryStyleBlocks(
   data: Pick<WaEntryData, "content" | "contentFormat">,
 ): Promise<BlockNode[]> {
-  if (data.contentFormat !== "markdown" || typeof data.content !== "string") return siteBlocks(data)
+  if (
+    (data.contentFormat !== "markdown" && data.contentFormat !== "mdx") ||
+    typeof data.content !== "string"
+  ) {
+    return siteBlocks(data)
+  }
   try {
     const isValidClass = await loadClassValidator()
     return fromMarkdown(data.content, await markdownRegistry(), { isValidClass })

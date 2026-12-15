@@ -22,7 +22,11 @@ export function configureContent(
 
 /** Adds `rendered` to Markdown entries; a renderer failure keeps the rest of the page alive. */
 export async function withRendered(entry: WaEntry): Promise<WaEntry> {
-  if (!renderMarkdown || entry.data.contentFormat !== "markdown") return entry
+  if (
+    !renderMarkdown ||
+    (entry.data.contentFormat !== "markdown" && entry.data.contentFormat !== "mdx")
+  )
+    return entry
   if (typeof entry.data.content !== "string") return entry
   try {
     const rendered = await renderMarkdown(entry.data)

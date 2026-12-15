@@ -1,5 +1,5 @@
 // Add/Edit entry screen (docs/06 §3.2): loads the side panel data and applies a save.
-import { createCoreRegistry, toMarkdown, validateDocument } from "@wa/blocks"
+import { createCoreRegistry, fromMarkdown, toMarkdown, validateDocument } from "@wa/blocks"
 import { buildPermalink, loadPermalinkConfig } from "@wa/content"
 import {
   type CollectionWithFields,
@@ -46,8 +46,10 @@ export interface EntryEditScreen {
   collection: CollectionWithFields
   base: string
   entry: EntryView | null
-  /** Markdown body for the editor; blocks entries are converted on load. */
+  /** Markdown body for the Markdown/MDX editor; blocks entries are converted on load. */
   body: string
+  /** Block tree for the block editor; Markdown entries are converted on load. */
+  blockContent: unknown
   /** The entry was stored as blocks and will be saved as Markdown on the next save. */
   converted: boolean
   permalink: string | null
@@ -117,7 +119,7 @@ async function applySave(
     saved = await createEntry(ctx, {
       ...form.input,
       collection: slug,
-      contentFormat: form.input.contentFormat ?? "markdown",
+      contentFormat: form.input.contentFormat ?? "blocks",
       status: plain ?? "draft",
     })
     track(saved.id)
@@ -233,6 +235,16 @@ async function sidePanel(
     : typeof content === "string"
       ? content
       : ""
+  let blockContent: unknown = []
+  if (entry?.contentFormat === "blocks" && Array.isArray(content)) {
+    blockContent = content
+  } else if (typeof content === "string" && content.trim()) {
+    try {
+      blockContent = fromMarkdown(content, createCoreRegistry())
+    } catch {
+      blockContent = []
+    }
+  }
   let permalink: string | null = null
   let previewUrl: string | null = null
   if (entry) {
@@ -284,6 +296,7 @@ async function sidePanel(
     base: listBase(collection.slug),
     entry,
     body,
+    blockContent,
     converted,
     permalink,
     previewUrl,

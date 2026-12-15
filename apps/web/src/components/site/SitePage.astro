@@ -31,7 +31,10 @@ const { platform } = await getWa()
 const data = resolved.kind === "entry" ? resolved.entry.data : null
 const blocks = data ? await siteBlocks(data) : []
 // Markdown `:::wa` payloads still need their classes in the delta stylesheet.
-const styleBlocks = data?.contentFormat === "markdown" ? await entryStyleBlocks(data) : blocks
+const styleBlocks =
+  data?.contentFormat === "markdown" || data?.contentFormat === "mdx"
+    ? await entryStyleBlocks(data)
+    : blocks
 const stylesheet = data
   ? await entryStylesheet(data.id, styleBlocks, platform.features.cache ? platform.cache : null)
   : null

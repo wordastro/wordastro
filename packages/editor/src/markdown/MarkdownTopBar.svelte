@@ -20,6 +20,7 @@ interface Props {
   oncopy?: () => void
   onimport?: () => void
   markdownUrl?: string | null
+  blockHref?: string | null
 }
 
 let {
@@ -36,6 +37,7 @@ let {
   oncopy,
   onimport,
   markdownUrl = null,
+  blockHref = null,
 }: Props = $props()
 const { t } = createI18n(locale)
 const icon =
@@ -66,6 +68,9 @@ const main = "h-8 px-3 text-admin font-semibold"
     <a href={markdownUrl} download aria-label={t("Download Markdown")} title={t("Download Markdown")} class={icon}>
       <FileText size={20} strokeWidth={1.5} />
     </a>
+  {/if}
+  {#if blockHref}
+    <a href={blockHref} class="h-8 px-2 text-admin font-medium text-primary hover:underline focus-visible:shadow-wa-focus">{t("Block editor")}</a>
   {/if}
   {#if !published}
     <button type="submit" name="do" value="save" class="h-8 px-3 font-medium hover:text-primary focus-visible:shadow-wa-focus {dirty ? 'text-primary' : 'text-wa-table-cell'}">{t("Save draft")}</button>

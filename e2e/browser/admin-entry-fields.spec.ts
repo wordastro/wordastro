@@ -47,7 +47,7 @@ test("edits custom fields in the entry Post tab and saves typed data", async ({
   expect(created.status(), await created.text()).toBe(201)
   const entry = (await created.json()).data as { id: string }
 
-  await page.goto(`/wa-admin/c/${slug}/${entry.id}`)
+  await page.goto(`/wa-admin/c/${slug}/${entry.id}?editor=markdown`)
   const panel = page.locator("[data-entry-fields]")
   await expect(panel).toBeVisible()
   await expect(panel.getByText("Served hot")).toBeVisible()

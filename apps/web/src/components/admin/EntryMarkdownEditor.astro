@@ -16,6 +16,8 @@ const { screen } = Astro.props
 const { entry, collection } = screen
 const { t } = screen.admin.i18n
 const action = entry ? `${screen.base}/${entry.id}` : `${screen.base}/new`
+const blockHref = `${Astro.url.pathname}?editor=blocks`
+const format = entry?.contentFormat === "mdx" ? "mdx" : "markdown"
 ---
 
 <Font cssVariable="--wa-font-body" preload />
@@ -35,6 +37,8 @@ const action = entry ? `${screen.base}/${entry.id}` : `${screen.base}/new`
   <MarkdownEditor
     client:only="svelte"
     content={screen.body}
+    format={format}
+    blockHref={blockHref}
     converted={screen.converted}
     locale={screen.admin.i18n.locale}
     previewUrl={screen.previewUrl}

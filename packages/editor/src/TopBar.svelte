@@ -29,6 +29,7 @@ interface Props {
   entity: string
   back: string | null
   previewUrl: string | null
+  markdownHref?: string | null
   published: boolean
   canPublish: boolean
   /** Unsaved changes: "Save draft" turns from gray to the primary colour, as in the reference. */
@@ -48,6 +49,7 @@ let {
   entity,
   back,
   previewUrl,
+  markdownHref = null,
   published,
   canPublish,
   dirty,
@@ -125,6 +127,9 @@ const icon =
       </span>
     {/if}
   </div>
+  {#if markdownHref}
+    <a href={markdownHref} class="h-8 px-2 text-admin font-medium text-primary hover:underline focus-visible:shadow-wa-focus">{t("Markdown / MDX")}</a>
+  {/if}
   {#if !published}
     <button type="submit" name="do" value="save" class="h-8 px-3 font-medium hover:text-primary focus-visible:shadow-wa-focus {dirty ? 'text-primary' : 'text-wa-table-cell'}">{t("Save draft")}</button>
   {/if}

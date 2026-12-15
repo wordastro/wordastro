@@ -27,6 +27,7 @@ interface Props {
   fields?: Record<string, string>
   locale: string
   previewUrl?: string | null
+  markdownHref?: string | null
   published?: boolean
   canPublish?: boolean
   /** The entry title; the canvas edits it as the form's `title` field. */
@@ -46,6 +47,7 @@ let {
   fields = {},
   locale,
   previewUrl = null,
+  markdownHref = null,
   published = false,
   canPublish = true,
   title: initialTitle = "",
@@ -149,7 +151,7 @@ function titleKeydown(event: KeyboardEvent) {
 <div class="flex min-h-0 flex-1 flex-col bg-card text-wa-control" data-block-editor {onkeydown}>
   <input type="hidden" name="content_format" value="blocks" />
   <input type="hidden" name="content" value={JSON.stringify(store.blocks)} />
-  <TopBar {left} {title} {entity} {back} {previewUrl} {published} {canPublish} {sidebar}
+  <TopBar {left} {title} {entity} {back} {previewUrl} {markdownHref} {published} {canPublish} {sidebar}
     dirty={store.canUndo || title !== initialTitle}
     ontoggle={(panel) => (left = left === panel ? null : panel)}
     onsidebar={() => (sidebar = !sidebar)}

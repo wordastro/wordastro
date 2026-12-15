@@ -37,7 +37,7 @@ test("inserts a template component directive and renders it in preview", async (
   })
   expect(pushed.status(), await pushed.text()).toBe(201)
 
-  await page.goto("/wa-admin/posts/new")
+  await page.goto("/wa-admin/posts/new?editor=markdown")
   await page
     .getByRole("toolbar", { name: "Formatting toolbar" })
     .getByRole("button", { name: "Insert component" })

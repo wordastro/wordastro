@@ -1,0 +1,55 @@
+---
+// Colour value with a native colour picker beside the text field so both hex and CSS colour
+// syntaxes stay editable while the swatch opens the platform picker.
+import { Input } from "@wa/ui"
+
+interface Props {
+  name: string
+  value?: string
+  placeholder?: string
+  class?: string
+  token?: string
+  ariaLabel?: string
+  pickerLabel?: string
+  fallback?: string
+}
+
+const {
+  name,
+  value = "",
+  placeholder = "",
+  class: className = "",
+  token,
+  ariaLabel,
+  pickerLabel,
+  fallback = "",
+} = Astro.props
+
+const hexOf = (input: string): string => {
+  const trimmed = input.trim()
+  if (/^#[0-9a-f]{6}$/i.test(trimmed)) return trimmed.toLowerCase()
+  if (/^#[0-9a-f]{3}$/i.test(trimmed)) {
+    return `#${trimmed[1]}${trimmed[1]}${trimmed[2]}${trimmed[2]}${trimmed[3]}${trimmed[3]}`.toLowerCase()
+  }
+  return ""
+}
+const initialHex = hexOf(value) || hexOf(fallback)
+---
+
+<div class="flex items-center gap-2" data-color-field>
+  <input
+    type="color"
+    value={initialHex || undefined}
+    aria-label={pickerLabel ?? ariaLabel ?? name}
+    data-color-picker
+    class="size-9 shrink-0 cursor-pointer rounded-xs border border-input bg-card p-1 focus-visible:shadow-wa-focus"
+  />
+  <Input
+    name={name}
+    value={value}
+    placeholder={placeholder}
+    class={className}
+    data-style-token={token}
+    aria-label={ariaLabel ?? pickerLabel}
+  />
+</div>

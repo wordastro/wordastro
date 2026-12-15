@@ -22,7 +22,7 @@ test("writes Markdown with the toolbar, previews, publishes and renders on the s
   await page.getByRole("button", { name: "Upload", exact: true }).click()
   await expect(page.getByText("1 file uploaded.")).toBeVisible()
 
-  await page.goto("/wa-admin/posts/new")
+  await page.goto("/wa-admin/posts/new?editor=markdown")
   await page.getByRole("textbox", { name: "Add title" }).fill("Burrow notebook")
   const editor = page.getByRole("textbox", { name: "Content" })
   const tools = page.getByRole("toolbar", { name: "Formatting toolbar" })
@@ -128,7 +128,7 @@ test("converts an old blocks entry to Markdown when opened and saved", async ({
   expect(created.status(), await created.text()).toBe(201)
   const { id } = (await created.json()).data as { id: string }
 
-  await page.goto(`/wa-admin/posts/${id}`)
+  await page.goto(`/wa-admin/posts/${id}?editor=markdown`)
   await expect(page.getByText(/This entry used blocks/)).toBeVisible()
   const editor = page.getByRole("textbox", { name: "Content" })
   await expect(editor).toHaveValue(/## Old heading/)
@@ -167,6 +167,7 @@ test("publishes a Quick Draft Markdown entry to the site", async ({ page }) => {
   await expect(page.getByText("Draft saved.")).toBeVisible()
   await page.goto("/wa-admin/posts")
   await page.getByRole("table").getByRole("link", { name: title }).click()
+  await page.getByRole("link", { name: "Markdown / MDX" }).click()
   await page
     .getByRole("toolbar", { name: "Editor toolbar" })
     .getByRole("button", { name: "Publish", exact: true })
@@ -184,4 +185,51 @@ test("publishes a Quick Draft Markdown entry to the site", async ({ page }) => {
   await expect(article.locator("em", { hasText: "dig" })).toBeVisible()
   await expect(article.locator("pre.astro-code")).toBeVisible()
   await expect(article.locator("pre.astro-code code span").first()).toBeVisible()
+})
+
+test("opens posts and pages in the block editor and switches to Markdown mode", async ({
+  page,
+  request,
+}, testInfo) => {
+  test.setTimeout(120_000)
+  const origin = testInfo.project.use.baseURL
+  if (typeof origin !== "string") throw new Error("the project needs a baseURL")
+  const headers = { "X-WA-Request": "1", Origin: origin }
+  const created = await request.post("/wa-api/entries", {
+    headers,
+    data: {
+      collection: "pages",
+      title: "Block page",
+      contentFormat: "blocks",
+      content: [
+        {
+          _type: "core/heading",
+          _key: "h1",
+          _version: 1,
+          attrs: {
+            level: 2,
+            text: { spans: [{ text: "Block heading", marks: [] }], markDefs: [] },
+          },
+        },
+      ],
+    },
+  })
+  expect(created.status(), await created.text()).toBe(201)
+  const { id } = (await created.json()).data as { id: string }
+  try {
+    await page.goto("/wa-admin/posts/new")
+    await expect(page.locator("[data-block-editor]")).toBeVisible()
+    await expect(page.getByRole("link", { name: "Markdown / MDX" })).toBeVisible()
+
+    await page.goto(`/wa-admin/pages/${id}`)
+    await expect(page.locator("[data-block-editor]")).toBeVisible()
+    await expect(page.getByRole("region", { name: "Content" })).toContainText("Block heading")
+    await page.getByRole("link", { name: "Markdown / MDX" }).click()
+    await expect(page.locator("[data-markdown-editor]")).toBeVisible()
+    await expect(page.getByRole("link", { name: "Block editor" })).toBeVisible()
+  } finally {
+    const jsonHeaders = { ...headers, "Content-Type": "application/json" }
+    await request.delete(`/wa-api/entries/${id}`, { headers: jsonHeaders })
+    await request.delete(`/wa-api/entries/${id}?permanent=1`, { headers: jsonHeaders })
+  }
 })

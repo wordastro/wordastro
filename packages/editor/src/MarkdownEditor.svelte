@@ -66,6 +66,9 @@ interface Props {
   fields?: FrontMatterField[]
   /** Markdown export endpoint for the entry (null for unsaved entries). */
   markdownUrl?: string | null
+  /** Content format the entry is stored in: markdown or mdx. */
+  format?: "markdown" | "mdx"
+  blockHref?: string | null
 }
 
 let {
@@ -85,6 +88,8 @@ let {
   fieldData = {},
   fields = [],
   markdownUrl = null,
+  format = "markdown",
+  blockHref = null,
 }: Props = $props()
 
 // svelte-ignore state_referenced_locally
@@ -95,6 +100,8 @@ const initialBody = content
 let title = $state(initialTitle)
 let body = $state(initialBody)
 let mode = $state<"write" | "preview" | "code">("write")
+// svelte-ignore state_referenced_locally
+let contentFormat = $state<"markdown" | "mdx">(format)
 let code = $state("")
 let codeError = $state("")
 let previewHtml = $state("")
@@ -124,7 +131,7 @@ $effect(() => {
       const response = await fetch(autosaveUrl, {
         method: "PUT",
         headers: { "content-type": "application/json", "X-WA-Request": "1" },
-        body: JSON.stringify({ title: nextTitle, content: nextBody, contentFormat: "markdown" }),
+        body: JSON.stringify({ title: nextTitle, content: nextBody, contentFormat }),
       })
       if (mine !== autosaveVersion) return
       autosaveStatus = response.ok ? "saved" : "error"
@@ -344,6 +351,7 @@ async function importMarkdown(event: Event) {
   if (!file) return
   const value = await file.text()
   input.value = ""
+  contentFormat = file.name.toLowerCase().endsWith(".mdx") ? "mdx" : "markdown"
   openCode()
   code = value
   updateCode(value)
@@ -373,16 +381,18 @@ async function showPreview() {
 
 <div class="flex min-h-0 flex-1 flex-col bg-card text-wa-control" data-markdown-editor>
   <input type="hidden" name="content" value={body} />
+  <input type="hidden" name="content_format" value={contentFormat} />
   <input
     bind:this={fileInput}
     type="file"
-    accept=".md,text/markdown,text/plain"
+    accept=".md,.mdx,text/markdown,text/plain,text/mdx"
     class="hidden"
     data-markdown-import
     onchange={importMarkdown}
   />
   <MarkdownTopBar
     {locale}
+    {blockHref}
     {title}
     {entity}
     {back}

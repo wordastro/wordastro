@@ -145,8 +145,21 @@ export function parseEntryForm(
   }
   const body = text(form, "content")
   if (body !== null) {
-    input.content = lf(body)
-    input.contentFormat = "markdown"
+    const contentFormat = text(form, "content_format")
+    if (contentFormat === "blocks") {
+      try {
+        input.content = JSON.parse(body)
+      } catch {
+        input.content = body
+      }
+      input.contentFormat = "blocks"
+    } else if (contentFormat === "mdx" || contentFormat === "html") {
+      input.content = lf(body)
+      input.contentFormat = contentFormat
+    } else {
+      input.content = lf(body)
+      input.contentFormat = "markdown"
+    }
   }
   const slug = slugify(text(form, "slug") ?? "")
   if (slug) input.slug = slug

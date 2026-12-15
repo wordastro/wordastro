@@ -1,5 +1,6 @@
 ---
 import AdminLayout from "@wa/admin/AdminLayout.astro"
+import EntryBlockEditor from "@/components/admin/EntryBlockEditor.astro"
 import EntryMarkdownEditor from "@/components/admin/EntryMarkdownEditor.astro"
 import { loadEntryEditor } from "@/lib/entry-edit"
 
@@ -7,8 +8,9 @@ export const prerender = false
 
 const screen = await loadEntryEditor(Astro, "posts", Astro.params.id ?? "")
 if (screen instanceof Response) return screen
+const markdown = Astro.url.searchParams.get("editor") === "markdown"
 ---
 
 <AdminLayout manifest={screen.admin.manifest} title={screen.heading} fullscreen>
-  <EntryMarkdownEditor screen={screen} />
+  {markdown ? <EntryMarkdownEditor screen={screen} /> : <EntryBlockEditor screen={screen} />}
 </AdminLayout>

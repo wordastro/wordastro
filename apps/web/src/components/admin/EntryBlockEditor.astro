@@ -1,0 +1,56 @@
+---
+import { Font } from "astro:assets"
+// Entry edit screen: block editor with the entry's Post panel, matching the reference Editor.js
+// block workflow. Saves Portable Text blocks as `content_format=blocks`.
+import BlockEditor from "@wa/editor/BlockEditor.svelte"
+import { Alert, AlertDescription } from "@wa/ui"
+import type { EntryEditScreen } from "@/lib/entry-edit"
+import EditorPostPanel from "./EditorPostPanel.astro"
+import EntryLock from "./EntryLock.astro"
+
+interface Props {
+  screen: EntryEditScreen
+}
+
+const { screen } = Astro.props
+const { entry } = screen
+const { t } = screen.admin.i18n
+const action = entry ? `${screen.base}/${entry.id}` : `${screen.base}/new`
+const markdownHref = `${Astro.url.pathname}?editor=markdown`
+---
+
+<Font cssVariable="--wa-font-body" preload />
+<h1 class="sr-only">{screen.heading}</h1>
+{screen.notice && (
+  <Alert
+    variant={screen.notice.kind === "success" ? "success" : "destructive"}
+    role="status"
+    class="fixed bottom-12 start-4 z-50 w-auto max-w-md px-3 py-2"
+  >
+    <AlertDescription>{t(screen.notice.message)}</AlertDescription>
+  </Alert>
+)}
+<EntryLock screen={screen} />
+<form method="post" action={action} class="flex min-h-0 flex-1 flex-col [&>astro-island]:contents">
+  {entry && <input type="hidden" name="version" value={entry.version} />}
+  <BlockEditor
+    client:only="svelte"
+    content={screen.blockContent}
+    locale={screen.admin.i18n.locale}
+    previewUrl={screen.previewUrl}
+    markdownHref={markdownHref}
+    published={entry?.status === "published"}
+    canPublish={screen.canPublish}
+    title={entry?.title ?? ""}
+    entity={t(screen.collection.labelSingular)}
+    back={screen.base}
+    images={screen.images.map((image) => ({
+      id: image.id,
+      url: image.url,
+      alt: image.alt ?? "",
+      title: image.title || image.filename,
+    }))}
+  >
+    <EditorPostPanel slot="post" screen={screen} />
+  </BlockEditor>
+</form>

@@ -9,7 +9,7 @@ test("imports a Markdown file with frontmatter into the entry editor", async ({
   test.setTimeout(120_000)
   const origin = testInfo.project.use.baseURL
   if (typeof origin !== "string") throw new Error("the project needs a baseURL")
-  await page.goto("/wa-admin/posts/new")
+  await page.goto("/wa-admin/posts/new?editor=markdown")
   await page.locator("[data-markdown-import]").setInputFiles({
     name: "imported.md",
     mimeType: "text/markdown",
@@ -36,6 +36,40 @@ test("imports a Markdown file with frontmatter into the entry editor", async ({
     title: "Imported post",
     excerpt: "Imported excerpt",
     content: "# Imported body\n\nSome text.\n",
+  })
+  const jsonHeaders = { ...headers, "Content-Type": "application/json" }
+  await request.delete(`/wa-api/entries/${entryId}`, { headers: jsonHeaders })
+  await request.delete(`/wa-api/entries/${entryId}?permanent=1`, { headers: jsonHeaders })
+})
+
+test("imports an MDX file and keeps the mdx content format", async ({
+  page,
+  request,
+}, testInfo) => {
+  test.setTimeout(120_000)
+  const origin = testInfo.project.use.baseURL
+  if (typeof origin !== "string") throw new Error("the project needs a baseURL")
+  await page.goto("/wa-admin/posts/new?editor=markdown")
+  await page.locator("[data-markdown-import]").setInputFiles({
+    name: "imported.mdx",
+    mimeType: "text/mdx",
+    buffer: Buffer.from('---\ntitle: "MDX post"\n---\n\n# MDX body\n\nSome text.\n'),
+  })
+  const engine = page.getByRole("group", { name: "Editor mode" })
+  await engine.getByRole("button", { name: "Write" }).click()
+  await expect(page.getByRole("textbox", { name: "Content" })).toHaveValue(
+    "# MDX body\n\nSome text.\n",
+  )
+  await page.getByRole("button", { name: "Save draft" }).click()
+  await expect(page.getByText(/draft saved\./i)).toBeVisible()
+  const entryId = new URL(page.url()).pathname.split("/").pop() ?? ""
+  const headers = { "X-WA-Request": "1", Origin: origin }
+  const entry = (await (await request.get(`/wa-api/entries/${entryId}`, { headers })).json())
+    .data as { title: string; contentFormat: string; content: string }
+  expect(entry).toMatchObject({
+    title: "MDX post",
+    contentFormat: "mdx",
+    content: "# MDX body\n\nSome text.\n",
   })
   const jsonHeaders = { ...headers, "Content-Type": "application/json" }
   await request.delete(`/wa-api/entries/${entryId}`, { headers: jsonHeaders })
