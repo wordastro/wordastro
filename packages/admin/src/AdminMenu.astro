@@ -71,6 +71,8 @@ const currentChild = currentTop?.children ? best(currentTop.children) : undefine
             <a
               href={item.href}
               aria-current={isCurrent && !currentChild ? "page" : undefined}
+              aria-expanded={item.children && item.children.length > 0 ? String(Boolean(isCurrent)) : undefined}
+              data-menu-parent={item.children && item.children.length > 0 ? item.id : undefined}
               data-current={isCurrent ? "true" : undefined}
               title={t(item.label)}
               class={cn(
@@ -87,9 +89,25 @@ const currentChild = currentTop?.children ? best(currentTop.children) : undefine
                   <span class="sr-only">{t("{count, plural, one {# item} other {# items}} pending", { count: item.badge })}</span>
                 </Badge>
               ) : null}
+              {item.children && item.children.length > 0 && (
+                <ArrowDown
+                  size={16}
+                  stroke-width={1.5}
+                  aria-hidden="true"
+                  data-menu-chevron={item.id}
+                  class:list={[
+                    "ms-auto shrink-0 group-data-[collapsed=true]/shell:hidden",
+                    isCurrent && "rotate-180",
+                  ]}
+                />
+              )}
             </a>
-            {isCurrent && item.children && item.children.length > 0 && (
-              <ul class="bg-sidebar-accent py-1.5 group-data-[collapsed=true]/shell:hidden">
+            {item.children && item.children.length > 0 && (
+              <ul
+                data-menu-submenu={item.id}
+                hidden={!isCurrent}
+                class="bg-sidebar-accent py-1.5 group-data-[collapsed=true]/shell:hidden"
+              >
                 {item.children.map((child) => (
                   <li>
                     <a
@@ -133,6 +151,40 @@ const currentChild = currentTop?.children ? best(currentTop.children) : undefine
   // The shell reads `$prefs.sidebarCollapsed`; the button only flips it.
   const shell = document.querySelector<HTMLElement>("[data-wa-shell]")
   const button = document.querySelector<HTMLButtonElement>("[data-wa-collapse]")
+  const submenus = new Map(
+    [...document.querySelectorAll<HTMLElement>("[data-menu-submenu]")].map((element) => [
+      element.dataset.menuSubmenu ?? "",
+      element,
+    ]),
+  )
+  const parentLinks = [
+    ...document.querySelectorAll<HTMLAnchorElement>("a[data-menu-parent]"),
+  ]
+  const setOpen = (link: HTMLAnchorElement, open: boolean) => {
+    const id = link.dataset.menuParent ?? ""
+    const submenu = submenus.get(id)
+    if (!submenu) return
+    link.setAttribute("aria-expanded", String(open))
+    submenu.hidden = !open
+    const chevron = document.querySelector<SVGElement>(`[data-menu-chevron="${id}"]`)
+    chevron?.classList.toggle("rotate-180", open)
+  }
+  for (const link of parentLinks) {
+    link.addEventListener("click", (event) => {
+      // In the collapsed icon rail there is no room for a submenu; let the link navigate.
+      if (shell?.dataset.collapsed === "true" || event.metaKey || event.ctrlKey || event.shiftKey) {
+        return
+      }
+      const id = link.dataset.menuParent ?? ""
+      if (!submenus.has(id)) return
+      event.preventDefault()
+      const open = link.getAttribute("aria-expanded") !== "true"
+      for (const other of parentLinks) {
+        if (other !== link) setOpen(other, false)
+      }
+      setOpen(link, open)
+    })
+  }
   $prefs.subscribe((prefs) => {
     const collapsed = prefs.sidebarCollapsed === "true"
     if (shell) shell.dataset.collapsed = String(collapsed)
