@@ -120,6 +120,13 @@ const jsonLd =
   bodyClass="bg-background text-foreground font-sans"
 >
   <link slot="head" rel="canonical" href={canonical} />
+  <link
+    slot="head"
+    rel="alternate"
+    type="application/rss+xml"
+    title={siteName}
+    href="/feed.xml"
+  />
   {pageDescription && <meta slot="head" name="description" content={pageDescription} />}
   {robots && <meta slot="head" name="robots" content={robots} />}
   {googleVerify && <meta slot="head" name="google-site-verification" content={googleVerify} />}
