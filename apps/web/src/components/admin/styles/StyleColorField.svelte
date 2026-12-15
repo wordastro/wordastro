@@ -49,7 +49,9 @@ const resolveVar = (name: string) => {
 }
 
 onMount(() => {
-  setStyleToken(token, value)
+  const existing = styleTokens.get()[token]
+  if (existing !== undefined) current = existing
+  else setStyleToken(token, value)
   if (!hexOf(value) && cssVar) {
     const computed = resolveVar(cssVar)
     if (computed) picker = computed

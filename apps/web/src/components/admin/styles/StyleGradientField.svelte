@@ -16,7 +16,9 @@ const token = "backgroundGradient"
 let current = $state(value)
 
 onMount(() => {
-  setStyleToken(token, value)
+  const existing = styleTokens.get()[token]
+  if (existing !== undefined) current = existing
+  else setStyleToken(token, value)
   return styleTokens.subscribe((all) => {
     const next = all[token]
     if (next !== undefined && next !== current) current = next
