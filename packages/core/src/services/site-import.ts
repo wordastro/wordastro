@@ -10,6 +10,8 @@ import {
   seedSchema,
   taxonomies,
   terms,
+  themeTemplateParts,
+  themeTemplates,
   user,
 } from "@wa/db"
 import { and, eq, inArray } from "drizzle-orm"
@@ -20,7 +22,16 @@ import { requireCan, type ServiceContext, ServiceError } from "./context.ts"
 export const IMPORT_MAX_BYTES = 10 * 1024 * 1024
 
 export interface ImportConflict {
-  kind: "collection" | "taxonomy" | "term" | "entry" | "menu" | "fieldGroup" | "pattern"
+  kind:
+    | "collection"
+    | "taxonomy"
+    | "term"
+    | "entry"
+    | "menu"
+    | "fieldGroup"
+    | "pattern"
+    | "template"
+    | "templatePart"
   /** `collection/slug`, `taxonomy/slug` or the plain slug or name. */
   key: string
 }
@@ -35,6 +46,8 @@ export interface ImportPlan {
     menus: number
     fieldGroups: number
     patterns: number
+    templates: number
+    templateParts: number
     options: number
   }
   /** Items that already exist by slug; the import keeps the stored ones and skips these. */
@@ -111,6 +124,20 @@ async function findConflicts(ctx: ServiceContext, data: SeedData): Promise<Impor
       .where(eq(patterns.slug, item.slug))
     if (row) out.push({ kind: "pattern", key: item.slug })
   }
+  for (const item of data.templates) {
+    const [row] = await db
+      .select({ slug: themeTemplates.slug })
+      .from(themeTemplates)
+      .where(and(eq(themeTemplates.theme, item.theme), eq(themeTemplates.slug, item.slug)))
+    if (row) out.push({ kind: "template", key: `${item.theme}/${item.slug}` })
+  }
+  for (const item of data.templateParts) {
+    const [row] = await db
+      .select({ slug: themeTemplateParts.slug })
+      .from(themeTemplateParts)
+      .where(and(eq(themeTemplateParts.theme, item.theme), eq(themeTemplateParts.slug, item.slug)))
+    if (row) out.push({ kind: "templatePart", key: `${item.theme}/${item.slug}` })
+  }
   for (const [collection, items] of Object.entries(data.content)) {
     for (const item of items) {
       const [row] = await db
@@ -144,6 +171,8 @@ export async function planImport(ctx: ServiceContext, text: string): Promise<Imp
       menus: data.menus.length,
       fieldGroups: data.fieldGroups.length,
       patterns: data.patterns.length,
+      templates: data.templates.length,
+      templateParts: data.templateParts.length,
       options: Object.keys(data.options).length,
     },
     conflicts: await findConflicts(ctx, data),
@@ -160,6 +189,8 @@ export interface ImportResult {
     menus: number
     fieldGroups: number
     patterns: number
+    templates: number
+    templateParts: number
     options: number
   }
   skipped: number
@@ -233,6 +264,8 @@ export async function runImport(ctx: ServiceContext, text: string): Promise<Impo
       menus: result.menus,
       fieldGroups: result.fieldGroups,
       patterns: result.patterns,
+      templates: result.templates,
+      templateParts: result.templateParts,
       options: result.options,
     },
     skipped,

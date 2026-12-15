@@ -55,6 +55,8 @@ const COUNTS: Record<string, string> = {
   menus: msg("{count, plural, one {# menu} other {# menus}}"),
   fieldGroups: msg("{count, plural, one {# field group} other {# field groups}}"),
   patterns: msg("{count, plural, one {# pattern} other {# patterns}}"),
+  templates: msg("{count, plural, one {# template} other {# templates}}"),
+  templateParts: msg("{count, plural, one {# template part} other {# template parts}}"),
   options: msg("{count, plural, one {# setting} other {# settings}}"),
 }
 const label = (counts: Record<string, number>) =>
@@ -69,6 +71,8 @@ const KINDS: Record<string, string> = {
   menu: msg("Menu"),
   fieldGroup: msg("Field group"),
   pattern: msg("Pattern"),
+  template: msg("Template"),
+  templatePart: msg("Template part"),
 }
 ---
 

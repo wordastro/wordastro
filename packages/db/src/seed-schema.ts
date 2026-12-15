@@ -190,6 +190,21 @@ const patternSchema = z
   })
   .passthrough()
 
+const templateSchema = z
+  .object({
+    theme: z.string().default("twentyfive"),
+    slug: z.string().min(1),
+    title: z.string().min(1),
+    description: z.string().optional(),
+    content: z.unknown(),
+    status: z.string().optional(),
+    source: z.string().optional(),
+    revision: z.number().int().optional(),
+  })
+  .passthrough()
+
+const templatePartSchema = templateSchema.extend({ area: z.string().optional() })
+
 export const seedSchema = z
   .object({
     version: z.string().default("1"),
@@ -200,6 +215,8 @@ export const seedSchema = z
     menus: z.array(menuSchema).default([]),
     fieldGroups: z.array(fieldGroupSchema).default([]),
     patterns: z.array(patternSchema).default([]),
+    templates: z.array(templateSchema).default([]),
+    templateParts: z.array(templatePartSchema).default([]),
     content: z.record(z.string(), z.array(entrySchema)).default({}),
     options: z.record(z.string(), z.unknown()).default({}),
   })

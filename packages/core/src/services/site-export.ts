@@ -12,6 +12,8 @@ import {
   type SeedData,
   taxonomies,
   terms,
+  themeTemplateParts,
+  themeTemplates,
 } from "@wa/db"
 import { and, asc, eq, gte, inArray, isNull, like, lt, type SQL } from "drizzle-orm"
 import { z } from "zod"
@@ -200,6 +202,20 @@ export async function exportSite(ctx: ServiceContext, query: ExportQuery = {}): 
       : []
   const patternRows =
     filter.content === "all" ? await db.select().from(patterns).orderBy(asc(patterns.title)) : []
+  const templateRows =
+    filter.content === "all"
+      ? await db
+          .select()
+          .from(themeTemplates)
+          .orderBy(asc(themeTemplates.theme), asc(themeTemplates.slug))
+      : []
+  const templatePartRows =
+    filter.content === "all"
+      ? await db
+          .select()
+          .from(themeTemplateParts)
+          .orderBy(asc(themeTemplateParts.theme), asc(themeTemplateParts.slug))
+      : []
 
   const taxonomyRows = await db.select().from(taxonomies).orderBy(asc(taxonomies.name))
   const termRows = await db
@@ -227,6 +243,12 @@ export async function exportSite(ctx: ServiceContext, query: ExportQuery = {}): 
     patterns: patternRows.map(({ id, createdAt, updatedAt, ...row }) =>
       strip(row),
     ) as SeedData["patterns"],
+    templates: templateRows.map(({ id, modifiedBy, createdAt, updatedAt, ...row }) =>
+      strip(row),
+    ) as SeedData["templates"],
+    templateParts: templatePartRows.map(({ id, modified, createdAt, updatedAt, ...row }) =>
+      strip(row),
+    ) as SeedData["templateParts"],
     content,
     menus: menusValue,
     options: optionValues,

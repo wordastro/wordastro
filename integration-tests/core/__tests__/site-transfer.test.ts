@@ -59,6 +59,37 @@ const SITE = {
       ],
     },
   ],
+  templates: [
+    {
+      theme: "twentyfive",
+      slug: "front-page",
+      title: "Front page",
+      content: [
+        {
+          _type: "core/heading",
+          _key: "h1",
+          _version: 1,
+          attrs: { level: 1, text: { spans: [{ text: "Transfer home" }] } },
+        },
+      ],
+    },
+  ],
+  templateParts: [
+    {
+      theme: "twentyfive",
+      slug: "header",
+      area: "header",
+      title: "Header",
+      content: [
+        {
+          _type: "core/paragraph",
+          _key: "p1",
+          _version: 1,
+          attrs: { text: { spans: [{ text: "Transfer header" }] } },
+        },
+      ],
+    },
+  ],
   menus: [
     {
       name: "transfer-menu",
@@ -156,6 +187,8 @@ await describeEachTarget("site export and import", (open) => {
     expect(plan.counts.menus).toBeGreaterThanOrEqual(1)
     expect(plan.counts.fieldGroups).toBe(1)
     expect(plan.counts.patterns).toBe(1)
+    expect(plan.counts.templates).toBe(1)
+    expect(plan.counts.templateParts).toBe(1)
     expect(exported.fieldGroups?.[0]).toMatchObject({
       key: "group_transfer",
       title: "Transfer fields",
@@ -192,6 +225,8 @@ await describeEachTarget("site export and import", (open) => {
     expect(result.imported.menus).toBe(1)
     expect(result.imported.fieldGroups).toBe(1)
     expect(result.imported.patterns).toBe(1)
+    expect(result.imported.templates).toBe(1)
+    expect(result.imported.templateParts).toBe(1)
     expect(await snapshot(target)).toEqual(await snapshot(source))
     const importedFields = await target.all("SELECT slug, type FROM fields WHERE slug = 'rating'")
     expect(importedFields).toEqual([{ slug: "rating", type: "number" }])
@@ -214,6 +249,14 @@ await describeEachTarget("site export and import", (open) => {
       "SELECT title FROM patterns WHERE slug = 'transfer-pattern'",
     )
     expect(importedPatterns).toEqual([{ title: "Transfer pattern" }])
+    const importedTemplates = await target.all(
+      "SELECT title FROM theme_templates WHERE theme = 'twentyfive' AND slug = 'front-page'",
+    )
+    expect(importedTemplates).toEqual([{ title: "Front page" }])
+    const importedParts = await target.all(
+      "SELECT title FROM theme_template_parts WHERE theme = 'twentyfive' AND slug = 'header'",
+    )
+    expect(importedParts).toEqual([{ title: "Header" }])
     const importedOptions = await target.all(
       "SELECT key FROM options WHERE key IN ('site:seo_home_title', 'site:theme_tokens') ORDER BY key",
     )

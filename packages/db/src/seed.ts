@@ -12,6 +12,8 @@ import {
   patterns,
   taxonomies,
   terms,
+  themeTemplateParts,
+  themeTemplates,
 } from "./schema/index.ts"
 import { type SeedInput, seedSchema } from "./seed-schema.ts"
 import { nowIso, ulid } from "./ulid.ts"
@@ -27,6 +29,8 @@ export interface SeedResult {
   menus: number
   fieldGroups: number
   patterns: number
+  templates: number
+  templateParts: number
   options: number
 }
 
@@ -46,6 +50,8 @@ export async function seed(db: Database, input: SeedInput): Promise<SeedResult> 
     menus: 0,
     fieldGroups: 0,
     patterns: 0,
+    templates: 0,
+    templateParts: 0,
     options: 0,
   }
 
@@ -273,6 +279,51 @@ export async function seed(db: Database, input: SeedInput): Promise<SeedResult> 
       .onConflictDoNothing()
       .returning({ id: patterns.id })
     if (inserted.length > 0) result.patterns += 1
+  }
+
+  for (const item of data.templates) {
+    const inserted = await db.client
+      .insert(themeTemplates)
+      .values({
+        id: ulid(),
+        theme: item.theme,
+        slug: item.slug,
+        title: item.title,
+        description: item.description ?? null,
+        content: item.content,
+        status: item.status ?? "publish",
+        source: item.source ?? "seed",
+        revision: item.revision ?? 1,
+        modified: now,
+        modifiedBy: null,
+        createdAt: now,
+        updatedAt: now,
+      })
+      .onConflictDoNothing()
+      .returning({ id: themeTemplates.id })
+    if (inserted.length > 0) result.templates += 1
+  }
+
+  for (const item of data.templateParts) {
+    const inserted = await db.client
+      .insert(themeTemplateParts)
+      .values({
+        id: ulid(),
+        theme: item.theme,
+        slug: item.slug,
+        area: item.area ?? "custom",
+        title: item.title,
+        content: item.content,
+        status: item.status ?? "publish",
+        source: item.source ?? "seed",
+        revision: item.revision ?? 1,
+        modified: now,
+        createdAt: now,
+        updatedAt: now,
+      })
+      .onConflictDoNothing()
+      .returning({ id: themeTemplateParts.id })
+    if (inserted.length > 0) result.templateParts += 1
   }
 
   for (const item of data.menus) {
