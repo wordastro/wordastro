@@ -294,6 +294,6 @@ const lineBreak = () => {
     top={box.top >= 58 ? box.top - 58 : Math.max(box.top, 0) + 8}
     start={Math.max(box.start, 0)}
     {pattern}
-    onedit={(url, alt) => emit({ wa: "edit-image", url, alt })}
+    onedit={(url, alt) => emit({ wa: "edit-image", key: selected._key, url, alt })}
   />
 {/if}

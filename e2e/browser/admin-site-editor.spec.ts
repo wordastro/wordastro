@@ -50,6 +50,19 @@ test("edits the home design inline, replaces an image and saves it to the site",
   await expect(picked).toHaveCount(1)
   const src = await picked.getAttribute("src")
 
+  // Edit with AI opens the image editor; without a provider it reports the missing setup.
+  await picked.click()
+  await tools.getByRole("button", { name: "Edit with AI" }).click()
+  const editor = page.getByRole("dialog", { name: "AI Image Editor" })
+  await expect(editor).toBeVisible()
+  await editor
+    .getByRole("textbox", { name: "Describe what you want to add, remove, or replace…" })
+    .fill("Make it brighter")
+  await editor.getByRole("button", { name: "Send" }).click()
+  await expect(editor.getByRole("status")).toContainText("No AI provider configured.")
+  await editor.getByRole("button", { name: "Close" }).click()
+  await expect(editor).toHaveCount(0)
+
   await save.click()
   await expect(page.getByText("Design saved.")).toBeVisible()
   await expect(save).toBeDisabled()

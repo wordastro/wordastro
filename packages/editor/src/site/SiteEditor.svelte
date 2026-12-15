@@ -99,7 +99,7 @@ let canRedo = $state(false)
 let selected = $state<CanvasSelection | null>(null)
 let ai = $state(true)
 let device = $state<Device>("desktop")
-let image = $state<{ url: string; alt: string } | null>(null)
+let image = $state<{ key: string; url: string; alt: string } | null>(null)
 let commands = $state<"commands" | "help" | null>(null)
 let revisionsOpen = $state(false)
 let settingsOpen = $state(false)
@@ -171,7 +171,9 @@ function onmessage(event: MessageEvent) {
     canUndo = message.canUndo
     canRedo = message.canRedo
     selected = message.selected
-  } else if (message?.wa === "edit-image") image = { url: message.url, alt: message.alt }
+  } else if (message?.wa === "edit-image") {
+    image = { key: message.key, url: message.url, alt: message.alt }
+  }
 }
 
 function onkeydown(event: KeyboardEvent) {
@@ -248,7 +250,13 @@ const WIDTHS: Record<Device, string> = {
   {/if}
 </div>
 {#if image}
-  <ImageEditor {t} url={image.url} alt={image.alt} onclose={() => (image = null)} />
+  <ImageEditor
+    {t}
+    url={image.url}
+    alt={image.alt}
+    onapply={(url, alt) => updateSelected(image!.key, { url, ...(alt ? { alt } : {}) })}
+    onclose={() => (image = null)}
+  />
 {/if}
 {#if revisionsOpen}
   <RevisionHistory {t} {locale} {revisions} onclose={() => (revisionsOpen = false)} />

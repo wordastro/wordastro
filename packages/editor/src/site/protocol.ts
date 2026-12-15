@@ -20,7 +20,7 @@ export type FromCanvas =
       canRedo: boolean
       selected: CanvasSelection | null
     }
-  | { wa: "edit-image"; url: string; alt: string }
+  | { wa: "edit-image"; key: string; url: string; alt: string }
 
 export type ToCanvas =
   | { wa: "cmd"; cmd: "undo" | "redo" | "deselect" }
