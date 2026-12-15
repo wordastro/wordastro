@@ -15,6 +15,7 @@ import {
   Image,
   LayoutGrid,
   LayoutTemplate,
+  Plus,
 } from "@wa/icons/astro"
 import { Alert, AlertDescription, Button, Input } from "@wa/ui"
 import DesignSidebar from "@/components/admin/DesignSidebar.astro"
@@ -95,7 +96,7 @@ const SECTION_DESCRIPTIONS: Record<string, string> = {
   typography: msg("Available fonts, typographic styles, and the application of those styles."),
   colors: msg("Palette colors and the application of those colors on site elements."),
   background: msg("Set styles for the site's background."),
-  shadows: msg("Shadows applied to blocks and elements across your site."),
+  shadows: msg("Manage and create shadow styles for use across the site."),
   layout: msg("Configure the width and alignment of content."),
   blocks: msg("Customize the appearance of specific blocks for the whole site."),
 }
@@ -692,13 +693,34 @@ const blocks = [
                 </div>
               )}
               {section === "shadows" && (
-                <div class="flex flex-col gap-3 text-wa-table-cell">
-                  <p>{t("The default style uses borders instead of heavy shadows.")}</p>
-                  <div class="rounded-sm border border-wa-nav-tab bg-card p-4 shadow-wa-table">
-                    {t("Cards")}
+                <div class="flex flex-col gap-4">
+                  <p class="text-admin-xs font-semibold uppercase tracking-wide text-wa-control">
+                    {t("Default")}
+                  </p>
+                  <div class="flex flex-col divide-y divide-wa-nav-tab rounded-xs border border-wa-nav-tab text-admin">
+                    {[
+                      ["Natural", "shadow-wa-table"],
+                      ["Deep", "shadow-wa-flyout"],
+                      ["Sharp", "shadow-wa-none border border-wa-control"],
+                      ["Outlined", "border border-wa-control"],
+                      ["Crisp", "border border-wa-nav-tab shadow-wa-table"],
+                    ].map(([label, preview]) => (
+                      <div class="flex h-11 items-center gap-3 px-3">
+                        <span
+                          class={`h-4 w-7 rounded-xs border border-wa-nav-tab bg-card ${preview}`}
+                        ></span>
+                        <span class="flex-1">{t(label)}</span>
+                        <ChevronRight
+                          size={18}
+                          aria-hidden="true"
+                          class="text-wa-table-cell"
+                        />
+                      </div>
+                    ))}
                   </div>
-                  <div class="rounded-sm border border-wa-nav-tab bg-card p-4 shadow-wa-flyout">
-                    {t("Popovers")}
+                  <div class="flex items-center justify-between border-t border-wa-nav-tab pt-4 text-admin-xs font-semibold uppercase tracking-wide text-wa-control">
+                    <span>{t("Custom")}</span>
+                    <span aria-hidden="true"><Plus size={18} /></span>
                   </div>
                 </div>
               )}
