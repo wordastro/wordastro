@@ -271,6 +271,17 @@
         "@lucide/svelte": "^1.89.0",
       },
     },
+    "packages/mcp": {
+      "name": "@wa/mcp-bridge",
+      "version": "0.0.0",
+      "bin": {
+        "wa-mcp-bridge": "./src/bridge.ts",
+      },
+      "devDependencies": {
+        "@types/node": "^26.6.12",
+        "typescript": "^6.0.3",
+      },
+    },
     "packages/platform": {
       "name": "@wa/platform",
       "version": "0.0.0",
@@ -1251,6 +1262,8 @@
     "@wa/i18n": ["@wa/i18n@workspace:packages/i18n"],
 
     "@wa/icons": ["@wa/icons@workspace:packages/icons"],
+
+    "@wa/mcp-bridge": ["@wa/mcp-bridge@workspace:packages/mcp"],
 
     "@wa/platform": ["@wa/platform@workspace:packages/platform"],
 

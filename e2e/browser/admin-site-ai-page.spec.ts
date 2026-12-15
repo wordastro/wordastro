@@ -54,6 +54,10 @@ test("shows the AI Access MCP endpoint and tools", async ({ page }) => {
   await expect(page.getByRole("heading", { name: "AI Access" })).toBeVisible()
   await expect(page.locator("[data-mcp-endpoint]")).toContainText("/wa-api/mcp")
   await expect(page.locator("[data-mcp-tools]")).toContainText("site.getInfo")
+  await expect(page.locator("[data-mcp-remote]")).toContainText(
+    '"url": "http://localhost:4410/wa-api/mcp"',
+  )
+  await expect(page.locator("[data-mcp-bridge]")).toContainText("packages/mcp/src/bridge.ts")
 })
 
 test("edits core block attributes from the block settings panel", async ({ page }) => {

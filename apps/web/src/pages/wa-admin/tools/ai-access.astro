@@ -38,6 +38,17 @@ const formatDate = (iso: string) => {
         <p class="text-wa-table-cell">{t("Endpoint")}</p>
         <code class="select-all rounded-xs border border-wa-nav-tab bg-background px-2 py-1.5 font-mono text-admin-xs" data-mcp-endpoint>{endpoint}</code>
         <p class="text-wa-table-cell">{t("Create a token from your profile (Application Passwords) with the full or content scope, then send it as Authorization: Bearer <token>.")}</p>
+        <pre class="overflow-x-auto rounded-xs border border-wa-nav-tab bg-background p-2 font-mono text-admin-xs" data-mcp-remote>{`{
+  "mcpServers": {
+    "wordastro": {
+      "type": "http",
+      "url": "${endpoint}",
+      "headers": { "Authorization": "Bearer wa_..." }
+    }
+  }
+}`}</pre>
+        <p class="text-wa-table-cell">{t("Or run the local stdio bridge:")}</p>
+        <code class="select-all overflow-x-auto rounded-xs border border-wa-nav-tab bg-background px-2 py-1.5 font-mono text-admin-xs" data-mcp-bridge>bun packages/mcp/src/bridge.ts --url ${Astro.url.origin} --token wa_...</code>
         <a href="/wa-admin/profile" class="self-start text-primary underline hover:no-underline focus-visible:shadow-wa-focus">{t("Go to profile tokens")}</a>
       </CardContent>
     </Card>
