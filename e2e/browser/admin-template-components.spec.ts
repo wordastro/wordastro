@@ -178,3 +178,66 @@ const { title = "Editor card" } = Astro.props
     "T",
   )
 })
+
+test("edits a template component prop from the block settings panel", async ({
+  page,
+  request,
+}, testInfo) => {
+  test.setTimeout(120_000)
+  const origin = testInfo.project.use.baseURL
+  if (typeof origin !== "string") throw new Error("the project needs a baseURL")
+  const headers = { "X-WA-Request": "1", Origin: origin }
+  const name = `site/SettingsCard${Date.now() % 100000}`
+  const pushed = await request.post("/wa-api/components", {
+    headers,
+    data: {
+      name,
+      label: "SettingsCard",
+      document: {
+        version: 1,
+        props: [{ name: "title", type: "string", required: false, default: "Hello card" }],
+        bindings: [{ prop: "title", local: "title", default: "Hello card" }],
+        slots: [],
+        assets: [],
+        body: [
+          {
+            t: "el",
+            tag: "h2",
+            attrs: [],
+            children: [{ t: "expr", e: { t: "var", name: "title" } }],
+          },
+        ],
+      },
+    },
+  })
+  expect(pushed.status(), await pushed.text()).toBe(201)
+
+  await page.goto("/wa-admin/appearance/editor")
+  await page.getByRole("button", { name: "Block inserter" }).click()
+  await page.getByRole("tab", { name: "Components" }).click()
+  await page.getByRole("button", { name: /SettingsCard/ }).click()
+  const canvas = page.frameLocator("iframe[title='Editor canvas']")
+  const heading = canvas.locator(`[data-wa-component="${name}"] h2`)
+  await expect(heading).toHaveText("Hello card")
+  await heading.click()
+  await page
+    .getByRole("toolbar", { name: "Editor toolbar" })
+    .getByRole("button", { name: "Settings" })
+    .click()
+  const panel = page.locator('aside[aria-label="Block settings"]')
+  await expect(panel).toBeVisible()
+  await panel.getByLabel("title").fill("Edited card")
+  await expect(heading).toHaveText("Edited card")
+  await page.getByRole("button", { name: "Save", exact: true }).click()
+  await expect(page.getByText("Design saved.")).toBeVisible()
+  await page.goto("/")
+  await expect(page.locator(`[data-wa-component="${name}"] h2`)).toHaveText("Edited card")
+
+  await page.goto("/wa-admin/appearance/editor")
+  const editorCanvas = page.frameLocator("iframe[title='Editor canvas']")
+  await editorCanvas.locator(`[data-wa-component="${name}"] h2`).click()
+  await editorCanvas.getByRole("button", { name: "Delete" }).click()
+  await expect(editorCanvas.locator(`[data-wa-component="${name}"]`)).toHaveCount(0)
+  await page.getByRole("button", { name: "Save", exact: true }).click()
+  await expect(page.getByText("Design saved.")).toBeVisible()
+})

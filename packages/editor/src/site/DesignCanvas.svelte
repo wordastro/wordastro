@@ -157,6 +157,10 @@ function onmessage(event: MessageEvent) {
     if (result.insertedKey) store.select(result.insertedKey)
     return
   }
+  if (message?.wa === "attrs") {
+    store.setAttrs(message.key, message.attrs)
+    return
+  }
   if (message?.wa === "insert-blocks") {
     const nodes = message.blocks.map(cloneBlock)
     if (!nodes.length) return

@@ -26,6 +26,8 @@ export type ToCanvas =
   | { wa: "cmd"; cmd: "undo" | "redo" | "deselect" }
   /** The inserter's keyboard path: Enter on a block adds it after the selection. */
   | { wa: "insert"; type: string; attrs?: Record<string, unknown> }
+  /** Updates a selected block's attrs from the settings panel. */
+  | { wa: "attrs"; key: string; attrs: Record<string, unknown> }
   /** Applies a palette to one block (`key`) or the whole design (`key: null`). */
   | { wa: "palette"; key: string | null; colors: PaletteColors }
   /** Applies one custom color role to one block (`key`) or the whole design (`key: null`). */

@@ -31,10 +31,13 @@ interface Props {
   dirty: boolean
   canLaunch: boolean
   ai: boolean
+  /** The right block settings panel is open. */
+  settings: boolean
   /** The left panel (inserter) is open. */
   inserter: boolean
   device: Device
   onai: () => void
+  onsettings: () => void
   oninserter: () => void
   onhistory: (step: "undo" | "redo") => void
   oncommand: () => void
@@ -51,9 +54,11 @@ let {
   dirty,
   canLaunch,
   ai,
+  settings,
   inserter,
   device,
   onai,
+  onsettings,
   oninserter,
   onhistory,
   oncommand,
@@ -112,7 +117,7 @@ const icon =
   <button type="button" aria-label={t("Fullscreen")} class={icon} onclick={onfullscreen}><Maximize2 size={20} strokeWidth={1.5} /></button>
   <button type="button" aria-label={t("Help")} class={icon} onclick={onhelp}><CircleQuestionMark size={22} strokeWidth={1.5} /></button>
   <button type="button" aria-label={t("AI assistant")} aria-pressed={ai} class={icon} onclick={onai}><Sparkles size={22} strokeWidth={1.5} /></button>
-  <button type="button" aria-label={t("Settings")} title={t("Not configured")} class={icon} disabled><PanelRight size={22} strokeWidth={1.5} /></button>
+  <button type="button" aria-label={t("Settings")} aria-pressed={settings} class={icon} onclick={onsettings}><PanelRight size={22} strokeWidth={1.5} /></button>
   <button type="button" aria-label={t("Styles")} title={t("Not configured")} class={icon} disabled><Contrast size={22} strokeWidth={1.5} /></button>
   <Button type="submit" name="do" value="save" variant="outline" disabled={!dirty} class="h-9 rounded-xs">{t("Save")}</Button>
   <Button type="submit" name="do" value={canLaunch ? "publish" : "save"} class="h-9 rounded-xs">{t("Publish")}</Button>

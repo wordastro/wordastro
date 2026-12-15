@@ -17,6 +17,7 @@ import Inserter from "../panels/Inserter.svelte"
 import { EditorState } from "../state/editor.svelte.ts"
 import { EditorPrefs } from "../state/prefs.svelte.ts"
 import { assistantContext } from "./assistant-context.ts"
+import BlockSettings from "./BlockSettings.svelte"
 import CommandDialog from "./CommandDialog.svelte"
 import { type ColorRole, type PaletteColors, suggestPalettes } from "./palette.ts"
 import { type CanvasSelection, type Device, type FromCanvas, received, send } from "./protocol.ts"
@@ -101,6 +102,7 @@ let device = $state<Device>("desktop")
 let image = $state<{ url: string; alt: string } | null>(null)
 let commands = $state<"commands" | "help" | null>(null)
 let revisionsOpen = $state(false)
+let settingsOpen = $state(false)
 let frame = $state<HTMLIFrameElement>()
 
 const canvas = (cmd: "undo" | "redo" | "deselect") =>
@@ -140,6 +142,27 @@ const designBlocks = $derived.by<BlockNode[]>(() => {
 })
 const paletteOptions = $derived(suggestPalettes(designBlocks))
 
+function findNode(blocks: BlockNode[], key: string | null): BlockNode | null {
+  if (!key) return null
+  for (const node of blocks) {
+    if (node._key === key) return node
+    const child = findNode(node.children ?? [], key)
+    if (child) return child
+    for (const slot of Object.values(node.slots ?? {})) {
+      const nested = findNode(slot, key)
+      if (nested) return nested
+    }
+  }
+  return null
+}
+
+const selectedNode = $derived(findNode(designBlocks, selected?.key ?? null))
+const selectedComponent = $derived(
+  selected ? (components.find((component) => component.name === selected.type) ?? null) : null,
+)
+const updateSelected = (key: string, attrs: Record<string, unknown>) =>
+  send(frame?.contentWindow ?? null, { wa: "attrs", key, attrs })
+
 function onmessage(event: MessageEvent) {
   if (event.source !== frame?.contentWindow) return
   const message = received<FromCanvas>(event)
@@ -177,9 +200,11 @@ const WIDTHS: Record<Device, string> = {
       dirty={content !== stored}
       {canLaunch}
       {ai}
+      settings={settingsOpen}
       {inserter}
       {device}
       onai={() => (ai = !ai)}
+      onsettings={() => (settingsOpen = !settingsOpen)}
       oninserter={() => (inserter = !inserter)}
       onhistory={canvas}
       oncommand={() => (commands = "commands")}
@@ -206,7 +231,16 @@ const WIDTHS: Record<Device, string> = {
       </div>
     </div>
   </div>
-  {#if ai}
+  {#if settingsOpen}
+    <BlockSettings
+      {t}
+      {selected}
+      node={selectedNode}
+      component={selectedComponent}
+      onupdate={updateSelected}
+      onclose={() => (settingsOpen = false)}
+    />
+  {:else if ai}
     <AiPanel {t} {selected} {locale} context={assistantState} blocks={designBlocks} palettes={paletteOptions} onpalette={applyPalette} oncolor={applyColor} oninsert={insertSection} onclose={() => (ai = false)} onclearcontext={() => canvas("deselect")} />
   {/if}
 </div>
