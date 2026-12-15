@@ -6,9 +6,11 @@ import AdminLayout from "@wa/admin/AdminLayout.astro"
 import type { BlockNode } from "@wa/blocks"
 import Blocks from "@wa/blocks/Blocks.astro"
 import {
+  createPattern,
   deletePattern,
   duplicatePattern,
   listPatterns,
+  type PatternView,
   ServiceError,
   updatePattern,
 } from "@wa/core"
@@ -37,6 +39,27 @@ if (Astro.request.method === "POST") {
         kind: "success",
         message: t("Pattern duplicated as {title}.", { title: copy.title }),
       }
+    } else if (action === "duplicate-theme") {
+      const title = String(form.get("title") ?? "").trim() || t("Pattern")
+      const categoryValue = String(form.get("category") ?? "").trim()
+      let content: unknown = null
+      try {
+        content = JSON.parse(String(form.get("content") ?? "[]"))
+      } catch {
+        content = null
+      }
+      if (!Array.isArray(content))
+        throw new ServiceError(422, "VALIDATION_ERROR", t("Invalid pattern content."))
+      const copy = await createPattern(admin.ctx, {
+        title: `${title} copy`,
+        content,
+        synced: false,
+        ...(categoryValue ? { categories: [categoryValue] } : {}),
+      })
+      notice = {
+        kind: "success",
+        message: t("Pattern duplicated as {title}.", { title: copy.title }),
+      }
     } else if (action === "toggle" && id) {
       const synced = form.get("synced") === "1"
       await updatePattern(admin.ctx, id, { synced })
@@ -49,7 +72,228 @@ if (Astro.request.method === "POST") {
   }
 }
 
-const patterns = await listPatterns(admin.ctx).catch(() => [])
+const richText = (value: string) => ({ spans: [{ text: value, marks: [] }], markDefs: [] })
+const themeNode = (
+  type: string,
+  key: string,
+  attrs: Record<string, unknown>,
+  className?: string,
+  children?: BlockNode[],
+): BlockNode => ({
+  _type: type,
+  _key: key,
+  _version: 1,
+  attrs,
+  ...(className ? { className } : {}),
+  ...(children ? { children } : {}),
+})
+const themePatterns: PatternView[] = [
+  {
+    id: "theme-about",
+    slug: "about-row",
+    title: "About Row",
+    description: "A short introduction with heading and supporting text.",
+    synced: false,
+    keywords: [],
+    categories: ["About"],
+    source: "theme",
+    createdAt: "",
+    updatedAt: "",
+    content: [
+      themeNode(
+        "core/group",
+        "tp-about",
+        { tagName: "div" },
+        "grid gap-6 px-6 py-10 md:grid-cols-2",
+        [
+          themeNode(
+            "core/heading",
+            "tp-about-h",
+            { level: 2, text: richText("About us") },
+            "text-3xl font-bold",
+          ),
+          themeNode(
+            "core/paragraph",
+            "tp-about-p",
+            {
+              text: richText(
+                "Tell visitors who you are and what your site is about. Keep it short and welcoming.",
+              ),
+            },
+            "text-base leading-relaxed",
+          ),
+        ],
+      ),
+    ],
+  },
+  {
+    id: "theme-banner",
+    slug: "hero-banner",
+    title: "Hero Banner",
+    description: "A bold opening section for the top of a page.",
+    synced: false,
+    keywords: [],
+    categories: ["Banners"],
+    source: "theme",
+    createdAt: "",
+    updatedAt: "",
+    content: [
+      themeNode(
+        "core/group",
+        "tp-banner",
+        { tagName: "div" },
+        "flex flex-col items-center gap-4 px-6 py-16 text-center",
+        [
+          themeNode(
+            "core/heading",
+            "tp-banner-h",
+            { level: 1, text: richText("Welcome to our site") },
+            "text-4xl font-bold sm:text-5xl",
+          ),
+          themeNode(
+            "core/paragraph",
+            "tp-banner-p",
+            {
+              text: richText("Share what makes your work special and invite visitors to explore."),
+            },
+            "max-w-xl text-base leading-relaxed",
+          ),
+        ],
+      ),
+    ],
+  },
+  {
+    id: "theme-cta",
+    slug: "call-to-action",
+    title: "Call to Action",
+    description: "A focused prompt with a short invite.",
+    synced: false,
+    keywords: [],
+    categories: ["Call to action"],
+    source: "theme",
+    createdAt: "",
+    updatedAt: "",
+    content: [
+      themeNode(
+        "core/group",
+        "tp-cta",
+        { tagName: "div" },
+        "flex flex-col gap-3 border border-current px-6 py-10",
+        [
+          themeNode(
+            "core/heading",
+            "tp-cta-h",
+            { level: 2, text: richText("Ready for the next step?") },
+            "text-2xl font-bold",
+          ),
+          themeNode(
+            "core/paragraph",
+            "tp-cta-p",
+            {
+              text: richText(
+                "Add a short supporting sentence and invite visitors to get in touch.",
+              ),
+            },
+            "text-base",
+          ),
+        ],
+      ),
+    ],
+  },
+  {
+    id: "theme-features",
+    slug: "feature-columns",
+    title: "Feature Columns",
+    description: "Three side-by-side feature columns.",
+    synced: false,
+    keywords: [],
+    categories: ["Featured"],
+    source: "theme",
+    createdAt: "",
+    updatedAt: "",
+    content: [
+      themeNode(
+        "core/group",
+        "tp-features",
+        { tagName: "div" },
+        "grid gap-6 px-6 py-10 md:grid-cols-3",
+        [
+          themeNode(
+            "core/heading",
+            "tp-features-h",
+            { level: 2, text: richText("Features") },
+            "text-2xl font-bold",
+          ),
+          themeNode("core/paragraph", "tp-features-p1", {
+            text: richText("Describe the first feature and the value it brings."),
+          }),
+          themeNode("core/paragraph", "tp-features-p2", {
+            text: richText("Describe the second feature and why visitors will love it."),
+          }),
+          themeNode("core/paragraph", "tp-features-p3", {
+            text: richText("Describe the third feature with a clear benefit."),
+          }),
+        ],
+      ),
+    ],
+  },
+  {
+    id: "theme-contact",
+    slug: "contact-details",
+    title: "Contact Details",
+    description: "A simple contact information layout.",
+    synced: false,
+    keywords: [],
+    categories: ["Contact"],
+    source: "theme",
+    createdAt: "",
+    updatedAt: "",
+    content: [
+      themeNode("core/group", "tp-contact", { tagName: "div" }, "flex flex-col gap-3 px-6 py-10", [
+        themeNode(
+          "core/heading",
+          "tp-contact-h",
+          { level: 2, text: richText("Get in touch") },
+          "text-2xl font-bold",
+        ),
+        themeNode("core/paragraph", "tp-contact-p", {
+          text: richText("Add your email address, phone number and opening hours here."),
+        }),
+      ]),
+    ],
+  },
+  {
+    id: "theme-footer",
+    slug: "footer-row",
+    title: "Footer Row",
+    description: "A compact footer with site title and note.",
+    synced: false,
+    keywords: [],
+    categories: ["Footers"],
+    source: "theme",
+    createdAt: "",
+    updatedAt: "",
+    content: [
+      themeNode(
+        "core/group",
+        "tp-footer",
+        { tagName: "div" },
+        "flex flex-wrap items-center justify-between gap-2 border-t border-current px-6 py-6",
+        [
+          themeNode("core/paragraph", "tp-footer-p", { text: richText("Built with care.") }),
+          themeNode(
+            "core/paragraph",
+            "tp-footer-note",
+            { text: richText("All rights reserved.") },
+            "text-sm",
+          ),
+        ],
+      ),
+    ],
+  },
+]
+const storedPatterns = await listPatterns(admin.ctx).catch(() => [])
+const patterns = [...themePatterns, ...storedPatterns]
 const search = (Astro.url.searchParams.get("s") ?? "").trim()
 const category = Astro.url.searchParams.get("cat") ?? ""
 const sync = Astro.url.searchParams.get("sync") ?? ""
@@ -284,15 +528,21 @@ const previewOf = (content: unknown): BlockNode[] =>
                 </div>
                 <div class="mt-3 flex items-start justify-between gap-2">
                   <div class="min-w-0">
-                    <a
-                      href={`/wa-admin/appearance/patterns/${pattern.id}`}
-                      class="block truncate text-admin font-medium text-wa-heading hover:underline"
-                    >{pattern.title}</a>
+                    {pattern.source === "theme" ? (
+                      <span class="block truncate text-admin font-medium text-wa-heading">
+                        {pattern.title}
+                      </span>
+                    ) : (
+                      <a
+                        href={`/wa-admin/appearance/patterns/${pattern.id}`}
+                        class="block truncate text-admin font-medium text-wa-heading hover:underline"
+                      >{pattern.title}</a>
+                    )}
                     <span class="mt-1.5 inline-flex h-6 items-center rounded-full border border-wa-nav-tab px-2.5 text-admin-xs text-wa-table-cell">
                       {pattern.synced ? t("Synced") : t("Unsynced")}
                     </span>
                   </div>
-                  {pattern.synced && (
+                  {(pattern.synced || pattern.source === "theme") && (
                     <Lock
                       size={16}
                       aria-label={t("Synced pattern")}
@@ -301,35 +551,50 @@ const previewOf = (content: unknown): BlockNode[] =>
                   )}
                 </div>
                 <div class="mt-2 flex flex-wrap items-center gap-1.5 text-admin-xs">
-                  <a
-                    href={`/wa-admin/appearance/patterns/${pattern.id}`}
-                    class="inline-flex h-7 items-center rounded-xs border border-wa-nav-tab px-2 font-medium hover:text-primary focus-visible:shadow-wa-focus"
-                  >{t("Edit")}</a>
-                  <form method="post">
-                    <input type="hidden" name="id" value={pattern.id} />
-                    <input type="hidden" name="do" value="toggle" />
-                    <input type="hidden" name="synced" value={pattern.synced ? "0" : "1"} />
-                    <button
-                      type="submit"
-                      class="inline-flex h-7 items-center rounded-xs border border-wa-nav-tab px-2 font-medium hover:text-primary focus-visible:shadow-wa-focus"
-                    >{pattern.synced ? t("Make unsynced") : t("Make synced")}</button>
-                  </form>
-                  <form method="post">
-                    <input type="hidden" name="id" value={pattern.id} />
-                    <input type="hidden" name="do" value="duplicate" />
-                    <button
-                      type="submit"
-                      class="inline-flex h-7 items-center rounded-xs border border-wa-nav-tab px-2 font-medium hover:text-primary focus-visible:shadow-wa-focus"
-                    >{t("Duplicate")}</button>
-                  </form>
-                  <form method="post">
-                    <input type="hidden" name="id" value={pattern.id} />
-                    <input type="hidden" name="do" value="delete" />
-                    <button
-                      type="submit"
-                      class="inline-flex h-7 items-center rounded-xs border border-wa-nav-tab px-2 font-medium text-destructive hover:text-primary focus-visible:shadow-wa-focus"
-                    >{t("Delete")}</button>
-                  </form>
+                  {pattern.source === "theme" ? (
+                    <form method="post">
+                      <input type="hidden" name="do" value="duplicate-theme" />
+                      <input type="hidden" name="title" value={pattern.title} />
+                      <input type="hidden" name="category" value={pattern.categories[0] ?? ""} />
+                      <input type="hidden" name="content" value={JSON.stringify(pattern.content)} />
+                      <button
+                        type="submit"
+                        class="inline-flex h-7 items-center rounded-xs border border-wa-nav-tab px-2 font-medium hover:text-primary focus-visible:shadow-wa-focus"
+                      >{t("Duplicate")}</button>
+                    </form>
+                  ) : (
+                    <>
+                      <a
+                        href={`/wa-admin/appearance/patterns/${pattern.id}`}
+                        class="inline-flex h-7 items-center rounded-xs border border-wa-nav-tab px-2 font-medium hover:text-primary focus-visible:shadow-wa-focus"
+                      >{t("Edit")}</a>
+                      <form method="post">
+                        <input type="hidden" name="id" value={pattern.id} />
+                        <input type="hidden" name="do" value="toggle" />
+                        <input type="hidden" name="synced" value={pattern.synced ? "0" : "1"} />
+                        <button
+                          type="submit"
+                          class="inline-flex h-7 items-center rounded-xs border border-wa-nav-tab px-2 font-medium hover:text-primary focus-visible:shadow-wa-focus"
+                        >{pattern.synced ? t("Make unsynced") : t("Make synced")}</button>
+                      </form>
+                      <form method="post">
+                        <input type="hidden" name="id" value={pattern.id} />
+                        <input type="hidden" name="do" value="duplicate" />
+                        <button
+                          type="submit"
+                          class="inline-flex h-7 items-center rounded-xs border border-wa-nav-tab px-2 font-medium hover:text-primary focus-visible:shadow-wa-focus"
+                        >{t("Duplicate")}</button>
+                      </form>
+                      <form method="post">
+                        <input type="hidden" name="id" value={pattern.id} />
+                        <input type="hidden" name="do" value="delete" />
+                        <button
+                          type="submit"
+                          class="inline-flex h-7 items-center rounded-xs border border-wa-nav-tab px-2 font-medium text-destructive hover:text-primary focus-visible:shadow-wa-focus"
+                        >{t("Delete")}</button>
+                      </form>
+                    </>
+                  )}
                 </div>
               </article>
             ))}
