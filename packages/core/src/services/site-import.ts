@@ -1,8 +1,10 @@
 import {
   collections,
   entries,
+  fieldGroups,
   menus,
   options,
+  patterns,
   type SeedData,
   seed,
   seedSchema,
@@ -18,7 +20,7 @@ import { requireCan, type ServiceContext, ServiceError } from "./context.ts"
 export const IMPORT_MAX_BYTES = 10 * 1024 * 1024
 
 export interface ImportConflict {
-  kind: "collection" | "taxonomy" | "term" | "entry" | "menu"
+  kind: "collection" | "taxonomy" | "term" | "entry" | "menu" | "fieldGroup" | "pattern"
   /** `collection/slug`, `taxonomy/slug` or the plain slug or name. */
   key: string
 }
@@ -31,6 +33,8 @@ export interface ImportPlan {
     terms: number
     entries: number
     menus: number
+    fieldGroups: number
+    patterns: number
     options: number
   }
   /** Items that already exist by slug; the import keeps the stored ones and skips these. */
@@ -92,6 +96,21 @@ async function findConflicts(ctx: ServiceContext, data: SeedData): Promise<Impor
     const [row] = await db.select({ name: menus.name }).from(menus).where(eq(menus.name, item.name))
     if (row) out.push({ kind: "menu", key: item.name })
   }
+  for (const item of data.fieldGroups) {
+    if (!item.key) continue
+    const [row] = await db
+      .select({ key: fieldGroups.key })
+      .from(fieldGroups)
+      .where(eq(fieldGroups.key, item.key))
+    if (row) out.push({ kind: "fieldGroup", key: item.key })
+  }
+  for (const item of data.patterns) {
+    const [row] = await db
+      .select({ slug: patterns.slug })
+      .from(patterns)
+      .where(eq(patterns.slug, item.slug))
+    if (row) out.push({ kind: "pattern", key: item.slug })
+  }
   for (const [collection, items] of Object.entries(data.content)) {
     for (const item of items) {
       const [row] = await db
@@ -123,6 +142,8 @@ export async function planImport(ctx: ServiceContext, text: string): Promise<Imp
       terms: data.terms.length,
       entries: entryCount,
       menus: data.menus.length,
+      fieldGroups: data.fieldGroups.length,
+      patterns: data.patterns.length,
       options: Object.keys(data.options).length,
     },
     conflicts: await findConflicts(ctx, data),
@@ -137,6 +158,8 @@ export interface ImportResult {
     terms: number
     entries: number
     menus: number
+    fieldGroups: number
+    patterns: number
     options: number
   }
   skipped: number
@@ -208,6 +231,8 @@ export async function runImport(ctx: ServiceContext, text: string): Promise<Impo
       terms: result.terms - conflicts.filter((item) => item.kind === "term").length,
       entries: result.entries,
       menus: result.menus,
+      fieldGroups: result.fieldGroups,
+      patterns: result.patterns,
       options: result.options,
     },
     skipped,

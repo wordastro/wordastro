@@ -163,6 +163,33 @@ const menuSchema = z.object({
   items: z.array(menuItemSchema).default([]),
 })
 
+const fieldGroupSchema = z
+  .object({
+    key: z.string().min(1).optional(),
+    title: z.string().min(1),
+    active: z.boolean().optional(),
+    location: z.unknown().optional(),
+    fields: z.unknown().optional(),
+    settings: z.record(z.string(), z.unknown()).optional(),
+    menuOrder: z.number().int().optional(),
+    status: z.string().optional(),
+    source: z.string().optional(),
+  })
+  .passthrough()
+
+const patternSchema = z
+  .object({
+    slug: z.string().min(1),
+    title: z.string().min(1),
+    description: z.string().optional(),
+    keywords: z.array(z.string()).optional(),
+    categories: z.array(z.string()).optional(),
+    content: z.unknown(),
+    synced: z.boolean().optional(),
+    source: z.string().optional(),
+  })
+  .passthrough()
+
 export const seedSchema = z
   .object({
     version: z.string().default("1"),
@@ -171,6 +198,8 @@ export const seedSchema = z
     taxonomies: z.array(taxonomySchema).default([]),
     terms: z.array(termSchema).default([]),
     menus: z.array(menuSchema).default([]),
+    fieldGroups: z.array(fieldGroupSchema).default([]),
+    patterns: z.array(patternSchema).default([]),
     content: z.record(z.string(), z.array(entrySchema)).default({}),
     options: z.record(z.string(), z.unknown()).default({}),
   })

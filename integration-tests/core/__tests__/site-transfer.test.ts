@@ -36,6 +36,29 @@ const SITE = {
     },
   ],
   terms: [{ taxonomy: "category", slug: "news", label: "News" }],
+  fieldGroups: [
+    {
+      key: "group_transfer",
+      title: "Transfer fields",
+      active: true,
+      location: [[{ param: "postType", operator: "==", value: "books" }]],
+      fields: [{ name: "trivia", label: "Trivia", type: "text" }],
+    },
+  ],
+  patterns: [
+    {
+      slug: "transfer-pattern",
+      title: "Transfer pattern",
+      content: [
+        {
+          _type: "core/paragraph",
+          _key: "p1",
+          _version: 1,
+          attrs: { text: { spans: [{ text: "Pattern body" }] } },
+        },
+      ],
+    },
+  ],
   menus: [
     {
       name: "transfer-menu",
@@ -131,6 +154,16 @@ await describeEachTarget("site export and import", (open) => {
     expect(plan.counts.fields).toBe(1)
     expect(plan.counts.options).toBeGreaterThanOrEqual(2)
     expect(plan.counts.menus).toBeGreaterThanOrEqual(1)
+    expect(plan.counts.fieldGroups).toBe(1)
+    expect(plan.counts.patterns).toBe(1)
+    expect(exported.fieldGroups?.[0]).toMatchObject({
+      key: "group_transfer",
+      title: "Transfer fields",
+    })
+    expect(exported.patterns?.[0]).toMatchObject({
+      slug: "transfer-pattern",
+      title: "Transfer pattern",
+    })
     expect(exported.menus?.find((menu) => menu.name === "transfer-menu")).toMatchObject({
       name: "transfer-menu",
       locations: ["footer"],
@@ -157,6 +190,8 @@ await describeEachTarget("site export and import", (open) => {
     expect(result.imported.fields).toBe(1)
     expect(result.imported.options).toBeGreaterThanOrEqual(2)
     expect(result.imported.menus).toBe(1)
+    expect(result.imported.fieldGroups).toBe(1)
+    expect(result.imported.patterns).toBe(1)
     expect(await snapshot(target)).toEqual(await snapshot(source))
     const importedFields = await target.all("SELECT slug, type FROM fields WHERE slug = 'rating'")
     expect(importedFields).toEqual([{ slug: "rating", type: "number" }])
@@ -171,6 +206,14 @@ await describeEachTarget("site export and import", (open) => {
     expect(
       importedMenus.find((row: { label: string }) => row.label === "Dune")?.parent_id,
     ).toBeTruthy()
+    const importedFieldGroups = await target.all(
+      "SELECT title FROM field_groups WHERE key = 'group_transfer'",
+    )
+    expect(importedFieldGroups).toEqual([{ title: "Transfer fields" }])
+    const importedPatterns = await target.all(
+      "SELECT title FROM patterns WHERE slug = 'transfer-pattern'",
+    )
+    expect(importedPatterns).toEqual([{ title: "Transfer pattern" }])
     const importedOptions = await target.all(
       "SELECT key FROM options WHERE key IN ('site:seo_home_title', 'site:theme_tokens') ORDER BY key",
     )

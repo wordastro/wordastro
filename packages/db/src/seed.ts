@@ -3,11 +3,13 @@ import { eq } from "drizzle-orm"
 import { entries } from "./schema/entries.ts"
 import {
   collections,
+  fieldGroups,
   fields,
   menuItems,
   menuLocations,
   menus,
   options,
+  patterns,
   taxonomies,
   terms,
 } from "./schema/index.ts"
@@ -23,6 +25,8 @@ export interface SeedResult {
   terms: number
   entries: number
   menus: number
+  fieldGroups: number
+  patterns: number
   options: number
 }
 
@@ -40,6 +44,8 @@ export async function seed(db: Database, input: SeedInput): Promise<SeedResult> 
     terms: 0,
     entries: 0,
     menus: 0,
+    fieldGroups: 0,
+    patterns: 0,
     options: 0,
   }
 
@@ -222,6 +228,51 @@ export async function seed(db: Database, input: SeedInput): Promise<SeedResult> 
       })
       result.entries += 1
     }
+  }
+
+  for (const item of data.fieldGroups) {
+    const key = item.key ?? ulid()
+    const [existing] = await db.client
+      .select({ key: fieldGroups.key })
+      .from(fieldGroups)
+      .where(eq(fieldGroups.key, key))
+    if (existing) continue
+    await db.client.insert(fieldGroups).values({
+      key,
+      title: item.title,
+      active: item.active ?? true,
+      location: item.location ?? [],
+      fields: item.fields ?? [],
+      settings: item.settings ?? {},
+      menuOrder: item.menuOrder ?? 0,
+      status: item.status ?? "publish",
+      source: item.source ?? "seed",
+      revision: 1,
+      createdAt: now,
+      updatedAt: now,
+    })
+    result.fieldGroups += 1
+  }
+
+  for (const item of data.patterns) {
+    const inserted = await db.client
+      .insert(patterns)
+      .values({
+        id: ulid(),
+        slug: item.slug,
+        title: item.title,
+        description: item.description ?? null,
+        keywords: item.keywords ?? null,
+        categories: item.categories ?? null,
+        content: item.content,
+        synced: item.synced ?? false,
+        source: item.source ?? "user",
+        createdAt: now,
+        updatedAt: now,
+      })
+      .onConflictDoNothing()
+      .returning({ id: patterns.id })
+    if (inserted.length > 0) result.patterns += 1
   }
 
   for (const item of data.menus) {

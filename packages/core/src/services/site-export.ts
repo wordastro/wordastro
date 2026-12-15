@@ -2,11 +2,13 @@ import { createCoreRegistry, toMarkdown, validateDocument } from "@wa/blocks"
 import {
   collections,
   entries,
+  fieldGroups,
   fields,
   menuItems,
   menuLocations,
   menus,
   options,
+  patterns,
   type SeedData,
   taxonomies,
   terms,
@@ -189,6 +191,16 @@ export async function exportSite(ctx: ServiceContext, query: ExportQuery = {}): 
     }),
   ) as SeedData["menus"]
 
+  const fieldGroupRows =
+    filter.content === "all"
+      ? await db
+          .select()
+          .from(fieldGroups)
+          .orderBy(asc(fieldGroups.menuOrder), asc(fieldGroups.title))
+      : []
+  const patternRows =
+    filter.content === "all" ? await db.select().from(patterns).orderBy(asc(patterns.title)) : []
+
   const taxonomyRows = await db.select().from(taxonomies).orderBy(asc(taxonomies.name))
   const termRows = await db
     .select()
@@ -209,6 +221,12 @@ export async function exportSite(ctx: ServiceContext, query: ExportQuery = {}): 
     terms: termRows.map(({ id, parentId, translationGroup, ...row }) =>
       strip({ ...row, parentSlug: parentId ? termSlug.get(parentId) : undefined }),
     ) as SeedData["terms"],
+    fieldGroups: fieldGroupRows.map(({ createdAt, updatedAt, localJsonHash, ...row }) =>
+      strip(row),
+    ) as SeedData["fieldGroups"],
+    patterns: patternRows.map(({ id, createdAt, updatedAt, ...row }) =>
+      strip(row),
+    ) as SeedData["patterns"],
     content,
     menus: menusValue,
     options: optionValues,
