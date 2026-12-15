@@ -37,18 +37,39 @@ function wrapperOf(field: { wrapper?: unknown }): { width: string; class: string
     id: typeof value.id === "string" ? value.id : "",
   }
 }
-function firstCondition(conditional: unknown): { field: string; operator: string; value: string } {
-  if (!Array.isArray(conditional)) return { field: "", operator: "==", value: "" }
-  const group = Array.isArray(conditional[0]) ? conditional[0] : conditional
-  const rule = Array.isArray(group) ? group[0] : undefined
-  if (!rule || typeof rule !== "object") return { field: "", operator: "==", value: "" }
-  const value = rule as Record<string, unknown>
-  return {
-    field: String(value.field ?? ""),
-    operator: String(value.operator ?? "=="),
-    value: value.value === undefined || value.value === null ? "" : String(value.value),
-  }
+interface ConditionRule {
+  field: string
+  operator: string
+  value: string
 }
+function conditionGroups(conditional: unknown): ConditionRule[][] {
+  if (!Array.isArray(conditional) || conditional.length === 0) return []
+  const groups = Array.isArray(conditional[0])
+    ? (conditional as unknown[][])
+    : [conditional as unknown[]]
+  return groups
+    .map((group) =>
+      (Array.isArray(group) ? group : []).flatMap((raw) => {
+        if (!raw || typeof raw !== "object") return []
+        const rule = raw as Record<string, unknown>
+        const field = String(rule.field ?? "")
+        if (!field) return []
+        return [
+          {
+            field,
+            operator: String(rule.operator ?? "=="),
+            value: rule.value === undefined || rule.value === null ? "" : String(rule.value),
+          },
+        ]
+      }),
+    )
+    .filter((group) => group.length > 0)
+}
+const firstRule = (groups: ConditionRule[][]): ConditionRule => ({
+  field: groups[0]?.[0]?.field ?? "",
+  operator: groups[0]?.[0]?.operator ?? "==",
+  value: groups[0]?.[0]?.value ?? "",
+})
 ---
 
 <form method="post" data-field-group-form class="flex max-w-5xl flex-col gap-4 text-admin">
@@ -93,7 +114,10 @@ function firstCondition(conditional: unknown): { field: string; operator: string
       >{t("+ Add Field")}</button>
     </div>
     <div data-field-rows class="flex flex-col">
-      {values.fields.map((field) => (
+      {values.fields.map((field) => {
+        const conditionGroupsOfField = conditionGroups(field.conditionalLogic)
+        const first = firstRule(conditionGroupsOfField)
+        return (
         <div class={rowClass} data-field-row>
           <label class="md:col-span-4">
             <span class="sr-only">{t("Label")}</span>
@@ -145,20 +169,106 @@ function firstCondition(conditional: unknown): { field: string; operator: string
           </label>
           <label class="md:col-span-4">
             <span class="sr-only">{t("Show when field")}</span>
-            <input class={FIELD} data-field-cond-field placeholder={t("Show when field")} value={firstCondition(field.conditionalLogic).field} />
+            <input class={FIELD} data-field-cond-field placeholder={t("Show when field")} value={first.field} />
           </label>
           <label class="md:col-span-2">
             <span class="sr-only">{t("Condition")}</span>
             <select class={FIELD} data-field-cond-op>
               {OPERATORS.map((operator) => (
-                <option value={operator} selected={operator === firstCondition(field.conditionalLogic).operator}>{operator}</option>
+                <option value={operator} selected={operator === first.operator}>{operator}</option>
               ))}
             </select>
           </label>
           <label class="md:col-span-3">
             <span class="sr-only">{t("Value")}</span>
-            <input class={FIELD} data-field-cond-value placeholder={t("Value")} value={firstCondition(field.conditionalLogic).value} />
+            <input class={FIELD} data-field-cond-value placeholder={t("Value")} value={first.value} />
           </label>
+          <div class="flex flex-col gap-2 md:col-span-12" data-cond-editor>
+            <div class="flex flex-col gap-2" data-cond-extra>
+              {conditionGroupsOfField[0]?.slice(1).map((rule) => (
+                <div class="grid grid-cols-1 gap-2 md:grid-cols-12 md:items-center" data-cond-rule>
+                  <label class="md:col-span-4">
+                    <span class="sr-only">{t("Show when field")}</span>
+                    <input class={FIELD} data-cond-field placeholder={t("Show when field")} value={rule.field} />
+                  </label>
+                  <label class="md:col-span-2">
+                    <span class="sr-only">{t("Condition")}</span>
+                    <select class={FIELD} data-cond-op>
+                      {OPERATORS.map((operator) => (
+                        <option value={operator} selected={operator === rule.operator}>{operator}</option>
+                      ))}
+                    </select>
+                  </label>
+                  <label class="md:col-span-4">
+                    <span class="sr-only">{t("Value")}</span>
+                    <input class={FIELD} data-cond-value placeholder={t("Value")} value={rule.value} />
+                  </label>
+                  <button
+                    type="button"
+                    data-remove-cond-rule
+                    class="h-9 rounded-xs border border-wa-control px-2 hover:text-primary focus-visible:shadow-wa-focus md:col-span-2"
+                  >{t("Remove rule")}</button>
+                </div>
+              ))}
+            </div>
+            <div class="flex flex-col gap-2" data-cond-groups>
+              {conditionGroupsOfField.slice(1).map((group) => (
+                <div class="flex flex-col gap-2 border-s-2 border-wa-nav-tab ps-2" data-cond-group>
+                  <div class="flex flex-col gap-2" data-cond-rules>
+                    {group.map((rule) => (
+                      <div class="grid grid-cols-1 gap-2 md:grid-cols-12 md:items-center" data-cond-rule>
+                        <label class="md:col-span-4">
+                          <span class="sr-only">{t("Show when field")}</span>
+                          <input class={FIELD} data-cond-field placeholder={t("Show when field")} value={rule.field} />
+                        </label>
+                        <label class="md:col-span-2">
+                          <span class="sr-only">{t("Condition")}</span>
+                          <select class={FIELD} data-cond-op>
+                            {OPERATORS.map((operator) => (
+                              <option value={operator} selected={operator === rule.operator}>{operator}</option>
+                            ))}
+                          </select>
+                        </label>
+                        <label class="md:col-span-4">
+                          <span class="sr-only">{t("Value")}</span>
+                          <input class={FIELD} data-cond-value placeholder={t("Value")} value={rule.value} />
+                        </label>
+                        <button
+                          type="button"
+                          data-remove-cond-rule
+                          class="h-9 rounded-xs border border-wa-control px-2 hover:text-primary focus-visible:shadow-wa-focus md:col-span-2"
+                        >{t("Remove rule")}</button>
+                      </div>
+                    ))}
+                  </div>
+                  <div class="flex gap-2">
+                    <button
+                      type="button"
+                      data-add-cond-rule-group
+                      class="h-8 rounded-xs border border-wa-control px-2 hover:text-primary focus-visible:shadow-wa-focus"
+                    >{t("+ AND rule")}</button>
+                    <button
+                      type="button"
+                      data-remove-cond-group
+                      class="h-8 rounded-xs border border-wa-control px-2 hover:text-primary focus-visible:shadow-wa-focus"
+                    >{t("Remove OR group")}</button>
+                  </div>
+                </div>
+              ))}
+            </div>
+            <div class="flex gap-2">
+              <button
+                type="button"
+                data-add-cond-rule
+                class="h-8 rounded-xs border border-wa-control px-2 hover:text-primary focus-visible:shadow-wa-focus"
+              >{t("+ AND rule")}</button>
+              <button
+                type="button"
+                data-add-cond-group
+                class="h-8 rounded-xs border border-wa-control px-2 hover:text-primary focus-visible:shadow-wa-focus"
+              >{t("+ OR group")}</button>
+            </div>
+          </div>
           <label class="md:col-span-2">
             <span class="sr-only">{t("Width %")}</span>
             <input class={FIELD} type="number" min="1" max="100" data-field-width placeholder={t("Width %")} value={wrapperOf(field).width} />
@@ -172,7 +282,8 @@ function firstCondition(conditional: unknown): { field: string; operator: string
             <input class={FIELD} data-field-wrapper-id placeholder={t("Wrapper id")} value={wrapperOf(field).id} />
           </label>
         </div>
-      ))}
+        )
+      })}
     </div>
     <input type="hidden" name="fields" data-fields-json value={JSON.stringify(values.fields)} />
   </section>
@@ -240,6 +351,22 @@ function firstCondition(conditional: unknown): { field: string; operator: string
       <span class="sr-only">{t("Value")}</span>
       <input class={FIELD} data-field-cond-value placeholder={t("Value")} />
     </label>
+    <div class="flex flex-col gap-2 md:col-span-12" data-cond-editor>
+      <div class="flex flex-col gap-2" data-cond-extra></div>
+      <div class="flex flex-col gap-2" data-cond-groups></div>
+      <div class="flex gap-2">
+        <button
+          type="button"
+          data-add-cond-rule
+          class="h-8 rounded-xs border border-wa-control px-2 hover:text-primary focus-visible:shadow-wa-focus"
+        >{t("+ AND rule")}</button>
+        <button
+          type="button"
+          data-add-cond-group
+          class="h-8 rounded-xs border border-wa-control px-2 hover:text-primary focus-visible:shadow-wa-focus"
+        >{t("+ OR group")}</button>
+      </div>
+    </div>
     <label class="md:col-span-2">
       <span class="sr-only">{t("Width %")}</span>
       <input class={FIELD} type="number" min="1" max="100" data-field-width placeholder={t("Width %")} />
@@ -252,6 +379,48 @@ function firstCondition(conditional: unknown): { field: string; operator: string
       <span class="sr-only">{t("Wrapper id")}</span>
       <input class={FIELD} data-field-wrapper-id placeholder={t("Wrapper id")} />
     </label>
+  </div>
+</template>
+
+<template data-cond-rule-template>
+  <div class="grid grid-cols-1 gap-2 md:grid-cols-12 md:items-center" data-cond-rule>
+    <label class="md:col-span-4">
+      <span class="sr-only">{t("Show when field")}</span>
+      <input class={FIELD} data-cond-field placeholder={t("Show when field")} />
+    </label>
+    <label class="md:col-span-2">
+      <span class="sr-only">{t("Condition")}</span>
+      <select class={FIELD} data-cond-op>
+        {OPERATORS.map((operator) => <option value={operator}>{operator}</option>)}
+      </select>
+    </label>
+    <label class="md:col-span-4">
+      <span class="sr-only">{t("Value")}</span>
+      <input class={FIELD} data-cond-value placeholder={t("Value")} />
+    </label>
+    <button
+      type="button"
+      data-remove-cond-rule
+      class="h-9 rounded-xs border border-wa-control px-2 hover:text-primary focus-visible:shadow-wa-focus md:col-span-2"
+    >{t("Remove rule")}</button>
+  </div>
+</template>
+
+<template data-cond-group-template>
+  <div class="flex flex-col gap-2 border-s-2 border-wa-nav-tab ps-2" data-cond-group>
+    <div class="flex flex-col gap-2" data-cond-rules></div>
+    <div class="flex gap-2">
+      <button
+        type="button"
+        data-add-cond-rule-group
+        class="h-8 rounded-xs border border-wa-control px-2 hover:text-primary focus-visible:shadow-wa-focus"
+      >{t("+ AND rule")}</button>
+      <button
+        type="button"
+        data-remove-cond-group
+        class="h-8 rounded-xs border border-wa-control px-2 hover:text-primary focus-visible:shadow-wa-focus"
+      >{t("Remove OR group")}</button>
+    </div>
   </div>
 </template>
 
@@ -275,10 +444,31 @@ function firstCondition(conditional: unknown): { field: string; operator: string
             row.querySelector<HTMLInputElement>("[data-field-default]")?.value.trim() ?? ""
           const instructions =
             row.querySelector<HTMLInputElement>("[data-field-instructions]")?.value.trim() ?? ""
-          const condField =
-            row.querySelector<HTMLInputElement>("[data-field-cond-field]")?.value.trim() ?? ""
-          const condOp = row.querySelector<HTMLSelectElement>("[data-field-cond-op]")?.value ?? "=="
-          const condValue = row.querySelector<HTMLInputElement>("[data-field-cond-value]")?.value ?? ""
+          const readCond = (scope: Element) => ({
+            field:
+              scope.querySelector<HTMLInputElement>("[data-cond-field], [data-field-cond-field]")
+                ?.value.trim() ?? "",
+            operator:
+              scope.querySelector<HTMLSelectElement>("[data-cond-op], [data-field-cond-op]")
+                ?.value ?? "==",
+            value:
+              scope.querySelector<HTMLInputElement>("[data-cond-value], [data-field-cond-value]")
+                ?.value ?? "",
+          })
+          const groups: { field: string; operator: string; value: string }[][] = []
+          const firstGroup = [
+            readCond(row),
+            ...[...row.querySelectorAll<HTMLElement>("[data-cond-extra] [data-cond-rule]")].map(
+              readCond,
+            ),
+          ].filter((rule) => rule.field)
+          if (firstGroup.length > 0) groups.push(firstGroup)
+          for (const group of row.querySelectorAll<HTMLElement>("[data-cond-group]")) {
+            const rules = [...group.querySelectorAll<HTMLElement>("[data-cond-rule]")]
+              .map(readCond)
+              .filter((rule) => rule.field)
+            if (rules.length > 0) groups.push(rules)
+          }
           const widthRaw = row.querySelector<HTMLInputElement>("[data-field-width]")?.value.trim() ?? ""
           const width = widthRaw ? Number.parseInt(widthRaw, 10) : undefined
           const wrapperClass =
@@ -308,18 +498,66 @@ function firstCondition(conditional: unknown): { field: string; operator: string
                 }
               : {}),
             ...(instructions ? { instructions } : {}),
-            ...(condField
-              ? {
-                  conditionalLogic: [
-                    [{ field: condField, operator: condOp, value: condValue }],
-                  ],
-                }
-              : {}),
+            ...(groups.length > 0 ? { conditionalLogic: groups } : {}),
             ...(Object.keys(wrapper).length > 0 ? { wrapper } : {}),
           }
         })
         .filter(Boolean)
       hidden.value = JSON.stringify(values)
+    }
+    const ruleTemplate = document.querySelector<HTMLTemplateElement>("[data-cond-rule-template]")
+    const groupTemplate = document.querySelector<HTMLTemplateElement>("[data-cond-group-template]")
+    const cloneRule = () => ruleTemplate?.content.firstElementChild?.cloneNode(true) as
+      | HTMLElement
+      | undefined
+    const bindConditionRule = (rule: Element) => {
+      rule.querySelector("[data-remove-cond-rule]")?.addEventListener("click", () => {
+        rule.remove()
+        sync()
+      })
+    }
+    const bindConditionGroup = (group: Element) => {
+      group
+        .querySelectorAll<HTMLElement>("[data-cond-rule]")
+        .forEach((rule) => bindConditionRule(rule))
+      group.querySelector("[data-add-cond-rule-group]")?.addEventListener("click", () => {
+        const rules = group.querySelector("[data-cond-rules]")
+        const rule = cloneRule()
+        if (!rules || !rule) return
+        rules.append(rule)
+        bindConditionRule(rule)
+      })
+      group.querySelector("[data-remove-cond-group]")?.addEventListener("click", () => {
+        group.remove()
+        sync()
+      })
+    }
+    const bindRowConditions = (row: Element) => {
+      row
+        .querySelectorAll<HTMLElement>("[data-cond-extra] [data-cond-rule]")
+        .forEach((rule) => bindConditionRule(rule))
+      row
+        .querySelectorAll<HTMLElement>("[data-cond-group]")
+        .forEach((group) => bindConditionGroup(group))
+      row.querySelector("[data-add-cond-rule]")?.addEventListener("click", () => {
+        const extra = row.querySelector("[data-cond-extra]")
+        const rule = cloneRule()
+        if (!extra || !rule) return
+        extra.append(rule)
+        bindConditionRule(rule)
+      })
+      row.querySelector("[data-add-cond-group]")?.addEventListener("click", () => {
+        const groups = row.querySelector("[data-cond-groups]")
+        const group = groupTemplate?.content.firstElementChild?.cloneNode(true) as
+          | HTMLElement
+          | undefined
+        if (!groups || !group) return
+        const rules = group.querySelector("[data-cond-rules]")
+        const rule = cloneRule()
+        if (rules && rule) rules.append(rule)
+        groups.append(group)
+        bindConditionGroup(group)
+      })
     }
     const bindRemove = (button: Element) => {
       button.addEventListener("click", () => {
@@ -327,6 +565,7 @@ function firstCondition(conditional: unknown): { field: string; operator: string
         sync()
       })
     }
+    rows.querySelectorAll("[data-field-row]").forEach((row) => bindRowConditions(row))
     rows.querySelectorAll("[data-remove-field]").forEach(bindRemove)
     form.querySelector("[data-add-field]")?.addEventListener("click", () => {
       const fragment = template.content.cloneNode(true) as DocumentFragment
@@ -334,6 +573,7 @@ function firstCondition(conditional: unknown): { field: string; operator: string
       if (!row) return
       const remove = row.querySelector("[data-remove-field]")
       if (remove) bindRemove(remove)
+      bindRowConditions(row)
       rows.append(fragment)
       sync()
     })
