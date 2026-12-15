@@ -104,6 +104,67 @@ const firstRule = (groups: ConditionRule[][]): ConditionRule => ({
     </label>
   </div>
 
+  <details class="border border-wa-nav-tab p-3" data-location-editor>
+    <summary class="cursor-pointer font-medium">{t("Advanced location rules")}</summary>
+    <p class="mt-1 text-admin-xs text-muted-foreground">
+      {t("Groups are OR; rules inside a group are AND. The quick post type above is added to the first group.")}
+    </p>
+    <div class="mt-2 flex flex-col gap-2" data-location-groups>
+      {values.location.map((group) => (
+        <div class="flex flex-col gap-2 border-s-2 border-wa-nav-tab ps-2" data-location-group>
+          <div class="flex flex-col gap-2" data-location-rules>
+            {group.map((rule) => (
+              <div class="grid grid-cols-1 gap-2 md:grid-cols-12 md:items-center" data-location-rule>
+                <label class="md:col-span-4">
+                  <span class="sr-only">{t("Location parameter")}</span>
+                  <select class={FIELD} data-location-param>
+                    {screen.locationParams.map((param) => (
+                      <option value={param} selected={param === rule.param}>{param}</option>
+                    ))}
+                  </select>
+                </label>
+                <label class="md:col-span-2">
+                  <span class="sr-only">{t("Condition")}</span>
+                  <select class={FIELD} data-location-operator>
+                    <option value="==" selected={rule.operator === "=="}>==</option>
+                    <option value="!=" selected={rule.operator === "!="}>!=</option>
+                  </select>
+                </label>
+                <label class="md:col-span-4">
+                  <span class="sr-only">{t("Value")}</span>
+                  <input class={FIELD} data-location-value placeholder={t("Value")} value={rule.value} />
+                </label>
+                <button
+                  type="button"
+                  data-remove-location-rule
+                  class="h-9 rounded-xs border border-wa-control px-2 hover:text-primary focus-visible:shadow-wa-focus md:col-span-2"
+                >{t("Remove rule")}</button>
+              </div>
+            ))}
+          </div>
+          <div class="flex gap-2">
+            <button
+              type="button"
+              data-add-location-rule
+              class="h-8 rounded-xs border border-wa-control px-2 hover:text-primary focus-visible:shadow-wa-focus"
+            >{t("+ AND rule")}</button>
+            <button
+              type="button"
+              data-remove-location-group
+              class="h-8 rounded-xs border border-wa-control px-2 hover:text-primary focus-visible:shadow-wa-focus"
+            >{t("Remove OR group")}</button>
+          </div>
+        </div>
+      ))}
+    </div>
+    <button
+      type="button"
+      data-add-location-group
+      class="mt-2 h-8 rounded-xs border border-wa-control px-2 hover:text-primary focus-visible:shadow-wa-focus"
+    >{t("+ OR group")}</button>
+    <input type="hidden" name="location" data-location-json value={JSON.stringify(values.location)} />
+  </details>
+
   <section class="flex flex-col gap-2">
     <div class="flex items-center justify-between">
       <h2 class="font-semibold">{t("Fields")}</h2>
@@ -424,6 +485,51 @@ const firstRule = (groups: ConditionRule[][]): ConditionRule => ({
   </div>
 </template>
 
+<template data-location-rule-template>
+  <div class="grid grid-cols-1 gap-2 md:grid-cols-12 md:items-center" data-location-rule>
+    <label class="md:col-span-4">
+      <span class="sr-only">{t("Location parameter")}</span>
+      <select class={FIELD} data-location-param>
+        {screen.locationParams.map((param) => <option value={param}>{param}</option>)}
+      </select>
+    </label>
+    <label class="md:col-span-2">
+      <span class="sr-only">{t("Condition")}</span>
+      <select class={FIELD} data-location-operator>
+        <option value="==">==</option>
+        <option value="!=">!=</option>
+      </select>
+    </label>
+    <label class="md:col-span-4">
+      <span class="sr-only">{t("Value")}</span>
+      <input class={FIELD} data-location-value placeholder={t("Value")} />
+    </label>
+    <button
+      type="button"
+      data-remove-location-rule
+      class="h-9 rounded-xs border border-wa-control px-2 hover:text-primary focus-visible:shadow-wa-focus md:col-span-2"
+    >{t("Remove rule")}</button>
+  </div>
+</template>
+
+<template data-location-group-template>
+  <div class="flex flex-col gap-2 border-s-2 border-wa-nav-tab ps-2" data-location-group>
+    <div class="flex flex-col gap-2" data-location-rules></div>
+    <div class="flex gap-2">
+      <button
+        type="button"
+        data-add-location-rule
+        class="h-8 rounded-xs border border-wa-control px-2 hover:text-primary focus-visible:shadow-wa-focus"
+      >{t("+ AND rule")}</button>
+      <button
+        type="button"
+        data-remove-location-group
+        class="h-8 rounded-xs border border-wa-control px-2 hover:text-primary focus-visible:shadow-wa-focus"
+      >{t("Remove OR group")}</button>
+    </div>
+  </div>
+</template>
+
 <script>
   (() => {
     const form = document.querySelector<HTMLFormElement>("[data-field-group-form]")
@@ -559,6 +665,71 @@ const firstRule = (groups: ConditionRule[][]): ConditionRule => ({
         bindConditionGroup(group)
       })
     }
+    const locationEditor = form.querySelector<HTMLElement>("[data-location-editor]")
+    const locationJson = form.querySelector<HTMLInputElement>("[data-location-json]")
+    const locationRuleTemplate = document.querySelector<HTMLTemplateElement>(
+      "[data-location-rule-template]",
+    )
+    const locationGroupTemplate = document.querySelector<HTMLTemplateElement>(
+      "[data-location-group-template]",
+    )
+    const cloneLocationRule = () =>
+      locationRuleTemplate?.content.firstElementChild?.cloneNode(true) as HTMLElement | undefined
+    const readLocationRule = (scope: Element) => ({
+      param: scope.querySelector<HTMLSelectElement>("[data-location-param]")?.value ?? "",
+      operator: scope.querySelector<HTMLSelectElement>("[data-location-operator]")?.value ?? "==",
+      value: scope.querySelector<HTMLInputElement>("[data-location-value]")?.value.trim() ?? "",
+    })
+    const syncLocation = () => {
+      if (!locationEditor || !locationJson) return
+      const groups = [...locationEditor.querySelectorAll<HTMLElement>("[data-location-group]")]
+        .map((group) =>
+          [...group.querySelectorAll<HTMLElement>("[data-location-rule]")]
+            .map(readLocationRule)
+            .filter((rule) => rule.param && rule.value),
+        )
+        .filter((group) => group.length > 0)
+      locationJson.value = JSON.stringify(groups)
+    }
+    const bindLocationRule = (rule: Element) => {
+      rule.querySelector("[data-remove-location-rule]")?.addEventListener("click", () => {
+        rule.remove()
+        syncLocation()
+      })
+    }
+    const bindLocationGroup = (group: Element) => {
+      group.querySelectorAll<HTMLElement>("[data-location-rule]").forEach((rule) => bindLocationRule(rule))
+      group.querySelector("[data-add-location-rule]")?.addEventListener("click", () => {
+        const rules = group.querySelector("[data-location-rules]")
+        const rule = cloneLocationRule()
+        if (!rules || !rule) return
+        rules.append(rule)
+        bindLocationRule(rule)
+      })
+      group.querySelector("[data-remove-location-group]")?.addEventListener("click", () => {
+        group.remove()
+        syncLocation()
+      })
+    }
+    if (locationEditor) {
+      locationEditor
+        .querySelectorAll<HTMLElement>("[data-location-group]")
+        .forEach((group) => bindLocationGroup(group))
+      locationEditor.querySelector("[data-add-location-group]")?.addEventListener("click", () => {
+        const groups = locationEditor.querySelector("[data-location-groups]")
+        const group = locationGroupTemplate?.content.firstElementChild?.cloneNode(true) as
+          | HTMLElement
+          | undefined
+        if (!groups || !group) return
+        const rules = group.querySelector("[data-location-rules]")
+        const rule = cloneLocationRule()
+        if (rules && rule) rules.append(rule)
+        groups.append(group)
+        bindLocationGroup(group)
+      })
+      form.addEventListener("input", syncLocation)
+      form.addEventListener("change", syncLocation)
+    }
     const bindRemove = (button: Element) => {
       button.addEventListener("click", () => {
         button.closest("[data-field-row]")?.remove()
@@ -579,6 +750,9 @@ const firstRule = (groups: ConditionRule[][]): ConditionRule => ({
     })
     rows.addEventListener("input", sync)
     rows.addEventListener("change", sync)
-    form.addEventListener("submit", sync)
+    form.addEventListener("submit", () => {
+      sync()
+      syncLocation()
+    })
   })()
 </script>

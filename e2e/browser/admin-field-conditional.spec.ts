@@ -198,3 +198,56 @@ test("edits multi-rule conditional groups", async ({ page, request }, testInfo) 
     }
   }
 })
+
+// Advanced location rules combine with the quick post type; a draft post does not show a group
+// whose location requires the published status.
+test("hides a field group by an advanced location rule", async ({ page, request }, testInfo) => {
+  test.setTimeout(120_000)
+  const origin = testInfo.project.use.baseURL
+  if (typeof origin !== "string") throw new Error("the project needs a baseURL")
+  const headers = { "X-WA-Request": "1", Origin: origin }
+  let groupKey = ""
+  try {
+    await page.goto("/wa-admin/custom-fields/field-groups/new")
+    await page.locator('input[name="title"]').fill("Published only")
+    await page.locator('select[name="post_type"]').selectOption("posts")
+    await page.getByRole("button", { name: "+ Add Field" }).click()
+    const row = page.locator("[data-field-row]").first()
+    await row.locator("[data-field-label]").fill("Published note")
+    await row.locator("[data-field-name]").fill("published_note")
+    await page.locator("[data-location-editor] summary").click()
+    await page.locator("[data-add-location-group]").click()
+    const group = page.locator("[data-location-group]").last()
+    await group.locator("[data-location-param]").selectOption("postStatus")
+    await group.locator("[data-location-operator]").selectOption("==")
+    await group.locator("[data-location-value]").fill("published")
+    await page.getByRole("button", { name: "Save Changes" }).click()
+    await page.waitForURL(/\/custom-fields\/field-groups\/group_[0-9a-f]+/)
+    groupKey = new URL(page.url()).pathname.split("/").pop() ?? ""
+
+    const saved = await request.get(
+      `${origin}/wa-api/plugins/custom-fields/field-groups/${groupKey}`,
+      { headers },
+    )
+    const fieldsGroup = (await saved.json()).data as {
+      location: { param: string; value: string }[][]
+    }
+    expect(fieldsGroup.location[0]).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ param: "postType", value: "posts" }),
+        expect.objectContaining({ param: "postStatus", value: "published" }),
+      ]),
+    )
+
+    await page.goto("/wa-admin/posts/new")
+    await page.getByLabel("Add title").fill("Draft location")
+    await expect(page.locator('[data-entry-field="published_note"]')).toHaveCount(0)
+    await expect(page.locator("[data-field-group]", { hasText: "Published only" })).toHaveCount(0)
+  } finally {
+    if (groupKey) {
+      await request.delete(`${origin}/wa-api/plugins/custom-fields/field-groups/${groupKey}`, {
+        headers: { ...headers, "Content-Type": "application/json" },
+      })
+    }
+  }
+})

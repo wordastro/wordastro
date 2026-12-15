@@ -9,6 +9,7 @@ import {
   type FieldGroupView,
   getFieldGroup,
   importFieldGroups,
+  LOCATION_PARAMS,
   listCollections,
   listFieldGroups,
   parseLegacyFieldGroups,
@@ -165,11 +166,18 @@ export async function loadFieldGroupsScreen(
   }
 }
 
+export type EditorLocationRule = {
+  param: (typeof LOCATION_PARAMS)[number]
+  operator: "==" | "!="
+  value: string
+}
+
 export interface FieldGroupEditorValues {
   title: string
   active: boolean
   menuOrder: number
   postType: string
+  location: EditorLocationRule[][]
   fields: FieldDefInput[]
 }
 
@@ -180,6 +188,7 @@ export interface FieldGroupEditorScreen {
   values: FieldGroupEditorValues
   collections: { slug: string; label: string }[]
   types: readonly string[]
+  locationParams: readonly string[]
   errors: Record<string, string>
 }
 
@@ -192,12 +201,55 @@ function firstPostType(group: FieldGroupView): string {
   return ""
 }
 
+function parseLocation(raw: FormDataEntryValue | null): EditorLocationRule[][] {
+  if (typeof raw !== "string" || !raw.trim()) return []
+  let parsed: unknown
+  try {
+    parsed = JSON.parse(raw)
+  } catch {
+    return []
+  }
+  if (!Array.isArray(parsed)) return []
+  return parsed
+    .slice(0, 20)
+    .map((group) =>
+      (Array.isArray(group) ? group : [])
+        .slice(0, 50)
+        .flatMap((rawRule) => {
+          if (!rawRule || typeof rawRule !== "object") return []
+          const rule = rawRule as Record<string, unknown>
+          const param = String(rule.param ?? "")
+          if (!(LOCATION_PARAMS as readonly string[]).includes(param)) return []
+          return [
+            {
+              param: param as EditorLocationRule["param"],
+              operator: rule.operator === "!=" ? ("!=" as const) : ("==" as const),
+              value: String(rule.value ?? "").slice(0, 200),
+            },
+          ]
+        })
+        .filter((rule) => rule.value),
+    )
+    .filter((group) => group.length > 0)
+}
+
 function valuesOf(group: FieldGroupView): FieldGroupEditorValues {
   return {
     title: group.title,
     active: group.active,
     menuOrder: group.menuOrder,
     postType: firstPostType(group),
+    location: group.location
+      .map((rules) =>
+        rules
+          .filter((rule) => !(rule.param === "postType" && rule.operator === "=="))
+          .map((rule) => ({
+            param: rule.param as EditorLocationRule["param"],
+            operator: rule.operator,
+            value: rule.value,
+          })),
+      )
+      .filter((rules) => rules.length > 0),
     fields: group.fields,
   }
 }
@@ -289,6 +341,7 @@ export async function loadFieldGroupEditor(
     active: true,
     menuOrder: 0,
     postType: "",
+    location: [],
     fields: [],
   }
   let errors: Record<string, string> = {}
@@ -311,12 +364,21 @@ export async function loadFieldGroupEditor(
       active: form.get("active") === "1",
       menuOrder: Number.parseInt(String(form.get("menu_order") ?? "0"), 10) || 0,
       postType: String(form.get("post_type") ?? "").trim(),
+      location: parseLocation(form.get("location")),
       fields: parseFieldRows(form.get("fields")),
     }
     values = submitted
-    const location = submitted.postType
-      ? [[{ param: "postType" as const, operator: "==" as const, value: submitted.postType }]]
-      : []
+    const groups = submitted.location.map((rules) => [...rules])
+    if (submitted.postType) {
+      const quick = {
+        param: "postType" as const,
+        operator: "==" as const,
+        value: submitted.postType,
+      }
+      if (groups.length === 0) groups.push([quick])
+      else (groups[0] as EditorLocationRule[]).push(quick)
+    }
+    const location = groups
     const input = {
       title: submitted.title,
       active: submitted.active,
@@ -345,6 +407,7 @@ export async function loadFieldGroupEditor(
     values,
     collections,
     types: CUSTOM_FIELD_TYPES,
+    locationParams: LOCATION_PARAMS,
     errors,
   }
 }

@@ -256,7 +256,22 @@ async function sidePanel(
         (item) => item.id !== entry?.id,
       )
     : null
-  const fieldGroups = await entryFieldGroups(ctx, collection.slug).catch(() => [])
+  const fieldGroups = await entryFieldGroups(ctx, collection.slug, {
+    postStatus: entry?.status ?? "draft",
+    postTemplate: entry?.template ?? "",
+    pageTemplate: entry?.template ?? "",
+    postFormat: entry?.postFormat ?? "",
+    currentUser: user?.id ?? "",
+    currentUserRole: user?.role ?? "",
+    page: entry?.id ?? "",
+  }).catch(() => [])
+  const visibleGroupIds = new Set(fieldGroups.map((group) => group.key))
+  const visibleCollection = {
+    ...collection,
+    fields: collection.fields.filter(
+      (field) => !field.groupId || visibleGroupIds.has(field.groupId),
+    ),
+  }
   const revisionList = entry ? await listRevisions(ctx, entry.id) : []
   const lock = entry
     ? await getEditLock(ctx, entry.id)
@@ -265,7 +280,7 @@ async function sidePanel(
     : null
   return {
     admin,
-    collection,
+    collection: visibleCollection,
     base: listBase(collection.slug),
     entry,
     body,

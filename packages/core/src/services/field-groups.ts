@@ -507,6 +507,7 @@ export async function deleteFieldGroup(
 export async function entryFieldGroups(
   ctx: ServiceContext,
   collectionSlug: string,
+  context: LocationContext = {},
 ): Promise<{ key: string; title: string; settings: Record<string, unknown> }[]> {
   requireCan(ctx, "content:read")
   const rows = await ctx.platform.db.client
@@ -516,6 +517,6 @@ export async function entryFieldGroups(
     .orderBy(asc(fieldGroups.menuOrder), asc(fieldGroups.title))
   return rows
     .map(viewOf)
-    .filter((group) => matchLocation(group.location, { postType: collectionSlug }))
+    .filter((group) => matchLocation(group.location, { ...context, postType: collectionSlug }))
     .map((group) => ({ key: group.key, title: group.title, settings: group.settings }))
 }
