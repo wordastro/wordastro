@@ -176,6 +176,12 @@ const coreTail: MenuDef[] = [
     icon: "Wrench",
     children: [
       {
+        id: "tools-ai-access",
+        label: "AI Access",
+        href: "/wa-admin/tools/ai-access",
+        capability: "ai:use",
+      },
+      {
         id: "tools-available",
         label: "Available Tools",
         href: "/wa-admin/tools",

@@ -1,0 +1,93 @@
+---
+// Tools → AI Access (docs/09 §4, docs/06 §10.6): MCP endpoint details, available tools, recent
+// tool activity and the API token hint. OAuth 2.1 registration is still pending.
+import AdminLayout from "@wa/admin/AdminLayout.astro"
+import { availableTools, listMcpActivity } from "@wa/core"
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@wa/ui"
+import { requireAdmin } from "@/lib/admin"
+
+export const prerender = false
+
+const admin = await requireAdmin(Astro, "ai:use")
+if (admin instanceof Response) return admin
+const { t } = admin.i18n
+const endpoint = `${Astro.url.origin}/wa-api/mcp`
+const tools = availableTools(admin.ctx)
+const activity = await listMcpActivity(admin.ctx, 20)
+const formatDate = (iso: string) => {
+  try {
+    return new Date(iso).toLocaleString(admin.i18n.locale, {
+      dateStyle: "medium",
+      timeStyle: "short",
+    })
+  } catch {
+    return iso
+  }
+}
+---
+
+<AdminLayout manifest={admin.manifest} title="AI Access" current="/wa-admin/tools/ai-access">
+  <h1 class="pt-[9px] pb-1 text-admin-title font-normal text-wa-heading">{t("AI Access")}</h1>
+  <div class="mt-3 flex max-w-4xl flex-col gap-4 text-admin">
+    <Card>
+      <CardHeader>
+        <CardTitle>{t("MCP server")}</CardTitle>
+        <CardDescription>{t("Connect an MCP client with a Bearer API token while OAuth is pending.")}</CardDescription>
+      </CardHeader>
+      <CardContent class="flex flex-col gap-2">
+        <p class="text-wa-table-cell">{t("Endpoint")}</p>
+        <code class="select-all rounded-xs border border-wa-nav-tab bg-background px-2 py-1.5 font-mono text-admin-xs" data-mcp-endpoint>{endpoint}</code>
+        <p class="text-wa-table-cell">{t("Create a token from your profile (Application Passwords) with the full or content scope, then send it as Authorization: Bearer <token>.")}</p>
+        <a href="/wa-admin/profile" class="self-start text-primary underline hover:no-underline focus-visible:shadow-wa-focus">{t("Go to profile tokens")}</a>
+      </CardContent>
+    </Card>
+    <Card>
+      <CardHeader>
+        <CardTitle>{t("Tools")}</CardTitle>
+        <CardDescription>{t("Capabilities filter the tool list per token or session.")}</CardDescription>
+      </CardHeader>
+      <CardContent>
+        <ul class="flex flex-col divide-y divide-wa-nav-tab" data-mcp-tools>
+          {tools.map((tool) => (
+            <li class="flex flex-col gap-0.5 py-2">
+              <span class="font-mono text-admin-xs font-semibold">{tool.name}</span>
+              <span class="text-wa-table-cell">{tool.description}</span>
+            </li>
+          ))}
+        </ul>
+      </CardContent>
+    </Card>
+    <Card>
+      <CardHeader>
+        <CardTitle>{t("Activity")}</CardTitle>
+        <CardDescription>{t("Recent MCP tool calls.")}</CardDescription>
+      </CardHeader>
+      <CardContent>
+        {activity.length === 0 ? (
+          <p class="text-wa-table-cell">{t("No activity yet.")}</p>
+        ) : (
+          <table class="w-full border-collapse text-admin" data-mcp-activity>
+            <thead>
+              <tr class="border-b border-wa-nav-tab text-start text-admin-xs uppercase text-wa-table-cell">
+                <th class="py-2 pe-3 text-start font-medium">{t("Tool")}</th>
+                <th class="py-2 pe-3 text-start font-medium">{t("Method")}</th>
+                <th class="py-2 pe-3 text-start font-medium">{t("Status")}</th>
+                <th class="py-2 pe-3 text-start font-medium">{t("Date")}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {activity.map((row) => (
+                <tr class="border-b border-wa-nav-tab">
+                  <td class="py-2 pe-3 font-mono text-admin-xs">{row.tool ?? "—"}</td>
+                  <td class="py-2 pe-3">{row.method}</td>
+                  <td class="py-2 pe-3">{row.status}</td>
+                  <td class="py-2 pe-3 text-wa-table-cell">{formatDate(row.at)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        )}
+      </CardContent>
+    </Card>
+  </div>
+</AdminLayout>

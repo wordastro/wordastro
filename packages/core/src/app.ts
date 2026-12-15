@@ -13,6 +13,7 @@ import { componentRoutes } from "./routes/components.ts"
 import { entryRoutes } from "./routes/entries.ts"
 import { fieldGroupRoutes } from "./routes/field-groups.ts"
 import { manifestRoutes } from "./routes/manifest.ts"
+import { mcpRoutes } from "./routes/mcp.ts"
 import { meRoutes } from "./routes/me.ts"
 import { mediaRoutes } from "./routes/media.ts"
 import { menuRoutes } from "./routes/menus.ts"
@@ -56,6 +57,7 @@ const routeTable: Record<string, ReadonlySet<string>> = {
   "/wa-api/patterns": new Set(["GET", "HEAD", "POST"]),
   "/wa-api/site-design/revisions": new Set(["GET", "HEAD"]),
   "/wa-api/plugins/custom-fields/field-groups": new Set(["GET", "HEAD", "POST"]),
+  "/wa-api/mcp": new Set(["POST"]),
   "/wa-api/menus/locations": new Set(["GET", "HEAD", "PUT"]),
   "/wa-api/users": new Set(["GET", "HEAD", "POST"]),
   "/wa-api/users/role": new Set(["POST"]),
@@ -119,6 +121,7 @@ function typedRoutes(
     .route("/", commentRoutes(hooks))
     .route("/", componentRoutes(hooks))
     .route("/", fieldGroupRoutes(hooks))
+    .route("/", mcpRoutes(hooks))
     .route("/", patternRoutes(hooks))
     .route("/", siteDesignRevisionRoutes(hooks))
     .route("/", menuRoutes(hooks))

@@ -48,3 +48,10 @@ test("duplicates a section from the section toolbar", async ({ page }) => {
   await canvas.getByRole("button", { name: "Delete" }).click()
   await expect(groups).toHaveCount(1)
 })
+
+test("shows the AI Access MCP endpoint and tools", async ({ page }) => {
+  await page.goto("/wa-admin/tools/ai-access")
+  await expect(page.getByRole("heading", { name: "AI Access" })).toBeVisible()
+  await expect(page.locator("[data-mcp-endpoint]")).toContainText("/wa-api/mcp")
+  await expect(page.locator("[data-mcp-tools]")).toContainText("site.getInfo")
+})
