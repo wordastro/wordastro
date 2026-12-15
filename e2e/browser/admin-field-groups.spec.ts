@@ -9,6 +9,7 @@ test("creates a field group and uses its fields on a post", async ({ page, reque
   const headers = { "X-WA-Request": "1", Origin: origin }
   let groupKey = ""
   let copyKey = ""
+  let importedKey = ""
   let entryId = ""
   try {
     await page.goto("/wa-admin/custom-fields/field-groups/new")
@@ -49,6 +50,36 @@ test("creates a field group and uses its fields on a post", async ({ page, reque
     const groups = (await copies.json()).data.items as { key: string; title: string }[]
     copyKey = groups.find((item) => item.title === "Dish details copy")?.key ?? ""
     expect(copyKey).toMatch(/^group_/)
+    const exported = await request.get("/wa-api/plugins/custom-fields/field-groups/export", {
+      headers,
+    })
+    const exportedGroups = (await exported.json()).data as { key: string; title: string }[]
+    const single = exportedGroups.find((item) => item.key === groupKey)
+    expect(single?.title).toBe("Dish details")
+    const importFile = {
+      name: "fields.json",
+      mimeType: "application/json",
+      buffer: Buffer.from(
+        JSON.stringify(
+          exportedGroups.map((item) => ({
+            ...item,
+            key: `ui_${item.key}`,
+            title: `${item.title} imported`,
+          })),
+        ),
+      ),
+    }
+    await page.locator('[data-import-field-groups] input[name="file"]').setInputFiles(importFile)
+    await page
+      .locator("[data-import-field-groups]")
+      .getByRole("button", { name: "Import JSON" })
+      .click()
+    await expect(page.locator('[role="status"]')).toContainText("Imported field groups")
+    const afterImport = await request.get("/wa-api/plugins/custom-fields/field-groups", { headers })
+    const importedGroups = (await afterImport.json()).data.items as { key: string; title: string }[]
+    importedKey =
+      importedGroups.find((item) => item.title === "Dish details copy imported")?.key ?? ""
+    expect(importedKey).toMatch(/^group_/)
 
     await page.goto("/wa-admin/posts/new")
     await page.getByLabel("Add title").fill("Field group post")
@@ -70,7 +101,7 @@ test("creates a field group and uses its fields on a post", async ({ page, reque
     expect(saved.data).toMatchObject({ price: 14, notes: "Fresh bread" })
   } finally {
     const jsonHeaders = { ...headers, "Content-Type": "application/json" }
-    for (const key of [groupKey, copyKey]) {
+    for (const key of [groupKey, copyKey, importedKey]) {
       if (!key) continue
       await request.delete(`/wa-api/plugins/custom-fields/field-groups/${key}`, {
         headers: jsonHeaders,

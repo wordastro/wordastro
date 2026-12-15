@@ -8,6 +8,7 @@ import {
   type FieldDefInput,
   type FieldGroupView,
   getFieldGroup,
+  importFieldGroups,
   listCollections,
   listFieldGroups,
   ServiceError,
@@ -69,7 +70,39 @@ export async function loadFieldGroupsScreen(
           303,
         )
       }
-      return Astro.redirect(`${FIELD_GROUPS}?message=deleted`, 303)
+      if (form.get("do") === "import") {
+        const upload = form.get("file")
+        if (!(upload instanceof File) || upload.size === 0) {
+          notice = { kind: "error", message: "Choose a JSON file to import." }
+          Astro.response.status = 422
+        } else {
+          let parsed: unknown
+          try {
+            parsed = JSON.parse(await upload.text())
+          } catch {
+            parsed = null
+          }
+          const groups = Array.isArray(parsed)
+            ? parsed
+            : parsed &&
+                typeof parsed === "object" &&
+                Array.isArray((parsed as { groups?: unknown }).groups)
+              ? (parsed as { groups: unknown[] }).groups
+              : null
+          if (!groups) {
+            notice = { kind: "error", message: "The file is not a field group export." }
+            Astro.response.status = 422
+          } else {
+            const result = await importFieldGroups(admin.ctx, { groups })
+            return Astro.redirect(
+              `${FIELD_GROUPS}?message=${encodeURIComponent(`Imported field groups: ${result.created} created, ${result.updated} updated.`)}`,
+              303,
+            )
+          }
+        }
+      } else {
+        return Astro.redirect(`${FIELD_GROUPS}?message=deleted`, 303)
+      }
     } catch (error) {
       if (!(error instanceof ServiceError)) throw error
       notice = { kind: "error", message: error.message }

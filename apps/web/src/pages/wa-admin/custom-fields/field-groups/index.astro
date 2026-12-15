@@ -16,7 +16,22 @@ const current = Astro.url.searchParams.get("status") ?? "all"
 <AdminLayout manifest={screen.admin.manifest} title="Field Groups" current={FIELD_GROUPS}>
   <div class="flex flex-wrap items-center justify-between gap-2 pb-2">
     <h1 class="text-admin-title font-normal text-wa-heading">{t("Field Groups")}</h1>
-    <div class="flex items-center gap-2">
+    <div class="flex flex-wrap items-center gap-2">
+      <form method="post" enctype="multipart/form-data" class="flex items-center gap-1" data-import-field-groups>
+        <input type="hidden" name="do" value="import" />
+        <input
+          type="file"
+          name="file"
+          accept=".json,application/json"
+          required
+          aria-label={t("Field group JSON file")}
+          class="h-8 max-w-48 rounded-xs border border-wa-control px-2 text-admin-xs text-wa-control focus-visible:shadow-wa-focus"
+        />
+        <button
+          type="submit"
+          class="h-8 rounded-xs border border-wa-control px-2 font-medium hover:text-primary focus-visible:shadow-wa-focus"
+        >{t("Import JSON")}</button>
+      </form>
       <a
         href="/wa-api/plugins/custom-fields/field-groups/export"
         class="inline-flex h-8 items-center rounded-xs border border-wa-control px-3 text-admin font-medium hover:text-primary focus-visible:shadow-wa-focus"
