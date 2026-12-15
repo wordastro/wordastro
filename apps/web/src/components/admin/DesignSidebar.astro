@@ -13,7 +13,7 @@ import {
   UsersRound,
 } from "@wa/icons/astro"
 
-type Section = "identity" | "styles" | "pages" | "navigation" | "patterns" | "templates"
+type Section = "identity" | "styles" | "posts" | "pages" | "navigation" | "patterns" | "templates"
 
 interface Props {
   active?: Section
@@ -25,6 +25,13 @@ const { t } = i18nOf(Astro.locals)
 const items = [
   { id: "identity", label: t("Identity"), href: "/wa-admin/appearance/identity", Icon: UsersRound },
   { id: "styles", label: t("Styles"), href: "/wa-admin/appearance/styles", Icon: Contrast },
+  {
+    id: "posts",
+    label: t("Posts"),
+    href: "/wa-admin/appearance/posts",
+    Icon: FileText,
+    arrow: true,
+  },
   {
     id: "pages",
     label: t("Pages"),

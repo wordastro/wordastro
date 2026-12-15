@@ -1,0 +1,209 @@
+---
+// Appearance → Posts (site editor Design shell): post list with status filters, search, Add New
+// Post and live preview of the selected post.
+import AdminLayout from "@wa/admin/AdminLayout.astro"
+import { buildPermalink, loadPermalinkConfig } from "@wa/content"
+import { createPreviewUrl, listEntries } from "@wa/core"
+import { entries, user } from "@wa/db"
+import {
+  EllipsisVertical,
+  FileText,
+  LayoutGrid,
+  Plus,
+  Search,
+  SlidersHorizontal,
+} from "@wa/icons/astro"
+import { and, eq, inArray, isNotNull } from "drizzle-orm"
+import DesignPostsSidebar from "@/components/admin/DesignPostsSidebar.astro"
+import { requireAdmin } from "@/lib/admin"
+
+export const prerender = false
+
+const admin = await requireAdmin(Astro, "content:read")
+if (admin instanceof Response) return admin
+const { ctx, manifest } = admin
+const { t } = admin.i18n
+const STATUSES = ["all", "published", "scheduled", "draft", "pending", "private", "trash"] as const
+const STATUS_LABEL: Record<string, string> = {
+  draft: t("Draft"),
+  published: t("Published"),
+  pending: t("Pending"),
+  private: t("Private"),
+  scheduled: t("Scheduled"),
+  trash: t("Trash"),
+}
+const selectedId = Astro.url.searchParams.get("post") ?? ""
+const rawStatus = Astro.url.searchParams.get("status") ?? "all"
+const status = (STATUSES as readonly string[]).includes(rawStatus) ? rawStatus : "all"
+const search = (Astro.url.searchParams.get("s") ?? "").trim()
+
+let rows: Awaited<ReturnType<typeof listEntries>>["items"] = []
+if (status === "trash") {
+  const trashed = await ctx.platform.db.client
+    .select()
+    .from(entries)
+    .where(and(eq(entries.collection, "posts"), isNotNull(entries.deletedAt)))
+    .catch(() => [])
+  rows = trashed as typeof rows
+} else {
+  const listed = await listEntries(ctx, {
+    collection: "posts",
+    ...(status === "all" ? {} : { status }),
+    limit: 100,
+  }).catch(() => ({ items: [] }))
+  rows = listed.items
+}
+const query = search.toLowerCase()
+const filtered = rows.filter(
+  (row) => !query || `${row.title ?? ""} ${row.slug}`.toLowerCase().includes(query),
+)
+const authorIds = [
+  ...new Set(filtered.map((row) => row.authorId).filter((id): id is string => Boolean(id))),
+]
+const authors = new Map<string, string>(
+  authorIds.length === 0
+    ? []
+    : (
+        await ctx.platform.db.client
+          .select({ id: user.id, name: user.name })
+          .from(user)
+          .where(inArray(user.id, authorIds))
+          .catch(() => [])
+      ).map((row) => [row.id, row.name ?? ""]),
+)
+let previewUrl = "/"
+if (selectedId) {
+  const selected = rows.find((row) => row.id === selectedId)
+  if (selected && selected.status !== "trash") {
+    if (selected.status === "published") {
+      const config = await loadPermalinkConfig(ctx.platform)
+      const route = config.routes.find((item) => item.collection === "posts")
+      if (route) previewUrl = buildPermalink(route.pattern, selected, config.trailingSlash)
+    } else {
+      previewUrl = (await createPreviewUrl(ctx, "posts", selected.id).catch(() => null))?.url ?? "/"
+    }
+  }
+}
+const linkFor = (next: { status?: string; s?: string }) => {
+  const params = new URLSearchParams()
+  const nextStatus = next.status ?? status
+  const nextSearch = next.s ?? search
+  if (nextStatus && nextStatus !== "all") params.set("status", nextStatus)
+  if (nextSearch) params.set("s", nextSearch)
+  const qs = params.toString()
+  return `/wa-admin/appearance/posts${qs ? `?${qs}` : ""}`
+}
+---
+
+<AdminLayout manifest={manifest} title="Posts" design>
+  <div class="flex h-[calc(100dvh-2rem)] min-h-[560px]" data-design-shell>
+    <DesignPostsSidebar status={status} showAddNew />
+
+    <div class="flex min-w-0 flex-1 gap-2.5 bg-background p-2.5">
+      <section
+        class="flex w-[380px] max-w-[46%] shrink-0 flex-col overflow-hidden rounded-lg bg-card text-wa-control"
+        aria-label={t("Posts panel")}
+        data-posts-panel
+      >
+        <header class="flex h-14 shrink-0 items-center justify-between border-b border-wa-nav-tab px-5">
+          <h2 class="text-admin-lg font-semibold text-wa-heading">{t("Posts")}</h2>
+          <a
+            href="/wa-admin/appearance/posts/new"
+            class="inline-flex h-8 items-center gap-1.5 rounded-xs bg-primary px-3 text-admin font-medium text-primary-foreground hover:bg-wa-primary-hover focus-visible:shadow-wa-focus"
+          >
+            <Plus size={14} aria-hidden="true" />
+            {t("Add New Post")}
+          </a>
+        </header>
+
+        <div class="flex items-center gap-2 border-b border-wa-nav-tab px-4 py-3">
+          <form method="get" role="search" class="flex flex-1 items-center gap-2">
+            {status !== "all" && <input type="hidden" name="status" value={status} />}
+            <div class="relative flex flex-1 items-center">
+              <Search
+                size={17}
+                aria-hidden="true"
+                class="pointer-events-none absolute start-3 text-wa-table-cell"
+              />
+              <input
+                type="search"
+                name="s"
+                value={search}
+                placeholder={t("Search")}
+                aria-label={t("Search posts")}
+                class="h-9 w-full rounded-xs border border-wa-control bg-card ps-9 pe-3 text-admin text-wa-control placeholder:text-wa-table-cell focus-visible:shadow-wa-focus"
+              />
+            </div>
+          </form>
+          <span class="flex size-8 items-center justify-center rounded-xs text-wa-table-cell" aria-hidden="true">
+            <SlidersHorizontal size={18} />
+          </span>
+          <span class="flex size-8 items-center justify-center rounded-xs text-wa-table-cell" aria-hidden="true">
+            <LayoutGrid size={18} />
+          </span>
+        </div>
+
+        {filtered.length === 0 ? (
+          <div class="flex flex-1 flex-col items-center justify-center gap-2 px-6 py-12 text-center text-admin text-wa-table-cell">
+            <p>{t("No posts found.")}</p>
+            <a href="/wa-admin/appearance/posts/new" class="text-primary underline">
+              {t("Add a post")}
+            </a>
+          </div>
+        ) : (
+          <ul class="flex flex-1 flex-col divide-y divide-wa-nav-tab overflow-y-auto" data-posts-list>
+            {filtered.map((row) => {
+              const selected = row.id === selectedId
+              return (
+                <li
+                  class:list={["flex items-center gap-3 px-4 py-3", selected && "bg-background"]}
+                  data-post-row={row.id}
+                  data-selected={selected ? "true" : undefined}
+                >
+                  <span class="flex size-12 shrink-0 items-center justify-center rounded-xs border border-wa-nav-tab bg-background text-wa-table-cell">
+                    <FileText size={20} aria-hidden="true" />
+                  </span>
+                  <div class="flex min-w-0 flex-1 flex-col gap-1">
+                    <a
+                      href={linkFor({ status, s: search }) + `${status !== "all" || search ? "&" : "?"}post=${encodeURIComponent(row.id)}`}
+                      class="truncate text-admin font-medium text-wa-heading hover:underline"
+                    >{row.title || row.slug}</a>
+                    <span class="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-admin-xs text-wa-table-cell">
+                      <span>{authors.get(row.authorId ?? "") ?? t("Admin")}</span>
+                      <span>{STATUS_LABEL[row.status] ?? row.status}</span>
+                    </span>
+                  </div>
+                  {selected && row.status !== "trash" && (
+                    <a
+                      href={`/wa-admin/appearance/posts/${row.id}`}
+                      class="text-admin-xs font-medium text-primary hover:underline"
+                    >{t("Edit")}</a>
+                  )}
+                  <a
+                    href={`/wa-admin/appearance/posts/${row.id}`}
+                    aria-label={t("Actions for {title}", { title: row.title || row.slug })}
+                    class="flex size-7 items-center justify-center rounded-xs text-wa-table-cell hover:text-primary focus-visible:shadow-wa-focus"
+                  >
+                    <EllipsisVertical size={18} aria-hidden="true" />
+                  </a>
+                </li>
+              )
+            })}
+          </ul>
+        )}
+      </section>
+
+      <div
+        class="min-w-0 flex-1 overflow-hidden rounded-lg border border-wa-nav-tab bg-card"
+        data-posts-preview-wrap
+      >
+        <iframe
+          src={previewUrl}
+          title={t("Site preview")}
+          class="h-full w-full bg-card"
+          data-posts-preview
+        ></iframe>
+      </div>
+    </div>
+  </div>
+</AdminLayout>

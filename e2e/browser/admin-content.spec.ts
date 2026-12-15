@@ -55,9 +55,7 @@ test("creates a category, publishes, edits and trashes a post", async ({ page })
   const bar = page.getByRole("toolbar", { name: "Editor toolbar" })
   await bar.getByRole("button", { name: "Publish" }).click()
   await expect(page.getByText("Post published.")).toBeVisible()
-  await expect(page).toHaveURL(
-    /\/wa-admin\/posts\/[0-9A-Z]+\?message=published(&editor=markdown)?$/,
-  )
+  await expect(page).toHaveURL(/\/wa-admin\/appearance\/posts\/[0-9A-Z]+\?message=published/)
   const editUrl = page.url().split("?")[0] ?? ""
   await expect(page.getByRole("checkbox", { name: CATEGORY, includeHidden: true })).toBeChecked()
   await expect(page.getByRole("textbox", { name: "Tags", includeHidden: true })).toHaveValue(

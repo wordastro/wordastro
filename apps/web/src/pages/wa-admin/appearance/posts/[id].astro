@@ -1,0 +1,28 @@
+---
+// Appearance → Posts editor inside the Design shell: Carta Markdown/MDX editor with the dark
+// Posts sidebar and Post settings panel.
+import AdminLayout from "@wa/admin/AdminLayout.astro"
+import DesignPostsSidebar from "@/components/admin/DesignPostsSidebar.astro"
+import EntryMarkdownEditor from "@/components/admin/EntryMarkdownEditor.astro"
+import { loadEntryEditor } from "@/lib/entry-edit"
+
+export const prerender = false
+
+const screen = await loadEntryEditor(Astro, "posts", Astro.params.id ?? "")
+if (screen instanceof Response) return screen
+---
+
+<AdminLayout manifest={screen.admin.manifest} title={screen.heading} design>
+  <div class="flex h-[calc(100dvh-2rem)] min-h-[560px]" data-design-shell>
+    <DesignPostsSidebar />
+    <div class="flex min-w-0 flex-1 bg-background p-2.5">
+      <section
+        class="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden rounded-lg bg-card text-wa-control"
+        aria-label={screen.heading}
+        data-post-editor-panel
+      >
+        <EntryMarkdownEditor screen={screen} />
+      </section>
+    </div>
+  </div>
+</AdminLayout>

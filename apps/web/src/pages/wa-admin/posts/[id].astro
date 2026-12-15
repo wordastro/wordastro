@@ -1,14 +1,9 @@
 ---
-import AdminLayout from "@wa/admin/AdminLayout.astro"
-import EntryMarkdownEditor from "@/components/admin/EntryMarkdownEditor.astro"
-import { loadEntryEditor } from "@/lib/entry-edit"
-
+// Legacy post edit/new URLs open the Appearance → Posts Design shell editor.
 export const prerender = false
 
-const screen = await loadEntryEditor(Astro, "posts", Astro.params.id ?? "")
-if (screen instanceof Response) return screen
+return Astro.redirect(
+  `/wa-admin/appearance/posts/${Astro.params.id ?? "new"}${Astro.url.search}`,
+  302,
+)
 ---
-
-<AdminLayout manifest={screen.admin.manifest} title={screen.heading} fullscreen>
-  <EntryMarkdownEditor screen={screen} />
-</AdminLayout>

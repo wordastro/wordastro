@@ -221,6 +221,7 @@ test("opens posts in the Carta Markdown editor and pages in the block editor", a
   const { id } = (await created.json()).data as { id: string }
   try {
     await page.goto("/wa-admin/posts/new")
+    await expect(page).toHaveURL(/\/wa-admin\/appearance\/posts\/new$/)
     await expect(page.locator("[data-markdown-editor]")).toBeVisible()
     await expect(page.locator("[data-carta-editor]")).toBeVisible()
     await expect(page.locator("[data-posts-sidebar]")).toBeVisible()

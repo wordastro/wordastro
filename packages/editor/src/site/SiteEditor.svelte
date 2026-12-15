@@ -344,6 +344,13 @@ const WIDTHS: Record<Device, string> = {
             </a>
           </li>
           <li>
+            <a href="/wa-admin/appearance/posts" class="flex h-10 items-center gap-3 rounded-xs px-3 text-sidebar-foreground hover:bg-white/10 focus-visible:shadow-wa-focus focus-visible:outline-none">
+              <FileText size={20} aria-hidden="true" class="shrink-0 opacity-90" />
+              <span>{t("Posts")}</span>
+              <ChevronRight size={18} aria-hidden="true" class="ms-auto shrink-0 opacity-80" />
+            </a>
+          </li>
+          <li>
             <a href="/wa-admin/appearance/pages" class="flex h-10 items-center gap-3 rounded-xs px-3 text-sidebar-foreground hover:bg-white/10 focus-visible:shadow-wa-focus focus-visible:outline-none">
               <FileText size={20} aria-hidden="true" class="shrink-0 opacity-90" />
               <span>{t("Pages")}</span>
