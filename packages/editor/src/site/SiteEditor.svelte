@@ -351,7 +351,7 @@ const WIDTHS: Record<Device, string> = {
             </a>
           </li>
           <li>
-            <a href="/wa-admin/nav-menus" class="flex h-10 items-center gap-3 rounded-xs px-3 text-sidebar-foreground hover:bg-white/10 focus-visible:shadow-wa-focus focus-visible:outline-none">
+            <a href="/wa-admin/appearance/navigation" class="flex h-10 items-center gap-3 rounded-xs px-3 text-sidebar-foreground hover:bg-white/10 focus-visible:shadow-wa-focus focus-visible:outline-none">
               <Menu size={20} aria-hidden="true" class="shrink-0 opacity-90" />
               <span>{t("Navigation")}</span>
               <ChevronRight size={18} aria-hidden="true" class="ms-auto shrink-0 opacity-80" />

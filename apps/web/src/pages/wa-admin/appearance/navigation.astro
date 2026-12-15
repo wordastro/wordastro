@@ -1,0 +1,109 @@
+---
+// Appearance → Navigation (site editor reference SE06): the primary menu items inside the Design
+// shell with a live site preview.
+import AdminLayout from "@wa/admin/AdminLayout.astro"
+import { getMenu, getMenuLocations, listMenus, type MenuDetail } from "@wa/core"
+import { Check, ChevronLeft, EllipsisVertical, FileText } from "@wa/icons/astro"
+import { requireAdmin } from "@/lib/admin"
+
+export const prerender = false
+
+const admin = await requireAdmin(Astro, "menus:manage")
+if (admin instanceof Response) return admin
+const { ctx, manifest } = admin
+const { t } = admin.i18n
+
+let menu: MenuDetail | null = null
+try {
+  const { locations } = await getMenuLocations(ctx)
+  const primaryId = locations.find((location) => location.location === "primary")?.menuId
+  if (primaryId) {
+    menu = await getMenu(ctx, primaryId)
+  } else {
+    const menus = await listMenus(ctx)
+    const first = menus.find((item) => item.name === "primary") ?? menus[0]
+    if (first) menu = await getMenu(ctx, first.id)
+  }
+} catch {
+  menu = null
+}
+const flatten = (
+  items: MenuDetail["items"],
+  parentId: string | null = null,
+  depth = 0,
+): { id: string; label: string; depth: number; url: string | null }[] =>
+  items
+    .filter((item) => item.parentId === parentId)
+    .sort((a, b) => a.sortOrder - b.sortOrder)
+    .flatMap((item) => [
+      { id: item.id, label: item.label, depth, url: item.url },
+      ...flatten(items, item.id, depth + 1),
+    ])
+const items = menu ? flatten(menu.items) : []
+---
+
+<AdminLayout manifest={manifest} title="Navigation" design>
+  <div class="flex h-[calc(100dvh-2rem)] min-h-[560px]" data-design-shell>
+    <aside
+      class="flex w-[295px] shrink-0 flex-col bg-sidebar text-sidebar-foreground"
+      data-navigation-sidebar
+    >
+      <div class="flex flex-col gap-5 px-5 pt-5 pb-4">
+        <div class="flex items-center justify-between">
+          <a
+            href="/wa-admin/appearance/editor"
+            aria-label={t("Open site editor")}
+            class="flex size-6 items-center justify-start rounded-xs text-sidebar-foreground hover:text-sidebar-primary focus-visible:shadow-wa-focus"
+          >
+            <ChevronLeft size={24} aria-hidden="true" />
+          </a>
+          <a
+            href="/wa-admin/nav-menus"
+            aria-label={t("Manage menus")}
+            class="flex size-7 items-center justify-center rounded-xs text-sidebar-foreground hover:bg-white/10 focus-visible:shadow-wa-focus"
+          >
+            <EllipsisVertical size={20} aria-hidden="true" />
+          </a>
+        </div>
+        <div>
+          <h1 class="text-[23px] leading-tight font-normal text-sidebar-foreground">{t("Navigation")}</h1>
+          <p class="mt-2 max-w-[235px] text-admin leading-snug text-sidebar-accent-foreground">
+            {t("Navigation Menus are a curated collection of blocks that allow visitors to get around your site.")}
+          </p>
+        </div>
+      </div>
+
+      <nav aria-label={t("Navigation items")} class="min-h-0 flex-1 overflow-y-auto px-3 pb-4">
+        {items.length === 0 ? (
+          <p class="px-3 text-admin text-sidebar-accent-foreground">
+            {t("No navigation items yet.")}
+          </p>
+        ) : (
+          <ul class="flex flex-col gap-0.5 text-admin">
+            {items.map((item) => (
+              <li>
+                <a
+                  href="/wa-admin/nav-menus"
+                  class="flex h-10 items-center gap-3 rounded-xs px-3 text-sidebar-foreground hover:bg-white/10 focus-visible:shadow-wa-focus focus-visible:outline-none"
+                >
+                  <FileText size={18} aria-hidden="true" class="shrink-0 opacity-80" />
+                  <span class="truncate">{item.label}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        )}
+      </nav>
+      <div class="mt-auto flex items-center gap-2 border-t border-white/10 px-5 py-4 text-admin text-sidebar-foreground">
+        <Check size={16} aria-hidden="true" />
+        <span>{t("Saved")}</span>
+      </div>
+    </aside>
+
+    <div class="flex min-w-0 flex-1 bg-background p-2.5">
+      <div class="min-w-0 flex-1 overflow-hidden rounded-lg border border-wa-nav-tab bg-card" data-navigation-preview-wrap>
+        <iframe src="/" title={t("Site preview")} class="h-full w-full bg-card" data-navigation-preview></iframe>
+      </div>
+    </div>
+  </div>
+</AdminLayout>
