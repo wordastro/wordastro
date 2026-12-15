@@ -163,6 +163,17 @@ const pageNode =
         isPartOf: { "@id": `${origin}/#website` },
         about: { "@id": entityNode["@id"] },
       }
+const breadcrumbNode =
+  resolved.kind === "entry"
+    ? {
+        "@type": "BreadcrumbList",
+        "@id": `${canonical}#breadcrumb`,
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: "Home", item: `${origin}/` },
+          { "@type": "ListItem", position: 2, name: fallbackTitle, item: canonical },
+        ],
+      }
+    : null
 const SOCIAL_LINKS: [string, string][] = [
   ["social_x", "X"],
   ["social_facebook", "Facebook"],
@@ -184,7 +195,12 @@ const jsonLd =
   resolved.kind === "entry" || resolved.kind === "home"
     ? JSON.stringify({
         "@context": "https://schema.org",
-        "@graph": [webSiteNode, entityNode, ...(pageNode ? [pageNode] : [])],
+        "@graph": [
+          webSiteNode,
+          entityNode,
+          ...(pageNode ? [pageNode] : []),
+          ...(breadcrumbNode ? [breadcrumbNode] : []),
+        ],
       }).replaceAll("<", "\\u003c")
     : null
 ---
