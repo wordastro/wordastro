@@ -1,6 +1,6 @@
 ---
 import { render } from "astro:content"
-import type { BlockNode } from "@wa/blocks"
+import { type BlockNode, resolveBindings } from "@wa/blocks"
 import Blocks from "@wa/blocks/Blocks.astro"
 import type { WaEntry } from "@wa/content"
 
@@ -15,6 +15,7 @@ const { entry, preview, blocks } = Astro.props
 const { title, publishedAt, contentFormat } = entry.data
 const isMarkdown = contentFormat === "markdown"
 const { Content } = isMarkdown && entry.rendered ? await render(entry) : { Content: null }
+const bound = resolveBindings(blocks, { entry: entry.data as Record<string, unknown> })
 ---
 
 <article
@@ -32,5 +33,5 @@ const { Content } = isMarkdown && entry.rendered ? await render(entry) : { Conte
     )}
   </header>
   {Content && <Content />}
-  {!isMarkdown && blocks.length > 0 && <Blocks blocks={blocks} />}
+  {!isMarkdown && bound.length > 0 && <Blocks blocks={bound} />}
 </article>

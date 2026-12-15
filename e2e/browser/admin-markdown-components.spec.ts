@@ -79,3 +79,66 @@ test("inserts a template component directive and renders it in preview", async (
     await request.delete(`/wa-api/entries/${id}?permanent=1`, { headers: jsonHeaders })
   }
 })
+
+test("binds a component prop to an entry field in Markdown", async ({
+  page,
+  request,
+}, testInfo) => {
+  test.setTimeout(120_000)
+  const origin = testInfo.project.use.baseURL
+  if (typeof origin !== "string") throw new Error("the project needs a baseURL")
+  const headers = { "X-WA-Request": "1", Origin: origin }
+  const stamp = Date.now() % 100000
+  const name = `site/BindCard${stamp}`
+  const pushed = await request.post("/wa-api/components", {
+    headers,
+    data: {
+      name,
+      label: "BindCard",
+      document: {
+        version: 1,
+        props: [{ name: "title", type: "string", required: false, default: "Fallback title" }],
+        bindings: [{ prop: "title", local: "title", default: "Fallback title" }],
+        slots: [],
+        assets: [],
+        body: [
+          {
+            t: "el",
+            tag: "h2",
+            attrs: [],
+            children: [{ t: "expr", e: { t: "var", name: "title" } }],
+          },
+        ],
+      },
+    },
+  })
+  expect(pushed.status(), await pushed.text()).toBe(201)
+  const slug = `bound-${stamp}`
+  const directive = `:::wa{type="${name}"}\n\`\`\`json\n${JSON.stringify({
+    attrs: { bindings: { title: { source: "entry", field: "title" } } },
+  })}\n\`\`\`\n:::\n`
+  const created = await request.post("/wa-api/entries", {
+    headers,
+    data: {
+      collection: "posts",
+      title: "Bound entry title",
+      slug,
+      contentFormat: "markdown",
+      content: directive,
+    },
+  })
+  expect(created.status(), await created.text()).toBe(201)
+  const entryId = (await created.json()).data.id as string
+  const published = await request.post(`/wa-api/entries/${entryId}/publish`, {
+    headers,
+    data: {},
+  })
+  expect(published.status(), await published.text()).toBe(200)
+  await page.goto(`/${slug}/`)
+  await expect(
+    page.locator("article").getByRole("heading", { level: 2, name: "Bound entry title" }),
+  ).toBeVisible()
+  const jsonHeaders = { ...headers, "Content-Type": "application/json" }
+  await request.delete(`/wa-api/entries/${entryId}`, { headers: jsonHeaders })
+  await request.delete(`/wa-api/entries/${entryId}?permanent=1`, { headers: jsonHeaders })
+})

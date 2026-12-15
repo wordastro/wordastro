@@ -17,7 +17,7 @@ interface File {
 }
 export interface WaDirectiveOptions {
   /** Test/editor seam; production lazily imports the Astro container renderer. */
-  renderBlocks?: (blocks: readonly BlockNode[]) => Promise<string>
+  renderBlocks?: (blocks: readonly BlockNode[], data?: Record<string, unknown>) => Promise<string>
 }
 
 type Validation = {
@@ -41,8 +41,8 @@ function loadValidation(): Promise<Validation> {
   return validation
 }
 
-const defaultRender = async (blocks: readonly BlockNode[]) =>
-  (await import("./markdown-blocks")).renderBlocks(blocks)
+const defaultRender = async (blocks: readonly BlockNode[], data?: Record<string, unknown>) =>
+  (await import("./markdown-blocks")).renderBlocks(blocks, data)
 
 /**
  * Drops raw HTML nodes from the Markdown AST. DB authors are lower-trust than repository
@@ -98,7 +98,7 @@ export function waDirectives(options: WaDirectiveOptions = {}) {
           const blocks = fromMarkdown(source.slice(start, end), await markdownRegistry(), {
             isValidClass,
           })
-          const html = await render(blocks)
+          const html = await render(blocks, data)
           if (html) children[index] = { type: "html", value: html }
           else children.splice(index--, 1)
         } catch (error) {
