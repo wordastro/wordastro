@@ -1,9 +1,12 @@
 // Shared AI/MCP tool registry (docs/09 §5): every tool has a Zod input schema, a capability check
 // and a service-level handler, so the builder, MCP server and future assistant use the same set.
+import type { BlockNode } from "@wa/blocks"
 import { z } from "zod"
 import { can } from "../auth/capabilities.ts"
+import { msg } from "../msg.ts"
 import { builderBriefSchema, builderBuildSchema, buildSite, planSite } from "./ai-builder.ts"
 import { editImage, generateImage, imageEditSchema, imageGenerateSchema } from "./ai-image.ts"
+import { insertBlock, moveBlock, removeBlock, updateBlock } from "./block-edit.ts"
 import { getCollection, listCollections } from "./collections.ts"
 import { parseInput, requireCan, type ServiceContext, ServiceError } from "./context.ts"
 import { createEntry, getEntry, listEntries, updateEntry } from "./entries.ts"
@@ -44,6 +47,29 @@ const settingsInput = z.object({
   posts_per_page: z.number().int().min(1).max(100).optional(),
   blog_public: z.boolean().optional(),
 })
+
+const blockKeyInput = z.object({
+  id: z.string().min(1).max(64),
+  key: z.string().min(1).max(64),
+})
+const blockPosition = z.enum(["before", "after", "inside-start", "inside-end"])
+const blockNode = z.record(z.string(), z.unknown())
+
+async function editBlocks(
+  ctx: ServiceContext,
+  id: string,
+  edit: (blocks: BlockNode[]) => BlockNode[],
+): Promise<unknown> {
+  const entry = await getEntry(ctx, id)
+  if (entry.contentFormat !== "blocks" || !Array.isArray(entry.content)) {
+    throw new ServiceError(
+      422,
+      "VALIDATION_ERROR",
+      msg("Block tools require a blocks-format entry."),
+    )
+  }
+  return updateEntry(ctx, id, { content: edit(entry.content as BlockNode[]) })
+}
 
 const fieldGroupSaveSchema = z.object({
   key: z.string().min(1).max(64).optional(),
@@ -168,6 +194,94 @@ export const AI_TOOLS: AiTool[] = [
     run: async (ctx, input) => {
       const value = input as { id: string; patch: z.input<typeof entryUpdateSchema> }
       return updateEntry(ctx, value.id, value.patch)
+    },
+  },
+  {
+    name: "content.blocks.insert",
+    description:
+      "Insert a block into a blocks-format entry at the root or relative to a block key.",
+    capability: "content:edit_own",
+    input: z.object({
+      id: z.string().min(1).max(64),
+      block: blockNode,
+      targetKey: z.string().min(1).max(64).optional(),
+      position: blockPosition.optional(),
+    }),
+    run: async (ctx, input) => {
+      const value = input as {
+        id: string
+        block: Record<string, unknown>
+        targetKey?: string
+        position?: "before" | "after" | "inside-start" | "inside-end"
+      }
+      return editBlocks(ctx, value.id, (blocks) =>
+        insertBlock(blocks, {
+          block: value.block,
+          ...(value.targetKey ? { targetKey: value.targetKey } : {}),
+          ...(value.position ? { position: value.position } : {}),
+        }),
+      )
+    },
+  },
+  {
+    name: "content.blocks.update",
+    description: "Merge attrs or replace one block (keeping its key) in a blocks-format entry.",
+    capability: "content:edit_own",
+    input: blockKeyInput.extend({
+      attrs: z.record(z.string(), z.unknown()).optional(),
+      className: z.string().max(2000).nullable().optional(),
+      block: blockNode.optional(),
+    }),
+    run: async (ctx, input) => {
+      const value = input as {
+        id: string
+        key: string
+        attrs?: Record<string, unknown>
+        className?: string | null
+        block?: Record<string, unknown>
+      }
+      return editBlocks(ctx, value.id, (blocks) =>
+        updateBlock(blocks, {
+          key: value.key,
+          ...(value.attrs ? { attrs: value.attrs } : {}),
+          ...(value.className !== undefined ? { className: value.className } : {}),
+          ...(value.block ? { block: value.block } : {}),
+        }),
+      )
+    },
+  },
+  {
+    name: "content.blocks.remove",
+    description: "Remove one block from a blocks-format entry by its block key.",
+    capability: "content:edit_own",
+    input: blockKeyInput,
+    run: async (ctx, input) => {
+      const value = input as { id: string; key: string }
+      return editBlocks(ctx, value.id, (blocks) => removeBlock(blocks, value.key))
+    },
+  },
+  {
+    name: "content.blocks.move",
+    description: "Move one block before, after or inside another block in a blocks-format entry.",
+    capability: "content:edit_own",
+    input: blockKeyInput.extend({
+      targetKey: z.string().min(1).max(64).optional(),
+      position: blockPosition.optional(),
+    }),
+    run: async (ctx, input) => {
+      const value = input as {
+        id: string
+        key: string
+        targetKey?: string
+        position?: "before" | "after" | "inside-start" | "inside-end"
+      }
+      return editBlocks(ctx, value.id, (blocks) =>
+        moveBlock(blocks, {
+          key: value.key,
+          ...(value.targetKey ? { targetKey: value.targetKey } : {}),
+          ...(value.position ? { position: value.position } : {}),
+        }),
+      )
     },
   },
   {

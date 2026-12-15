@@ -430,4 +430,101 @@ await describeEachTarget("MCP server API", (openDb) => {
     expect(text).toContain("core/group")
     expect(text).toContain("site.build")
   })
+
+  it("edits blocks through content.blocks tools", async () => {
+    db = await openDb()
+    const { app } = await openAuthApp(db)
+    const admin = await signUp(app, "admin@example.com")
+    const full = await createToken(app, admin, ["full"])
+    expect(
+      (
+        await call(app, "/wa-api/collections", {
+          cookie: admin,
+          body: { slug: "posts", label: "Posts", labelSingular: "Post" },
+        })
+      ).status,
+    ).toBe(201)
+    const created = await call(app, "/wa-api/entries", {
+      cookie: admin,
+      body: {
+        collection: "posts",
+        title: "Block entry",
+        slug: "block-entry",
+        status: "draft",
+        contentFormat: "blocks",
+        content: [
+          {
+            _type: "core/paragraph",
+            _key: "p1",
+            _version: 1,
+            attrs: { text: { spans: [{ text: "First" }] } },
+          },
+        ],
+      },
+    })
+    expect(created.status, await created.clone().text()).toBe(201)
+    const entryId = ((await created.json()) as Envelope<{ id: string }>).data.id
+    const tool = async (name: string, args: Record<string, unknown>) => {
+      const response = await rpc(app, full, {
+        jsonrpc: "2.0",
+        id: 1,
+        method: "tools/call",
+        params: { name, arguments: args },
+      })
+      const body = await json<JsonRpcResponse>(response)
+      return {
+        isError: body.result?.isError,
+        value: JSON.parse(body.result?.content?.[0]?.text ?? "{}") as {
+          content?: { _key: string; attrs: Record<string, unknown> }[]
+          error?: { code: string }
+        },
+      }
+    }
+    const inserted = await tool("content.blocks.insert", {
+      id: entryId,
+      block: {
+        _type: "core/heading",
+        _version: 1,
+        attrs: { level: 2, text: { spans: [{ text: "Second" }] } },
+      },
+    })
+    expect(inserted.isError).toBeUndefined()
+    expect(inserted.value.content).toHaveLength(2)
+    const headingKey = inserted.value.content?.[1]?._key ?? ""
+    expect(headingKey).toMatch(/^[A-Za-z0-9_-]+$/)
+
+    const updated = await tool("content.blocks.update", {
+      id: entryId,
+      key: headingKey,
+      attrs: { level: 3, text: { spans: [{ text: "Changed" }] } },
+    })
+    expect(updated.value.content?.[1]?.attrs).toMatchObject({
+      level: 3,
+      text: { spans: [{ text: "Changed" }] },
+    })
+    const moved = await tool("content.blocks.move", {
+      id: entryId,
+      key: headingKey,
+      targetKey: "p1",
+      position: "before",
+    })
+    expect(moved.value.content?.map((node) => node._key)).toEqual([headingKey, "p1"])
+    const removed = await tool("content.blocks.remove", { id: entryId, key: "p1" })
+    expect(removed.value.content?.map((node) => node._key)).toEqual([headingKey])
+
+    const markdown = await call(app, "/wa-api/entries", {
+      cookie: admin,
+      body: {
+        collection: "posts",
+        title: "Markdown entry",
+        slug: "markdown-entry",
+        contentFormat: "markdown",
+        content: "# Hi",
+      },
+    })
+    const markdownId = ((await markdown.json()) as Envelope<{ id: string }>).data.id
+    const rejected = await tool("content.blocks.remove", { id: markdownId, key: "p1" })
+    expect(rejected.isError).toBe(true)
+    expect(rejected.value.error?.code).toBe("VALIDATION_ERROR")
+  })
 })
