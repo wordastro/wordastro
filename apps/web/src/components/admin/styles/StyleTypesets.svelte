@@ -15,10 +15,20 @@ interface Props {
 let { typesets, initialIndex = 0 }: Props = $props()
 let chosen = $state(initialIndex)
 
+function syncInput(token: string, value: string) {
+  setStyleToken(token, value)
+  if (typeof document === "undefined") return
+  document.querySelectorAll<HTMLInputElement>(`[data-style-token="${token}"]`).forEach((input) => {
+    if (input.value === value) return
+    input.value = value
+    input.dispatchEvent(new Event("input", { bubbles: true }))
+  })
+}
+
 function choose(index: number, typeset: Typeset) {
   chosen = index
-  setStyleToken("fontHeading", typeset.heading)
-  setStyleToken("fontBody", typeset.body)
+  syncInput("fontHeading", typeset.heading)
+  syncInput("fontBody", typeset.body)
 }
 </script>
 
