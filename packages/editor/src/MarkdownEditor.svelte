@@ -111,6 +111,7 @@ let previewHtml = $state("")
 let previewError = $state("")
 let loading = $state(false)
 let mediaOpen = $state(false)
+let mediaSearch = $state("")
 let componentsOpen = $state(false)
 let sidebar = $state(true)
 let textarea = $state<HTMLTextAreaElement | null>(null)
@@ -173,6 +174,12 @@ $effect(() => {
     attached?.removeEventListener("keydown", onKeydown)
     if (textarea === attached) textarea = null
   }
+})
+
+const filteredImages = $derived.by(() => {
+  const term = mediaSearch.trim().toLowerCase()
+  if (!term) return images
+  return images.filter((image) => `${image.alt} ${image.title}`.toLowerCase().includes(term))
 })
 
 const tool =
@@ -503,11 +510,30 @@ async function showPreview() {
                 <p class="font-semibold text-admin">{t("Media library")}</p>
                 <button type="button" aria-label={t("Close")} class={tool} onclick={() => (mediaOpen = false)}><X size={18} strokeWidth={1.5} /></button>
               </div>
+              {#if images.length > 0}
+                <div class="flex flex-wrap items-center gap-2">
+                  <input
+                    type="search"
+                    bind:value={mediaSearch}
+                    aria-label={t("Search media")}
+                    placeholder={t("Search media")}
+                    class="h-9 min-w-0 flex-1 rounded-xs border border-wa-control bg-card px-3 text-admin text-wa-control placeholder:text-wa-table-cell focus-visible:shadow-wa-focus"
+                  />
+                  <a
+                    href="/wa-admin/media/new"
+                    target="_blank"
+                    rel="noopener"
+                    class="inline-flex h-9 items-center rounded-xs border border-primary px-3 text-admin font-medium text-primary hover:bg-background focus-visible:shadow-wa-focus"
+                  >{t("Upload files")}</a>
+                </div>
+              {/if}
               {#if images.length === 0}
                 <p class="text-admin text-muted-foreground">{t("No images in the media library yet.")}</p>
+              {:else if filteredImages.length === 0}
+                <p class="text-admin text-muted-foreground">{t("No media matches your search.")}</p>
               {:else}
                 <div class="grid grid-cols-4 gap-2 sm:grid-cols-6">
-                  {#each images as image (image.id)}
+                  {#each filteredImages as image (image.id)}
                     <button
                       type="button"
                       aria-label={image.alt || image.title}

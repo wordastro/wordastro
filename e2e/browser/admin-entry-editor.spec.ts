@@ -50,6 +50,8 @@ test("writes Markdown with the toolbar, previews, publishes and renders on the s
   await page.keyboard.press("Enter")
   await tools.getByRole("button", { name: "Insert image" }).click()
   const dialog = page.getByRole("dialog", { name: "Insert image" })
+  await dialog.getByRole("searchbox", { name: "Search media" }).fill(image)
+  await expect(dialog.getByRole("link", { name: "Upload files" })).toBeVisible()
   await dialog.getByRole("button", { name: image }).click()
   await expect(editor).toHaveValue(/## Field log/)
   await expect(editor).toHaveValue(/- Claws\n- Snout/)
