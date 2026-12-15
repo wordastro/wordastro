@@ -7,7 +7,6 @@ import { X } from "@wa/icons/astro"
 import {
   Alert,
   AlertDescription,
-  Button,
   Dialog,
   DialogClose,
   DialogContent,
@@ -258,8 +257,15 @@ const LABEL = "text-admin-xs font-semibold uppercase tracking-wide text-wa-contr
               </span>
             </div>
           </div>
-          <div class="flex items-center gap-2 border-t border-wa-nav-tab px-5 py-4">
-            <Button type="submit">{t("Save Changes")}</Button>
+          <div class="flex items-center gap-2 border-t border-wa-nav-tab px-5 py-4 text-admin text-wa-table-cell">
+            <button type="submit" class="sr-only">{t("Save Changes")}</button>
+            <span
+              data-identity-status
+              aria-live="polite"
+              data-saving={t("Saving…")}
+              data-saved={t("Saved")}
+              data-error={t("Could not save.")}
+            >{t("Saved")}</span>
           </div>
         </form>
       </section>
@@ -282,11 +288,67 @@ const LABEL = "text-admin-xs font-semibold uppercase tracking-wide text-wa-contr
 
 <script>
   ;(() => {
+    const form = document.querySelector<HTMLFormElement>("[data-identity-form]")
+    const status = document.querySelector<HTMLElement>("[data-identity-status]")
+    let saveTimer: ReturnType<typeof setTimeout> | undefined
+    let saveSeq = 0
+    const setStatus = (state: "saving" | "saved" | "error") => {
+      if (!status) return
+      status.dataset.state = state
+      status.textContent =
+        state === "saving"
+          ? (status.dataset.saving ?? "Saving…")
+          : state === "error"
+            ? (status.dataset.error ?? "Could not save.")
+            : (status.dataset.saved ?? "Saved")
+      status.classList.toggle("text-destructive", state === "error")
+    }
+    const payload = () => {
+      if (!form) return {}
+      const value = (name: string) =>
+        (form.querySelector<HTMLInputElement>(`[name="${name}"]`)?.value ?? "").trim()
+      return {
+        "site:blogname": value("blogname"),
+        "site:blogdescription": value("blogdescription"),
+        "site:logo": value("logo"),
+        "site:site_icon": value("site_icon"),
+      }
+    }
+    const flush = async () => {
+      const mine = ++saveSeq
+      setStatus("saving")
+      try {
+        const response = await fetch("/wa-api/options", {
+          method: "PATCH",
+          headers: { "content-type": "application/json", "X-WA-Request": "1" },
+          body: JSON.stringify(payload()),
+        })
+        if (mine !== saveSeq) return
+        setStatus(response.ok ? "saved" : "error")
+      } catch {
+        if (mine === saveSeq) setStatus("error")
+      }
+    }
+    const schedule = () => {
+      setStatus("saving")
+      if (saveTimer) clearTimeout(saveTimer)
+      saveTimer = setTimeout(() => {
+        saveTimer = undefined
+        void flush()
+      }, 600)
+    }
+    form?.addEventListener("input", schedule)
+    form?.addEventListener("change", schedule)
+    const emitChange = (input: HTMLInputElement) => {
+      input.dispatchEvent(new Event("input", { bubbles: true }))
+    }
     const setValue = (kind: string, url: string) => {
       const input = document.querySelector<HTMLInputElement>(
         `[data-identity-input="${kind}"]`,
       )
-      if (input) input.value = url
+      if (!input) return
+      input.value = url
+      emitChange(input)
     }
     const showSelected = (kind: string, url: string) => {
       const input = document.querySelector<HTMLInputElement>(

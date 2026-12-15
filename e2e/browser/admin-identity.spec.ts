@@ -51,18 +51,26 @@ test("edits the site identity with a logo from the media library", async ({
     await expect(dialog).toBeHidden()
     await expect(page.locator('[data-media-row="logo"] img')).toBeVisible()
 
-    await page.getByRole("button", { name: "Save Changes" }).click()
-    await expect(page.getByText("Identity saved.")).toBeVisible()
-    await expect(page.locator('input[name="blogname"]')).toHaveValue(newTitle)
-
+    await expect
+      .poll(
+        async () => {
+          const response = await page.request.get(
+            "/wa-api/options?keys=site:blogname,site:blogdescription,site:logo",
+            { headers },
+          )
+          return (await response.json()).data as Record<string, string>
+        },
+        { timeout: 10_000 },
+      )
+      .toMatchObject({ "site:blogname": newTitle, "site:blogdescription": newTagline })
     const storedResponse = await page.request.get(
       "/wa-api/options?keys=site:blogname,site:blogdescription,site:logo",
       { headers },
     )
     const stored = (await storedResponse.json()).data as Record<string, string>
-    expect(stored["site:blogname"]).toBe(newTitle)
-    expect(stored["site:blogdescription"]).toBe(newTagline)
     expect(stored["site:logo"]).toContain("/wa-media/")
+    await expect(page.locator("[data-identity-status]")).toHaveAttribute("data-state", "saved")
+    await expect(page.locator('input[name="blogname"]')).toHaveValue(newTitle)
 
     await page.goto("/")
     await expect(page.getByRole("heading", { level: 1, name: newTitle })).toBeVisible()
@@ -77,8 +85,24 @@ test("edits the site identity with a logo from the media library", async ({
     await page.locator('[data-identity-input="site_icon"]').evaluate((node) => {
       ;(node as HTMLInputElement).value = ""
     })
-    await page.getByRole("button", { name: "Save Changes" }).click()
-    await expect(page.getByText("Identity saved.")).toBeVisible()
+    await page
+      .locator("[data-identity-form]")
+      .evaluate((form) => form.dispatchEvent(new Event("input", { bubbles: true })))
+    await expect
+      .poll(
+        async () => {
+          const response = await page.request.get(
+            "/wa-api/options?keys=site:blogname,site:blogdescription,site:logo,site:site_icon",
+            { headers },
+          )
+          return (await response.json()).data as Record<string, string>
+        },
+        { timeout: 10_000 },
+      )
+      .toMatchObject({
+        "site:blogname": original["site:blogname"] ?? "WordAstro",
+        "site:blogdescription": original["site:blogdescription"] ?? "",
+      })
     await page.goto("/wa-admin/media?mode=list")
     const row = page.getByRole("row").filter({ has: page.getByRole("link", { name: logoName }) })
     await row.getByRole("button", { name: "Delete Permanently" }).click()
