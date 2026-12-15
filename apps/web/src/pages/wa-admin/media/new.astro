@@ -1,6 +1,6 @@
 ---
 import AdminLayout from "@wa/admin/AdminLayout.astro"
-import { maxUploadSize } from "@wa/core"
+import { maxUploadSize, ServiceError, uploadMediaFromUrl } from "@wa/core"
 import { Alert, AlertDescription } from "@wa/ui"
 import MediaUploadForm from "@/components/admin/MediaUploadForm.astro"
 import { requireAdmin } from "@/lib/admin"
@@ -15,12 +15,30 @@ const { t } = admin.i18n
 let errors: string[] = []
 if (Astro.request.method === "POST") {
   const form = await readUploadForm(Astro.request)
-  const result = form ? await uploadFiles(admin, form) : { count: 0, errors: [t(TOO_LARGE)] }
-  if (result.errors.length === 0) return Astro.redirect(`${LIBRARY}?uploaded=${result.count}`, 303)
-  errors = result.errors
-  Astro.response.status = 422
+  if (form?.get("do") === "from-url") {
+    try {
+      const alt = String(form.get("alt") ?? "").trim()
+      await uploadMediaFromUrl(admin.ctx, {
+        url: String(form.get("url") ?? ""),
+        ...(alt ? { alt } : {}),
+      })
+      return Astro.redirect(`${LIBRARY}?uploaded=1`, 303)
+    } catch (error) {
+      if (!(error instanceof ServiceError)) throw error
+      errors = [Object.values(error.fields ?? {})[0] ?? t(error.message)]
+      Astro.response.status = error.status
+    }
+  } else {
+    const result = form ? await uploadFiles(admin, form) : { count: 0, errors: [t(TOO_LARGE)] }
+    if (result.errors.length === 0)
+      return Astro.redirect(`${LIBRARY}?uploaded=${result.count}`, 303)
+    errors = result.errors
+    Astro.response.status = 422
+  }
 }
 const maxSize = await maxUploadSize(admin.ctx.platform)
+const FIELD =
+  "h-9 w-full rounded-xs border border-input bg-card px-2 text-admin text-wa-control outline-none placeholder:text-muted-foreground focus-visible:border-primary focus-visible:shadow-wa-focus"
 ---
 
 <AdminLayout manifest={admin.manifest} title={t("Upload New Media")}>
@@ -35,4 +53,23 @@ const maxSize = await maxUploadSize(admin.ctx.platform)
   <div class="mt-3 max-w-3xl">
     <MediaUploadForm action={`${LIBRARY}/new`} maxSize={maxSize} />
   </div>
+  <section class="mt-6 max-w-3xl border-t border-wa-nav-tab pt-4 text-admin">
+    <h2 class="text-admin-lg font-semibold text-wa-heading">{t("Import from URL")}</h2>
+    <p class="mt-1 text-wa-table-cell">{t("Download a public image URL into the media library.")}</p>
+    <form method="post" class="mt-3 flex flex-wrap items-end gap-2" data-import-url-form>
+      <input type="hidden" name="do" value="from-url" />
+      <label class="flex min-w-64 flex-1 flex-col gap-1">
+        <span>{t("Image URL")}</span>
+        <input class={FIELD} type="url" name="url" required placeholder="https://example.com/photo.png" />
+      </label>
+      <label class="flex min-w-48 flex-1 flex-col gap-1">
+        <span>{t("Alternative text (optional)")}</span>
+        <input class={FIELD} name="alt" maxlength="1000" />
+      </label>
+      <button
+        type="submit"
+        class="h-9 rounded-xs border border-wa-control px-3 font-medium hover:text-primary focus-visible:shadow-wa-focus"
+      >{t("Import from URL")}</button>
+    </form>
+  </section>
 </AdminLayout>

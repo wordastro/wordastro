@@ -71,3 +71,15 @@ test("opens the AI image generation screen and reports a missing provider", asyn
     "No AI provider configured.",
   )
 })
+
+test("imports media from a public URL form and rejects local addresses", async ({ page }) => {
+  test.setTimeout(120_000)
+  await page.goto("/wa-admin/media/new")
+  await expect(page.getByRole("heading", { name: "Import from URL" })).toBeVisible()
+  await page.locator('input[name="url"]').fill("http://127.0.0.1/private.png")
+  await page
+    .locator("[data-import-url-form]")
+    .getByRole("button", { name: "Import from URL" })
+    .click()
+  await expect(page.getByRole("alert")).toContainText("Use a public http or https URL.")
+})
