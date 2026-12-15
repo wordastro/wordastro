@@ -51,6 +51,12 @@ const formatDate = (iso: string) => {
 }`}</pre>
         <p class="text-wa-table-cell">{t("Or run the local stdio bridge:")}</p>
         <code class="select-all overflow-x-auto rounded-xs border border-wa-nav-tab bg-background px-2 py-1.5 font-mono text-admin-xs" data-mcp-bridge>bun packages/mcp/src/bridge.ts --url ${Astro.url.origin} --token wa_...</code>
+        <a
+          href="/wa-api/mcp/skill"
+          class="self-start rounded-xs border border-wa-control px-3 py-1.5 font-medium hover:text-primary focus-visible:shadow-wa-focus"
+          data-mcp-skill
+        >{t("Download site builder skill (.zip)")}</a>
+        <p class="text-wa-table-cell">{t("The zip contains mcp.json and SKILL.md with the tool workflow and block format.")}</p>
         <a href="/wa-admin/profile" class="self-start text-primary underline hover:no-underline focus-visible:shadow-wa-focus">{t("Go to profile tokens")}</a>
       </CardContent>
     </Card>

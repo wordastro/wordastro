@@ -4,6 +4,7 @@ import {
   describeEachTarget,
   json,
   openAuthApp,
+  openRegistration,
   signUp,
   type TestApp,
   type TestDb,
@@ -406,5 +407,27 @@ await describeEachTarget("MCP server API", (openDb) => {
       params: { name: "media.get", arguments: { id: "missing" } },
     })
     expect((await json<JsonRpcResponse>(missing)).result?.isError).toBe(true)
+  })
+
+  it("serves the site builder skill zip to AI users", async () => {
+    db = await openDb()
+    const { app } = await openAuthApp(db)
+    const admin = await signUp(app, "admin@example.com")
+    await openRegistration(db, "subscriber")
+    const subscriber = await signUp(app, "reader@example.com")
+    expect((await call(app, "/wa-api/mcp/skill", { cookie: subscriber })).status).toBe(403)
+    const response = await call(app, "/wa-api/mcp/skill", { cookie: admin })
+    expect(response.status).toBe(200)
+    expect(response.headers.get("content-type")).toBe("application/zip")
+    expect(response.headers.get("content-disposition")).toContain("wordastro-mcp-skill.zip")
+    const bytes = new Uint8Array(await response.arrayBuffer())
+    expect(bytes[0]).toBe(0x50)
+    expect(bytes[1]).toBe(0x4b)
+    const text = new TextDecoder().decode(bytes)
+    expect(text).toContain("SKILL.md")
+    expect(text).toContain("mcp.json")
+    expect(text).toContain("/wa-api/mcp")
+    expect(text).toContain("core/group")
+    expect(text).toContain("site.build")
   })
 })

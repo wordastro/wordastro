@@ -1,9 +1,10 @@
 import { zValidator } from "@hono/zod-validator"
 import { Hono } from "hono"
-import { requireUser } from "../auth/guard.ts"
+import { requireCapability, requireUser } from "../auth/guard.ts"
 import type { AuthEnv } from "../auth/runtime.ts"
 import type { HookEngine } from "../hooks/engine.ts"
 import { handleMcp, mcpRequestSchema } from "../services/mcp.ts"
+import { MCP_SKILL_FILENAME, mcpSkillZip } from "../services/mcp-skill.ts"
 import { invalidInput, serviceContext } from "./service-context.ts"
 
 /** Read-only tools share the 60/min bucket; every write tool has its own 20/min bucket. */
@@ -33,6 +34,18 @@ export function mcpRoutes(hooks: HookEngine) {
           `Bearer resource_metadata="${origin}/.well-known/oauth-protected-resource"`,
         )
       }
+    })
+    .get("/mcp/skill", requireCapability("ai:use"), async (c) => {
+      const bytes = mcpSkillZip(await serviceContext(c, hooks), new URL(c.req.url).origin)
+      return new Response(bytes as unknown as BodyInit, {
+        status: 200,
+        headers: {
+          "content-type": "application/zip",
+          "content-disposition": `attachment; filename="${MCP_SKILL_FILENAME}"`,
+          "content-length": String(bytes.byteLength),
+          "cache-control": "no-store",
+        },
+      })
     })
     .post("/mcp", requireUser(), zValidator("json", mcpRequestSchema, invalidInput), async (c) => {
       const request = c.req.valid("json")

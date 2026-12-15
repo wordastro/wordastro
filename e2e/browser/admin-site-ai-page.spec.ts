@@ -57,6 +57,8 @@ test("shows the AI Access MCP endpoint and tools", async ({ page }) => {
   await expect(page.locator("[data-mcp-remote]")).toContainText("/wa-api/mcp")
   await expect(page.locator("[data-mcp-remote]")).toContainText('"Authorization": "Bearer wa_..."')
   await expect(page.locator("[data-mcp-bridge]")).toContainText("packages/mcp/src/bridge.ts")
+  await expect(page.locator("[data-mcp-skill]")).toHaveAttribute("href", "/wa-api/mcp/skill")
+  await expect(page.locator("[data-mcp-skill]")).toContainText("Download site builder skill")
 })
 
 test("edits core block attributes from the block settings panel", async ({ page }) => {
