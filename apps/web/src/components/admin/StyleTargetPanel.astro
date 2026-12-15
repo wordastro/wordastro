@@ -1,9 +1,12 @@
 ---
-// Shared site-editor style detail for a block or typography element: live preview, style
-// variations, typography controls and validation errors.
+// Shared site-editor style detail for a block or typography element: header, live preview Svelte
+// island and the Svelte typography controls that publish to the Nanostores preview store.
 import { i18nOf } from "@wa/i18n"
 import { ChevronLeft } from "@wa/icons/astro"
+import StyleBlockPreview from "@/components/admin/styles/StyleBlockPreview.svelte"
+import StyleTargetControls from "@/components/admin/styles/StyleTargetControls.svelte"
 
+type Variant = "paragraph" | "text" | "links" | "headings" | "captions" | "buttons"
 interface Props {
   typeKey: string
   label: string
@@ -13,7 +16,7 @@ interface Props {
   backLabel: string
   values: Record<string, string>
   errors: Record<string, string>
-  previewVariant?: "paragraph" | "text" | "links" | "headings" | "captions" | "buttons"
+  previewVariant?: Variant
 }
 
 const {
@@ -28,22 +31,40 @@ const {
   previewVariant = "paragraph",
 } = Astro.props
 const { t } = i18nOf(Astro.locals)
-const hexOf = (input: string) => {
-  const trimmed = input.trim()
-  if (/^#[0-9a-f]{6}$/i.test(trimmed)) return trimmed.toLowerCase()
-  if (/^#[0-9a-f]{3}$/i.test(trimmed)) {
-    return `#${trimmed[1]}${trimmed[1]}${trimmed[2]}${trimmed[2]}${trimmed[3]}${trimmed[3]}`.toLowerCase()
-  }
-  return ""
+const previewText: Record<Variant, string> = {
+  paragraph:
+    "In a village of La Mancha, the name of which I have no desire to call to mind, there lived not long since one of those gentlemen that keep a lance in the lance-rack, an old buckler, a lean hack, and a greyhound for coursing.",
+  text: t("Text sample"),
+  links: t("Link text"),
+  headings: t("Heading"),
+  captions: t("Caption text"),
+  buttons: t("Button"),
 }
-const colorFallback = hexOf(values.color ?? "")
-const FIELD =
-  "h-9 w-full rounded-xs border border-input bg-card px-2 text-admin text-wa-control outline-none placeholder:text-muted-foreground focus-visible:border-primary focus-visible:shadow-wa-focus"
+const labels = {
+  styleVariations: t("Style Variations"),
+  display: t("Display"),
+  subtitle: t("Subtitle"),
+  annotation: t("Annotation"),
+  typography: t("Typography"),
+  color: t("Color"),
+  colorPicker: t("Color picker"),
+  font: t("Font"),
+  default: t("Default"),
+  serif: t("Serif"),
+  monospace: t("Monospace"),
+  fontSize: t("Font size"),
+  appearance: t("Appearance"),
+  italic: t("Italic"),
+  oblique: t("Oblique"),
+  lineHeight: t("Line height"),
+  letterSpacing: t("Letter spacing"),
+}
+const translatedErrors = Object.fromEntries(
+  Object.entries(errors).map(([key, value]) => [key, t(value)]),
+)
 ---
 
 <div class="flex flex-col gap-4" data-block-detail data-block-type={typeKey}>
-  <input type="hidden" name="do" value="block-style" />
-  <input type="hidden" name="block" value={typeKey} />
   <div class="flex items-start gap-3">
     <a
       href={backHref}
@@ -60,147 +81,19 @@ const FIELD =
   </div>
 
   <div class="flex min-h-24 items-center justify-center rounded-xs border border-wa-nav-tab bg-card p-4">
-    {previewVariant === "paragraph" && (
-      <p class="text-admin leading-relaxed" data-block-preview>
-        {t("In a village of La Mancha, the name of which I have no desire to call to mind, there lived not long since one of those gentlemen that keep a lance in the lance-rack, an old buckler, a lean hack, and a greyhound for coursing.")}
-      </p>
-    )}
-    {previewVariant === "text" && (
-      <span class="text-admin-lg" data-block-preview>{t("Text sample")}</span>
-    )}
-    {previewVariant === "links" && (
-      <span class="text-admin-lg underline" data-block-preview>{t("Link text")}</span>
-    )}
-    {previewVariant === "headings" && (
-      <span class="font-serif text-3xl leading-tight font-bold" data-block-preview>
-        {t("Heading")}
-      </span>
-    )}
-    {previewVariant === "captions" && (
-      <span class="text-admin-xs text-wa-table-cell" data-block-preview>
-        {t("Caption text")}
-      </span>
-    )}
-    {previewVariant === "buttons" && (
-      <span
-        class="inline-flex h-10 items-center rounded-xs border border-wa-control px-4 text-admin"
-        data-block-preview
-      >{t("Button")}</span>
-    )}
+    <StyleBlockPreview
+      client:load
+      variant={previewVariant}
+      text={previewVariant === "paragraph" ? t(previewText.paragraph) : previewText[previewVariant]}
+      initialStyle={values}
+    />
   </div>
 
-  <div class="flex flex-col gap-2 border-t border-wa-nav-tab pt-4">
-    <p class="text-admin-xs font-semibold uppercase tracking-wide text-wa-control">
-      {t("Style Variations")}
-    </p>
-    <div class="flex flex-col divide-y divide-wa-nav-tab rounded-xs border border-wa-nav-tab">
-      {["Display", "Subtitle", "Annotation"].map((variation) => (
-        <button
-          type="button"
-          data-block-variation={variation.toLowerCase()}
-          class="flex h-10 items-center px-3 text-start text-admin hover:bg-background focus-visible:shadow-wa-focus"
-        >{t(variation)}</button>
-      ))}
-    </div>
-  </div>
-
-  <div class="flex flex-col gap-3 border-t border-wa-nav-tab pt-4">
-    <p class="font-medium">{t("Typography")}</p>
-    <label class="flex flex-col gap-1">
-      <span class="flex h-10 items-center gap-2 rounded-xs border border-wa-nav-tab px-2">
-        <input
-          type="color"
-          value={colorFallback || undefined}
-          aria-label={t("Color picker")}
-          data-block-color-picker
-          class="size-6 shrink-0 cursor-pointer rounded-full border border-wa-nav-tab bg-transparent p-0"
-        />
-        <input
-          type="text"
-          name="blockColor"
-          value={values.color ?? ""}
-          placeholder={t("Color")}
-          aria-label={t("Color")}
-          data-block-field="color"
-          class="h-full min-w-0 flex-1 bg-transparent text-admin text-wa-control outline-none placeholder:text-wa-table-cell"
-        />
-      </span>
-      {errors.color && (
-        <span role="alert" class="text-destructive">{t(errors.color)}</span>
-      )}
-    </label>
-    <label class="flex flex-col gap-1">
-      <span class="text-admin-xs font-semibold uppercase tracking-wide">{t("Font")}</span>
-      <select name="blockFont" data-block-field="font" class={FIELD}>
-        <option value="" selected={!values.font}>{t("Default")}</option>
-        <option value="serif" selected={values.font === "serif"}>{t("Serif")}</option>
-        <option value="mono" selected={values.font === "mono"}>{t("Monospace")}</option>
-      </select>
-    </label>
-    <fieldset class="flex flex-col gap-1">
-      <legend class="text-admin-xs font-semibold uppercase tracking-wide">{t("Font size")}</legend>
-      <div class="grid grid-cols-5 overflow-hidden rounded-xs border border-wa-nav-tab">
-        {(["S", "M", "L", "XL", "XXL"] as const).map((size) => (
-          <button
-            type="button"
-            data-block-size={size}
-            aria-pressed={values.fontSize === size ? "true" : "false"}
-            class:list={[
-              "flex h-10 items-center justify-center text-admin hover:bg-background focus-visible:shadow-wa-focus",
-              values.fontSize === size && "bg-background font-semibold",
-            ]}
-          >{size}</button>
-        ))}
-      </div>
-      <input
-        type="hidden"
-        name="blockFontSize"
-        value={values.fontSize ?? ""}
-        data-block-field="fontSize"
-      />
-      {errors.fontSize && (
-        <span role="alert" class="text-destructive">{t(errors.fontSize)}</span>
-      )}
-    </fieldset>
-    <label class="flex flex-col gap-1">
-      <span class="text-admin-xs font-semibold uppercase tracking-wide">{t("Appearance")}</span>
-      <select name="blockAppearance" data-block-field="appearance" class={FIELD}>
-        <option value="" selected={!values.appearance}>{t("Default")}</option>
-        <option value="italic" selected={values.appearance === "italic"}>{t("Italic")}</option>
-        <option value="oblique" selected={values.appearance === "oblique"}>{t("Oblique")}</option>
-      </select>
-    </label>
-    <div class="grid grid-cols-2 gap-3">
-      <label class="flex flex-col gap-1">
-        <span class="text-admin-xs font-semibold uppercase tracking-wide">{t("Line height")}</span>
-        <input
-          type="text"
-          name="blockLineHeight"
-          value={values.lineHeight ?? ""}
-          placeholder="1.5"
-          data-block-field="lineHeight"
-          class={FIELD}
-        />
-        {errors.lineHeight && (
-          <span role="alert" class="text-destructive">{t(errors.lineHeight)}</span>
-        )}
-      </label>
-      <label class="flex flex-col gap-1">
-        <span class="text-admin-xs font-semibold uppercase tracking-wide">
-          {t("Letter spacing")}
-        </span>
-        <input
-          type="text"
-          name="blockLetterSpacing"
-          value={values.letterSpacing ?? ""}
-          placeholder="0em"
-          data-block-field="letterSpacing"
-          class={FIELD}
-        />
-        {errors.letterSpacing && (
-          <span role="alert" class="text-destructive">{t(errors.letterSpacing)}</span>
-        )}
-      </label>
-    </div>
-  </div>
+  <StyleTargetControls
+    client:load
+    typeKey={typeKey}
+    initialStyle={values}
+    errors={translatedErrors}
+    {labels}
+  />
 </div>

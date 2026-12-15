@@ -1,0 +1,37 @@
+---
+import { i18nOf } from "@wa/i18n"
+import { ChevronRight, Plus } from "@wa/icons/astro"
+
+const { t } = i18nOf(Astro.locals)
+---
+
+                <div class="flex flex-col gap-4">
+                  <p class="text-admin-xs font-semibold uppercase tracking-wide text-wa-control">
+                    {t("Default")}
+                  </p>
+                  <div class="flex flex-col divide-y divide-wa-nav-tab rounded-xs border border-wa-nav-tab text-admin">
+                    {[
+                      ["Natural", "shadow-wa-table"],
+                      ["Deep", "shadow-wa-flyout"],
+                      ["Sharp", "shadow-wa-none border border-wa-control"],
+                      ["Outlined", "border border-wa-control"],
+                      ["Crisp", "border border-wa-nav-tab shadow-wa-table"],
+                    ].map(([label, preview]) => (
+                      <div class="flex h-11 items-center gap-3 px-3">
+                        <span
+                          class={`h-4 w-7 rounded-xs border border-wa-nav-tab bg-card ${preview}`}
+                        ></span>
+                        <span class="flex-1">{t(label)}</span>
+                        <ChevronRight
+                          size={18}
+                          aria-hidden="true"
+                          class="text-wa-table-cell"
+                        />
+                      </div>
+                    ))}
+                  </div>
+                  <div class="flex items-center justify-between border-t border-wa-nav-tab pt-4 text-admin-xs font-semibold uppercase tracking-wide text-wa-control">
+                    <span>{t("Custom")}</span>
+                    <span aria-hidden="true"><Plus size={18} /></span>
+                  </div>
+                </div>

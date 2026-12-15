@@ -1,0 +1,68 @@
+---
+import { THEME_VARIATIONS } from "@wa/core"
+import { i18nOf } from "@wa/i18n"
+import { VARIATION_LABELS } from "./data"
+
+interface Props {
+  stored: Record<string, string>
+}
+const { stored } = Astro.props
+const { t } = i18nOf(Astro.locals)
+---
+
+                <div class="flex flex-col gap-3">
+                  <p class="text-wa-table-cell">
+                    {t("Choose a style variation or adjust Typography and Colors to create your own.")}
+                  </p>
+                  <div class="grid grid-cols-2 gap-3">
+                    {THEME_VARIATIONS.map((variation) => {
+                      const active =
+                        JSON.stringify(stored) === JSON.stringify(variation.tokens) ||
+                        (variation.id === "default" && Object.keys(stored).length === 0)
+                      return (
+                        <form method="post">
+                          <input type="hidden" name="do" value="variation" />
+                          <input type="hidden" name="variation" value={variation.id} />
+                          <button
+                            type="submit"
+                            data-style-variation={variation.id}
+                            class:list={[
+                              "flex w-full flex-col gap-2 rounded-xs border p-2 text-start focus-visible:shadow-wa-focus",
+                              active ? "border-wa-control" : "border-wa-nav-tab hover:border-wa-control",
+                            ]}
+                          >
+                            <span class="flex h-[86px] w-full flex-col rounded-xs border border-wa-nav-tab bg-background p-3">
+                              <span class="font-serif text-[32px] leading-none">Aa</span>
+                              <span class="mt-auto flex items-center gap-1">
+                                <span
+                                  class="size-4 rounded-full border border-wa-nav-tab bg-[var(--wa-swatch)]"
+                                  style:--wa-swatch={variation.tokens.primary || "var(--primary)"}
+                                ></span>
+                                <span
+                                  class="size-4 rounded-full border border-wa-nav-tab bg-[var(--wa-swatch)]"
+                                  style:--wa-swatch={variation.tokens.background || "var(--background)"}
+                                ></span>
+                                <span
+                                  class="size-4 rounded-full border border-wa-nav-tab bg-[var(--wa-swatch)]"
+                                  style:--wa-swatch={variation.tokens.foreground || "var(--foreground)"}
+                                ></span>
+                              </span>
+                            </span>
+                            <span class="flex w-full items-center justify-between text-admin">
+                              <span>{t(VARIATION_LABELS[variation.id] ?? variation.id)}</span>
+                              {active && (
+                                <span class="rounded-full border border-wa-nav-tab px-2 py-0.5 text-admin-xs">
+                                  {t("Active")}
+                                </span>
+                              )}
+                            </span>
+                          </button>
+                        </form>
+                      )
+                    })}
+                  </div>
+                  <div class="flex gap-2">
+                    <a href="?section=typography" class="text-primary underline">{t("Typography")}</a>
+                    <a href="?section=colors" class="text-primary underline">{t("Colors")}</a>
+                  </div>
+                </div>

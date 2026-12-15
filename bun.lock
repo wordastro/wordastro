@@ -59,6 +59,7 @@
         "class-variance-authority": "^0.7.1",
         "clsx": "^2.1.1",
         "hono": "^5.0.0",
+        "nanostores": "^1.5.5",
         "rehype-autolink-headings": "7",
         "rehype-external-links": "3",
         "rehype-slug": "6",

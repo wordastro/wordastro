@@ -1,0 +1,136 @@
+---
+import { i18nOf } from "@wa/i18n"
+import { ChevronRight } from "@wa/icons/astro"
+import StyleTargetPanel from "@/components/admin/StyleTargetPanel.astro"
+import { FIELD, TYPE, TYPESETS, TYPOGRAPHY_ELEMENTS } from "./data"
+import StyleTokenField from "./StyleTokenField.svelte"
+import StyleTypesets from "./StyleTypesets.svelte"
+
+interface Props {
+  stored: Record<string, string>
+  errors: Record<string, string>
+  selectedElement: {
+    id: string
+    key: string
+    label: string
+    description: string
+    previewVariant: "text" | "links" | "headings" | "captions" | "buttons"
+  } | null
+  selectedStyle: Record<string, string>
+}
+const { stored, errors, selectedElement, selectedStyle } = Astro.props
+const { t } = i18nOf(Astro.locals)
+const elements = [...TYPOGRAPHY_ELEMENTS]
+const typesetIndex = Math.max(
+  0,
+  TYPESETS.findIndex(
+    (typeset) =>
+      typeset.heading === (stored.fontHeading ?? "") && typeset.body === (stored.fontBody ?? ""),
+  ),
+)
+---
+                <div class="flex flex-col gap-5">
+                  {selectedElement ? (
+                    <StyleTargetPanel
+                      typeKey={selectedElement.key}
+                      label={t(selectedElement.label)}
+                      description={t(selectedElement.description)}
+                      previewVariant={selectedElement.previewVariant}
+                      backHref="/wa-admin/appearance/styles?section=typography"
+                      backLabel={t("Back to Typography")}
+                      values={selectedStyle}
+                      errors={errors}
+                    />
+                  ) : (
+                    <>
+                  <div>
+                    <p class="text-admin-xs font-semibold uppercase tracking-wide text-wa-control">
+                      {t("Typesets")}
+                    </p>
+                    <StyleTypesets client:load typesets={[...TYPESETS]} initialIndex={typesetIndex} />
+                  </div>
+                  <div>
+                    <p class="text-admin-xs font-semibold uppercase tracking-wide text-wa-control">
+                      {t("Fonts")}
+                    </p>
+                    <div class="mt-2 flex flex-col divide-y divide-wa-nav-tab rounded-xs border border-wa-nav-tab">
+                      {TYPE.map((field) => (
+                        <label class="flex items-center gap-3 px-3 py-2">
+                          <span class="w-20 shrink-0 text-admin text-wa-table-cell">
+                            {t(field.label)}
+                          </span>
+                          <StyleTokenField
+                            client:load
+                            name={field.key}
+                            value={stored[field.key] ?? ""}
+                            placeholder={t("Theme font family")}
+                            class={`${FIELD} h-8`}
+                            token={field.key}
+                            ariaLabel={t(field.label)}
+                          />
+                          <span class="shrink-0 text-admin-xs text-wa-table-cell">
+                            {t("1 variant")}
+                          </span>
+                        </label>
+                      ))}
+                    </div>
+                    {TYPE.map(
+                      (field) =>
+                        errors[field.key] && (
+                          <span role="alert" class="text-destructive">{t(errors[field.key])}</span>
+                        ),
+                    )}
+                  </div>
+                  <div>
+                    <p class="text-admin-xs font-semibold uppercase tracking-wide text-wa-control">
+                      {t("Elements")}
+                    </p>
+                    <div class="mt-2 flex flex-col divide-y divide-wa-nav-tab rounded-xs border border-wa-nav-tab text-admin">
+                      {elements.map((element, index) => (
+                        <a
+                          href={`/wa-admin/appearance/styles?section=typography&element=${element.id}`}
+                          data-typography-element={element.id}
+                          class="flex h-11 items-center gap-3 px-3 hover:bg-background focus-visible:shadow-wa-focus"
+                        >
+                          <span
+                            class:list={[
+                              "w-5 text-center text-admin",
+                              index === 1 && "underline",
+                              index === 2 && "font-serif font-bold",
+                            ]}
+                          >Aa</span>
+                          <span class="flex-1">{t(element.label)}</span>
+                          <ChevronRight size={16} aria-hidden="true" class="text-wa-table-cell" />
+                        </a>
+                      ))}
+                    </div>
+                  </div>
+                  <div>
+                    <p class="text-admin-xs font-semibold uppercase tracking-wide text-wa-control">
+                      {t("Font sizes")}
+                    </p>
+                    <div class="mt-2 flex flex-col divide-y divide-wa-nav-tab rounded-xs border border-wa-nav-tab">
+                      {[
+                        ["Small", "0.8125rem", "text-[13px]"],
+                        ["Medium", "1rem", "text-[16px]"],
+                        ["Large", "1.25rem", "text-[20px]"],
+                        ["Extra Large", "1.8125rem", "text-[29px]"],
+                        ["Extra Extra Large", "2.5rem", "text-[40px]"],
+                      ].map(([label, size, className]) => (
+                        <div class="flex min-h-11 items-center gap-3 px-3 py-2" data-font-size={label}>
+                          <span class={`w-10 shrink-0 text-center leading-none ${className}`}>Aa</span>
+                          <span class="flex min-w-0 flex-1 flex-col">
+                            <span class="text-admin text-wa-table-cell">{t(label)}</span>
+                            <span class="text-admin-xs text-wa-table-cell">{size}</span>
+                          </span>
+                        </div>
+                      ))}
+                    </div>
+                    <div class="mt-3 flex items-center justify-between px-1 text-admin text-wa-control">
+                      <span>{t("Custom")}</span>
+                      <span class="text-wa-table-cell">{t("Add font size")}</span>
+                    </div>
+                  </div>
+                    </>
+                  )}
+                </div>

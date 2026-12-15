@@ -1,46 +1,31 @@
 ---
-// Appearance → Styles (docs/12 §5): site editor styles panel with a live site
-// preview. Tokens are stored in `site:theme_tokens` and emitted as CSS variables on public pages.
+// Appearance → Styles (docs/12 §5): site editor styles panel with a live site preview. The page
+// composes imported Astro panels; interactive fields and the preview are Svelte 5 islands sharing
+// Nanostores token state. Tokens live in `site:theme_tokens`, block styles in `site:block_styles`.
 import AdminLayout from "@wa/admin/AdminLayout.astro"
-import {
-  blockStylesSchema,
-  getOptions,
-  listMedia,
-  setOptions,
-  THEME_VARIATIONS,
-  themeTokensSchema,
-} from "@wa/core"
+import { listMedia } from "@wa/core"
 import { msg } from "@wa/i18n"
-import {
-  Baseline,
-  ChevronLeft,
-  ChevronRight,
-  CircleCheck,
-  Contrast,
-  EllipsisVertical,
-  Eye,
-  Image,
-  LayoutGrid,
-  LayoutTemplate,
-  Plus,
-  Search,
-  X,
-} from "@wa/icons/astro"
-import {
-  Alert,
-  AlertDescription,
-  Button,
-  Dialog,
-  DialogClose,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-  Input,
-} from "@wa/ui"
-import ColorField from "@/components/admin/ColorField.astro"
+import { ChevronLeft, EllipsisVertical, Eye } from "@wa/icons/astro"
+import { Alert, AlertDescription, Button } from "@wa/ui"
 import DesignSidebar from "@/components/admin/DesignSidebar.astro"
-import StyleTargetPanel from "@/components/admin/StyleTargetPanel.astro"
+import {
+  BLOCKS,
+  SECTION_DESCRIPTIONS,
+  SECTION_KEYS,
+  SECTIONS,
+  TYPOGRAPHY_ELEMENTS,
+} from "@/components/admin/styles/data"
+import StyleBook from "@/components/admin/styles/StyleBook.astro"
+import StylePreview from "@/components/admin/styles/StylePreview.svelte"
+import StylesBackgroundPanel from "@/components/admin/styles/StylesBackgroundPanel.astro"
+import StylesBlocksPanel from "@/components/admin/styles/StylesBlocksPanel.astro"
+import StylesBrowsePanel from "@/components/admin/styles/StylesBrowsePanel.astro"
+import StylesColorsPanel from "@/components/admin/styles/StylesColorsPanel.astro"
+import StylesLayoutPanel from "@/components/admin/styles/StylesLayoutPanel.astro"
+import StylesRootPanel from "@/components/admin/styles/StylesRootPanel.astro"
+import StylesShadowsPanel from "@/components/admin/styles/StylesShadowsPanel.astro"
+import StylesTypographyPanel from "@/components/admin/styles/StylesTypographyPanel.astro"
+import { applyStylesPost, loadStylesState } from "@/components/admin/styles/server"
 import { requireAdmin } from "@/lib/admin"
 
 export const prerender = false
@@ -50,218 +35,10 @@ if (admin instanceof Response) return admin
 const { ctx, manifest } = admin
 const { t } = admin.i18n
 
-const COLORS = [
-  { key: "surface", label: msg("Surface"), hint: msg("Page background") },
-  { key: "contrast", label: msg("Contrast"), hint: msg("Body text") },
-  { key: "primary", label: msg("Primary"), hint: msg("Links and buttons") },
-  { key: "background", label: msg("Background"), hint: msg("Interface background") },
-  { key: "foreground", label: msg("Foreground"), hint: msg("Interface text") },
-  { key: "card", label: msg("Card"), hint: msg("Cards and popovers") },
-  { key: "muted", label: msg("Muted"), hint: msg("Secondary surfaces") },
-  { key: "border", label: msg("Border"), hint: msg("Lines and dividers") },
-  { key: "accent1", label: msg("Accent 1"), hint: "" },
-  { key: "accent2", label: msg("Accent 2"), hint: "" },
-  { key: "accent3", label: msg("Accent 3"), hint: "" },
-  { key: "accent4", label: msg("Accent 4"), hint: "" },
-  { key: "accent5", label: msg("Accent 5"), hint: "" },
-  { key: "accent6", label: msg("Accent 6"), hint: "" },
-] as const
-const COLOR_VARIABLES: Record<string, string> = {
-  surface: "--color-surface",
-  contrast: "--color-contrast",
-  primary: "--primary",
-  background: "--background",
-  foreground: "--foreground",
-  card: "--card",
-  muted: "--muted",
-  border: "--border",
-  accent1: "--color-accent-1",
-  accent2: "--color-accent-2",
-  accent3: "--color-accent-3",
-  accent4: "--color-accent-4",
-  accent5: "--color-accent-5",
-  accent6: "--color-accent-6",
-}
-const TYPE = [
-  { key: "fontHeading", label: msg("Heading font"), hint: msg("CSS font-family list") },
-  { key: "fontBody", label: msg("Body font"), hint: msg("CSS font-family list") },
-] as const
-const BACKGROUND = [
-  { key: "surface", label: msg("Site background"), hint: msg("Used behind page content") },
-  { key: "background", label: msg("Interface background"), hint: msg("Used behind panels") },
-] as const
-const GRADIENT_PRESETS = [
-  "linear-gradient(135deg, var(--primary), var(--background))",
-  "linear-gradient(180deg, var(--color-surface), var(--color-accent-3))",
-  "radial-gradient(circle at top, var(--color-accent-5), var(--background))",
-] as const
-const LAYOUT = [
-  {
-    key: "contentWidth",
-    label: msg("Content width"),
-    hint: msg("Maximum width of the main content area."),
-  },
-  {
-    key: "wideWidth",
-    label: msg("Wide width"),
-    hint: msg("Width for wide and full-width blocks."),
-  },
-  {
-    key: "radius",
-    label: msg("Corner radius"),
-    hint: msg("Rounded corners for cards and controls."),
-  },
-  {
-    key: "blockSpacing",
-    label: msg("Block spacing"),
-    hint: msg("Vertical space between blocks."),
-  },
-] as const
-
-const SECTION_KEYS: Record<string, readonly string[]> = {
-  colors: COLORS.map((field) => field.key),
-  typography: TYPE.map((field) => field.key),
-  background: [...BACKGROUND.map((field) => field.key), "backgroundImage", "backgroundGradient"],
-  layout: LAYOUT.map((field) => field.key),
-}
-const SECTIONS = [
-  { id: "styles", label: msg("Styles"), Icon: Contrast },
-  { id: "browse", label: msg("Browse styles"), Icon: LayoutGrid },
-  { id: "typography", label: msg("Typography"), Icon: Baseline },
-  { id: "colors", label: msg("Colors"), Icon: Contrast },
-  { id: "background", label: msg("Background"), Icon: Image },
-  { id: "shadows", label: msg("Shadows"), Icon: CircleCheck },
-  { id: "layout", label: msg("Layout"), Icon: LayoutGrid },
-  { id: "blocks", label: msg("Blocks"), Icon: LayoutTemplate },
-] as const
-const SECTION_DESCRIPTIONS: Record<string, string> = {
-  browse: msg("Browse style variations supplied by your theme."),
-  typography: msg("Available fonts, typographic styles, and the application of those styles."),
-  colors: msg("Palette colors and the application of those colors on site elements."),
-  background: msg("Set styles for the site's background."),
-  shadows: msg("Manage and create shadow styles for use across the site."),
-  layout: msg("Configure the width and alignment of content."),
-  blocks: msg("Customize the appearance of specific blocks for the whole site."),
-}
-const TYPESETS = [
-  { id: "default", heading: "", body: "", className: "font-sans" },
-  { id: "literata", heading: "Georgia, serif", body: "Georgia, serif", className: "font-serif" },
-  {
-    id: "fira",
-    heading: "ui-monospace, monospace",
-    body: "ui-monospace, monospace",
-    className: "font-mono",
-  },
-  {
-    id: "platypi",
-    heading: "Palatino, serif",
-    body: "ui-sans-serif, system-ui, sans-serif",
-    className: "font-serif",
-  },
-  {
-    id: "roboto",
-    heading: "ui-sans-serif, system-ui, sans-serif",
-    body: "Georgia, serif",
-    className: "font-sans",
-  },
-  {
-    id: "ysabeau",
-    heading: "Georgia, serif",
-    body: "ui-sans-serif, system-ui, sans-serif",
-    className: "font-serif italic",
-  },
-  {
-    id: "serif-bold",
-    heading: "Palatino, serif",
-    body: "Georgia, serif",
-    className: "font-serif font-bold",
-  },
-  {
-    id: "literata-mono",
-    heading: "Georgia, serif",
-    body: "ui-monospace, monospace",
-    className: "font-serif",
-  },
-] as const
-const ELEMENT_ROWS = [
-  { id: "link", label: "Link", className: "font-sans underline", color: "primary" },
-  { id: "captions", label: "Captions", className: "font-sans", color: "muted" },
-  { id: "button", label: "Button", className: "font-sans", color: "primary" },
-  { id: "heading", label: "Heading", className: "font-serif", color: "foreground" },
-] as const
-const TYPOGRAPHY_ELEMENTS = [
-  {
-    id: "text",
-    label: msg("Text"),
-    key: "element/text",
-    description: msg("Manage the fonts used on the site."),
-    previewVariant: "text" as const,
-  },
-  {
-    id: "links",
-    label: msg("Links"),
-    key: "element/links",
-    description: msg("Manage the fonts and typography used on links."),
-    previewVariant: "links" as const,
-  },
-  {
-    id: "headings",
-    label: msg("Headings"),
-    key: "element/headings",
-    description: msg("Manage the fonts and typography used on headings."),
-    previewVariant: "headings" as const,
-  },
-  {
-    id: "captions",
-    label: msg("Captions"),
-    key: "element/captions",
-    description: msg("Manage the fonts and typography used on captions."),
-    previewVariant: "captions" as const,
-  },
-  {
-    id: "buttons",
-    label: msg("Buttons"),
-    key: "element/buttons",
-    description: msg("Manage the fonts and typography used on buttons."),
-    previewVariant: "buttons" as const,
-  },
-] as const
-const VARIATION_LABELS: Record<string, string> = {
-  default: msg("Default"),
-  warm: msg("Warm"),
-  cool: msg("Cool"),
-  forest: msg("Forest"),
-  midnight: msg("Midnight"),
-  sand: msg("Sand"),
-  berry: msg("Berry"),
-  slate: msg("Slate"),
-}
 const stylebook = Astro.url.searchParams.get("preview") === "stylebook"
 const requested = Astro.url.searchParams.get("section") ?? "styles"
 const section = SECTIONS.some((item) => item.id === requested) ? requested : "styles"
 const sectionLabel = t(SECTIONS.find((item) => item.id === section)?.label ?? msg("Styles"))
-const BLOCKS = [
-  { label: msg("Paragraph"), type: "core/paragraph" },
-  { label: msg("Image"), type: "core/image" },
-  { label: msg("Heading"), type: "core/heading" },
-  { label: msg("Gallery"), type: "core/gallery" },
-  { label: msg("List"), type: "core/list" },
-  { label: msg("List Item"), type: "core/list-item" },
-  { label: msg("Quote"), type: "core/quote" },
-  { label: msg("Accordion"), type: "core/accordion" },
-  { label: msg("Accordion Item"), type: "core/accordion-item" },
-  { label: msg("Accordion Heading"), type: "core/accordion-heading" },
-  { label: msg("Accordion Panel"), type: "core/accordion-panel" },
-  { label: msg("Archives"), type: "core/archives" },
-  { label: msg("Audio"), type: "core/audio" },
-  { label: msg("Button"), type: "core/button" },
-  { label: msg("Buttons"), type: "core/buttons" },
-  { label: msg("Calendar"), type: "core/calendar" },
-  { label: msg("Columns"), type: "core/columns" },
-  { label: msg("Cover"), type: "core/cover" },
-  { label: msg("Navigation"), type: "core/navigation" },
-  { label: msg("Query Loop"), type: "core/query" },
-] as const
 const blockParam = Astro.url.searchParams.get("block") ?? ""
 const selectedBlock =
   section === "blocks" ? (BLOCKS.find((item) => item.type === blockParam) ?? null) : null
@@ -271,99 +48,14 @@ const selectedElement =
     ? (TYPOGRAPHY_ELEMENTS.find((item) => item.id === elementParam) ?? null)
     : null
 
-let notice: { kind: "success" | "error"; message: string } | null = null
-let errors: Record<string, string> = {}
-const loadedOptions = await getOptions(ctx, ["site:theme_tokens", "site:block_styles"])
-let stored: Record<string, string> =
-  (loadedOptions["site:theme_tokens"] as Record<string, string>) ?? {}
-let blockStyles: Record<string, Record<string, string>> = (loadedOptions[
-  "site:block_styles"
-] as Record<string, Record<string, string>>) ?? {}
+const status = { value: 200 }
+const state =
+  Astro.request.method === "POST"
+    ? await applyStylesPost(ctx, Astro.request, status)
+    : await loadStylesState(ctx)
+if (status.value !== 200) Astro.response.status = status.value
+const { stored, errors, notice } = state
 
-if (Astro.request.method === "POST") {
-  const form = await Astro.request.formData()
-  if (form.get("do") === "block-style") {
-    const blockType = String(form.get("block") ?? "")
-    const fields = [
-      ["color", "blockColor"],
-      ["font", "blockFont"],
-      ["fontSize", "blockFontSize"],
-      ["appearance", "blockAppearance"],
-      ["lineHeight", "blockLineHeight"],
-      ["letterSpacing", "blockLetterSpacing"],
-    ] as const
-    const rawStyle: Record<string, string> = {}
-    for (const [key, field] of fields) {
-      const value = String(form.get(field) ?? "").trim()
-      if (value) rawStyle[key] = value
-    }
-    const next: Record<string, Record<string, string>> = { ...blockStyles }
-    if (blockType && Object.keys(rawStyle).length) next[blockType] = rawStyle
-    else delete next[blockType]
-    const parsed = blockStylesSchema.safeParse(next)
-    if (parsed.success) {
-      await setOptions(ctx, { "site:block_styles": parsed.data })
-      blockStyles = parsed.data
-      notice = { kind: "success", message: msg("Block styles saved.") }
-    } else {
-      errors = {}
-      for (const issue of parsed.error.issues) {
-        const key = issue.path[1] === undefined ? "block" : String(issue.path[1])
-        if (!errors[key]) errors[key] = issue.message
-      }
-      blockStyles = next
-      notice = {
-        kind: "error",
-        message: msg("Block styles were not saved. Check the highlighted fields."),
-      }
-      Astro.response.status = 422
-    }
-  } else if (form.get("do") === "variation") {
-    const chosen = THEME_VARIATIONS.find((item) => item.id === String(form.get("variation") ?? ""))
-    const parsed = chosen ? themeTokensSchema.safeParse(chosen.tokens) : null
-    if (parsed?.success) {
-      await setOptions(ctx, { "site:theme_tokens": parsed.data })
-      stored = parsed.data
-      notice = { kind: "success", message: msg("Style variation applied.") }
-    } else {
-      notice = { kind: "error", message: msg("Choose a style variation.") }
-      Astro.response.status = 422
-    }
-  } else if (form.get("do") === "reset") {
-    await setOptions(ctx, { "site:theme_tokens": {} })
-    stored = {}
-    notice = { kind: "success", message: msg("Styles reset.") }
-  } else {
-    const present = String(form.get("present") ?? "")
-      .split(",")
-      .map((key) => key.trim())
-      .filter(Boolean)
-    const raw: Record<string, string> = { ...stored }
-    for (const key of present) {
-      const value = String(form.get(key) ?? "").trim()
-      if (value) raw[key] = value
-      else delete raw[key]
-    }
-    const parsed = themeTokensSchema.safeParse(raw)
-    if (parsed.success) {
-      await setOptions(ctx, { "site:theme_tokens": parsed.data })
-      stored = parsed.data
-      notice = { kind: "success", message: msg("Styles saved.") }
-    } else {
-      errors = {}
-      for (const issue of parsed.error.issues) {
-        const key = String(issue.path[0] ?? "surface")
-        if (!errors[key]) errors[key] = issue.message
-      }
-      stored = raw
-      notice = {
-        kind: "error",
-        message: msg("Styles were not saved. Check the highlighted fields."),
-      }
-      Astro.response.status = 422
-    }
-  }
-}
 const backgroundImages =
   section === "background"
     ? await listMedia(ctx, { type: "images", perPage: 40 })
@@ -371,1113 +63,136 @@ const backgroundImages =
         .catch(() => [])
     : []
 const selectedStyle: Record<string, string> = selectedBlock
-  ? (blockStyles[selectedBlock.type] ?? {})
+  ? (state.blockStyles[selectedBlock.type] ?? {})
   : selectedElement
-    ? (blockStyles[selectedElement.key] ?? {})
+    ? (state.blockStyles[selectedElement.key] ?? {})
     : {}
-
-const FIELD =
-  "h-9 w-full rounded-xs border border-input bg-card px-2 text-admin text-wa-control outline-none placeholder:text-muted-foreground focus-visible:border-primary focus-visible:shadow-wa-focus"
-const rowClass =
-  "flex h-12 w-full items-center gap-3 rounded-xs px-2 text-start text-admin-lg text-wa-control hover:bg-background focus-visible:shadow-wa-focus"
 ---
 
 <AdminLayout manifest={manifest} title="Styles" design>
   <div class="flex h-[calc(100dvh-2rem)] min-h-[560px]" data-design-shell>
     <DesignSidebar active="styles" />
 
-    {stylebook && (
-      <div class="flex min-w-0 flex-1 bg-background p-2.5">
-        <section
-          class="flex min-h-0 flex-1 flex-col overflow-hidden rounded-lg bg-card text-wa-control"
-          aria-label={t("Style Book")}
-          data-stylebook
-        >
-          <header class="flex h-14 shrink-0 items-center justify-between border-b border-wa-nav-tab px-6">
-            <h2 class="text-admin-lg font-semibold text-wa-heading">{t("Style Book")}</h2>
-            <a
-              href="/wa-admin/appearance/styles"
-              aria-label={t("Close Style Book")}
-              class="inline-flex h-8 items-center rounded-xs border border-wa-nav-tab px-3 text-admin hover:text-primary focus-visible:shadow-wa-focus"
-            >{t("Close")}</a>
-          </header>
-          <div class="flex flex-1 flex-col gap-8 overflow-y-auto p-8">
-            <div class="border-b border-wa-nav-tab pb-6">
-              <p class="text-admin-xs font-semibold uppercase tracking-wide text-wa-table-cell">{t("Typography")}</p>
-              <h1 class="mt-3 text-4xl font-semibold tracking-tight">Heading 1</h1>
-              <h2 class="mt-2 text-3xl font-semibold tracking-tight">Heading 2</h2>
-              <h3 class="mt-2 text-2xl font-semibold">Heading 3</h3>
-              <p class="mt-3 max-w-2xl text-base leading-relaxed">
-                {t("Paragraph text shows the body font, size and line height used across the site. Use it to preview how long-form content reads.")}
-              </p>
-              <p class="mt-2 text-sm text-muted-foreground">{t("Small text and captions appear in a lighter tone.")}</p>
-              <blockquote class="mt-4 border-s-2 border-wa-control ps-4 text-base italic">
-                {t("A short quotation shows blockquote styling.")}
-              </blockquote>
-            </div>
-            <div class="border-b border-wa-nav-tab pb-6">
-              <p class="text-admin-xs font-semibold uppercase tracking-wide text-wa-table-cell">{t("Colors")}</p>
-              <div class="mt-3 flex flex-wrap gap-4">
-                {[
-                  ["Primary", "bg-primary"],
-                  ["Background", "bg-background"],
-                  ["Foreground", "bg-foreground"],
-                  ["Card", "bg-card"],
-                  ["Muted", "bg-muted"],
-                  ["Border", "bg-border"],
-                ].map(([label, swatch]) => (
-                  <span class="flex items-center gap-2 text-admin">
-                    <span class={`size-8 rounded-full border border-wa-nav-tab ${swatch}`}></span>
-                    <span>{t(label)}</span>
-                  </span>
-                ))}
-              </div>
-            </div>
-            <div class="border-b border-wa-nav-tab pb-6">
-              <p class="text-admin-xs font-semibold uppercase tracking-wide text-wa-table-cell">{t("Elements")}</p>
-              <div class="mt-3 flex flex-wrap items-center gap-3">
-                <a href="#" class="text-primary underline underline-offset-4">{t("Link")}</a>
-                <a
-                  href="#"
-                  class="inline-flex h-9 items-center rounded-xs bg-primary px-3 text-admin font-medium text-primary-foreground hover:bg-wa-primary-hover"
-                >{t("Button")}</a>
-                <a
-                  href="#"
-                  class="inline-flex h-9 items-center rounded-xs border border-wa-control px-3 text-admin font-medium hover:text-primary"
-                >{t("Outline button")}</a>
-                <input
-                  type="text"
-                  value={t("Input field")}
-                  aria-label={t("Input field")}
-                  class="h-9 w-48 rounded-xs border border-input bg-card px-2 text-admin text-wa-control"
-                />
-              </div>
-            </div>
-            <div>
-              <p class="text-admin-xs font-semibold uppercase tracking-wide text-wa-table-cell">{t("Layout")}</p>
-              <div class="mt-3 grid gap-4 sm:grid-cols-3">
-                {[1, 2, 3].map((column) => (
-                  <div class="rounded-xs border border-wa-nav-tab bg-background p-4 text-admin">
-                    <p class="font-medium">{t("Column {number}", { number: column })}</p>
-                    <p class="mt-1 text-wa-table-cell">{t("Content width and spacing preview.")}</p>
-                  </div>
-                ))}
-              </div>
-            </div>
-          </div>
-        </section>
-      </div>
-    )}
+    {stylebook && <StyleBook />}
+
     {!stylebook && (
-    <div class="flex min-w-0 flex-1 gap-2.5 bg-background p-2.5">
-      <section
-        class="flex w-[380px] max-w-[46%] shrink-0 flex-col overflow-hidden rounded-lg bg-card text-wa-control"
-        aria-label={t("Styles panel")}
-        data-styles-panel
-      >
-        <header class="flex h-14 shrink-0 items-center justify-between border-b border-wa-nav-tab px-5">
-          <h2 class="truncate text-admin-lg font-semibold text-wa-heading">{t("Styles")}</h2>
-          <div class="flex items-center gap-1 text-wa-table-cell">
-            <a
-              href="/wa-admin/appearance/styles?preview=stylebook"
-              aria-label={t("Style Book")}
-              title={t("Style Book")}
-              class="flex size-8 items-center justify-center rounded-xs hover:text-primary focus-visible:shadow-wa-focus"
-            >
-              <Eye size={20} aria-hidden="true" />
-            </a>
-            <span class="flex size-8 items-center justify-center" aria-hidden="true">
-              <EllipsisVertical size={20} />
-            </span>
-          </div>
-        </header>
-
-        {notice && (
-          <div class="px-5 pt-3">
-            <Alert
-              variant={notice.kind === "success" ? "success" : "destructive"}
-              role="status"
-              class="w-full"
-            >
-              <AlertDescription>{t(notice.message)}</AlertDescription>
-            </Alert>
-          </div>
-        )}
-
-        {section === "styles" ? (
-          <div class="flex flex-1 flex-col overflow-y-auto px-5 py-5" data-styles-root>
-            <div class="mx-1 flex h-[180px] items-center justify-between rounded-sm border border-wa-nav-tab bg-muted px-8">
-              <span class="text-[92px] leading-none font-normal tracking-tight text-wa-control">Aa</span>
-              <span class="flex flex-col gap-4">
-                <span class="size-9 rounded-full bg-wa-control"></span>
-                <span class="size-9 rounded-full bg-wa-control"></span>
+      <div class="flex min-w-0 flex-1 gap-2.5 bg-background p-2.5">
+        <section
+          class="flex w-[380px] max-w-[46%] shrink-0 flex-col overflow-hidden rounded-lg bg-card text-wa-control"
+          aria-label={t("Styles panel")}
+          data-styles-panel
+        >
+          <header class="flex h-14 shrink-0 items-center justify-between border-b border-wa-nav-tab px-5">
+            <h2 class="truncate text-admin-lg font-semibold text-wa-heading">{t("Styles")}</h2>
+            <div class="flex items-center gap-1 text-wa-table-cell">
+              <a
+                href="/wa-admin/appearance/styles?preview=stylebook"
+                aria-label={t("Style Book")}
+                title={t("Style Book")}
+                class="flex size-8 items-center justify-center rounded-xs hover:text-primary focus-visible:shadow-wa-focus"
+              >
+                <Eye size={20} aria-hidden="true" />
+              </a>
+              <span class="flex size-8 items-center justify-center" aria-hidden="true">
+                <EllipsisVertical size={20} />
               </span>
             </div>
-            <nav aria-label={t("Style sections")} class="mt-4 flex flex-col">
-              <a href="/wa-admin/appearance/styles?section=browse" class={rowClass}>
-                <span class="flex-1">{t("Browse styles")}</span>
-                <ChevronRight size={18} aria-hidden="true" class="text-wa-table-cell" />
-              </a>
-              {SECTIONS.filter((item) =>
-                ["typography", "colors", "background", "shadows", "layout"].includes(item.id),
-              ).map((item) => (
-                <a href={`/wa-admin/appearance/styles?section=${item.id}`} class={rowClass}>
-                  <item.Icon size={20} aria-hidden="true" class="shrink-0 text-wa-control" />
-                  <span class="flex-1">{t(item.label)}</span>
-                </a>
-              ))}
-            </nav>
-            <p class="mt-4 px-2 text-admin leading-snug text-wa-table-cell">
-              {t("Customize the appearance of specific blocks for the whole site.")}
-            </p>
-            <a href="/wa-admin/appearance/styles?section=blocks" class={rowClass}>
-              <span class="flex-1">{t("Blocks")}</span>
-              <ChevronRight size={18} aria-hidden="true" class="text-wa-table-cell" />
-            </a>
-          </div>
-        ) : (
-          <form method="post" class="flex min-h-0 flex-1 flex-col" data-style-form>
-            <input
-              type="hidden"
-              name="present"
-              value={(SECTION_KEYS[section] ?? []).join(",")}
-            />
-            <div class="flex flex-1 flex-col gap-4 overflow-y-auto px-5 py-5 text-admin">
-              <div class="flex flex-col gap-2">
-                <div class="flex items-center gap-3">
-                  <a
-                    href="/wa-admin/appearance/styles"
-                    aria-label={t("Back to Styles")}
-                    class="flex size-11 shrink-0 items-center justify-center rounded-xs border border-primary text-primary hover:bg-background focus-visible:shadow-wa-focus"
-                  >
-                    <ChevronLeft size={22} aria-hidden="true" />
-                  </a>
-                  <h3 class="text-admin-lg font-medium text-wa-heading">{sectionLabel}</h3>
+          </header>
+
+          {notice && (
+            <div class="px-5 pt-3">
+              <Alert
+                variant={notice.kind === "success" ? "success" : "destructive"}
+                role="status"
+                class="w-full"
+              >
+                <AlertDescription>{t(notice.message)}</AlertDescription>
+              </Alert>
+            </div>
+          )}
+
+          {section === "styles" ? (
+            <StylesRootPanel />
+          ) : (
+            <form method="post" class="flex min-h-0 flex-1 flex-col" data-style-form>
+              <input
+                type="hidden"
+                name="present"
+                value={(SECTION_KEYS[section] ?? []).join(",")}
+              />
+              <div class="flex flex-1 flex-col gap-4 overflow-y-auto px-5 py-5 text-admin">
+                <div class="flex flex-col gap-2">
+                  <div class="flex items-center gap-3">
+                    <a
+                      href="/wa-admin/appearance/styles"
+                      aria-label={t("Back to Styles")}
+                      class="flex size-11 shrink-0 items-center justify-center rounded-xs border border-primary text-primary hover:bg-background focus-visible:shadow-wa-focus"
+                    >
+                      <ChevronLeft size={22} aria-hidden="true" />
+                    </a>
+                    <h3 class="text-admin-lg font-medium text-wa-heading">{sectionLabel}</h3>
+                  </div>
+                  {SECTION_DESCRIPTIONS[section] && (
+                    <p class="text-admin leading-snug text-wa-table-cell">
+                      {t(SECTION_DESCRIPTIONS[section])}
+                    </p>
+                  )}
                 </div>
-                {SECTION_DESCRIPTIONS[section] && (
-                  <p class="text-admin leading-snug text-wa-table-cell">
-                    {t(SECTION_DESCRIPTIONS[section])}
-                  </p>
+
+                {section === "browse" && <StylesBrowsePanel stored={stored} />}
+                {section === "colors" && <StylesColorsPanel stored={stored} errors={errors} />}
+                {section === "typography" && (
+                  <StylesTypographyPanel
+                    stored={stored}
+                    errors={errors}
+                    selectedElement={selectedElement}
+                    selectedStyle={selectedStyle}
+                  />
+                )}
+                {section === "background" && (
+                  <StylesBackgroundPanel
+                    stored={stored}
+                    errors={errors}
+                    backgroundImages={backgroundImages}
+                  />
+                )}
+                {section === "shadows" && <StylesShadowsPanel />}
+                {section === "layout" && <StylesLayoutPanel stored={stored} errors={errors} />}
+                {section === "blocks" && (
+                  <StylesBlocksPanel
+                    selectedBlock={selectedBlock}
+                    selectedStyle={selectedStyle}
+                    errors={errors}
+                  />
                 )}
               </div>
-              {section === "browse" && (
-                <div class="flex flex-col gap-3">
-                  <p class="text-wa-table-cell">
-                    {t("Choose a style variation or adjust Typography and Colors to create your own.")}
-                  </p>
-                  <div class="grid grid-cols-2 gap-3">
-                    {THEME_VARIATIONS.map((variation) => {
-                      const active =
-                        JSON.stringify(stored) === JSON.stringify(variation.tokens) ||
-                        (variation.id === "default" && Object.keys(stored).length === 0)
-                      return (
-                        <form method="post">
-                          <input type="hidden" name="do" value="variation" />
-                          <input type="hidden" name="variation" value={variation.id} />
-                          <button
-                            type="submit"
-                            data-style-variation={variation.id}
-                            class:list={[
-                              "flex w-full flex-col gap-2 rounded-xs border p-2 text-start focus-visible:shadow-wa-focus",
-                              active ? "border-wa-control" : "border-wa-nav-tab hover:border-wa-control",
-                            ]}
-                          >
-                            <span class="flex h-[86px] w-full flex-col rounded-xs border border-wa-nav-tab bg-background p-3">
-                              <span class="font-serif text-[32px] leading-none">Aa</span>
-                              <span class="mt-auto flex items-center gap-1">
-                                <span
-                                  class="size-4 rounded-full border border-wa-nav-tab bg-[var(--wa-swatch)]"
-                                  style:--wa-swatch={variation.tokens.primary || "var(--primary)"}
-                                ></span>
-                                <span
-                                  class="size-4 rounded-full border border-wa-nav-tab bg-[var(--wa-swatch)]"
-                                  style:--wa-swatch={variation.tokens.background || "var(--background)"}
-                                ></span>
-                                <span
-                                  class="size-4 rounded-full border border-wa-nav-tab bg-[var(--wa-swatch)]"
-                                  style:--wa-swatch={variation.tokens.foreground || "var(--foreground)"}
-                                ></span>
-                              </span>
-                            </span>
-                            <span class="flex w-full items-center justify-between text-admin">
-                              <span>{t(VARIATION_LABELS[variation.id] ?? variation.id)}</span>
-                              {active && (
-                                <span class="rounded-full border border-wa-nav-tab px-2 py-0.5 text-admin-xs">
-                                  {t("Active")}
-                                </span>
-                              )}
-                            </span>
-                          </button>
-                        </form>
-                      )
-                    })}
-                  </div>
-                  <div class="flex gap-2">
-                    <a href="?section=typography" class="text-primary underline">{t("Typography")}</a>
-                    <a href="?section=colors" class="text-primary underline">{t("Colors")}</a>
-                  </div>
-                </div>
-              )}
-              {section === "colors" && (
-                <div class="flex flex-col gap-5">
-                  <div>
-                    <p class="text-admin-xs font-semibold uppercase tracking-wide text-wa-control">
-                      {t("Palette")}
-                    </p>
-                    <details class="group mt-2 rounded-xs border border-wa-nav-tab">
-                      <summary class="flex h-12 cursor-pointer list-none items-center gap-3 px-3 focus-visible:shadow-wa-focus">
-                        <span class="flex items-center gap-1">
-                          <span
-                            class="size-4 rounded-full border border-wa-nav-tab bg-[var(--wa-swatch)]"
-                            style:--wa-swatch={stored.primary || "var(--primary)"}
-                          ></span>
-                          <span
-                            class="size-4 rounded-full border border-wa-nav-tab bg-[var(--wa-swatch)]"
-                            style:--wa-swatch={stored.background || "var(--background)"}
-                          ></span>
-                          <span
-                            class="size-4 rounded-full border border-wa-nav-tab bg-[var(--wa-swatch)]"
-                            style:--wa-swatch={stored.foreground || "var(--foreground)"}
-                          ></span>
-                          <span
-                            class="size-4 rounded-full border border-wa-nav-tab bg-[var(--wa-swatch)]"
-                            style:--wa-swatch={stored.accent3 || "var(--color-accent-3)"}
-                          ></span>
-                        </span>
-                        <span class="flex-1 text-admin font-medium">{t("Edit palette")}</span>
-                        <ChevronRight
-                          size={18}
-                          aria-hidden="true"
-                          class="text-wa-table-cell transition-transform group-open:rotate-90"
-                        />
-                      </summary>
-                      <div class="grid gap-3 border-t border-wa-nav-tab p-3 sm:grid-cols-2">
-                        {COLORS.map((field) => (
-                          <label class="flex flex-col gap-1">
-                            <span>{t(field.label)}</span>
-                            <ColorField
-                              name={field.key}
-                              value={stored[field.key] ?? ""}
-                              placeholder={t("Theme colour")}
-                              class={FIELD}
-                              token={field.key}
-                              pickerLabel={t(field.label)}
-                              cssVar={COLOR_VARIABLES[field.key]}
-                            />
-                            {errors[field.key] && (
-                              <span role="alert" class="text-destructive">{t(errors[field.key])}</span>
-                            )}
-                          </label>
-                        ))}
-                      </div>
-                    </details>
-                  </div>
-                  <div>
-                    <p class="text-admin-xs font-semibold uppercase tracking-wide text-wa-control">
-                      {t("Elements")}
-                    </p>
-                    <div class="mt-2 flex flex-col divide-y divide-wa-nav-tab rounded-xs border border-wa-nav-tab text-admin">
-                      {ELEMENT_ROWS.map((row) => {
-                        const elementId =
-                          row.id === "link"
-                            ? "links"
-                            : row.id === "button"
-                              ? "buttons"
-                              : row.id === "heading"
-                                ? "headings"
-                                : row.id
-                        return (
-                          <a
-                            href={`/wa-admin/appearance/styles?section=typography&element=${elementId}`}
-                            data-color-element={row.id}
-                            class="flex h-11 items-center gap-3 px-3 hover:bg-background focus-visible:shadow-wa-focus"
-                          >
-                            <span class="flex items-center gap-1">
-                              <span
-                                class="size-4 rounded-full border border-wa-nav-tab bg-[var(--wa-swatch)]"
-                                style:--wa-swatch={`var(--swatch-${row.color}, var(--${row.color}))`}
-                              ></span>
-                              <span
-                                class="size-4 rounded-full border border-wa-nav-tab bg-[var(--wa-swatch)]"
-                                style:--wa-swatch="var(--background)"
-                              ></span>
-                            </span>
-                            <span class="{row.className} flex-1">{t(row.label)}</span>
-                            <ChevronRight size={16} aria-hidden="true" class="text-wa-table-cell" />
-                          </a>
-                        )
-                      })}
-                    </div>
-                  </div>
-                </div>
-              )}
-              {section === "typography" && (
-                <div class="flex flex-col gap-5">
-                  {selectedElement ? (
-                    <StyleTargetPanel
-                      typeKey={selectedElement.key}
-                      label={t(selectedElement.label)}
-                      description={t(selectedElement.description)}
-                      previewVariant={selectedElement.previewVariant}
-                      backHref="/wa-admin/appearance/styles?section=typography"
-                      backLabel={t("Back to Typography")}
-                      values={selectedStyle}
-                      errors={errors}
-                    />
-                  ) : (
-                    <>
-                  <div>
-                    <p class="text-admin-xs font-semibold uppercase tracking-wide text-wa-control">
-                      {t("Typesets")}
-                    </p>
-                    <div class="mt-2 grid grid-cols-3 gap-2" data-typesets>
-                      {TYPESETS.map((typeset, index) => (
-                        <button
-                          type="button"
-                          data-typeset
-                          data-heading={typeset.heading}
-                          data-body={typeset.body}
-                          class:list={[
-                            "flex h-[52px] items-center justify-center rounded-xs border border-wa-nav-tab text-[22px] text-wa-control hover:border-wa-control focus-visible:shadow-wa-focus",
-                            index === 0 && "border-wa-control",
-                          ]}
-                          aria-label={t("Typeset {index}", { index: index + 1 })}
-                        >
-                          <span class={typeset.className}>Aa</span>
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-                  <div>
-                    <p class="text-admin-xs font-semibold uppercase tracking-wide text-wa-control">
-                      {t("Fonts")}
-                    </p>
-                    <div class="mt-2 flex flex-col divide-y divide-wa-nav-tab rounded-xs border border-wa-nav-tab">
-                      {TYPE.map((field) => (
-                        <label class="flex items-center gap-3 px-3 py-2">
-                          <span class="w-20 shrink-0 text-admin text-wa-table-cell">
-                            {t(field.label)}
-                          </span>
-                          <Input
-                            name={field.key}
-                            value={stored[field.key] ?? ""}
-                            placeholder={t("Theme font family")}
-                            class={`${FIELD} h-8`}
-                            data-style-token={field.key}
-                          />
-                          <span class="shrink-0 text-admin-xs text-wa-table-cell">
-                            {t("1 variant")}
-                          </span>
-                        </label>
-                      ))}
-                    </div>
-                    {TYPE.map(
-                      (field) =>
-                        errors[field.key] && (
-                          <span role="alert" class="text-destructive">{t(errors[field.key])}</span>
-                        ),
+              {section !== "shadows" &&
+                section !== "browse" &&
+                (section !== "blocks" || selectedBlock) && (
+                  <div class="flex flex-wrap items-center gap-2 border-t border-wa-nav-tab px-5 py-4">
+                    <Button type="submit">{t("Save Styles")}</Button>
+                    {section !== "blocks" && !selectedElement && (
+                      <button
+                        type="submit"
+                        name="do"
+                        value="reset"
+                        formnovalidate
+                        class="inline-flex h-9 items-center rounded-xs border border-wa-control px-3 font-medium hover:text-primary focus-visible:shadow-wa-focus"
+                      >{t("Reset to theme defaults")}</button>
                     )}
                   </div>
-                  <div>
-                    <p class="text-admin-xs font-semibold uppercase tracking-wide text-wa-control">
-                      {t("Elements")}
-                    </p>
-                    <div class="mt-2 flex flex-col divide-y divide-wa-nav-tab rounded-xs border border-wa-nav-tab text-admin">
-                      {TYPOGRAPHY_ELEMENTS.map((element, index) => (
-                        <a
-                          href={`/wa-admin/appearance/styles?section=typography&element=${element.id}`}
-                          data-typography-element={element.id}
-                          class="flex h-11 items-center gap-3 px-3 hover:bg-background focus-visible:shadow-wa-focus"
-                        >
-                          <span
-                            class:list={[
-                              "w-5 text-center text-admin",
-                              index === 1 && "underline",
-                              index === 2 && "font-serif font-bold",
-                            ]}
-                          >Aa</span>
-                          <span class="flex-1">{t(element.label)}</span>
-                          <ChevronRight size={16} aria-hidden="true" class="text-wa-table-cell" />
-                        </a>
-                      ))}
-                    </div>
-                  </div>
-                  <div>
-                    <p class="text-admin-xs font-semibold uppercase tracking-wide text-wa-control">
-                      {t("Font sizes")}
-                    </p>
-                    <div class="mt-2 flex flex-col divide-y divide-wa-nav-tab rounded-xs border border-wa-nav-tab">
-                      {[
-                        ["Small", "0.8125rem", "text-[13px]"],
-                        ["Medium", "1rem", "text-[16px]"],
-                        ["Large", "1.25rem", "text-[20px]"],
-                        ["Extra Large", "1.8125rem", "text-[29px]"],
-                        ["Extra Extra Large", "2.5rem", "text-[40px]"],
-                      ].map(([label, size, className]) => (
-                        <div class="flex min-h-11 items-center gap-3 px-3 py-2" data-font-size={label}>
-                          <span class={`w-10 shrink-0 text-center leading-none ${className}`}>Aa</span>
-                          <span class="flex min-w-0 flex-1 flex-col">
-                            <span class="text-admin text-wa-table-cell">{t(label)}</span>
-                            <span class="text-admin-xs text-wa-table-cell">{size}</span>
-                          </span>
-                        </div>
-                      ))}
-                    </div>
-                    <div class="mt-3 flex items-center justify-between px-1 text-admin text-wa-control">
-                      <span>{t("Custom")}</span>
-                      <span class="text-wa-table-cell">{t("Add font size")}</span>
-                    </div>
-                  </div>
-                    </>
-                  )}
-                </div>
-              )}
-              {section === "background" && (
-                <div class="flex flex-col gap-4">
-                  <div class="flex items-center justify-between">
-                    <p class="text-admin font-medium text-wa-control">{t("Background")}</p>
-                    <span class="text-wa-table-cell" aria-hidden="true"><EllipsisVertical size={18} /></span>
-                  </div>
-                  <div class="flex flex-col divide-y divide-wa-nav-tab rounded-xs border border-wa-nav-tab text-admin">
-                    <details class="group/bgimage">
-                      <summary class="flex h-11 cursor-pointer list-none items-center gap-3 px-3 focus-visible:shadow-wa-focus">
-                        <Image size={18} aria-hidden="true" />
-                        <span class="flex-1">{t("Image")}</span>
-                        {stored.backgroundImage ? (
-                          <span class="max-w-40 truncate text-admin-xs text-primary">
-                            {stored.backgroundImage}
-                          </span>
-                        ) : (
-                          <span class="text-admin-xs">{t("Not set")}</span>
-                        )}
-                        <ChevronRight
-                          size={18}
-                          aria-hidden="true"
-                          class="text-wa-table-cell transition-transform group-open/bgimage:rotate-90"
-                        />
-                      </summary>
-                      <div class="flex flex-col gap-3 border-t border-wa-nav-tab p-3">
-                        <label class="flex flex-col gap-1">
-                          <span>{t("Image URL")}</span>
-                          <Input
-                            name="backgroundImage"
-                            value={stored.backgroundImage ?? ""}
-                            placeholder="https://example.com/background.jpg"
-                            class={FIELD}
-                            data-style-token="backgroundImage"
-                          />
-                          {errors.backgroundImage && (
-                            <span role="alert" class="text-destructive">
-                              {t(errors.backgroundImage)}
-                            </span>
-                          )}
-                        </label>
-                        {stored.backgroundImage && (
-                          <img
-                            src={stored.backgroundImage}
-                            alt=""
-                            class="h-28 w-full rounded-xs border border-wa-nav-tab object-cover"
-                            data-background-image-preview
-                          />
-                        )}
-                        <Dialog data-background-media-root>
-                          <DialogTrigger asChild>
-                            <button
-                              type="button"
-                              class="inline-flex h-9 items-center justify-center gap-1.5 rounded-xs border border-primary px-3 text-admin font-medium text-primary hover:bg-background focus-visible:shadow-wa-focus"
-                            >
-                              <Image size={15} aria-hidden="true" />
-                              {t("Choose from media library")}
-                            </button>
-                          </DialogTrigger>
-                          <DialogContent class="sm:max-w-[760px]" showCloseButton={false}>
-                            <DialogHeader>
-                              <DialogTitle>{t("Choose background image")}</DialogTitle>
-                            </DialogHeader>
-                            <div class="flex flex-wrap items-center gap-2">
-                              <input
-                                type="search"
-                                placeholder={t("Search")}
-                                aria-label={t("Search media")}
-                                data-background-search
-                                class="h-9 min-w-0 flex-1 rounded-xs border border-wa-control bg-card px-3 text-admin text-wa-control placeholder:text-wa-table-cell focus-visible:shadow-wa-focus"
-                              />
-                              <a
-                                href="/wa-admin/media/new"
-                                class="inline-flex h-9 items-center rounded-xs border border-primary px-3 text-admin font-medium text-primary hover:bg-background focus-visible:shadow-wa-focus"
-                              >{t("Upload files")}</a>
-                            </div>
-                            <div class="max-h-[60vh] overflow-y-auto">
-                              {backgroundImages.length === 0 ? (
-                                <p class="text-wa-table-cell">
-                                  {t("No images in the media library yet. Upload one from Media → Add Media File.")}
-                                </p>
-                              ) : (
-                                <div class="grid grid-cols-3 gap-3 sm:grid-cols-4">
-                                  {backgroundImages.map((image) => (
-                                    <button
-                                      type="button"
-                                      data-pick-background
-                                      data-url={image.url}
-                                      aria-label={image.title || image.filename}
-                                      class="group flex flex-col gap-1.5 rounded-xs border border-wa-nav-tab p-2 text-start hover:border-primary focus-visible:shadow-wa-focus"
-                                    >
-                                      <img
-                                        src={image.url}
-                                        alt={image.alt ?? image.title ?? image.filename}
-                                        class="aspect-[4/3] w-full rounded-xs object-cover"
-                                      />
-                                      <span class="truncate text-admin-xs text-wa-table-cell">
-                                        {image.title || image.filename}
-                                      </span>
-                                    </button>
-                                  ))}
-                                </div>
-                              )}
-                              <p class="hidden py-6 text-center text-wa-table-cell" data-background-empty>
-                                {t("No media matches your search.")}
-                              </p>
-                            </div>
-                            <DialogClose
-                              aria-label={t("Close")}
-                              class="text-wa-table-cell hover:text-primary focus-visible:shadow-wa-focus"
-                            >
-                              <X size={20} aria-hidden="true" />
-                            </DialogClose>
-                          </DialogContent>
-                        </Dialog>
-                      </div>
-                    </details>
-                    <details class="group">
-                      <summary class="flex h-11 cursor-pointer list-none items-center gap-3 px-3 focus-visible:shadow-wa-focus">
-                        <span
-                          class="size-4 rounded-full border border-wa-nav-tab bg-[var(--wa-swatch)]"
-                          style:--wa-swatch={stored.background || "var(--background)"}
-                        ></span>
-                        <span class="flex-1">{t("Color")}</span>
-                        <ChevronRight
-                          size={18}
-                          aria-hidden="true"
-                          class="text-wa-table-cell transition-transform group-open:rotate-90"
-                        />
-                      </summary>
-                      <div class="grid gap-3 border-t border-wa-nav-tab p-3 sm:grid-cols-2">
-                        {BACKGROUND.map((field) => (
-                          <label class="flex flex-col gap-1">
-                            <span>{t(field.label)}</span>
-                            <ColorField
-                              name={field.key}
-                              value={stored[field.key] ?? ""}
-                              placeholder={t("Theme colour")}
-                              class={FIELD}
-                              token={field.key}
-                              pickerLabel={t(field.label)}
-                              cssVar={COLOR_VARIABLES[field.key]}
-                            />
-                            {errors[field.key] && (
-                              <span role="alert" class="text-destructive">
-                                {t(errors[field.key])}
-                              </span>
-                            )}
-                          </label>
-                        ))}
-                      </div>
-                    </details>
-                    <details class="group">
-                      <summary class="flex h-11 cursor-pointer list-none items-center gap-3 px-3 focus-visible:shadow-wa-focus">
-                        <span
-                          class="size-4 rounded-full border border-wa-nav-tab bg-[var(--wa-swatch)]"
-                          style:--wa-swatch={stored.backgroundGradient || "var(--background)"}
-                        ></span>
-                        <span class="flex-1">{t("Gradient")}</span>
-                        <span class="text-admin-xs">
-                          {stored.backgroundGradient ? t("Set") : t("Not set")}
-                        </span>
-                        <ChevronRight
-                          size={18}
-                          aria-hidden="true"
-                          class="text-wa-table-cell transition-transform group-open:rotate-90"
-                        />
-                      </summary>
-                      <div class="flex flex-col gap-1 border-t border-wa-nav-tab p-3">
-                        <label class="flex flex-col gap-1">
-                          <span>{t("CSS gradient")}</span>
-                          <Input
-                            name="backgroundGradient"
-                            value={stored.backgroundGradient ?? ""}
-                            placeholder="linear-gradient(135deg, var(--primary), var(--background))"
-                            class={FIELD}
-                            data-style-token="backgroundGradient"
-                          />
-                          {errors.backgroundGradient && (
-                            <span role="alert" class="text-destructive">
-                              {t(errors.backgroundGradient)}
-                            </span>
-                          )}
-                        </label>
-                        <div class="flex flex-wrap gap-1.5">
-                          {GRADIENT_PRESETS.map((preset, index) => (
-                            <button
-                              type="button"
-                              data-gradient-preset={index}
-                              data-gradient-value={preset}
-                              aria-label={t("Gradient preset {number}", { number: index + 1 })}
-                              class="h-9 w-16 rounded-xs border border-wa-nav-tab bg-[image:var(--wa-gradient)] hover:border-primary focus-visible:shadow-wa-focus"
-                              style:--wa-gradient={preset}
-                            ></button>
-                          ))}
-                        </div>
-                      </div>
-                    </details>
-                  </div>
-                </div>
-              )}
-              {section === "shadows" && (
-                <div class="flex flex-col gap-4">
-                  <p class="text-admin-xs font-semibold uppercase tracking-wide text-wa-control">
-                    {t("Default")}
-                  </p>
-                  <div class="flex flex-col divide-y divide-wa-nav-tab rounded-xs border border-wa-nav-tab text-admin">
-                    {[
-                      ["Natural", "shadow-wa-table"],
-                      ["Deep", "shadow-wa-flyout"],
-                      ["Sharp", "shadow-wa-none border border-wa-control"],
-                      ["Outlined", "border border-wa-control"],
-                      ["Crisp", "border border-wa-nav-tab shadow-wa-table"],
-                    ].map(([label, preview]) => (
-                      <div class="flex h-11 items-center gap-3 px-3">
-                        <span
-                          class={`h-4 w-7 rounded-xs border border-wa-nav-tab bg-card ${preview}`}
-                        ></span>
-                        <span class="flex-1">{t(label)}</span>
-                        <ChevronRight
-                          size={18}
-                          aria-hidden="true"
-                          class="text-wa-table-cell"
-                        />
-                      </div>
-                    ))}
-                  </div>
-                  <div class="flex items-center justify-between border-t border-wa-nav-tab pt-4 text-admin-xs font-semibold uppercase tracking-wide text-wa-control">
-                    <span>{t("Custom")}</span>
-                    <span aria-hidden="true"><Plus size={18} /></span>
-                  </div>
-                </div>
-              )}
-              {section === "layout" && (
-                <div class="flex flex-col gap-4">
-                  <div class="flex items-center justify-between">
-                    <h3 class="text-admin font-medium text-wa-control">{t("Dimensions")}</h3>
-                    <span class="text-wa-table-cell" aria-hidden="true"><EllipsisVertical size={18} /></span>
-                  </div>
-                  <p class="-mt-2 text-admin-xs text-wa-table-cell">
-                    {t("Set the width of the main content area.")}
-                  </p>
-                  {LAYOUT.map((field) => (
-                    <label class="flex flex-col gap-1.5">
-                      <span class="text-admin-xs font-semibold uppercase tracking-wide text-wa-control">
-                        {t(field.label)}
-                      </span>
-                      <Input
-                        name={field.key}
-                        value={stored[field.key] ?? ""}
-                        placeholder={
-                          field.key === "contentWidth"
-                            ? "645px"
-                            : field.key === "wideWidth"
-                              ? "1340px"
-                              : field.key === "blockSpacing"
-                                ? "1.2rem"
-                                : "0.5rem"
-                        }
-                        class={FIELD}
-                        data-style-token={field.key}
-                      />
-                      <span class="text-admin-xs text-wa-table-cell">{t(field.hint)}</span>
-                      {errors[field.key] && (
-                        <span role="alert" class="text-destructive">{t(errors[field.key])}</span>
-                      )}
-                    </label>
-                  ))}
-                </div>
-              )}
-              {section === "blocks" && (
-                <div class="flex flex-col gap-4">
-                  {selectedBlock ? (
-                    <StyleTargetPanel
-                      typeKey={selectedBlock.type}
-                      label={t(selectedBlock.label)}
-                      showStates
-                      backHref="/wa-admin/appearance/styles?section=blocks"
-                      backLabel={t("Back to Blocks")}
-                      values={selectedStyle}
-                      errors={errors}
-                    />
-                  ) : (
-                    <>
-                      <div class="relative flex items-center">
-                        <Search
-                          size={18}
-                          aria-hidden="true"
-                          class="pointer-events-none absolute start-3 text-wa-table-cell"
-                        />
-                        <input
-                          type="search"
-                          placeholder={t("Search")}
-                          aria-label={t("Search blocks")}
-                          data-block-search
-                          class="h-10 w-full rounded-xs border border-wa-control bg-card ps-9 pe-3 text-admin text-wa-control placeholder:text-wa-table-cell focus-visible:shadow-wa-focus"
-                        />
-                      </div>
-                      <ul class="flex flex-col gap-0.5" data-block-list>
-                        {BLOCKS.map((block) => (
-                          <li data-block-row data-block-label={t(block.label)}>
-                            <a
-                              href={`/wa-admin/appearance/styles?section=blocks&block=${encodeURIComponent(block.type)}`}
-                              class="flex h-10 items-center gap-3 rounded-xs px-2 text-admin text-wa-control hover:bg-background focus-visible:shadow-wa-focus"
-                            >
-                              {block.type === "core/image" ? (
-                                <Image size={18} aria-hidden="true" class="shrink-0" />
-                              ) : (
-                                <LayoutTemplate size={18} aria-hidden="true" class="shrink-0" />
-                              )}
-                              <span>{t(block.label)}</span>
-                            </a>
-                          </li>
-                        ))}
-                      </ul>
-                      <p class="hidden text-admin text-wa-table-cell" data-block-empty>
-                        {t("No blocks match your search.")}
-                      </p>
-                    </>
-                  )}
-                </div>
-              )}
-            </div>
-            {section !== "shadows" &&
-              section !== "browse" &&
-              (section !== "blocks" || selectedBlock) && (
-                <div class="flex flex-wrap items-center gap-2 border-t border-wa-nav-tab px-5 py-4">
-                  <Button type="submit">{t("Save Styles")}</Button>
-                  {section !== "blocks" && !selectedElement && (
-                    <button
-                      type="submit"
-                      name="do"
-                      value="reset"
-                      formnovalidate
-                      class="inline-flex h-9 items-center rounded-xs border border-wa-control px-3 font-medium hover:text-primary focus-visible:shadow-wa-focus"
-                    >{t("Reset to theme defaults")}</button>
-                  )}
-                </div>
-              )}
-          </form>
-        )}
-      </section>
+                )}
+            </form>
+          )}
+        </section>
 
-      <div
-        class="min-w-0 flex-1 overflow-hidden rounded-lg border border-wa-nav-tab bg-card"
-        data-style-preview-wrap
-      >
-        <iframe
-          src="/"
-          title={t("Site preview")}
-          class="h-full w-full bg-card"
-          data-style-preview
-        ></iframe>
+        <div
+          class="min-w-0 flex-1 overflow-hidden rounded-lg border border-wa-nav-tab bg-card"
+          data-style-preview-wrap
+        >
+          <StylePreview client:load />
+        </div>
       </div>
-    </div>
     )}
   </div>
 </AdminLayout>
-
-<script>
-  ;(() => {
-    document.querySelectorAll<HTMLButtonElement>("[data-gradient-preset]").forEach((button) => {
-      button.addEventListener("click", () => {
-        const input = document.querySelector<HTMLInputElement>(
-          '[data-style-token="backgroundGradient"]',
-        )
-        if (!input) return
-        input.value = button.dataset.gradientValue ?? ""
-        input.dispatchEvent(new Event("input", { bubbles: true }))
-      })
-    })
-    const bgSearch = document.querySelector<HTMLInputElement>("[data-background-search]")
-    if (bgSearch) {
-      const dialog = bgSearch.closest<HTMLElement>('[data-slot="dialog-content"]')
-      const items = [...(dialog?.querySelectorAll<HTMLElement>("[data-pick-background]") ?? [])]
-      const empty = dialog?.querySelector<HTMLElement>("[data-background-empty]")
-      const filter = () => {
-        const term = bgSearch.value.trim().toLowerCase()
-        let shown = 0
-        for (const item of items) {
-          const label = `${item.dataset.url ?? ""} ${item.getAttribute("aria-label") ?? ""}`.toLowerCase()
-          const match = !term || label.includes(term)
-          item.hidden = !match
-          if (match) shown += 1
-        }
-        if (empty) empty.hidden = shown > 0 || items.length === 0
-      }
-      bgSearch.addEventListener("input", filter)
-      filter()
-    }
-    const frame = document.querySelector<HTMLIFrameElement>("[data-style-preview]")
-    const form = document.querySelector<HTMLFormElement>("[data-style-form]")
-    if (!frame) return
-    const VAR_NAMES: Record<string, string[]> = {
-      surface: ["--color-surface"],
-      contrast: ["--color-contrast"],
-      primary: ["--primary"],
-      background: ["--background"],
-      foreground: ["--foreground"],
-      card: ["--card"],
-      muted: ["--muted"],
-      border: ["--border"],
-      accent1: ["--color-accent-1"],
-      accent2: ["--color-accent-2"],
-      accent3: ["--color-accent-3"],
-      accent4: ["--color-accent-4"],
-      accent5: ["--color-accent-5"],
-      accent6: ["--color-accent-6"],
-      fontHeading: ["--wa-font-heading", "--font-heading"],
-      fontBody: ["--wa-font-body", "--font-sans"],
-      radius: ["--radius-wa", "--radius"],
-      contentWidth: ["--container-content"],
-      wideWidth: ["--container-wide"],
-      blockSpacing: ["--wa-block-spacing"],
-      backgroundImage: ["--wa-site-background-image"],
-      backgroundGradient: ["--wa-site-background-gradient"],
-    }
-    const apply = () => {
-      const document_ = frame.contentDocument
-      if (!document_) return
-      const root = document_.documentElement
-      document_.querySelectorAll<HTMLInputElement>("[data-style-token]").forEach((input) => {
-        const key = input.dataset.styleToken ?? ""
-        const names = VAR_NAMES[key] ?? []
-        const rawValue = input.value.trim()
-        const value =
-          key === "backgroundImage" && rawValue ? `url("${rawValue}")` : rawValue
-        for (const name of names) {
-          if (value) root.style.setProperty(name, value)
-          else root.style.removeProperty(name)
-        }
-      })
-    }
-    frame.addEventListener("load", apply)
-    form?.addEventListener("input", apply)
-    form?.addEventListener("change", apply)
-
-    const hexColor = (input: string) => {
-      const value = input.trim()
-      if (/^#[0-9a-f]{6}$/i.test(value)) return value.toLowerCase()
-      if (/^#[0-9a-f]{3}$/i.test(value)) {
-        return `#${value[1]}${value[1]}${value[2]}${value[2]}${value[3]}${value[3]}`.toLowerCase()
-      }
-      return ""
-    }
-    form?.querySelectorAll<HTMLElement>("[data-color-field]").forEach((wrapper) => {
-      const picker = wrapper.querySelector<HTMLInputElement>("[data-color-picker]")
-      const text = wrapper.querySelector<HTMLInputElement>("[data-style-token]")
-      if (!picker || !text) return
-      const resolveVar = (name: string) => {
-        if (!name.startsWith("--")) return ""
-        const probe = document.createElement("span")
-        probe.style.color = `var(${name})`
-        document.body.append(probe)
-        const rgb = getComputedStyle(probe).color
-        probe.remove()
-        const match = rgb.match(/^rgba?\((\d+)[,\s]+(\d+)[,\s]+(\d+)/)
-        if (!match) return ""
-        const toHex = (value: string) => Number(value).toString(16).padStart(2, "0")
-        return `#${toHex(match[1] ?? "0")}${toHex(match[2] ?? "0")}${toHex(match[3] ?? "0")}`
-      }
-      const syncFromText = () => {
-        const hex = hexColor(text.value)
-        if (hex) picker.value = hex
-      }
-      if (!hexColor(text.value)) {
-        const computed = resolveVar(wrapper.dataset.colorVar ?? "")
-        if (computed) picker.value = computed
-      }
-      picker.addEventListener("input", () => {
-        text.value = picker.value
-        text.dispatchEvent(new Event("input", { bubbles: true }))
-      })
-      text.addEventListener("input", syncFromText)
-      syncFromText()
-    })
-
-    document.querySelectorAll<HTMLButtonElement>("[data-pick-background]").forEach((button) => {
-      button.addEventListener("click", () => {
-        const input = document.querySelector<HTMLInputElement>(
-          '[data-style-token="backgroundImage"]',
-        )
-        if (!input) return
-        input.value = button.dataset.url ?? ""
-        input.dispatchEvent(new Event("input", { bubbles: true }))
-        button
-          .closest('[data-slot="dialog-content"]')
-          ?.querySelector<HTMLButtonElement>('[data-slot="dialog-close"]')
-          ?.click()
-      })
-    })
-
-    const blockSearch = document.querySelector<HTMLInputElement>("[data-block-search]")
-    if (blockSearch) {
-      const rows = [...document.querySelectorAll<HTMLElement>("[data-block-row]")]
-      const empty = document.querySelector<HTMLElement>("[data-block-empty]")
-      const filterBlocks = () => {
-        const term = blockSearch.value.trim().toLowerCase()
-        let shown = 0
-        for (const row of rows) {
-          const match = !term || (row.dataset.blockLabel ?? "").toLowerCase().includes(term)
-          row.hidden = !match
-          if (match) shown += 1
-        }
-        if (empty) empty.hidden = shown > 0
-      }
-      blockSearch.addEventListener("input", filterBlocks)
-      filterBlocks()
-    }
-
-    const blockDetail = document.querySelector<HTMLElement>("[data-block-detail]")
-    if (blockDetail) {
-      const preview = blockDetail.querySelector<HTMLElement>("[data-block-preview]")
-      const field = (name: string) =>
-        blockDetail.querySelector<HTMLInputElement | HTMLSelectElement>(
-          `[data-block-field="${name}"]`,
-        )
-      const SIZES: Record<string, string> = {
-        S: "0.875rem",
-        M: "1rem",
-        L: "1.25rem",
-        XL: "1.5rem",
-        XXL: "2rem",
-      }
-      const applyBlock = () => {
-        const color = field("color")?.value.trim() ?? ""
-        const font = field("font")?.value ?? ""
-        const fontSize = field("fontSize")?.value ?? ""
-        const appearance = field("appearance")?.value ?? ""
-        const lineHeight = field("lineHeight")?.value.trim() ?? ""
-        const letterSpacing = field("letterSpacing")?.value.trim() ?? ""
-        const fontFamily =
-          font === "serif"
-            ? "Georgia, serif"
-            : font === "mono"
-              ? "ui-monospace, monospace"
-              : ""
-        const targets: HTMLElement[] = []
-        if (preview) targets.push(preview)
-        const blockType = blockDetail.dataset.blockType ?? ""
-        const ELEMENT_SELECTORS: Record<string, string> = {
-          "element/text": "body",
-          "element/links": "a",
-          "element/headings": "h1,h2,h3,h4,h5,h6",
-          "element/captions": "figcaption",
-          "element/buttons": 'button,[role="button"]',
-        }
-        const selector = ELEMENT_SELECTORS[blockType] ?? `[data-wa-type="${blockType}"]`
-        frame.contentDocument
-          ?.querySelectorAll<HTMLElement>(selector)
-          .forEach((node) => targets.push(node))
-        for (const node of targets) {
-          node.style.color = color
-          node.style.fontFamily = fontFamily
-          node.style.fontSize = SIZES[fontSize] ?? ""
-          node.style.fontStyle = appearance === "default" ? "" : appearance
-          node.style.lineHeight = lineHeight
-          node.style.letterSpacing = letterSpacing
-        }
-        blockDetail.querySelectorAll<HTMLButtonElement>("[data-block-size]").forEach((button) => {
-          const active = button.dataset.blockSize === fontSize
-          button.setAttribute("aria-pressed", active ? "true" : "false")
-          button.classList.toggle("bg-background", active)
-          button.classList.toggle("font-semibold", active)
-        })
-      }
-      const colorPicker = blockDetail.querySelector<HTMLInputElement>("[data-block-color-picker]")
-      const colorText = field("color")
-      if (colorPicker && colorText) {
-        const toHex = (input: string) => {
-          const value = input.trim()
-          if (/^#[0-9a-f]{6}$/i.test(value)) return value.toLowerCase()
-          if (/^#[0-9a-f]{3}$/i.test(value)) {
-            return `#${value[1]}${value[1]}${value[2]}${value[2]}${value[3]}${value[3]}`.toLowerCase()
-          }
-          return ""
-        }
-        const syncPicker = () => {
-          const hex = toHex(colorText.value)
-          if (hex) colorPicker.value = hex
-        }
-        colorPicker.addEventListener("input", () => {
-          colorText.value = colorPicker.value
-          applyBlock()
-        })
-        colorText.addEventListener("input", syncPicker)
-        syncPicker()
-      }
-      blockDetail.addEventListener("input", (event) => {
-        const target = event.target as HTMLElement
-        if (target.matches("[data-block-field]")) applyBlock()
-      })
-      blockDetail.addEventListener("change", applyBlock)
-      blockDetail.querySelectorAll<HTMLButtonElement>("[data-block-size]").forEach((button) => {
-        button.addEventListener("click", () => {
-          const input = field("fontSize")
-          if (input) {
-            input.value =
-              input.value === button.dataset.blockSize ? "" : (button.dataset.blockSize ?? "")
-          }
-          applyBlock()
-        })
-      })
-      blockDetail.querySelectorAll<HTMLButtonElement>("[data-block-variation]").forEach((button) => {
-        button.addEventListener("click", () => {
-          const variation = button.dataset.blockVariation ?? ""
-          const set = (name: string, value: string) => {
-            const input = field(name)
-            if (input) input.value = value
-          }
-          if (variation === "display") {
-            set("fontSize", "XXL")
-            set("lineHeight", "1.1")
-            set("letterSpacing", "-0.02em")
-            set("appearance", "default")
-          } else if (variation === "subtitle") {
-            set("fontSize", "L")
-            set("lineHeight", "1.3")
-            set("letterSpacing", "0em")
-            set("appearance", "default")
-          } else {
-            set("fontSize", "S")
-            set("lineHeight", "1.5")
-            set("letterSpacing", "0.02em")
-            set("appearance", "default")
-          }
-          applyBlock()
-        })
-      })
-      frame.addEventListener("load", applyBlock)
-      applyBlock()
-    }
-
-    const typesetButtons = [...document.querySelectorAll<HTMLButtonElement>("[data-typeset]")]
-    typesetButtons.forEach((button) => {
-      button.addEventListener("click", () => {
-        const heading = form?.querySelector<HTMLInputElement>('input[name="fontHeading"]')
-        const body = form?.querySelector<HTMLInputElement>('input[name="fontBody"]')
-        if (heading) heading.value = button.dataset.heading ?? ""
-        if (body) body.value = button.dataset.body ?? ""
-        for (const other of typesetButtons) {
-          other.classList.toggle("border-wa-control", other === button)
-          if (other !== button) other.classList.add("border-wa-nav-tab")
-        }
-        button.classList.remove("border-wa-nav-tab")
-        apply()
-      })
-    })
-  })()
-</script>

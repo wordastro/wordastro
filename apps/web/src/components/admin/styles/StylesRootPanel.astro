@@ -1,0 +1,43 @@
+---
+import { i18nOf } from "@wa/i18n"
+import { ChevronRight, LayoutTemplate } from "@wa/icons/astro"
+import { ROW } from "./data"
+
+const { t } = i18nOf(Astro.locals)
+const SECTIONS = [
+  { id: "typography", label: t("Typography") },
+  { id: "colors", label: t("Colors") },
+  { id: "background", label: t("Background") },
+  { id: "shadows", label: t("Shadows") },
+  { id: "layout", label: t("Layout") },
+] as const
+---
+
+<div class="flex flex-1 flex-col overflow-y-auto px-5 py-5" data-styles-root>
+  <div class="mx-1 flex h-[180px] items-center justify-between rounded-sm border border-wa-nav-tab bg-muted px-8">
+    <span class="text-[92px] leading-none font-normal tracking-tight text-wa-control">Aa</span>
+    <span class="flex flex-col gap-4">
+      <span class="size-9 rounded-full bg-wa-control"></span>
+      <span class="size-9 rounded-full bg-wa-control"></span>
+    </span>
+  </div>
+  <nav aria-label={t("Style sections")} class="mt-4 flex flex-col">
+    <a href="/wa-admin/appearance/styles?section=browse" class={ROW}>
+      <span class="flex-1">{t("Browse styles")}</span>
+      <ChevronRight size={18} aria-hidden="true" class="text-wa-table-cell" />
+    </a>
+    {SECTIONS.map((item) => (
+      <a href={`/wa-admin/appearance/styles?section=${item.id}`} class={ROW}>
+        <LayoutTemplate size={20} aria-hidden="true" class="shrink-0 text-wa-control" />
+        <span class="flex-1">{item.label}</span>
+      </a>
+    ))}
+  </nav>
+  <p class="mt-4 px-2 text-admin leading-snug text-wa-table-cell">
+    {t("Customize the appearance of specific blocks for the whole site.")}
+  </p>
+  <a href="/wa-admin/appearance/styles?section=blocks" class={ROW}>
+    <span class="flex-1">{t("Blocks")}</span>
+    <ChevronRight size={18} aria-hidden="true" class="text-wa-table-cell" />
+  </a>
+</div>

@@ -1,0 +1,107 @@
+---
+import { i18nOf } from "@wa/i18n"
+import { ChevronRight } from "@wa/icons/astro"
+import { COLOR_VARIABLES, COLORS, ELEMENT_ROWS, FIELD } from "./data"
+import StyleColorField from "./StyleColorField.svelte"
+
+interface Props {
+  stored: Record<string, string>
+  errors: Record<string, string>
+}
+const { stored, errors } = Astro.props
+const { t } = i18nOf(Astro.locals)
+---
+
+                <div class="flex flex-col gap-5">
+                  <div>
+                    <p class="text-admin-xs font-semibold uppercase tracking-wide text-wa-control">
+                      {t("Palette")}
+                    </p>
+                    <details class="group mt-2 rounded-xs border border-wa-nav-tab">
+                      <summary class="flex h-12 cursor-pointer list-none items-center gap-3 px-3 focus-visible:shadow-wa-focus">
+                        <span class="flex items-center gap-1">
+                          <span
+                            class="size-4 rounded-full border border-wa-nav-tab bg-[var(--wa-swatch)]"
+                            style:--wa-swatch={stored.primary || "var(--primary)"}
+                          ></span>
+                          <span
+                            class="size-4 rounded-full border border-wa-nav-tab bg-[var(--wa-swatch)]"
+                            style:--wa-swatch={stored.background || "var(--background)"}
+                          ></span>
+                          <span
+                            class="size-4 rounded-full border border-wa-nav-tab bg-[var(--wa-swatch)]"
+                            style:--wa-swatch={stored.foreground || "var(--foreground)"}
+                          ></span>
+                          <span
+                            class="size-4 rounded-full border border-wa-nav-tab bg-[var(--wa-swatch)]"
+                            style:--wa-swatch={stored.accent3 || "var(--color-accent-3)"}
+                          ></span>
+                        </span>
+                        <span class="flex-1 text-admin font-medium">{t("Edit palette")}</span>
+                        <ChevronRight
+                          size={18}
+                          aria-hidden="true"
+                          class="text-wa-table-cell transition-transform group-open:rotate-90"
+                        />
+                      </summary>
+                      <div class="grid gap-3 border-t border-wa-nav-tab p-3 sm:grid-cols-2">
+                        {COLORS.map((field) => (
+                          <label class="flex flex-col gap-1">
+                            <span>{t(field.label)}</span>
+                            <StyleColorField
+                              client:load
+                              name={field.key}
+                              value={stored[field.key] ?? ""}
+                              placeholder={t("Theme colour")}
+                              class={FIELD}
+                              token={field.key}
+                              ariaLabel={t(field.label)}
+                              pickerLabel={t(field.label)}
+                              cssVar={COLOR_VARIABLES[field.key]}
+                            />
+                            {errors[field.key] && (
+                              <span role="alert" class="text-destructive">{t(errors[field.key])}</span>
+                            )}
+                          </label>
+                        ))}
+                      </div>
+                    </details>
+                  </div>
+                  <div>
+                    <p class="text-admin-xs font-semibold uppercase tracking-wide text-wa-control">
+                      {t("Elements")}
+                    </p>
+                    <div class="mt-2 flex flex-col divide-y divide-wa-nav-tab rounded-xs border border-wa-nav-tab text-admin">
+                      {ELEMENT_ROWS.map((row) => {
+                        const elementId =
+                          row.id === "link"
+                            ? "links"
+                            : row.id === "button"
+                              ? "buttons"
+                              : row.id === "heading"
+                                ? "headings"
+                                : row.id
+                        return (
+                          <a
+                            href={`/wa-admin/appearance/styles?section=typography&element=${elementId}`}
+                            data-color-element={row.id}
+                            class="flex h-11 items-center gap-3 px-3 hover:bg-background focus-visible:shadow-wa-focus"
+                          >
+                            <span class="flex items-center gap-1">
+                              <span
+                                class="size-4 rounded-full border border-wa-nav-tab bg-[var(--wa-swatch)]"
+                                style:--wa-swatch={`var(--swatch-${row.color}, var(--${row.color}))`}
+                              ></span>
+                              <span
+                                class="size-4 rounded-full border border-wa-nav-tab bg-[var(--wa-swatch)]"
+                                style:--wa-swatch="var(--background)"
+                              ></span>
+                            </span>
+                            <span class="{row.className} flex-1">{t(row.label)}</span>
+                            <ChevronRight size={16} aria-hidden="true" class="text-wa-table-cell" />
+                          </a>
+                        )
+                      })}
+                    </div>
+                  </div>
+                </div>

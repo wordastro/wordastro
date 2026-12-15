@@ -1,0 +1,38 @@
+---
+import { i18nOf } from "@wa/i18n"
+import StyleTargetPanel from "@/components/admin/StyleTargetPanel.astro"
+import { BLOCKS } from "./data"
+import StyleBlocksList from "./StyleBlocksList.svelte"
+
+interface Props {
+  selectedBlock: (typeof BLOCKS)[number] | null
+  selectedStyle: Record<string, string>
+  errors: Record<string, string>
+}
+const { selectedBlock, selectedStyle, errors } = Astro.props
+const { t } = i18nOf(Astro.locals)
+const translatedBlocks = BLOCKS.map((block) => ({ type: block.type, label: t(block.label) }))
+---
+                <div class="flex flex-col gap-4">
+                  {selectedBlock ? (
+                    <StyleTargetPanel
+                      typeKey={selectedBlock.type}
+                      label={t(selectedBlock.label)}
+                      showStates
+                      backHref="/wa-admin/appearance/styles?section=blocks"
+                      backLabel={t("Back to Blocks")}
+                      values={selectedStyle}
+                      errors={errors}
+                    />
+                  ) : (
+                    <>
+                      <StyleBlocksList
+                        client:load
+                        blocks={translatedBlocks}
+                        searchLabel={t("Search blocks")}
+                        placeholder={t("Search")}
+                        emptyText={t("No blocks match your search.")}
+                      />
+                    </>
+                  )}
+                </div>

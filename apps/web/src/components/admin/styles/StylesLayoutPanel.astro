@@ -1,0 +1,50 @@
+---
+import { i18nOf } from "@wa/i18n"
+import { EllipsisVertical } from "@wa/icons/astro"
+import { FIELD, LAYOUT } from "./data"
+import StyleTokenField from "./StyleTokenField.svelte"
+
+interface Props {
+  stored: Record<string, string>
+  errors: Record<string, string>
+}
+const { stored, errors } = Astro.props
+const { t } = i18nOf(Astro.locals)
+---
+                <div class="flex flex-col gap-4">
+                  <div class="flex items-center justify-between">
+                    <h3 class="text-admin font-medium text-wa-control">{t("Dimensions")}</h3>
+                    <span class="text-wa-table-cell" aria-hidden="true"><EllipsisVertical size={18} /></span>
+                  </div>
+                  <p class="-mt-2 text-admin-xs text-wa-table-cell">
+                    {t("Set the width of the main content area.")}
+                  </p>
+                  {LAYOUT.map((field) => (
+                    <label class="flex flex-col gap-1.5">
+                      <span class="text-admin-xs font-semibold uppercase tracking-wide text-wa-control">
+                        {t(field.label)}
+                      </span>
+                      <StyleTokenField
+                        client:load
+                        name={field.key}
+                        value={stored[field.key] ?? ""}
+                        placeholder={
+                          field.key === "contentWidth"
+                            ? "645px"
+                            : field.key === "wideWidth"
+                              ? "1340px"
+                              : field.key === "blockSpacing"
+                                ? "1.2rem"
+                                : "0.5rem"
+                        }
+                        class={FIELD}
+                        token={field.key}
+                        ariaLabel={t(field.label)}
+                      />
+                      <span class="text-admin-xs text-wa-table-cell">{t(field.hint)}</span>
+                      {errors[field.key] && (
+                        <span role="alert" class="text-destructive">{t(errors[field.key])}</span>
+                      )}
+                    </label>
+                  ))}
+                </div>
