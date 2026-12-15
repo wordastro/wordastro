@@ -118,6 +118,7 @@ const jsonLd =
   noindex={resolved.kind === "entry" && resolved.isPreview}
   themeCss={themeCss}
   bodyClass="bg-background text-foreground font-sans"
+  locale={typeof settings.locale === "string" ? settings.locale : undefined}
 >
   <link slot="head" rel="canonical" href={canonical} />
   <link
