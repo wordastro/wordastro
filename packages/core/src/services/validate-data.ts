@@ -127,6 +127,96 @@ const CHECKS: Record<string, Check> = {
       : msg("must be an object"),
 }
 
+export interface ConditionRule {
+  field: string
+  operator: string
+  value?: unknown
+}
+
+function isEmptyValue(value: unknown): boolean {
+  if (value === undefined || value === null || value === "") return true
+  if (value === false) return true
+  return Array.isArray(value) && value.length === 0
+}
+
+function conditionOperand(rule: ConditionRule, values: Record<string, unknown>): unknown {
+  const name = rule.field.startsWith("field_") ? rule.field.slice("field_".length) : rule.field
+  if (Object.hasOwn(values, name)) return values[name]
+  if (Object.hasOwn(values, rule.field)) return values[rule.field]
+  return undefined
+}
+
+function conditionMatches(rule: ConditionRule, values: Record<string, unknown>): boolean {
+  const actual = conditionOperand(rule, values)
+  const expected = rule.value
+  const text = (value: unknown) => (value === undefined || value === null ? "" : String(value))
+  switch (rule.operator) {
+    case "==":
+      if (Array.isArray(actual)) return actual.map(String).includes(text(expected))
+      if (typeof actual === "boolean") {
+        const wanted =
+          expected === true || expected === "true" || expected === "1" || expected === 1
+        return actual === wanted
+      }
+      return text(actual) === text(expected)
+    case "!=":
+      return !conditionMatches({ ...rule, operator: "==" }, values)
+    case "==empty":
+      return isEmptyValue(actual)
+    case "!=empty":
+      return !isEmptyValue(actual)
+    case "==contains":
+      if (Array.isArray(actual)) return actual.map(String).includes(text(expected))
+      return text(actual).toLowerCase().includes(text(expected).toLowerCase())
+    case "!=contains":
+      return !conditionMatches({ ...rule, operator: "==contains" }, values)
+    case "==pattern": {
+      const pattern = text(expected)
+      if (!pattern || pattern.length > 200) return false
+      try {
+        return new RegExp(pattern).test(text(actual))
+      } catch {
+        return false
+      }
+    }
+    case ">": {
+      const left = Number(actual)
+      const right = Number(expected)
+      return Number.isFinite(left) && Number.isFinite(right) && left > right
+    }
+    case "<": {
+      const left = Number(actual)
+      const right = Number(expected)
+      return Number.isFinite(left) && Number.isFinite(right) && left < right
+    }
+    default:
+      return true
+  }
+}
+
+/**
+ * Conditional logic (docs/11 §7): outer array is OR, inner arrays are AND. `false`, null or an
+ * empty list means no condition. Rule fields may name the field slug or `field_<key>`.
+ */
+export function evaluateConditions(conditional: unknown, values: Record<string, unknown>): boolean {
+  if (conditional === false || conditional === null || conditional === undefined) return true
+  if (!Array.isArray(conditional) || conditional.length === 0) return true
+  const groups: ConditionRule[][] = Array.isArray(conditional[0])
+    ? (conditional as ConditionRule[][])
+    : [conditional as ConditionRule[]]
+  return groups.some((group) =>
+    group.every((rule) => !rule || typeof rule !== "object" || conditionMatches(rule, values)),
+  )
+}
+
+/** Hidden conditional fields keep their stored value and skip validation (docs/11 §7). */
+export function isFieldVisible(
+  field: Pick<Field, "conditional">,
+  values: Record<string, unknown>,
+): boolean {
+  return evaluateConditions(field.conditional, values)
+}
+
 /**
  * Validates submitted `data` against the collection's fields; unknown keys are
  * rejected. `required` is checked on `merged` (stored + submitted) so partial
@@ -146,10 +236,12 @@ export function validateData(
       continue
     }
     if (value === null || value === undefined) continue
+    if (!isFieldVisible(field, merged)) continue
     const problem = CHECKS[field.type]?.(value, field.validation ?? {})
     if (problem) errors[key] = problem
   }
   for (const field of fields) {
+    if (!isFieldVisible(field, merged)) continue
     const value = merged[field.slug]
     if (field.required && (value === undefined || value === null || value === "")) {
       errors[field.slug] ??= msg("is required")

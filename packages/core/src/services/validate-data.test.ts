@@ -1,7 +1,7 @@
 import type { Field } from "@wa/db/schema"
 import { describe, expect, it } from "vitest"
 import { ServiceError } from "./context.ts"
-import { validateData } from "./validate-data.ts"
+import { evaluateConditions, validateData } from "./validate-data.ts"
 
 const field = (slug: string, type: string, extra: Partial<Field> = {}): Field =>
   ({
@@ -93,5 +93,58 @@ describe("validateData custom field types", () => {
       cta: expect.any(String),
       group: expect.any(String),
     })
+  })
+})
+
+describe("custom field conditional logic", () => {
+  it("evaluates OR groups, AND rules and operators", () => {
+    expect(evaluateConditions(false, { kind: "a" })).toBe(true)
+    expect(
+      evaluateConditions([[{ field: "kind", operator: "==", value: "warning" }]], { kind: "ok" }),
+    ).toBe(false)
+    expect(
+      evaluateConditions(
+        [
+          [
+            { field: "kind", operator: "==", value: "warning" },
+            { field: "level", operator: ">", value: 2 },
+          ],
+          [{ field: "kind", operator: "==empty" }],
+        ],
+        { kind: "warning", level: 3 },
+      ),
+    ).toBe(true)
+    expect(
+      evaluateConditions([[{ field: "field_kind", operator: "==contains", value: "warn" }]], {
+        kind: "warning",
+      }),
+    ).toBe(true)
+    expect(
+      evaluateConditions(
+        [[{ field: "email", operator: "==pattern", value: "^a.+@example\\.com$" }]],
+        {
+          email: "admin@example.com",
+        },
+      ),
+    ).toBe(true)
+    expect(
+      evaluateConditions([[{ field: "tags", operator: "==contains", value: "b" }]], {
+        tags: ["a", "b"],
+      }),
+    ).toBe(true)
+    expect(evaluateConditions([[{ field: "note", operator: "!=empty" }]], { note: "" })).toBe(false)
+  })
+
+  it("skips required validation for hidden fields but keeps them when visible", () => {
+    const fields = [
+      field("kind", "select", { validation: { options: ["ok", "warning"] } }),
+      field("note", "text", {
+        required: true,
+        conditional: [[{ field: "kind", operator: "==", value: "warning" }]],
+      }),
+    ]
+    expect(errorFields(fields, { kind: "ok" })).toEqual({})
+    expect(errorFields(fields, { kind: "warning" })).toEqual({ note: expect.any(String) })
+    expect(errorFields(fields, { kind: "warning", note: "Check this" })).toEqual({})
   })
 })

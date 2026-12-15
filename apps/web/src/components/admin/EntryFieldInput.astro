@@ -1,5 +1,6 @@
 ---
 // One custom field control (docs/11, docs/21 §9): maps a collection field row to its widget.
+import { evaluateConditions } from "@wa/core"
 import type { Field } from "@wa/db"
 import type { EntryEditScreen } from "@/lib/entry-edit"
 
@@ -50,9 +51,16 @@ const localValue = (f: Field) => stringValue(f).slice(0, 16)
 const id = `field-${field.slug}`
 const label = field.label || field.slug
 const options = optionList(field)
+const visible = evaluateConditions(field.conditional, data)
 ---
 
-<div class="flex flex-col gap-1">
+<div
+  class={`flex flex-col gap-1${visible ? "" : " !hidden"}`}
+  hidden={!visible}
+  data-entry-field={field.slug}
+  data-field-slug={field.slug}
+  data-condition={field.conditional && field.conditional !== false ? JSON.stringify(field.conditional) : undefined}
+>
   {field.type === "boolean" || field.type === "trueFalse" ? (
     <label class="flex items-center gap-2" for={id}>
       <input id={id} type="checkbox" name={`field:${field.slug}`} value="1" checked={isChecked(field)} />
