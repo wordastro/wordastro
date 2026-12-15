@@ -23,7 +23,7 @@ const ungrouped = fields.filter((field) => !field.groupId || !knownGroups.has(fi
   <div data-entry-fields>
     {grouped.map((group) => (
       <section
-        class="flex flex-col gap-3 border-b border-wa-nav-tab p-4 text-admin"
+        class="flex flex-wrap gap-3 border-b border-wa-nav-tab p-4 text-admin"
         aria-label={group.title}
         data-field-group={group.key}
       >
@@ -32,7 +32,7 @@ const ungrouped = fields.filter((field) => !field.groupId || !knownGroups.has(fi
       </section>
     ))}
     {ungrouped.length > 0 && (
-      <section class="flex flex-col gap-3 border-b border-wa-nav-tab p-4 text-admin" aria-label={t("Custom fields")}>
+      <section class="flex flex-wrap gap-3 border-b border-wa-nav-tab p-4 text-admin" aria-label={t("Custom fields")}>
         {grouped.length > 0 && (
           <h3 class="text-admin-xs font-medium uppercase text-wa-table-cell">{t("Custom fields")}</h3>
         )}

@@ -207,6 +207,7 @@ function parseFieldRows(raw: unknown): FieldDefInput[] {
         : {}),
       ...(optionsRaw && optionsRaw.length > 0 ? { options: optionsRaw } : {}),
       ...(row.conditionalLogic ? { conditionalLogic: row.conditionalLogic } : {}),
+      ...(row.wrapper && typeof row.wrapper === "object" ? { wrapper: row.wrapper } : {}),
     })
   }
   return out

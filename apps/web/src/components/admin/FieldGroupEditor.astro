@@ -26,6 +26,17 @@ const OPERATORS = [
   ">",
   "<",
 ]
+function wrapperOf(field: { wrapper?: unknown }): { width: string; class: string; id: string } {
+  const value =
+    field.wrapper && typeof field.wrapper === "object"
+      ? (field.wrapper as Record<string, unknown>)
+      : {}
+  return {
+    width: typeof value.width === "number" ? String(value.width) : "",
+    class: typeof value.class === "string" ? value.class : "",
+    id: typeof value.id === "string" ? value.id : "",
+  }
+}
 function firstCondition(conditional: unknown): { field: string; operator: string; value: string } {
   if (!Array.isArray(conditional)) return { field: "", operator: "==", value: "" }
   const group = Array.isArray(conditional[0]) ? conditional[0] : conditional
@@ -148,6 +159,18 @@ function firstCondition(conditional: unknown): { field: string; operator: string
             <span class="sr-only">{t("Value")}</span>
             <input class={FIELD} data-field-cond-value placeholder={t("Value")} value={firstCondition(field.conditionalLogic).value} />
           </label>
+          <label class="md:col-span-2">
+            <span class="sr-only">{t("Width %")}</span>
+            <input class={FIELD} type="number" min="1" max="100" data-field-width placeholder={t("Width %")} value={wrapperOf(field).width} />
+          </label>
+          <label class="md:col-span-4">
+            <span class="sr-only">{t("Wrapper class")}</span>
+            <input class={FIELD} data-field-wrapper-class placeholder={t("Wrapper class")} value={wrapperOf(field).class} />
+          </label>
+          <label class="md:col-span-3">
+            <span class="sr-only">{t("Wrapper id")}</span>
+            <input class={FIELD} data-field-wrapper-id placeholder={t("Wrapper id")} value={wrapperOf(field).id} />
+          </label>
         </div>
       ))}
     </div>
@@ -217,6 +240,18 @@ function firstCondition(conditional: unknown): { field: string; operator: string
       <span class="sr-only">{t("Value")}</span>
       <input class={FIELD} data-field-cond-value placeholder={t("Value")} />
     </label>
+    <label class="md:col-span-2">
+      <span class="sr-only">{t("Width %")}</span>
+      <input class={FIELD} type="number" min="1" max="100" data-field-width placeholder={t("Width %")} />
+    </label>
+    <label class="md:col-span-4">
+      <span class="sr-only">{t("Wrapper class")}</span>
+      <input class={FIELD} data-field-wrapper-class placeholder={t("Wrapper class")} />
+    </label>
+    <label class="md:col-span-3">
+      <span class="sr-only">{t("Wrapper id")}</span>
+      <input class={FIELD} data-field-wrapper-id placeholder={t("Wrapper id")} />
+    </label>
   </div>
 </template>
 
@@ -244,6 +279,19 @@ function firstCondition(conditional: unknown): { field: string; operator: string
             row.querySelector<HTMLInputElement>("[data-field-cond-field]")?.value.trim() ?? ""
           const condOp = row.querySelector<HTMLSelectElement>("[data-field-cond-op]")?.value ?? "=="
           const condValue = row.querySelector<HTMLInputElement>("[data-field-cond-value]")?.value ?? ""
+          const widthRaw = row.querySelector<HTMLInputElement>("[data-field-width]")?.value.trim() ?? ""
+          const width = widthRaw ? Number.parseInt(widthRaw, 10) : undefined
+          const wrapperClass =
+            row.querySelector<HTMLInputElement>("[data-field-wrapper-class]")?.value.trim() ?? ""
+          const wrapperId =
+            row.querySelector<HTMLInputElement>("[data-field-wrapper-id]")?.value.trim() ?? ""
+          const wrapper: Record<string, unknown> = {
+            ...(width !== undefined && Number.isFinite(width) && width >= 1 && width <= 100
+              ? { width }
+              : {}),
+            ...(wrapperClass ? { class: wrapperClass } : {}),
+            ...(wrapperId ? { id: wrapperId } : {}),
+          }
           if (!name) return null
           return {
             name,
@@ -267,6 +315,7 @@ function firstCondition(conditional: unknown): { field: string; operator: string
                   ],
                 }
               : {}),
+            ...(Object.keys(wrapper).length > 0 ? { wrapper } : {}),
           }
         })
         .filter(Boolean)

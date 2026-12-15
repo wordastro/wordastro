@@ -52,10 +52,31 @@ const id = `field-${field.slug}`
 const label = field.label || field.slug
 const options = optionList(field)
 const visible = evaluateConditions(field.conditional, data)
+const wrapper =
+  field.wrapper && typeof field.wrapper === "object"
+    ? (field.wrapper as { width?: unknown; class?: unknown; id?: unknown })
+    : {}
+const width =
+  typeof wrapper.width === "number" && wrapper.width >= 1 && wrapper.width <= 100
+    ? wrapper.width
+    : null
+const wrapperClasses =
+  typeof wrapper.class === "string"
+    ? wrapper.class
+        .split(/\s+/)
+        .filter((token) => /^[a-z0-9:_\-/[\]!%.]+$/i.test(token))
+        .join(" ")
+    : ""
+const wrapperId =
+  typeof wrapper.id === "string" && /^[A-Za-z][\w-]{0,63}$/.test(wrapper.id)
+    ? wrapper.id
+    : undefined
 ---
 
 <div
-  class={`flex flex-col gap-1${visible ? "" : " !hidden"}`}
+  class={`flex flex-col gap-1 basis-full${width ? " md:basis-(--wa-field-width)" : ""}${wrapperClasses ? ` ${wrapperClasses}` : ""}${visible ? "" : " !hidden"}`}
+  style:--wa-field-width={width ? `${width}%` : undefined}
+  id={wrapperId}
   hidden={!visible}
   data-entry-field={field.slug}
   data-field-slug={field.slug}

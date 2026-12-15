@@ -106,6 +106,18 @@ export const fieldDefSchema = z
     conditionalLogic: z.unknown().optional(),
     showInList: z.boolean().optional(),
     hidden: z.boolean().optional(),
+    wrapper: z
+      .object({
+        width: z.number().int().min(1).max(100).optional(),
+        class: z.string().trim().max(500).optional(),
+        id: z
+          .string()
+          .trim()
+          .max(64)
+          .regex(/^[A-Za-z][\w-]*$/)
+          .optional(),
+      })
+      .optional(),
   })
   .passthrough()
 
@@ -238,6 +250,7 @@ async function syncMirror(ctx: ServiceContext, group: FieldGroupView): Promise<s
         defaultValue: field.defaultValue ?? null,
         validation: Object.keys(validation).length ? validation : null,
         conditional: field.conditionalLogic ?? null,
+        wrapper: field.wrapper ?? null,
         sortOrder: order,
         updatedAt: now,
       }

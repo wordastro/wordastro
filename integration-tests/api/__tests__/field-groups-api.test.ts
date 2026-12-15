@@ -31,7 +31,13 @@ const fieldsList = [
     type: "select",
     options: ["small", "large"],
   },
-  { name: "notes", label: "Notes", type: "textarea", instructions: "Shown on the menu" },
+  {
+    name: "notes",
+    label: "Notes",
+    type: "textarea",
+    instructions: "Shown on the menu",
+    wrapper: { width: 50, class: "mt-2", id: "notes-wrap" },
+  },
 ]
 
 vi.setConfig({ testTimeout: 30_000 })
@@ -76,6 +82,7 @@ await describeEachTarget("field groups API", (openDb) => {
             required: boolean
             validation: { options?: string[] } | null
             instructions: string | null
+            wrapper: { width?: number; class?: string; id?: string } | null
           }[]
         }>
       >(loaded)
@@ -84,6 +91,7 @@ await describeEachTarget("field groups API", (openDb) => {
     expect(fields[0]).toMatchObject({ slug: "price", required: true })
     expect(fields[1]?.validation?.options).toEqual(["small", "large"])
     expect(fields[2]?.instructions).toBe("Shown on the menu")
+    expect(fields[2]?.wrapper).toEqual({ width: 50, class: "mt-2", id: "notes-wrap" })
 
     const entry = await call(app, "/wa-api/entries", {
       cookie: admin,
