@@ -38,8 +38,8 @@ let frame = $state<HTMLIFrameElement | null>(null)
 
 function applyTokens(values: Record<string, string>) {
   const doc = frame?.contentDocument
-  if (!doc) return
-  const root = doc.documentElement
+  const root = doc?.documentElement
+  if (!root) return
   for (const [key, value] of Object.entries(values)) {
     const names = VAR_NAMES[key] ?? []
     if (names.length === 0) continue

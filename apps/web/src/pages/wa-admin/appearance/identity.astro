@@ -1,9 +1,10 @@
 ---
-// Appearance → Identity (site editor reference SE02): site title, tagline, logo and icon with the
-// Design sidebar, autosaving Identity panel component and live site preview.
+// Appearance → Identity (site editor reference SE02): Design shell around the Svelte 5 identity
+// island (autosaving fields + media picker) and the preview island refreshed via Nanostores.
 import AdminLayout from "@wa/admin/AdminLayout.astro"
 import DesignSidebar from "@/components/admin/DesignSidebar.astro"
-import IdentityPanel from "@/components/admin/identity/IdentityPanel.astro"
+import IdentityPanel from "@/components/admin/identity/IdentityPanel.svelte"
+import IdentityPreview from "@/components/admin/identity/IdentityPreview.svelte"
 import { loadIdentityScreen } from "@/components/admin/identity/server"
 import { requireAdmin } from "@/lib/admin"
 
@@ -11,7 +12,7 @@ export const prerender = false
 
 const admin = await requireAdmin(Astro, "theme:edit_styles")
 if (admin instanceof Response) return admin
-const { t } = admin.i18n
+const { t, locale } = admin.i18n
 const screen = await loadIdentityScreen(Astro, admin)
 ---
 
@@ -20,18 +21,19 @@ const screen = await loadIdentityScreen(Astro, admin)
     <DesignSidebar active="identity" />
 
     <div class="flex min-w-0 flex-1 gap-2.5 bg-background p-2.5">
-      <IdentityPanel values={screen.values} notice={screen.notice} images={screen.images} />
+      <IdentityPanel
+        client:only="svelte"
+        {locale}
+        values={screen.values}
+        notice={screen.notice}
+        images={screen.images}
+      />
 
       <div
         class="min-w-0 flex-1 overflow-hidden rounded-lg border border-wa-nav-tab bg-card"
         data-identity-preview-wrap
       >
-        <iframe
-          src="/"
-          title={t("Site preview")}
-          class="h-full w-full bg-card"
-          data-identity-preview
-        ></iframe>
+        <IdentityPreview client:load src="/" title={t("Site preview")} />
       </div>
     </div>
   </div>
