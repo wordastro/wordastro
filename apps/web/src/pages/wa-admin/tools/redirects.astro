@@ -183,9 +183,20 @@ const when = (iso: string | null) => (iso ? formatDate(iso, dateLocale, true) : 
       {items.length === 0 ? (
         <p class="text-admin text-muted-foreground">{t("No redirects yet.")}</p>
       ) : (
+        <>
+        <form method="post" id="bulk-redirects" class="flex flex-wrap items-center gap-2">
+          <input type="hidden" name="action" value="bulk" />
+          <select name="operation" class="h-8 rounded-xs border border-input bg-card px-2 text-admin" aria-label={t("Bulk action")}>
+            <option value="activate">{t("Activate")}</option>
+            <option value="deactivate">{t("Deactivate")}</option>
+            <option value="delete">{t("Delete")}</option>
+          </select>
+          <Button type="submit" variant="outline" size="sm">{t("Apply to selected")}</Button>
+        </form>
         <table class="w-full border-collapse text-admin" data-redirects-table>
           <thead>
             <tr class="border-b border-wa-nav-tab text-start text-admin-xs uppercase text-wa-table-cell">
+              <th class="w-8 py-2 pe-2 text-start font-medium"><span class="sr-only">{t("Select")}</span></th>
               <th class="py-2 pe-3 text-start font-medium">{t("Source")}</th>
               <th class="py-2 pe-3 text-start font-medium">{t("Target")}</th>
               <th class="py-2 pe-3 text-start font-medium">{t("Match")}</th>
@@ -198,6 +209,15 @@ const when = (iso: string | null) => (iso ? formatDate(iso, dateLocale, true) : 
           <tbody>
             {items.map((row) => (
               <tr class="border-b border-wa-nav-tab" data-redirect-row data-source={row.source}>
+                <td class="py-2 pe-2">
+                  <input
+                    type="checkbox"
+                    name="ids"
+                    value={row.id}
+                    form="bulk-redirects"
+                    aria-label={t("Select redirect {source}", { source: row.source })}
+                  />
+                </td>
                 <td class="py-2 pe-3 font-mono text-admin-xs">{row.source}</td>
                 <td class="py-2 pe-3 font-mono text-admin-xs">{row.target ?? "—"}</td>
                 <td class="py-2 pe-3">{t(redirectLabels.matches[row.match] ?? row.match)}</td>
@@ -226,6 +246,7 @@ const when = (iso: string | null) => (iso ? formatDate(iso, dateLocale, true) : 
             ))}
           </tbody>
         </table>
+        </>
       )}
     </section>
   )}

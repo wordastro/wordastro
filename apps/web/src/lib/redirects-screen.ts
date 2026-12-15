@@ -86,6 +86,31 @@ export async function loadRedirectsScreen(Astro: AstroGlobal): Promise<Redirects
       }
       const action = String(form.get("action") ?? "")
       const id = String(form.get("id") ?? "")
+      if (action === "bulk") {
+        const operation = String(form.get("operation") ?? "")
+        const ids = form.getAll("ids").map(String).filter(Boolean)
+        if (ids.length === 0 || !["activate", "deactivate", "delete"].includes(operation)) {
+          throw new ServiceError(
+            422,
+            "VALIDATION_ERROR",
+            "Select at least one redirect and an action.",
+          )
+        }
+        for (const target of ids) {
+          if (operation === "delete") await deleteRedirect(ctx, target)
+          else await updateRedirect(ctx, target, { enabled: operation === "activate" })
+        }
+        const done =
+          operation === "delete"
+            ? "deleted"
+            : operation === "activate"
+              ? "activated"
+              : "deactivated"
+        return Astro.redirect(
+          `${REDIRECTS}?message=${encodeURIComponent(`Redirects ${done}: ${ids.length}.`)}`,
+          303,
+        )
+      }
       if (action === "delete") {
         await deleteRedirect(ctx, id)
         return Astro.redirect(
