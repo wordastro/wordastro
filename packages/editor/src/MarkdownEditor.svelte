@@ -64,6 +64,8 @@ interface Props {
   fieldData?: Record<string, unknown>
   /** Collection field definitions for the Code view frontmatter mapping. */
   fields?: FrontMatterField[]
+  /** Markdown export endpoint for the entry (null for unsaved entries). */
+  markdownUrl?: string | null
 }
 
 let {
@@ -82,6 +84,7 @@ let {
   components = [],
   fieldData = {},
   fields = [],
+  markdownUrl = null,
 }: Props = $props()
 
 // svelte-ignore state_referenced_locally
@@ -369,6 +372,7 @@ async function showPreview() {
     dirty={body !== initialBody || title !== initialTitle}
     onsidebar={() => (sidebar = !sidebar)}
     oncopy={copyMarkdown}
+    {markdownUrl}
   />
   <div class="flex min-h-0 flex-1">
     <div

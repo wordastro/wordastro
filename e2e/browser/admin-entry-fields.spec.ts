@@ -89,6 +89,13 @@ test("edits custom fields in the entry Post tab and saves typed data", async ({
   expect(copied).toContain('title: "Test dish"')
   expect(copied).toContain("price: 12")
   expect(copied).toContain('Price: :field{name="price"}')
+  const download = page.getByRole("link", { name: "Download Markdown" })
+  await expect(download).toHaveAttribute("href", `/wa-api/entries/${entry.id}/markdown`)
+  const exported = await page.request.get(`/wa-api/entries/${entry.id}/markdown`)
+  const exportedText = await exported.text()
+  expect(exportedText).toContain('title: "Test dish"')
+  expect(exportedText).toContain("spicy: true")
+  expect(exportedText).toContain('Price: :field{name="price"}')
 
   // Code view shows frontmatter + body and maps edits back to the title and field inputs.
   const engine = page.getByRole("group", { name: "Editor mode" })

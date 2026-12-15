@@ -7,6 +7,7 @@ import type { HookEngine } from "../hooks/engine.ts"
 import { ok } from "../responses.ts"
 import { createEntry, getEntry, listEntries, updateEntry } from "../services/entries.ts"
 import { entryCreateSchema, entryListSchema, entryUpdateSchema } from "../services/entry-input.ts"
+import { exportEntryMarkdown } from "../services/entry-markdown.ts"
 import {
   deleteEntryPermanently,
   publishEntry,
@@ -98,6 +99,25 @@ export function entryRoutes(hooks: HookEngine) {
       zValidator("param", idParam, invalidInput),
       async (c) =>
         ok(c, await unpublishEntry(await serviceContext(c, hooks), c.req.valid("param").id)),
+    )
+    .get(
+      "/entries/:id/markdown",
+      requireUser(),
+      zValidator("param", idParam, invalidInput),
+      async (c) => {
+        const exported = await exportEntryMarkdown(
+          await serviceContext(c, hooks),
+          c.req.valid("param").id,
+        )
+        return new Response(exported.markdown, {
+          status: 200,
+          headers: {
+            "content-type": "text/markdown; charset=utf-8",
+            "content-disposition": `attachment; filename="${exported.filename}"`,
+            "cache-control": "no-store",
+          },
+        })
+      },
     )
     .get(
       "/entries/:id/revisions",

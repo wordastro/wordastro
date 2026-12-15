@@ -11,3 +11,4 @@
 {"method":"PUT","path":"/wa-api/entries/01ENTRY/autosave","headers":{"Authorization":"Basic !"},"body":{"title":"Auto"},"expect":{"status":401,"body":{"success":false,"error":{"code":"UNAUTHENTICATED"}}}}
 {"method":"POST","path":"/wa-api/entries/01ENTRY/lock","headers":{"Authorization":"Basic !"},"body":{},"expect":{"status":401,"body":{"success":false,"error":{"code":"UNAUTHENTICATED"}}}}
 {"method":"DELETE","path":"/wa-api/entries/01ENTRY/lock","headers":{"Authorization":"Basic !"},"expect":{"status":401,"body":{"success":false,"error":{"code":"UNAUTHENTICATED"}}}}
+{"path":"/wa-api/entries/01ENTRY/markdown","headers":{"Authorization":"Basic !"},"expect":{"status":401,"body":{"success":false,"error":{"code":"UNAUTHENTICATED"}}}}

@@ -46,6 +46,7 @@ const action = entry ? `${screen.base}/${entry.id}` : `${screen.base}/new`
     }))}
     fieldData={(entry?.data ?? {}) as Record<string, unknown>}
     fields={collection.fields.map((field) => ({ slug: field.slug, type: field.type }))}
+    markdownUrl={entry ? `/wa-api/entries/${entry.id}/markdown` : null}
     published={entry?.status === "published"}
     canPublish={screen.canPublish}
     title={entry?.title ?? ""}
