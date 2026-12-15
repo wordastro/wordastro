@@ -6,6 +6,20 @@ import type { HookEngine } from "../hooks/engine.ts"
 import { handleMcp, mcpRequestSchema } from "../services/mcp.ts"
 import { invalidInput, serviceContext } from "./service-context.ts"
 
+/** Read-only tools share the 60/min bucket; every write tool has its own 20/min bucket. */
+const READ_TOOLS = new Set([
+  "site.getInfo",
+  "site.plan",
+  "schema.listCollections",
+  "schema.getCollection",
+  "content.list",
+  "content.get",
+  "search.query",
+  "patterns.list",
+  "taxonomies.list",
+  "menus.get",
+])
+
 /** MCP Streamable HTTP endpoint (docs/09 §4): OAuth 2.1 tokens or Bearer API tokens. */
 export function mcpRoutes(hooks: HookEngine) {
   return new Hono<AuthEnv>()
@@ -24,6 +38,35 @@ export function mcpRoutes(hooks: HookEngine) {
       const request = c.req.valid("json")
       if (request.id === undefined) return c.body(null, 202)
       const ctx = await serviceContext(c, hooks)
+      if (request.method === "tools/call" && ctx.user) {
+        const state = c.get("waAuthState")
+        const params =
+          request.params && typeof request.params === "object"
+            ? (request.params as Record<string, unknown>)
+            : {}
+        const write = !READ_TOOLS.has(typeof params.name === "string" ? params.name : "")
+        const bucket = write ? "write" : "call"
+        const limit = write ? 20 : 60
+        const owner = state?.tokenId ?? `user-${ctx.user.id}`
+        const outcome = await c
+          .get("waAuth")
+          .platform.rateLimiter.limit(`mcp:${owner}:${bucket}`, { limit, windowMs: 60_000 })
+        const resetSeconds = Math.max(0, Math.ceil((outcome.resetAt.getTime() - Date.now()) / 1000))
+        c.header("RateLimit-Limit", String(limit))
+        c.header("RateLimit-Remaining", String(outcome.remaining))
+        c.header("RateLimit-Reset", String(resetSeconds))
+        if (!outcome.success) {
+          c.header("Retry-After", String(resetSeconds))
+          return c.json(
+            {
+              jsonrpc: "2.0",
+              id: request.id ?? null,
+              error: { code: -32029, message: "Rate limit exceeded" },
+            },
+            429,
+          )
+        }
+      }
       return c.json(await handleMcp(ctx, request), 200)
     })
 }

@@ -223,4 +223,44 @@ await describeEachTarget("MCP server API", (openDb) => {
       ["site.getInfo", "ok"],
     ])
   })
+
+  it("limits write tool calls per token", async () => {
+    db = await openDb()
+    const fixedNow = Date.parse("2026-01-01T00:00:00Z")
+    const { app } = await openAuthApp(db, { now: () => fixedNow })
+    const admin = await signUp(app, "admin@example.com")
+    const token = await createToken(app, admin, ["full"])
+    for (let index = 0; index < 20; index += 1) {
+      const response = await rpc(app, token, {
+        jsonrpc: "2.0",
+        id: index,
+        method: "tools/call",
+        params: {
+          name: "site.updateSettings",
+          arguments: { blogname: `Site ${index}` },
+        },
+      })
+      expect(response.status).toBe(200)
+      expect((await json<JsonRpcResponse>(response)).result?.isError).toBeUndefined()
+    }
+    const blocked = await rpc(app, token, {
+      jsonrpc: "2.0",
+      id: 99,
+      method: "tools/call",
+      params: { name: "site.updateSettings", arguments: { blogname: "Too many" } },
+    })
+    expect(blocked.status).toBe(429)
+    expect(blocked.headers.get("retry-after")).toBeTruthy()
+    expect(blocked.headers.get("ratelimit-limit")).toBe("20")
+    expect((await json<JsonRpcResponse>(blocked)).error?.code).toBe(-32029)
+
+    const readTool = await rpc(app, token, {
+      jsonrpc: "2.0",
+      id: 100,
+      method: "tools/call",
+      params: { name: "site.getInfo", arguments: {} },
+    })
+    expect(readTool.status).toBe(200)
+    expect(readTool.headers.get("ratelimit-limit")).toBe("60")
+  })
 })
