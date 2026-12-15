@@ -7,7 +7,7 @@ import { msg } from "../msg.ts"
 const COLOR =
   /^(?:#[0-9a-fA-F]{3,8}|(?:rgb|rgba|hsl|hsla|oklch|oklab|lab|lch|color)\([^<>;&]*\)|[a-zA-Z]{3,30})$/
 const FONT = /^[A-Za-z0-9 ,"'-]{1,120}$/
-const RADIUS = /^\d+(?:\.\d+)?(?:px|rem|em)$/
+const LENGTH = /^\d+(?:\.\d+)?(?:px|rem|em)$/
 
 const color = (label: string) =>
   z
@@ -60,7 +60,22 @@ export const themeTokensSchema = z
       .string()
       .trim()
       .max(20)
-      .refine((value) => RADIUS.test(value), msg("Use a pixel or rem length.")),
+      .refine((value) => LENGTH.test(value), msg("Use a pixel or rem length.")),
+    contentWidth: z
+      .string()
+      .trim()
+      .max(20)
+      .refine((value) => LENGTH.test(value), msg("Use a pixel or rem length.")),
+    wideWidth: z
+      .string()
+      .trim()
+      .max(20)
+      .refine((value) => LENGTH.test(value), msg("Use a pixel or rem length.")),
+    blockSpacing: z
+      .string()
+      .trim()
+      .max(20)
+      .refine((value) => LENGTH.test(value), msg("Use a pixel or rem length.")),
   })
   .partial()
   .strict()
@@ -85,6 +100,9 @@ const CSS_NAMES: Record<string, string[]> = {
   fontHeading: ["--wa-font-heading", "--font-heading"],
   fontBody: ["--wa-font-body", "--font-sans"],
   radius: ["--radius-wa", "--radius"],
+  contentWidth: ["--container-content"],
+  wideWidth: ["--container-wide"],
+  blockSpacing: ["--wa-block-spacing"],
 }
 
 /** Validated inline CSS for the public theme; empty when nothing is stored. */

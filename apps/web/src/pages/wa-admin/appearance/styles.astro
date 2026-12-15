@@ -52,7 +52,26 @@ const BACKGROUND = [
   { key: "background", label: msg("Interface background"), hint: msg("Used behind panels") },
 ] as const
 const LAYOUT = [
-  { key: "radius", label: msg("Corner radius"), hint: msg("For example 0.5rem") },
+  {
+    key: "contentWidth",
+    label: msg("Content width"),
+    hint: msg("Maximum width of the main content area."),
+  },
+  {
+    key: "wideWidth",
+    label: msg("Wide width"),
+    hint: msg("Width for wide and full-width blocks."),
+  },
+  {
+    key: "radius",
+    label: msg("Corner radius"),
+    hint: msg("Rounded corners for cards and controls."),
+  },
+  {
+    key: "blockSpacing",
+    label: msg("Block spacing"),
+    hint: msg("Vertical space between blocks."),
+  },
 ] as const
 
 const SECTION_KEYS: Record<string, readonly string[]> = {
@@ -75,7 +94,7 @@ const SECTION_DESCRIPTIONS: Record<string, string> = {
   browse: msg("Browse style variations supplied by your theme."),
   typography: msg("Available fonts, typographic styles, and the application of those styles."),
   colors: msg("Palette colors and the application of those colors on site elements."),
-  background: msg("Set the colour behind page content and panels."),
+  background: msg("Set styles for the site's background."),
   shadows: msg("Shadows applied to blocks and elements across your site."),
   layout: msg("Configure the width and alignment of content."),
   blocks: msg("Customize the appearance of specific blocks for the whole site."),
@@ -614,26 +633,62 @@ const blocks = [
                 </div>
               )}
               {section === "background" && (
-                <div class="flex flex-col gap-3">
-                  <p class="text-wa-table-cell">
-                    {t("Set the colour behind page content and panels. A custom background image can be added later.")}
-                  </p>
-                  {BACKGROUND.map((field) => (
-                    <label class="flex flex-col gap-1">
-                      <span>{t(field.label)}</span>
-                      <Input
-                        name={field.key}
-                        value={stored[field.key] ?? ""}
-                        placeholder={t("Theme colour")}
-                        class={FIELD}
-                        data-style-token={field.key}
-                      />
-                      <span class="text-admin-xs text-wa-table-cell">{t(field.hint)}</span>
-                      {errors[field.key] && (
-                        <span role="alert" class="text-destructive">{t(errors[field.key])}</span>
-                      )}
-                    </label>
-                  ))}
+                <div class="flex flex-col gap-4">
+                  <div class="flex items-center justify-between">
+                    <p class="text-admin font-medium text-wa-control">{t("Background")}</p>
+                    <span class="text-wa-table-cell" aria-hidden="true"><EllipsisVertical size={18} /></span>
+                  </div>
+                  <div class="flex flex-col divide-y divide-wa-nav-tab rounded-xs border border-wa-nav-tab text-admin">
+                    <div class="flex h-11 items-center gap-3 px-3 text-wa-table-cell">
+                      <Image size={18} aria-hidden="true" />
+                      <span class="flex-1">{t("Image")}</span>
+                      <span class="text-admin-xs">{t("Not set")}</span>
+                    </div>
+                    <details class="group">
+                      <summary class="flex h-11 cursor-pointer list-none items-center gap-3 px-3 focus-visible:shadow-wa-focus">
+                        <span
+                          class="size-4 rounded-full border border-wa-nav-tab bg-[var(--wa-swatch)]"
+                          style:--wa-swatch={stored.background || "var(--background)"}
+                        ></span>
+                        <span class="flex-1">{t("Color")}</span>
+                        <ChevronRight
+                          size={18}
+                          aria-hidden="true"
+                          class="text-wa-table-cell transition-transform group-open:rotate-90"
+                        />
+                      </summary>
+                      <div class="grid gap-3 border-t border-wa-nav-tab p-3 sm:grid-cols-2">
+                        {BACKGROUND.map((field) => (
+                          <label class="flex flex-col gap-1">
+                            <span class="flex items-center gap-2">
+                              <span
+                                class="size-4 rounded-xs border border-wa-nav-tab bg-[var(--wa-swatch)]"
+                                style:--wa-swatch={stored[field.key] || `var(--${field.key === "background" ? "background" : "color-surface"})`}
+                              ></span>
+                              <span>{t(field.label)}</span>
+                            </span>
+                            <Input
+                              name={field.key}
+                              value={stored[field.key] ?? ""}
+                              placeholder={t("Theme colour")}
+                              class={FIELD}
+                              data-style-token={field.key}
+                            />
+                            {errors[field.key] && (
+                              <span role="alert" class="text-destructive">
+                                {t(errors[field.key])}
+                              </span>
+                            )}
+                          </label>
+                        ))}
+                      </div>
+                    </details>
+                    <div class="flex h-11 items-center gap-3 px-3 text-wa-table-cell">
+                      <span class="size-4 rounded-full border border-wa-nav-tab"></span>
+                      <span class="flex-1">{t("Gradient")}</span>
+                      <span class="text-admin-xs">{t("Not set")}</span>
+                    </div>
+                  </div>
                 </div>
               )}
               {section === "shadows" && (
@@ -648,14 +703,31 @@ const blocks = [
                 </div>
               )}
               {section === "layout" && (
-                <div class="flex flex-col gap-3">
+                <div class="flex flex-col gap-4">
+                  <div class="flex items-center justify-between">
+                    <h3 class="text-admin font-medium text-wa-control">{t("Dimensions")}</h3>
+                    <span class="text-wa-table-cell" aria-hidden="true"><EllipsisVertical size={18} /></span>
+                  </div>
+                  <p class="-mt-2 text-admin-xs text-wa-table-cell">
+                    {t("Set the width of the main content area.")}
+                  </p>
                   {LAYOUT.map((field) => (
-                    <label class="flex flex-col gap-1">
-                      <span>{t(field.label)}</span>
+                    <label class="flex flex-col gap-1.5">
+                      <span class="text-admin-xs font-semibold uppercase tracking-wide text-wa-control">
+                        {t(field.label)}
+                      </span>
                       <Input
                         name={field.key}
                         value={stored[field.key] ?? ""}
-                        placeholder="0.5rem"
+                        placeholder={
+                          field.key === "contentWidth"
+                            ? "645px"
+                            : field.key === "wideWidth"
+                              ? "1340px"
+                              : field.key === "blockSpacing"
+                                ? "1.2rem"
+                                : "0.5rem"
+                        }
                         class={FIELD}
                         data-style-token={field.key}
                       />
@@ -665,9 +737,6 @@ const blocks = [
                       )}
                     </label>
                   ))}
-                  <p class="text-wa-table-cell">
-                    {t("The content width follows the theme container tokens.")}
-                  </p>
                 </div>
               )}
               {section === "blocks" && (
@@ -741,6 +810,9 @@ const blocks = [
       fontHeading: ["--wa-font-heading", "--font-heading"],
       fontBody: ["--wa-font-body", "--font-sans"],
       radius: ["--radius-wa", "--radius"],
+      contentWidth: ["--container-content"],
+      wideWidth: ["--container-wide"],
+      blockSpacing: ["--wa-block-spacing"],
     }
     const apply = () => {
       const document_ = frame.contentDocument

@@ -42,6 +42,8 @@ test("saves site style tokens and resets them", async ({ page }) => {
 
     await page.getByRole("link", { name: "Back to Styles" }).click()
     await page.getByRole("link", { name: "Layout", exact: true }).click()
+    await expect(page.getByRole("heading", { name: "Dimensions" })).toBeVisible()
+    await page.locator('[data-style-token="contentWidth"]').fill("645px")
     await page.locator('[data-style-token="radius"]').fill("0.75rem")
     await page.getByRole("button", { name: "Save Styles" }).click()
     await expect(page.getByText("Styles saved.")).toBeVisible()
@@ -62,6 +64,10 @@ test("saves site style tokens and resets them", async ({ page }) => {
       getComputedStyle(document.documentElement).getPropertyValue("--radius-wa").trim(),
     )
     expect(radius).toBe("0.75rem")
+    const contentWidth = await page.evaluate(() =>
+      getComputedStyle(document.documentElement).getPropertyValue("--container-content").trim(),
+    )
+    expect(contentWidth).toBe("645px")
   } finally {
     await page.goto("/wa-admin/appearance/styles?section=colors")
     await page.getByRole("button", { name: "Reset to theme defaults" }).click()
