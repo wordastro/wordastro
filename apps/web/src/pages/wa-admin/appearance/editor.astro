@@ -7,6 +7,23 @@ import { DESIGN_CANVAS, loadSiteEditor, SITE_EDITOR } from "@/lib/site-design"
 
 export const prerender = false
 
+// Reference site-editor query links (`?p=/styles&section=/typography`, `?p=/page`, …) map onto
+// the Design screen routes.
+const p = Astro.url.searchParams.get("p")
+if (Astro.request.method === "GET" && p) {
+  const section = (Astro.url.searchParams.get("section") ?? "").replace(/^\/+/, "")
+  const routes: Record<string, string> = {
+    "/identity": "/wa-admin/appearance/identity",
+    "/styles": `/wa-admin/appearance/styles${section ? `?section=${encodeURIComponent(section)}` : ""}`,
+    "/page": "/wa-admin/appearance/pages",
+    "/posts": "/wa-admin/appearance/posts",
+    "/navigation": "/wa-admin/appearance/navigation",
+    "/pattern": "/wa-admin/appearance/patterns",
+    "/template": "/wa-admin/appearance/templates",
+  }
+  if (routes[p]) return Astro.redirect(routes[p], 302)
+}
+
 const screen = await loadSiteEditor(Astro)
 if (screen instanceof Response) return screen
 const { t, locale } = screen.admin.i18n

@@ -40,3 +40,14 @@ test("renders every site editor screen without page errors", async ({ page }) =>
   }
   expect(errors).toEqual([])
 })
+
+test("maps legacy site editor query links to Design screens", async ({ page }) => {
+  await page.goto("/wa-admin/site-editor?p=/styles&section=/typography")
+  await expect(page).toHaveURL(/\/wa-admin\/appearance\/styles\?section=typography$/)
+  await expect(page.getByText("Typesets")).toBeVisible()
+  await page.goto("/wa-admin/appearance/editor?p=/page")
+  await expect(page).toHaveURL(/\/wa-admin\/appearance\/pages$/)
+  await expect(page.locator("[data-pages-sidebar]")).toBeVisible()
+  await page.goto("/wa-admin/appearance/editor?p=/posts")
+  await expect(page).toHaveURL(/\/wa-admin\/appearance\/posts$/)
+})

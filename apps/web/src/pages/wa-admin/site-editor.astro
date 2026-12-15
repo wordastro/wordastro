@@ -1,0 +1,6 @@
+---
+// Legacy site editor URL opens the Appearance Editor design screen.
+export const prerender = false
+
+return Astro.redirect(`/wa-admin/appearance/editor${Astro.url.search}`, 302)
+---
