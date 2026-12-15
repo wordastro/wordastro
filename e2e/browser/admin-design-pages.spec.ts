@@ -70,3 +70,35 @@ test("lists and filters pages inside the Design shell", async ({ page, request }
     })
   }
 })
+
+test("creates a new page from the Pages Design shell", async ({ page, request }, testInfo) => {
+  test.setTimeout(120_000)
+  const origin = testInfo.project.use.baseURL
+  if (typeof origin !== "string") throw new Error("the project needs a baseURL")
+  const headers = { "X-WA-Request": "1", Origin: origin }
+  const title = `New design page ${Date.now()}`
+  let pageId = ""
+  try {
+    await page.setViewportSize({ width: 1600, height: 920 })
+    await page.goto("/wa-admin/appearance/pages")
+    await page.getByRole("link", { name: "Add Page" }).click()
+    await expect(page).toHaveURL(/\/wa-admin\/appearance\/pages\/new$/)
+    await expect(page.locator("[data-pages-sidebar]")).toBeVisible()
+    await expect(page.locator("[data-page-editor-panel]")).toBeVisible()
+    await expect(page.locator("[data-block-editor]")).toBeVisible()
+    await page.getByRole("textbox", { name: "Add title" }).fill(title)
+    await page.getByRole("button", { name: "Save draft" }).click()
+    await expect(page.getByText(/draft saved\./i)).toBeVisible()
+    await expect(page).toHaveURL(/\/wa-admin\/appearance\/pages\/[0-9A-Z]+\?message=saved$/)
+    pageId = new URL(page.url()).pathname.split("/").pop() ?? ""
+    const stored = await request.get(`/wa-api/entries/${pageId}`, { headers })
+    const data = (await stored.json()).data as { title: string; collection: string }
+    expect(data).toMatchObject({ title, collection: "pages" })
+  } finally {
+    if (pageId) {
+      const jsonHeaders = { ...headers, "Content-Type": "application/json" }
+      await request.delete(`/wa-api/entries/${pageId}`, { headers: jsonHeaders })
+      await request.delete(`/wa-api/entries/${pageId}?permanent=1`, { headers: jsonHeaders })
+    }
+  }
+})

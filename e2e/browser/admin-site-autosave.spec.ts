@@ -36,9 +36,12 @@ test("autosaves the home design draft and restores or discards it", async ({ pag
   await expect(page.getByRole("button", { name: "Save", exact: true })).toBeDisabled()
 
   await heading.click()
+  const secondText = canvas.getByRole("textbox", { name: "Text" })
+  await expect(secondText).toBeVisible()
+  await secondText.click()
   await page.keyboard.press("ControlOrMeta+a")
   await page.keyboard.type(secondTitle)
-  await expect(canvas.getByRole("textbox", { name: "Text" })).toHaveText(secondTitle)
+  await expect(secondText).toHaveText(secondTitle)
   await expect(status).toContainText("Draft saved at", { timeout: 10_000 })
   await page.reload()
   await expect(banner).toBeVisible()
