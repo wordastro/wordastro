@@ -81,6 +81,15 @@ let submittedBlocks: unknown[] | null = null
 
 if (Astro.request.method === "POST") {
   const form = await Astro.request.formData()
+  if (form.get("do") === "reset") {
+    if (stored) {
+      await ctx.platform.db.client
+        .delete(themeTemplates)
+        .where(and(eq(themeTemplates.theme, SITE_THEME), eq(themeTemplates.slug, slug)))
+        .catch(() => undefined)
+    }
+    return Astro.redirect("/wa-admin/appearance/templates?reset=1", 303)
+  }
   const rawContent = String(form.get("content") ?? "[]")
   try {
     const parsed = JSON.parse(rawContent)
@@ -216,6 +225,15 @@ const sidebarRow =
           </li>
         </ul>
       </nav>
+      {stored && (
+        <form method="post" class="px-3 pb-3">
+          <input type="hidden" name="do" value="reset" />
+          <button
+            type="submit"
+            class="h-9 w-full rounded-xs border border-white/20 px-3 text-admin text-sidebar-foreground hover:bg-white/10 focus-visible:shadow-wa-focus"
+          >{preset ? t("Reset template") : t("Delete template")}</button>
+        </form>
+      )}
       <div class="mt-auto flex items-center gap-2 border-t border-white/10 px-5 py-4 text-admin text-sidebar-foreground">
         <Check size={16} aria-hidden="true" />
         <span>{t("Saved")}</span>

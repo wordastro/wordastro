@@ -26,6 +26,7 @@ const admin = await requireAdmin(Astro, "theme:edit_styles")
 if (admin instanceof Response) return admin
 const { ctx, manifest } = admin
 const { t } = admin.i18n
+const resetNotice = Astro.url.searchParams.has("reset")
 
 let notice: { kind: "success" | "error"; message: string } | null = null
 let templateError = ""
@@ -149,6 +150,11 @@ const allTemplates = [
   ...DEFAULT_TEMPLATES.map((item) => ({ ...item, source: "theme" })),
   ...extraTemplates,
 ]
+const editedSlugs = new Set(
+  storedTemplates
+    .filter((row) => Array.isArray(row.content) || row.source === "user")
+    .map((row) => row.slug),
+)
 const search = (Astro.url.searchParams.get("s") ?? "").trim().toLowerCase()
 const templates = allTemplates.filter(
   (item) =>
@@ -231,13 +237,15 @@ const ADD_OPTIONS = [
         <div class="flex flex-wrap items-start justify-between gap-3 px-6 pt-4 pb-3">
           <div>
             <h2 class="text-admin-title font-normal text-wa-heading">{t("Templates")}</h2>
-            {notice && (
+            {(notice || resetNotice) && (
               <Alert
-                variant={notice.kind === "success" ? "success" : "destructive"}
+                variant={notice?.kind === "error" ? "destructive" : "success"}
                 role="status"
                 class="mt-2 w-fit"
               >
-                <AlertDescription>{t(notice.message)}</AlertDescription>
+                <AlertDescription>
+                  {notice ? t(notice.message) : t("Template reset to the theme default.")}
+                </AlertDescription>
               </Alert>
             )}
             <p class="mt-1 text-admin text-wa-table-cell">
@@ -316,6 +324,11 @@ const ADD_OPTIONS = [
                 <span>{t("Author")}</span>
                 <LayoutTemplate size={16} aria-hidden="true" />
                 <span>{template.source === "user" ? t("Custom") : themeLabel}</span>
+                {editedSlugs.has(template.slug) && (
+                  <span class="rounded-full border border-wa-nav-tab px-2 py-0.5 text-admin-xs text-primary">
+                    {t("Edited")}
+                  </span>
+                )}
                 {template.source === "user" && (
                   <form method="post" class="ms-auto">
                     <input type="hidden" name="do" value="delete-template" />

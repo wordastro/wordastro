@@ -54,3 +54,18 @@ test("lists templates in the Design shell and opens the Add Template dialog", as
   await expect(page.locator("[data-template-card]").filter({ hasText: name })).toHaveCount(0)
   await expect(page.locator("[data-template-card]")).toHaveCount(8)
 })
+
+test("saves and resets a theme template override", async ({ page }) => {
+  test.setTimeout(120_000)
+  await page.setViewportSize({ width: 1600, height: 920 })
+  await page.goto("/wa-admin/appearance/templates/page")
+  await expect(page.locator("[data-template-editor-panel]")).toBeVisible()
+  await expect(page.locator("[data-block-editor]")).toBeVisible()
+  await page.getByRole("button", { name: "Publish" }).click()
+  await expect(page.getByText("Template saved.")).toBeVisible()
+  await expect(page.getByRole("button", { name: "Reset template" })).toBeVisible()
+  await page.getByRole("button", { name: "Reset template" }).click()
+  await expect(page).toHaveURL(/\/wa-admin\/appearance\/templates\?reset=1$/)
+  await expect(page.getByText("Template reset to the theme default.")).toBeVisible()
+  await expect(page.locator('[data-template-card="page"]')).toBeVisible()
+})
