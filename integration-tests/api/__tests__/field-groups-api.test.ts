@@ -132,6 +132,19 @@ await describeEachTarget("field groups API", (openDb) => {
     expect(
       (await json<Envelope<{ items: GroupBody[] }>>(listed)).data.items.map((item) => item.key),
     ).toEqual([group.key])
+    const duplicated = await call(
+      app,
+      `/wa-api/plugins/custom-fields/field-groups/${group.key}/duplicate`,
+      { cookie: admin, body: {} },
+    )
+    expect(duplicated.status).toBe(201)
+    const copy = (await json<Envelope<GroupBody>>(duplicated)).data
+    expect(copy.title).toBe("Menu details copy")
+    expect(copy.active).toBe(false)
+    expect(copy.key).not.toBe(group.key)
+    expect(copy.fields.map((field) => field.name)).toEqual(["price", "size", "notes"])
+    expect(copy.fields.every((field) => field.key !== group.fields[0]?.key)).toBe(true)
+
     const removed = await call(app, `/wa-api/plugins/custom-fields/field-groups/${group.key}`, {
       method: "DELETE",
       cookie: admin,

@@ -8,6 +8,7 @@ import { ok } from "../responses.ts"
 import {
   createFieldGroup,
   deleteFieldGroup,
+  duplicateFieldGroup,
   fieldGroupCreateSchema,
   fieldGroupListSchema,
   fieldGroupUpdateSchema,
@@ -47,6 +48,15 @@ export function fieldGroupRoutes(hooks: HookEngine) {
       async (c) => {
         const ctx = await serviceContext(c, hooks)
         return ok(c, await createFieldGroup(ctx, c.req.valid("json")), 201)
+      },
+    )
+    .post(
+      "/plugins/custom-fields/field-groups/:key/duplicate",
+      requireUser(),
+      zValidator("param", keyParam, invalidInput),
+      async (c) => {
+        const ctx = await serviceContext(c, hooks)
+        return ok(c, await duplicateFieldGroup(ctx, c.req.valid("param").key), 201)
       },
     )
     .patch(

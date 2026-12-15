@@ -46,6 +46,7 @@ const current = Astro.url.searchParams.get("status") ?? "all"
           <th class="py-2 pe-3 text-start font-medium">{t("Key")}</th>
           <th class="py-2 pe-3 text-start font-medium">{t("Location")}</th>
           <th class="py-2 pe-3 text-start font-medium">{t("Fields")}</th>
+          <th class="py-2 text-start font-medium">{t("Actions")}</th>
         </tr>
       </thead>
       <tbody>
@@ -58,6 +59,15 @@ const current = Astro.url.searchParams.get("status") ?? "all"
             <td class="py-3 pe-3 font-mono text-admin-xs text-wa-table-cell">{item.key}</td>
             <td class="py-3 pe-3 text-wa-table-cell">{item.location}</td>
             <td class="py-3 pe-3">{item.fieldCount}</td>
+            <td class="py-3">
+              <form method="post">
+                <input type="hidden" name="key" value={item.key} />
+                <input type="hidden" name="do" value="duplicate" />
+                <button type="submit" class="h-8 rounded-xs border border-wa-control px-2 font-medium hover:text-primary focus-visible:shadow-wa-focus">
+                  {t("Duplicate")}
+                </button>
+              </form>
+            </td>
           </tr>
         ))}
       </tbody>

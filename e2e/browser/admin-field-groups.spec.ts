@@ -8,6 +8,7 @@ test("creates a field group and uses its fields on a post", async ({ page, reque
   if (typeof origin !== "string") throw new Error("the project needs a baseURL")
   const headers = { "X-WA-Request": "1", Origin: origin }
   let groupKey = ""
+  let copyKey = ""
   let entryId = ""
   try {
     await page.goto("/wa-admin/custom-fields/field-groups/new")
@@ -37,6 +38,15 @@ test("creates a field group and uses its fields on a post", async ({ page, reque
     await expect(page.locator(`[data-field-group="${groupKey}"]`)).toContainText(
       "postType == posts",
     )
+    await page
+      .locator(`[data-field-group="${groupKey}"]`)
+      .getByRole("button", { name: "Duplicate" })
+      .click()
+    await expect(page.locator('[role="status"]')).toContainText("Dish details copy")
+    const copies = await request.get("/wa-api/plugins/custom-fields/field-groups", { headers })
+    const groups = (await copies.json()).data.items as { key: string; title: string }[]
+    copyKey = groups.find((item) => item.title === "Dish details copy")?.key ?? ""
+    expect(copyKey).toMatch(/^group_/)
 
     await page.goto("/wa-admin/posts/new")
     await page.getByLabel("Add title").fill("Field group post")
@@ -54,8 +64,9 @@ test("creates a field group and uses its fields on a post", async ({ page, reque
     expect(saved.data).toMatchObject({ price: 14, notes: "Fresh bread" })
   } finally {
     const jsonHeaders = { ...headers, "Content-Type": "application/json" }
-    if (groupKey) {
-      await request.delete(`/wa-api/plugins/custom-fields/field-groups/${groupKey}`, {
+    for (const key of [groupKey, copyKey]) {
+      if (!key) continue
+      await request.delete(`/wa-api/plugins/custom-fields/field-groups/${key}`, {
         headers: jsonHeaders,
       })
     }

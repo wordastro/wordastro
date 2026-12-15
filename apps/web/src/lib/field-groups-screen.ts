@@ -4,6 +4,7 @@ import {
   CUSTOM_FIELD_TYPES,
   createFieldGroup,
   deleteFieldGroup,
+  duplicateFieldGroup,
   type FieldDefInput,
   type FieldGroupView,
   getFieldGroup,
@@ -57,7 +58,17 @@ export async function loadFieldGroupsScreen(
     const form = await Astro.request.formData()
     const key = String(form.get("key") ?? "")
     try {
-      if (form.get("do") === "delete" && key) await deleteFieldGroup(admin.ctx, key)
+      if (form.get("do") === "delete" && key) {
+        await deleteFieldGroup(admin.ctx, key)
+        return Astro.redirect(`${FIELD_GROUPS}?message=deleted`, 303)
+      }
+      if (form.get("do") === "duplicate" && key) {
+        const copy = await duplicateFieldGroup(admin.ctx, key)
+        return Astro.redirect(
+          `${FIELD_GROUPS}?message=${encodeURIComponent(`Field group duplicated as ${copy.title}.`)}`,
+          303,
+        )
+      }
       return Astro.redirect(`${FIELD_GROUPS}?message=deleted`, 303)
     } catch (error) {
       if (!(error instanceof ServiceError)) throw error
@@ -76,6 +87,8 @@ export async function loadFieldGroupsScreen(
   const data = await listFieldGroups(admin.ctx, query)
   if (!notice && Astro.url.searchParams.get("message") === "deleted") {
     notice = { kind: "success", message: "Field group deleted." }
+  } else if (!notice && Astro.url.searchParams.get("message")) {
+    notice = { kind: "success", message: Astro.url.searchParams.get("message") ?? "" }
   }
   return {
     admin,

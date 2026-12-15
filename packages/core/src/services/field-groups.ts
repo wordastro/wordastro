@@ -386,6 +386,27 @@ export async function updateFieldGroup(
   return next
 }
 
+/** Copies a field group as an inactive draft with fresh field keys (fields/field-groups duplicate). */
+export async function duplicateFieldGroup(
+  ctx: ServiceContext,
+  key: string,
+): Promise<FieldGroupView> {
+  requireCan(ctx, "schema:manage")
+  const source = await getFieldGroup(ctx, key)
+  const fieldsCopy = source.fields.map((field) => {
+    const { key: _oldKey, ...rest } = field
+    return rest
+  })
+  return createFieldGroup(ctx, {
+    title: `${source.title} copy`.slice(0, 200),
+    active: false,
+    location: source.location as FieldGroupCreateInput["location"],
+    fields: fieldsCopy,
+    settings: source.settings,
+    menuOrder: source.menuOrder,
+  })
+}
+
 export async function deleteFieldGroup(
   ctx: ServiceContext,
   key: string,
