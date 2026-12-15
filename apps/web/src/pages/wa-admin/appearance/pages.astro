@@ -21,6 +21,7 @@ import {
   X,
 } from "@wa/icons/astro"
 import { and, eq, inArray, isNotNull } from "drizzle-orm"
+import DesignPagesSidebar from "@/components/admin/DesignPagesSidebar.astro"
 import { requireAdmin } from "@/lib/admin"
 
 export const prerender = false
@@ -132,41 +133,7 @@ const selectFor = (id: string) => {
 
 <AdminLayout manifest={manifest} title="Pages" design>
   <div class="flex h-[calc(100dvh-2rem)] min-h-[560px]" data-design-shell>
-    <aside
-      class="hidden w-[295px] shrink-0 flex-col bg-sidebar text-sidebar-foreground lg:flex"
-      data-pages-sidebar
-    >
-      <div class="flex flex-col gap-5 px-5 pt-5 pb-4">
-        <a
-          href="/wa-admin/appearance/editor"
-          aria-label={t("Open site editor")}
-          class="flex size-6 items-center justify-start rounded-xs text-sidebar-foreground hover:text-sidebar-primary focus-visible:shadow-wa-focus"
-        >
-          <ChevronLeft size={24} aria-hidden="true" />
-        </a>
-        <h1 class="text-[23px] leading-tight font-normal text-sidebar-foreground">{t("Pages")}</h1>
-      </div>
-      <nav aria-label={t("Page filters")} class="flex-1 px-3 pb-4">
-        <ul class="flex flex-col gap-0.5 text-admin-lg">
-          {STATUSES.map((item) => (
-            <li>
-              <a
-                href={linkFor({ status: item.id })}
-                aria-current={status === item.id ? "page" : undefined}
-                class:list={[sidebarRow, status === item.id && "bg-white/10"]}
-              >
-                <item.Icon size={18} aria-hidden="true" class="shrink-0 opacity-80" />
-                <span>{t(item.label)}</span>
-              </a>
-            </li>
-          ))}
-        </ul>
-      </nav>
-      <div class="mt-auto flex items-center gap-2 border-t border-white/10 px-5 py-4 text-admin text-sidebar-foreground">
-        <Check size={16} aria-hidden="true" />
-        <span>{t("Saved")}</span>
-      </div>
-    </aside>
+    <DesignPagesSidebar status={status} />
 
     <div class="flex min-w-0 flex-1 gap-2.5 bg-background p-2.5">
       <section
@@ -177,7 +144,7 @@ const selectFor = (id: string) => {
         <header class="flex h-14 shrink-0 items-center justify-between border-b border-wa-nav-tab px-5">
           <h2 class="text-admin-lg font-semibold text-wa-heading">{t("Pages")}</h2>
           <a
-            href="/wa-admin/pages/new"
+            href="/wa-admin/appearance/pages/new"
             class="inline-flex h-8 items-center gap-1.5 rounded-xs bg-primary px-3 text-admin font-medium text-primary-foreground hover:bg-wa-primary-hover focus-visible:shadow-wa-focus"
           >
             <Plus size={14} aria-hidden="true" />
@@ -215,7 +182,7 @@ const selectFor = (id: string) => {
         {filtered.length === 0 ? (
           <div class="flex flex-1 flex-col items-center justify-center gap-2 px-6 py-12 text-center text-admin text-wa-table-cell">
             <p>{t("No pages found.")}</p>
-            <a href="/wa-admin/pages/new" class="text-primary underline">{t("Add a page")}</a>
+            <a href="/wa-admin/appearance/pages/new" class="text-primary underline">{t("Add a page")}</a>
           </div>
         ) : (
           <ul class="flex flex-1 flex-col divide-y divide-wa-nav-tab overflow-y-auto" data-pages-list>
@@ -249,12 +216,12 @@ const selectFor = (id: string) => {
                   </div>
                   {selected && row.status !== "trash" && (
                     <a
-                      href={`/wa-admin/pages/${row.id}`}
+                      href={`/wa-admin/appearance/pages/${row.id}`}
                       class="text-admin-xs font-medium text-primary hover:underline"
                     >{t("Edit")}</a>
                   )}
                   <a
-                    href={`/wa-admin/pages/${row.id}`}
+                    href={`/wa-admin/appearance/pages/${row.id}`}
                     aria-label={t("Actions for {title}", { title: row.title || row.slug })}
                     class="flex size-7 items-center justify-center rounded-xs text-wa-table-cell hover:text-primary focus-visible:shadow-wa-focus"
                   >

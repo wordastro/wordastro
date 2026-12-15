@@ -1,16 +1,9 @@
 ---
-import AdminLayout from "@wa/admin/AdminLayout.astro"
-import EntryBlockEditor from "@/components/admin/EntryBlockEditor.astro"
-import EntryMarkdownEditor from "@/components/admin/EntryMarkdownEditor.astro"
-import { loadEntryEditor } from "@/lib/entry-edit"
-
+// Legacy page edit/new URLs open the Appearance → Pages Design shell editor.
 export const prerender = false
 
-const screen = await loadEntryEditor(Astro, "pages", Astro.params.id ?? "")
-if (screen instanceof Response) return screen
-const markdown = Astro.url.searchParams.get("editor") === "markdown"
+return Astro.redirect(
+  `/wa-admin/appearance/pages/${Astro.params.id ?? "new"}${Astro.url.search}`,
+  302,
+)
 ---
-
-<AdminLayout manifest={screen.admin.manifest} title={screen.heading} fullscreen>
-  {markdown ? <EntryMarkdownEditor screen={screen} /> : <EntryBlockEditor screen={screen} />}
-</AdminLayout>

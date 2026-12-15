@@ -36,7 +36,21 @@ test("lists and filters pages inside the Design shell", async ({ page, request }
       "data-selected",
       "true",
     )
+    await expect(page.getByRole("link", { name: "Edit", exact: true })).toHaveAttribute(
+      "href",
+      `/wa-admin/appearance/pages/${entry.id}`,
+    )
+    await page.goto(`/wa-admin/appearance/pages/${entry.id}`)
+    await expect(page.locator("[data-design-shell]")).toBeVisible()
+    await expect(page.locator("[data-pages-sidebar]")).toBeVisible()
+    await expect(page.locator("[data-page-editor-panel]")).toBeVisible()
+    await expect(page.locator("[data-block-editor]")).toBeVisible()
+    await page.getByRole("link", { name: "Markdown / MDX" }).click()
+    await expect(page).toHaveURL(/editor=markdown/)
+    await expect(page.locator("[data-markdown-editor]")).toBeVisible()
+    await expect(page.locator("[data-carta-editor]")).toBeVisible()
 
+    await page.goto("/wa-admin/appearance/pages")
     await page.getByRole("link", { name: "Published", exact: true }).click()
     await expect(page).toHaveURL(/status=published/)
     await expect(row).toHaveCount(0)

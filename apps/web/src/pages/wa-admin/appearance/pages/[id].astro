@@ -1,0 +1,30 @@
+---
+// Appearance → Pages editor inside the Design shell: block editor by default and Carta
+// Markdown/MDX editor with `?editor=markdown`, with the dark Pages sidebar and Post/Page panel.
+import AdminLayout from "@wa/admin/AdminLayout.astro"
+import DesignPagesSidebar from "@/components/admin/DesignPagesSidebar.astro"
+import EntryBlockEditor from "@/components/admin/EntryBlockEditor.astro"
+import EntryMarkdownEditor from "@/components/admin/EntryMarkdownEditor.astro"
+import { loadEntryEditor } from "@/lib/entry-edit"
+
+export const prerender = false
+
+const screen = await loadEntryEditor(Astro, "pages", Astro.params.id ?? "")
+if (screen instanceof Response) return screen
+const markdown = Astro.url.searchParams.get("editor") === "markdown"
+---
+
+<AdminLayout manifest={screen.admin.manifest} title={screen.heading} design>
+  <div class="flex h-[calc(100dvh-2rem)] min-h-[560px]" data-design-shell>
+    <DesignPagesSidebar />
+    <div class="flex min-w-0 flex-1 bg-background p-2.5">
+      <section
+        class="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden rounded-lg bg-card text-wa-control"
+        aria-label={screen.heading}
+        data-page-editor-panel
+      >
+        {markdown ? <EntryMarkdownEditor screen={screen} /> : <EntryBlockEditor screen={screen} />}
+      </section>
+    </div>
+  </div>
+</AdminLayout>

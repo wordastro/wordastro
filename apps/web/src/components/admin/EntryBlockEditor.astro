@@ -13,10 +13,13 @@ interface Props {
 }
 
 const { screen } = Astro.props
-const { entry } = screen
+const { entry, collection } = screen
 const { t } = screen.admin.i18n
-const action = entry ? `${screen.base}/${entry.id}` : `${screen.base}/new`
-const markdownHref = `${Astro.url.pathname}?editor=markdown`
+const pathname = Astro.url.pathname
+const basePath = pathname.replace(/\/(?:new|[^/]+)\/?$/, "")
+const action = entry ? pathname : `${basePath}/new`
+const backHref = collection.slug === "pages" ? "/wa-admin/appearance/pages" : screen.base
+const markdownHref = `${pathname}?editor=markdown`
 ---
 
 <Font cssVariable="--wa-font-body" preload />
@@ -43,7 +46,7 @@ const markdownHref = `${Astro.url.pathname}?editor=markdown`
     canPublish={screen.canPublish}
     title={entry?.title ?? ""}
     entity={t(screen.collection.labelSingular)}
-    back={screen.base}
+    back={backHref}
     images={screen.images.map((image) => ({
       id: image.id,
       url: image.url,

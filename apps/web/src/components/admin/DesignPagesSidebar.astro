@@ -1,0 +1,73 @@
+---
+// Dark Pages sidebar of the Appearance → Pages Design shell, shared by the list and editor views.
+import { i18nOf } from "@wa/i18n"
+import {
+  Check,
+  ChevronLeft,
+  CircleCheck,
+  Clock,
+  EllipsisVertical,
+  FileText,
+  Lock,
+  Pencil,
+  X,
+} from "@wa/icons/astro"
+
+interface Props {
+  status?: string
+}
+
+const { status = "all" } = Astro.props
+const { t } = i18nOf(Astro.locals)
+const STATUSES = [
+  { id: "all", label: "All Pages", Icon: FileText },
+  { id: "published", label: "Published", Icon: CircleCheck },
+  { id: "scheduled", label: "Scheduled", Icon: Clock },
+  { id: "draft", label: "Drafts", Icon: Pencil },
+  { id: "pending", label: "Pending", Icon: EllipsisVertical },
+  { id: "private", label: "Private", Icon: Lock },
+  { id: "trash", label: "Trash", Icon: X },
+] as const
+const row =
+  "flex h-10 items-center gap-3 rounded-xs px-3 text-sidebar-foreground hover:bg-white/10 focus-visible:shadow-wa-focus focus-visible:outline-none"
+---
+
+<aside
+  class="hidden w-[295px] shrink-0 flex-col bg-sidebar text-sidebar-foreground lg:flex"
+  data-pages-sidebar
+>
+  <div class="flex flex-col gap-5 px-5 pt-5 pb-4">
+    <a
+      href="/wa-admin/appearance/editor"
+      aria-label={t("Open site editor")}
+      class="flex size-6 items-center justify-start rounded-xs text-sidebar-foreground hover:text-sidebar-primary focus-visible:shadow-wa-focus"
+    >
+      <ChevronLeft size={24} aria-hidden="true" />
+    </a>
+    <h1 class="text-[23px] leading-tight font-normal text-sidebar-foreground">{t("Pages")}</h1>
+  </div>
+  <nav aria-label={t("Page filters")} class="flex-1 px-3 pb-4">
+    <ul class="flex flex-col gap-0.5 text-admin-lg">
+      {STATUSES.map((item) => (
+        <li>
+          <a
+            href={
+              item.id === "all"
+                ? "/wa-admin/appearance/pages"
+                : `/wa-admin/appearance/pages?status=${item.id}`
+            }
+            aria-current={status === item.id ? "page" : undefined}
+            class:list={[row, status === item.id && "bg-white/10"]}
+          >
+            <item.Icon size={18} aria-hidden="true" class="shrink-0 opacity-80" />
+            <span>{t(item.label)}</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </nav>
+  <div class="mt-auto flex items-center gap-2 border-t border-white/10 px-5 py-4 text-admin text-sidebar-foreground">
+    <Check size={16} aria-hidden="true" />
+    <span>{t("Saved")}</span>
+  </div>
+</aside>
