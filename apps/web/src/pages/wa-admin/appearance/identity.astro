@@ -149,6 +149,19 @@ const LABEL = "text-admin-xs font-semibold uppercase tracking-wide text-wa-contr
                   <DialogTitle>{t("Choose image")}</DialogTitle>
                   <DialogDescription>{t("Drag and drop an image, upload, or choose from your library.")}</DialogDescription>
                 </DialogHeader>
+                <div class="flex flex-wrap items-center gap-2">
+                  <input
+                    type="search"
+                    placeholder={t("Search")}
+                    aria-label={t("Search media")}
+                    data-media-search
+                    class="h-9 min-w-0 flex-1 rounded-xs border border-wa-control bg-card px-3 text-admin text-wa-control placeholder:text-wa-table-cell focus-visible:shadow-wa-focus"
+                  />
+                  <a
+                    href="/wa-admin/media/new"
+                    class="inline-flex h-9 items-center rounded-xs border border-primary px-3 text-admin font-medium text-primary hover:bg-background focus-visible:shadow-wa-focus"
+                  >{t("Upload files")}</a>
+                </div>
                 <div class="max-h-[60vh] overflow-y-auto">
                   {images.length === 0 ? (
                     <p class="text-wa-table-cell">
@@ -174,6 +187,9 @@ const LABEL = "text-admin-xs font-semibold uppercase tracking-wide text-wa-contr
                       ))}
                     </div>
                   )}
+                  <p class="hidden py-6 text-center text-wa-table-cell" data-media-empty>
+                    {t("No media matches your search.")}
+                  </p>
                 </div>
                 <DialogClose
                   aria-label={t("Close")}
@@ -218,6 +234,19 @@ const LABEL = "text-admin-xs font-semibold uppercase tracking-wide text-wa-contr
                   <DialogTitle>{t("Choose image")}</DialogTitle>
                   <DialogDescription>{t("Drag and drop an image, upload, or choose from your library.")}</DialogDescription>
                 </DialogHeader>
+                <div class="flex flex-wrap items-center gap-2">
+                  <input
+                    type="search"
+                    placeholder={t("Search")}
+                    aria-label={t("Search media")}
+                    data-media-search
+                    class="h-9 min-w-0 flex-1 rounded-xs border border-wa-control bg-card px-3 text-admin text-wa-control placeholder:text-wa-table-cell focus-visible:shadow-wa-focus"
+                  />
+                  <a
+                    href="/wa-admin/media/new"
+                    class="inline-flex h-9 items-center rounded-xs border border-primary px-3 text-admin font-medium text-primary hover:bg-background focus-visible:shadow-wa-focus"
+                  >{t("Upload files")}</a>
+                </div>
                 <div class="max-h-[60vh] overflow-y-auto">
                   {images.length === 0 ? (
                     <p class="text-wa-table-cell">
@@ -243,6 +272,9 @@ const LABEL = "text-admin-xs font-semibold uppercase tracking-wide text-wa-contr
                       ))}
                     </div>
                   )}
+                  <p class="hidden py-6 text-center text-wa-table-cell" data-media-empty>
+                    {t("No media matches your search.")}
+                  </p>
                 </div>
                 <DialogClose
                   aria-label={t("Close")}
@@ -390,6 +422,24 @@ const LABEL = "text-admin-xs font-semibold uppercase tracking-wide text-wa-contr
           ?.querySelector<HTMLButtonElement>('[data-slot="dialog-close"]')
           ?.click()
       })
+    })
+    document.querySelectorAll<HTMLElement>("[data-media-dialog]").forEach((dialog) => {
+      const search = dialog.querySelector<HTMLInputElement>("[data-media-search]")
+      const items = [...dialog.querySelectorAll<HTMLElement>("[data-pick-media]")]
+      const empty = dialog.querySelector<HTMLElement>("[data-media-empty]")
+      if (!search) return
+      const filter = () => {
+        const term = search.value.trim().toLowerCase()
+        let shown = 0
+        for (const item of items) {
+          const match = !term || (item.dataset.label ?? "").toLowerCase().includes(term)
+          item.hidden = !match
+          if (match) shown += 1
+        }
+        if (empty) empty.hidden = shown > 0 || items.length === 0
+      }
+      search.addEventListener("input", filter)
+      filter()
     })
     document.querySelectorAll<HTMLButtonElement>("[data-clear-media]").forEach((button) => {
       button.addEventListener("click", () => {

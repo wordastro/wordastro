@@ -864,6 +864,19 @@ const rowClass =
                             <DialogHeader>
                               <DialogTitle>{t("Choose background image")}</DialogTitle>
                             </DialogHeader>
+                            <div class="flex flex-wrap items-center gap-2">
+                              <input
+                                type="search"
+                                placeholder={t("Search")}
+                                aria-label={t("Search media")}
+                                data-background-search
+                                class="h-9 min-w-0 flex-1 rounded-xs border border-wa-control bg-card px-3 text-admin text-wa-control placeholder:text-wa-table-cell focus-visible:shadow-wa-focus"
+                              />
+                              <a
+                                href="/wa-admin/media/new"
+                                class="inline-flex h-9 items-center rounded-xs border border-primary px-3 text-admin font-medium text-primary hover:bg-background focus-visible:shadow-wa-focus"
+                              >{t("Upload files")}</a>
+                            </div>
                             <div class="max-h-[60vh] overflow-y-auto">
                               {backgroundImages.length === 0 ? (
                                 <p class="text-wa-table-cell">
@@ -891,6 +904,9 @@ const rowClass =
                                   ))}
                                 </div>
                               )}
+                              <p class="hidden py-6 text-center text-wa-table-cell" data-background-empty>
+                                {t("No media matches your search.")}
+                              </p>
                             </div>
                             <DialogClose
                               aria-label={t("Close")}
@@ -1133,6 +1149,25 @@ const rowClass =
 
 <script>
   ;(() => {
+    const bgSearch = document.querySelector<HTMLInputElement>("[data-background-search]")
+    if (bgSearch) {
+      const dialog = bgSearch.closest<HTMLElement>('[data-slot="dialog-content"]')
+      const items = [...(dialog?.querySelectorAll<HTMLElement>("[data-pick-background]") ?? [])]
+      const empty = dialog?.querySelector<HTMLElement>("[data-background-empty]")
+      const filter = () => {
+        const term = bgSearch.value.trim().toLowerCase()
+        let shown = 0
+        for (const item of items) {
+          const label = `${item.dataset.url ?? ""} ${item.getAttribute("aria-label") ?? ""}`.toLowerCase()
+          const match = !term || label.includes(term)
+          item.hidden = !match
+          if (match) shown += 1
+        }
+        if (empty) empty.hidden = shown > 0 || items.length === 0
+      }
+      bgSearch.addEventListener("input", filter)
+      filter()
+    }
     const frame = document.querySelector<HTMLIFrameElement>("[data-style-preview]")
     const form = document.querySelector<HTMLFormElement>("[data-style-form]")
     if (!frame) return

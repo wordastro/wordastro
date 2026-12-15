@@ -125,6 +125,7 @@ test("applies background image and gradient tokens", async ({ page }) => {
     await page.getByRole("button", { name: "Choose from media library" }).click()
     const mediaDialog = page.getByRole("dialog", { name: "Choose background image" })
     await expect(mediaDialog).toBeVisible()
+    await expect(mediaDialog.getByRole("searchbox", { name: "Search media" })).toBeVisible()
     await mediaDialog.getByRole("button", { name: "Close" }).click()
     await expect(mediaDialog).toBeHidden()
     await page.locator('[data-style-token="backgroundImage"]').fill("/samples/home-cover.webp")
