@@ -12,6 +12,8 @@ interface Props {
   ariaLabel?: string
   pickerLabel?: string
   fallback?: string
+  /** CSS custom property resolved to a hex value when the field is empty. */
+  cssVar?: string
 }
 
 const {
@@ -23,6 +25,7 @@ const {
   ariaLabel,
   pickerLabel,
   fallback = "",
+  cssVar = "",
 } = Astro.props
 
 const hexOf = (input: string): string => {
@@ -36,7 +39,7 @@ const hexOf = (input: string): string => {
 const initialHex = hexOf(value) || hexOf(fallback)
 ---
 
-<div class="flex items-center gap-2" data-color-field>
+<div class="flex items-center gap-2" data-color-field data-color-var={cssVar || undefined}>
   <input
     type="color"
     value={initialHex || undefined}

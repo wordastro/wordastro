@@ -112,6 +112,12 @@ let previewError = $state("")
 let loading = $state(false)
 let mediaOpen = $state(false)
 let mediaSearch = $state("")
+// svelte-ignore state_referenced_locally
+let mediaUploadHref = $state(
+  typeof window !== "undefined"
+    ? `/wa-admin/media/new?return=${encodeURIComponent(window.location.pathname)}`
+    : "/wa-admin/media/new",
+)
 let componentsOpen = $state(false)
 let sidebar = $state(true)
 let textarea = $state<HTMLTextAreaElement | null>(null)
@@ -520,7 +526,7 @@ async function showPreview() {
                     class="h-9 min-w-0 flex-1 rounded-xs border border-wa-control bg-card px-3 text-admin text-wa-control placeholder:text-wa-table-cell focus-visible:shadow-wa-focus"
                   />
                   <a
-                    href="/wa-admin/media/new"
+                    href={mediaUploadHref}
                     target="_blank"
                     rel="noopener"
                     class="inline-flex h-9 items-center rounded-xs border border-primary px-3 text-admin font-medium text-primary hover:bg-background focus-visible:shadow-wa-focus"
