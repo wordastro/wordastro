@@ -101,6 +101,8 @@ const isAddSection = (text: string) =>
   /^(add|insert) (a |an )?(new )?section$/i.test(text.trim()) || same(text, "Add new section")
 const isWhatElse = (text: string) =>
   /^(what else can you do\??|help)$/i.test(text.trim()) || same(text, "What else can you do?")
+const isAddPage = (text: string) =>
+  /^add new page$/i.test(text.trim()) || same(text, "Add new page")
 
 function respond(text: string, reply: string) {
   chat = [...chat, { from: "user", text }, { from: "assistant", text: reply }]
@@ -233,10 +235,57 @@ function applySection(index: number, template: SectionTemplateId, placement: Sec
   ]
 }
 
+async function createPage(text: string) {
+  const next = [...chat, { from: "user" as const, text }]
+  chat = next
+  loading = true
+  try {
+    const response = await fetch("/wa-api/entries", {
+      method: "POST",
+      headers: { "content-type": "application/json", "X-WA-Request": "1" },
+      body: JSON.stringify({
+        collection: "pages",
+        title: "New page",
+        slug: `new-page-${Date.now().toString(36)}`,
+        contentFormat: "markdown",
+        content: "# New page\n",
+      }),
+    })
+    const body = (await response.json().catch(() => null)) as {
+      success?: boolean
+      data?: { title?: string | null }
+      error?: { message?: string }
+    } | null
+    if (!response.ok || !body?.success) {
+      throw new Error(body?.error?.message ?? t("Could not create the page."))
+    }
+    chat = [
+      ...chat,
+      {
+        from: "assistant",
+        text: t("Created a draft page “{title}”. You can edit it in Pages.", {
+          title: body.data?.title || "New page",
+        }),
+      },
+    ]
+  } catch (error) {
+    chat = [
+      ...chat,
+      {
+        from: "assistant",
+        text: error instanceof Error ? error.message : t("Could not create the page."),
+      },
+    ]
+  } finally {
+    loading = false
+  }
+}
+
 async function ask(text: string) {
   if (loading) return
   const value = text.trim()
   prompt = ""
+  if (isAddPage(value)) return void createPage(value)
   if (isCustomizeColors(value)) return showPalettes(value)
   if (isAddSection(value)) return showSections(value)
   if (isWhatElse(value)) return respond(value, capabilities())

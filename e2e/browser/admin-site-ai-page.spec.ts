@@ -1,0 +1,30 @@
+import { expect, test } from "./admin-session.ts"
+
+// AI assistant quick action (docs/09 §2.4): "Add new page" creates a real draft page in Pages.
+test("creates a draft page from the AI assistant quick action", async ({
+  page,
+  request,
+}, testInfo) => {
+  test.setTimeout(120_000)
+  const origin = testInfo.project.use.baseURL
+  if (typeof origin !== "string") throw new Error("the project needs a baseURL")
+  const headers = { "X-WA-Request": "1", Origin: origin }
+  const before = await request.get("/wa-api/entries?collection=pages", { headers })
+  const beforeIds = new Set(
+    ((await before.json()).data.items as { id: string }[]).map((entry) => entry.id),
+  )
+  await page.goto("/wa-admin/appearance/editor")
+  const panel = page.locator('aside[aria-label="AI assistant"]')
+  await panel.getByRole("button", { name: "Add new page" }).click()
+  await expect(panel.getByText(/Created a draft page/)).toBeVisible({ timeout: 10_000 })
+  const after = await request.get("/wa-api/entries?collection=pages", { headers })
+  const created = ((await after.json()).data.items as { id: string; title: string | null }[]).find(
+    (entry) => !beforeIds.has(entry.id),
+  )
+  expect(created?.title).toBe("New page")
+  if (created) {
+    const jsonHeaders = { ...headers, "Content-Type": "application/json" }
+    await request.delete(`/wa-api/entries/${created.id}`, { headers: jsonHeaders })
+    await request.delete(`/wa-api/entries/${created.id}?permanent=1`, { headers: jsonHeaders })
+  }
+})

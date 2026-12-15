@@ -31,24 +31,64 @@ function optionValues(rules: Record<string, unknown>): string[] | null {
   )
 }
 
-/** Storage shape per field type (docs/03 §3). Unlisted types (json, blocks…) accept any JSON. */
+function chooseRules(value: unknown, rules: Record<string, unknown>): string | null {
+  if (!isString(value)) return msg("must be a string")
+  const allowed = optionValues(rules)
+  return allowed && !allowed.includes(value) ? msg("is not an allowed option") : null
+}
+
+const stringList = (value: unknown) =>
+  Array.isArray(value) && value.every(isString) ? null : msg("must be a list of strings")
+
+const isoDate = (value: unknown) =>
+  isString(value) && !Number.isNaN(Date.parse(value)) ? null : msg("must be an ISO date")
+
+const safeLink = (value: unknown) =>
+  isString(value) &&
+  (/^\/(?!\/)/.test(value) ||
+    value.startsWith("#") ||
+    (/^(https?:|mailto:|tel:)/i.test(value) && URL.canParse(value)))
+
+/** Storage shape per field type (docs/03 §3, docs/11 custom fields). Unlisted types accept JSON. */
 const CHECKS: Record<string, Check> = {
   string: textRules,
   text: textRules,
+  textarea: textRules,
+  password: textRules,
+  markdown: (value) => (isString(value) ? null : msg("must be a string")),
+  richText: (value) =>
+    isString(value) || Array.isArray(value) ? null : msg("must be text or a block list"),
   slug: (value) =>
     isString(value) && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(value) ? null : msg("must be a slug"),
   url: (value) => (isString(value) && URL.canParse(value) ? null : msg("must be a URL")),
+  email: (value) =>
+    isString(value) && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)
+      ? null
+      : msg("must be an email address"),
+  oembed: (value) => (isString(value) && URL.canParse(value) ? null : msg("must be a URL")),
   number: numberRules,
+  range: numberRules,
   integer: (value, rules) =>
     Number.isInteger(value) ? numberRules(value, rules) : msg("must be an integer"),
   boolean: (value) => (typeof value === "boolean" ? null : msg("must be a boolean")),
-  datetime: (value) =>
-    isString(value) && !Number.isNaN(Date.parse(value)) ? null : msg("must be an ISO date"),
-  select: (value, rules) => {
-    if (!isString(value)) return msg("must be a string")
-    const allowed = optionValues(rules)
-    return allowed && !allowed.includes(value) ? msg("is not an allowed option") : null
-  },
+  trueFalse: (value) => (typeof value === "boolean" ? null : msg("must be a boolean")),
+  datetime: isoDate,
+  date: (value) =>
+    isString(value) && /^\d{4}-\d{2}-\d{2}$/.test(value) ? null : msg("must be a date"),
+  datePicker: (value) =>
+    isString(value) && /^\d{4}-\d{2}-\d{2}$/.test(value) ? null : msg("must be a date"),
+  dateTimePicker: isoDate,
+  time: (value) =>
+    isString(value) && /^\d{2}:\d{2}(?::\d{2})?$/.test(value) ? null : msg("must be a time"),
+  timePicker: (value) =>
+    isString(value) && /^\d{2}:\d{2}(?::\d{2})?$/.test(value) ? null : msg("must be a time"),
+  colorPicker: (value) =>
+    isString(value) && /^#[0-9a-f]{3}(?:[0-9a-f]{3})?(?:[0-9a-f]{2})?$/i.test(value)
+      ? null
+      : msg("must be a hex color"),
+  select: chooseRules,
+  radio: chooseRules,
+  buttonGroup: chooseRules,
   multiSelect: (value, rules) => {
     if (!Array.isArray(value) || !value.every(isString)) return msg("must be a list of strings")
     const allowed = optionValues(rules)
@@ -56,10 +96,35 @@ const CHECKS: Record<string, Check> = {
       ? msg("has a disallowed option")
       : null
   },
+  checkbox: stringList,
+  gallery: stringList,
+  relationship: stringList,
+  taxonomy: (value) => (isString(value) || Array.isArray(value) ? null : msg("must be a term id")),
   repeater: (value) => (Array.isArray(value) ? null : msg("must be a list")),
+  flexibleContent: (value) => (Array.isArray(value) ? null : msg("must be a list")),
   blocks: (value) => (Array.isArray(value) ? null : msg("must be a list")),
   image: (value) => (isString(value) ? null : msg("must be a media id")),
   file: (value) => (isString(value) ? null : msg("must be a media id")),
+  postObject: (value) => (isString(value) ? null : msg("must be an entry id")),
+  pageLink: (value) => (isString(value) ? null : msg("must be an entry id")),
+  user: (value) => (isString(value) || Array.isArray(value) ? null : msg("must be a user id")),
+  link: (value) =>
+    safeLink(value) ||
+    (typeof value === "object" && value !== null && safeLink((value as { url?: unknown }).url))
+      ? null
+      : msg("must be a URL or link object"),
+  group: (value) =>
+    typeof value === "object" && value !== null && !Array.isArray(value)
+      ? null
+      : msg("must be an object"),
+  clone: (value) =>
+    typeof value === "object" && value !== null && !Array.isArray(value)
+      ? null
+      : msg("must be an object"),
+  map: (value) =>
+    typeof value === "object" && value !== null && !Array.isArray(value)
+      ? null
+      : msg("must be an object"),
 }
 
 /**
