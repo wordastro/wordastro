@@ -8,6 +8,8 @@ const COLOR =
   /^(?:#[0-9a-fA-F]{3,8}|(?:rgb|rgba|hsl|hsla|oklch|oklab|lab|lch|color)\([^<>;&]*\)|[a-zA-Z]{3,30})$/
 const FONT = /^[A-Za-z0-9 ,"'-]{1,120}$/
 const LENGTH = /^\d+(?:\.\d+)?(?:px|rem|em)$/
+const SAFE_URL = /^(?:\/(?!\/)|https?:\/\/)[^\s"'<>{};\\]+$/i
+const SAFE_GRADIENT = /^(?:linear|radial)-gradient\([a-zA-Z0-9#%.,()\s_-]+\)$/
 
 const color = (label: string) =>
   z
@@ -76,6 +78,19 @@ export const themeTokensSchema = z
       .trim()
       .max(20)
       .refine((value) => LENGTH.test(value), msg("Use a pixel or rem length.")),
+    backgroundImage: z
+      .string()
+      .trim()
+      .max(2000)
+      .refine((value) => SAFE_URL.test(value), msg("Enter a site path or an http(s) image URL.")),
+    backgroundGradient: z
+      .string()
+      .trim()
+      .max(500)
+      .refine(
+        (value) => SAFE_GRADIENT.test(value),
+        msg("Enter a CSS linear-gradient() or radial-gradient()."),
+      ),
   })
   .partial()
   .strict()
@@ -103,6 +118,8 @@ const CSS_NAMES: Record<string, string[]> = {
   contentWidth: ["--container-content"],
   wideWidth: ["--container-wide"],
   blockSpacing: ["--wa-block-spacing"],
+  backgroundImage: ["--wa-site-background-image"],
+  backgroundGradient: ["--wa-site-background-gradient"],
 }
 
 /** Validated inline CSS for the public theme; empty when nothing is stored. */
@@ -112,7 +129,10 @@ export function themeTokensCss(value: unknown): string {
   if (!parsed.success) return ""
   const declarations = Object.entries(parsed.data)
     .filter(([key, token]) => token && CSS_NAMES[key])
-    .flatMap(([key, token]) => (CSS_NAMES[key] ?? []).map((name) => `${name}: ${token};`))
+    .flatMap(([key, token]) => {
+      const value = key === "backgroundImage" ? `url("${token}")` : token
+      return (CSS_NAMES[key] ?? []).map((name) => `${name}: ${value};`)
+    })
   return declarations.length ? `html:root{${declarations.join("")}}` : ""
 }
 

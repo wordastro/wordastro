@@ -103,3 +103,34 @@ test("applies a style variation from Browse styles and resets it", async ({ page
     await expect(page.getByText("Styles reset.")).toBeVisible()
   }
 })
+
+test("applies background image and gradient tokens", async ({ page }) => {
+  test.setTimeout(120_000)
+  try {
+    await page.goto("/wa-admin/appearance/styles?section=background")
+    await page.locator("summary").filter({ hasText: "Image" }).first().click()
+    await page.locator('[data-style-token="backgroundImage"]').fill("/samples/home-cover.webp")
+    await page.getByRole("button", { name: "Save Styles" }).click()
+    await expect(page.getByText("Styles saved.")).toBeVisible()
+    await page.goto("/")
+    expect(await page.evaluate(() => getComputedStyle(document.body).backgroundImage)).toContain(
+      "home-cover.webp",
+    )
+
+    await page.goto("/wa-admin/appearance/styles?section=background")
+    await page.locator("summary").filter({ hasText: "Gradient" }).first().click()
+    await page
+      .locator('[data-style-token="backgroundGradient"]')
+      .fill("linear-gradient(135deg, #faf7f0, #f3ece2)")
+    await page.getByRole("button", { name: "Save Styles" }).click()
+    await expect(page.getByText("Styles saved.")).toBeVisible()
+    await page.goto("/")
+    expect(await page.evaluate(() => getComputedStyle(document.body).backgroundImage)).toContain(
+      "linear-gradient",
+    )
+  } finally {
+    await page.goto("/wa-admin/appearance/styles?section=colors")
+    await page.getByRole("button", { name: "Reset to theme defaults" }).click()
+    await expect(page.getByText("Styles reset.")).toBeVisible()
+  }
+})

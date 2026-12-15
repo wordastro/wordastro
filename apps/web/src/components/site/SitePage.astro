@@ -212,7 +212,7 @@ const jsonLd =
   documentTitle={pageTitle}
   noindex={resolved.kind === "entry" && resolved.isPreview}
   themeCss={themeCss}
-  bodyClass="bg-background text-foreground font-sans"
+  bodyClass="bg-background text-foreground font-sans bg-cover bg-center [background-image:var(--wa-site-background-gradient,var(--wa-site-background-image))]"
   locale={typeof settings.locale === "string" ? settings.locale : undefined}
 >
   <link slot="head" rel="canonical" href={canonical} />
