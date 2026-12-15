@@ -14,7 +14,16 @@ import {
   ServiceError,
   updatePattern,
 } from "@wa/core"
-import { Check, ChevronLeft, LayoutGrid, List, Lock, Plus, Search } from "@wa/icons/astro"
+import {
+  Check,
+  ChevronLeft,
+  LayoutGrid,
+  LayoutTemplate,
+  List,
+  Lock,
+  Plus,
+  Search,
+} from "@wa/icons/astro"
 import { Alert, AlertDescription } from "@wa/ui"
 import { requireAdmin } from "@/lib/admin"
 
@@ -292,19 +301,167 @@ const themePatterns: PatternView[] = [
     ],
   },
 ]
+const themeParts = [
+  {
+    id: "theme-part-header-large",
+    slug: "header-large-title",
+    title: "Header with large title",
+    description: "A spacious site header with a large title and navigation row.",
+    synced: false,
+    keywords: [],
+    categories: ["Header"],
+    source: "theme",
+    area: "header",
+    createdAt: "",
+    updatedAt: "",
+    content: [
+      themeNode(
+        "core/group",
+        "tp-hl",
+        { tagName: "div" },
+        "flex flex-wrap items-center justify-between gap-4 border-b border-current px-6 py-8",
+        [
+          themeNode(
+            "core/heading",
+            "tp-hl-h",
+            { level: 1, text: richText("My site") },
+            "text-4xl font-bold tracking-tight",
+          ),
+          themeNode(
+            "core/paragraph",
+            "tp-hl-nav",
+            { text: richText("Home   About   Stories   Contact") },
+            "text-sm",
+          ),
+        ],
+      ),
+    ],
+  },
+  {
+    id: "theme-part-header",
+    slug: "header",
+    title: "Header",
+    description: "A compact header with the site title and navigation links.",
+    synced: false,
+    keywords: [],
+    categories: ["Header"],
+    source: "theme",
+    area: "header",
+    createdAt: "",
+    updatedAt: "",
+    content: [
+      themeNode(
+        "core/group",
+        "tp-h",
+        { tagName: "div" },
+        "flex flex-wrap items-center justify-between gap-3 border-b border-current px-6 py-4",
+        [
+          themeNode(
+            "core/paragraph",
+            "tp-h-title",
+            { text: richText("My site") },
+            "text-lg font-semibold",
+          ),
+          themeNode(
+            "core/paragraph",
+            "tp-h-nav",
+            { text: richText("Home   About   Contact") },
+            "text-sm",
+          ),
+        ],
+      ),
+    ],
+  },
+  {
+    id: "theme-part-footer-columns",
+    slug: "footer-columns",
+    title: "Footer Columns",
+    description: "A footer with two columns of short notes.",
+    synced: false,
+    keywords: [],
+    categories: ["Footer"],
+    source: "theme",
+    area: "footer",
+    createdAt: "",
+    updatedAt: "",
+    content: [
+      themeNode(
+        "core/group",
+        "tp-fc",
+        { tagName: "div" },
+        "grid gap-6 border-t border-current px-6 py-8 md:grid-cols-2",
+        [
+          themeNode(
+            "core/paragraph",
+            "tp-fc-p1",
+            { text: richText("Built with care. All rights reserved.") },
+            "text-sm",
+          ),
+          themeNode(
+            "core/paragraph",
+            "tp-fc-p2",
+            { text: richText("Links: Home · About · Contact") },
+            "text-sm",
+          ),
+        ],
+      ),
+    ],
+  },
+  {
+    id: "theme-part-sidebar",
+    slug: "sidebar",
+    title: "Sidebar",
+    description: "A simple sidebar with a heading and short list.",
+    synced: false,
+    keywords: [],
+    categories: ["General"],
+    source: "theme",
+    area: "general",
+    createdAt: "",
+    updatedAt: "",
+    content: [
+      themeNode("core/group", "tp-side", { tagName: "div" }, "flex flex-col gap-3 px-4 py-6", [
+        themeNode(
+          "core/heading",
+          "tp-side-h",
+          { level: 3, text: richText("More to explore") },
+          "text-lg font-semibold",
+        ),
+        themeNode(
+          "core/paragraph",
+          "tp-side-p",
+          { text: richText("Add links or recent posts to this sidebar area.") },
+          "text-sm",
+        ),
+      ]),
+    ],
+  },
+] as (PatternView & { area: string })[]
+const PARTS_FILTERS = [
+  { id: "all", label: "All template parts" },
+  { id: "header", label: "Header" },
+  { id: "footer", label: "Footer" },
+  { id: "general", label: "General" },
+] as const
 const storedPatterns = await listPatterns(admin.ctx).catch(() => [])
-const patterns = [...themePatterns, ...storedPatterns]
+const allPatterns: PatternView[] = [...themePatterns, ...storedPatterns]
 const search = (Astro.url.searchParams.get("s") ?? "").trim()
 const category = Astro.url.searchParams.get("cat") ?? ""
 const sync = Astro.url.searchParams.get("sync") ?? ""
+const rawParts = Astro.url.searchParams.get("parts")
+const isParts = rawParts !== null
+const partsFilter = PARTS_FILTERS.some((item) => item.id === rawParts) ? (rawParts ?? "all") : "all"
+const patterns: PatternView[] = isParts
+  ? themeParts.filter((part) => partsFilter === "all" || part.area === partsFilter)
+  : allPatterns
 const categoryCounts = new Map<string, number>()
-for (const pattern of patterns) {
+for (const pattern of allPatterns) {
   for (const value of pattern.categories) {
     categoryCounts.set(value, (categoryCounts.get(value) ?? 0) + 1)
   }
 }
 const categories = [...categoryCounts.entries()].sort((a, b) => a[0].localeCompare(b[0]))
-const syncedCount = patterns.filter((pattern) => pattern.synced).length
+const syncedCount = allPatterns.filter((pattern) => pattern.synced).length
 const query = search.toLowerCase()
 const filtered = patterns.filter((pattern) => {
   if (
@@ -315,30 +472,39 @@ const filtered = patterns.filter((pattern) => {
   ) {
     return false
   }
-  if (category && !pattern.categories.includes(category)) return false
-  if (sync === "synced" && !pattern.synced) return false
-  if (sync === "unsynced" && pattern.synced) return false
+  if (!isParts && category && !pattern.categories.includes(category)) return false
+  if (!isParts && sync === "synced" && !pattern.synced) return false
+  if (!isParts && sync === "unsynced" && pattern.synced) return false
   return true
 })
-const linkFor = (next: { cat?: string; sync?: string; s?: string }) => {
+const linkFor = (next: { cat?: string; sync?: string; s?: string; parts?: string | null }) => {
   const params = new URLSearchParams()
   const cat = next.cat ?? category
   const syncValue = next.sync ?? sync
   const term = next.s ?? search
-  if (cat) params.set("cat", cat)
-  if (syncValue) params.set("sync", syncValue)
+  const nextParts = next.parts === undefined ? rawParts : next.parts
+  if (nextParts) params.set("parts", nextParts)
+  if (cat && !nextParts) params.set("cat", cat)
+  if (syncValue && !nextParts) params.set("sync", syncValue)
   if (term) params.set("s", term)
   const qs = params.toString()
   return `/wa-admin/appearance/patterns${qs ? `?${qs}` : ""}`
 }
 const sidebarRow =
   "flex h-10 items-center gap-3 rounded-xs px-3 text-sidebar-foreground hover:bg-white/10 focus-visible:shadow-wa-focus focus-visible:outline-none"
-const heading =
-  category ||
-  (sync === "synced" ? t("Synced") : sync === "unsynced" ? t("Not synced") : t("All patterns"))
-const description = category
-  ? t("Patterns in this category.")
-  : t("A list of all patterns from all sources.")
+const partsLabel =
+  PARTS_FILTERS.find((item) => item.id === partsFilter)?.label ?? "All template parts"
+const heading = isParts
+  ? partsFilter === "all"
+    ? t("All Template Parts")
+    : t(partsLabel)
+  : category ||
+    (sync === "synced" ? t("Synced") : sync === "unsynced" ? t("Not synced") : t("All patterns"))
+const description = isParts
+  ? t("Includes every template part defined for any area.")
+  : category
+    ? t("Patterns in this category.")
+    : t("A list of all patterns from all sources.")
 const previewOf = (content: unknown): BlockNode[] =>
   Array.isArray(content) ? (content as BlockNode[]) : []
 ---
@@ -366,23 +532,53 @@ const previewOf = (content: unknown): BlockNode[] =>
       </div>
       <nav aria-label={t("Pattern categories")} class="min-h-0 flex-1 overflow-y-auto px-3 pb-4">
         <ul class="flex flex-col gap-0.5 text-admin">
+          {PARTS_FILTERS.map((item, index) => (
+            <li>
+              <a
+                href={linkFor({ parts: item.id, cat: "", sync: "" })}
+                aria-current={isParts && partsFilter === item.id ? "page" : undefined}
+                class:list={[
+                  sidebarRow,
+                  index === 0 && "mt-1 text-admin-lg",
+                  isParts && partsFilter === item.id && "bg-white/10",
+                ]}
+              >
+                {item.id === "all" ? (
+                  <LayoutTemplate size={18} aria-hidden="true" class="shrink-0 opacity-90" />
+                ) : (
+                  <LayoutTemplate size={18} aria-hidden="true" class="shrink-0 opacity-70" />
+                )}
+                <span class="flex-1">{t(item.label)}</span>
+                <span class="text-sidebar-accent-foreground">
+                  {item.id === "all"
+                    ? themeParts.length
+                    : themeParts.filter((part) => part.area === item.id).length}
+                </span>
+              </a>
+            </li>
+          ))}
+          <li class="my-2 border-t border-white/10"></li>
           <li>
             <a
-              href={linkFor({ cat: "", sync: "", s: search })}
-              aria-current={!category && !sync ? "page" : undefined}
-              class:list={[sidebarRow, "text-admin-lg", !category && !sync && "bg-white/10"]}
+              href={linkFor({ parts: null, cat: "", sync: "", s: search })}
+              aria-current={!isParts && !category && !sync ? "page" : undefined}
+              class:list={[
+                sidebarRow,
+                "text-admin-lg",
+                !isParts && !category && !sync && "bg-white/10",
+              ]}
             >
               <LayoutGrid size={18} aria-hidden="true" class="shrink-0 opacity-90" />
               <span class="flex-1">{t("All patterns")}</span>
-              <span class="text-sidebar-accent-foreground">{patterns.length}</span>
+              <span class="text-sidebar-accent-foreground">{allPatterns.length}</span>
             </a>
           </li>
           {categories.map(([name, count]) => (
             <li>
               <a
-                href={linkFor({ cat: name, sync: "" })}
-                aria-current={category === name ? "page" : undefined}
-                class:list={[sidebarRow, category === name && "bg-white/10"]}
+                href={linkFor({ parts: null, cat: name, sync: "" })}
+                aria-current={!isParts && category === name ? "page" : undefined}
+                class:list={[sidebarRow, !isParts && category === name && "bg-white/10"]}
               >
                 <LayoutGrid size={18} aria-hidden="true" class="shrink-0 opacity-70" />
                 <span class="flex-1 truncate">{name}</span>
@@ -393,9 +589,9 @@ const previewOf = (content: unknown): BlockNode[] =>
           <li class="my-2 border-t border-white/10"></li>
           <li>
             <a
-              href={linkFor({ cat: "", sync: "synced" })}
-              aria-current={sync === "synced" ? "page" : undefined}
-              class:list={[sidebarRow, sync === "synced" && "bg-white/10"]}
+              href={linkFor({ parts: null, cat: "", sync: "synced" })}
+              aria-current={!isParts && sync === "synced" ? "page" : undefined}
+              class:list={[sidebarRow, !isParts && sync === "synced" && "bg-white/10"]}
             >
               <Lock size={18} aria-hidden="true" class="shrink-0 opacity-70" />
               <span class="flex-1">{t("Synced")}</span>
@@ -404,9 +600,9 @@ const previewOf = (content: unknown): BlockNode[] =>
           </li>
           <li>
             <a
-              href={linkFor({ cat: "", sync: "unsynced" })}
-              aria-current={sync === "unsynced" ? "page" : undefined}
-              class:list={[sidebarRow, sync === "unsynced" && "bg-white/10"]}
+              href={linkFor({ parts: null, cat: "", sync: "unsynced" })}
+              aria-current={!isParts && sync === "unsynced" ? "page" : undefined}
+              class:list={[sidebarRow, !isParts && sync === "unsynced" && "bg-white/10"]}
             >
               <LayoutGrid size={18} aria-hidden="true" class="shrink-0 opacity-70" />
               <span class="flex-1">{t("Not synced")}</span>
@@ -514,7 +710,11 @@ const previewOf = (content: unknown): BlockNode[] =>
             data-patterns-grid
           >
             {filtered.map((pattern) => (
-              <article class="flex min-w-0 flex-col" data-pattern={pattern.id}>
+              <article
+                class="flex min-w-0 flex-col"
+                data-pattern={pattern.id}
+                data-template-part={"area" in pattern ? pattern.area : undefined}
+              >
                 <div class="relative aspect-[4/3] overflow-hidden rounded-sm border border-wa-nav-tab bg-background">
                   {previewOf(pattern.content).length > 0 ? (
                     <div class="pointer-events-none absolute start-0 top-0 w-[250%] origin-top-left scale-[0.4] p-4 select-none">

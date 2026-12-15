@@ -32,6 +32,14 @@ test("lists, toggles and deletes a stored pattern", async ({ page, request }, te
   let themeCopyId = ""
   try {
     await page.goto("/wa-admin/appearance/patterns")
+    await page.getByRole("link", { name: "All template parts" }).click()
+    await expect(page).toHaveURL(/parts=all/)
+    await expect(page.getByRole("heading", { name: "All Template Parts", level: 2 })).toBeVisible()
+    await expect(page.locator("[data-template-part]")).toHaveCount(4)
+    await page.getByRole("link", { name: /^Header/ }).click()
+    await expect(page.locator("[data-template-part]")).toHaveCount(2)
+    await page.getByRole("link", { name: "All patterns" }).click()
+    await expect(page.locator(`[data-pattern="${id}"]`)).toBeVisible()
     const themeCard = page.locator('[data-pattern="theme-about"]')
     await expect(themeCard).toContainText("About Row")
     await expect(page.locator("[data-patterns-sidebar]")).toContainText("About")
