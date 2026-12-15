@@ -12,7 +12,9 @@ const block = (key: string, text: string): BlockNode => ({
 describe("block edit operations", () => {
   it("inserts, updates, moves and removes blocks without mutating the input", () => {
     const tree = [block("a", "A"), block("b", "B")]
-    const inserted = insertBlock(tree, { block: block("c", "C") })
+    const inserted = insertBlock(tree, {
+      block: block("c", "C") as unknown as Record<string, unknown>,
+    })
     expect(inserted.map((node) => node._key)).toEqual(["a", "b", "c"])
     expect(tree.map((node) => node._key)).toEqual(["a", "b"])
 
