@@ -20,7 +20,16 @@ test("shows navigation items inside the Design shell", async ({ page, request },
     await expect(page.locator("[data-navigation-sidebar]")).toBeVisible()
     await expect(page.getByRole("heading", { name: "Navigation", level: 1 })).toBeVisible()
     await expect(page.locator("iframe[data-navigation-preview]")).toBeVisible()
-    await expect(page.getByRole("navigation", { name: "Navigation items" })).toContainText(label)
+    const tree = page.getByRole("navigation", { name: "Navigation items" })
+    await expect(tree).toContainText(label)
+    const itemLink = tree.getByRole("link", { name: label, exact: true })
+    await itemLink.click()
+    if (item.id) await expect(page).toHaveURL(new RegExp(`item=${item.id}`))
+    await expect(itemLink).toHaveAttribute("aria-current", "page")
+    await expect(tree.getByRole("link", { name: `Edit ${label}` })).toHaveAttribute(
+      "href",
+      "/wa-admin/nav-menus",
+    )
   } finally {
     if (item.id) {
       await request.delete(`${origin}/wa-api/menus/primary/items/${item.id}`, { headers })

@@ -40,6 +40,7 @@ const flatten = (
       ...flatten(items, item.id, depth + 1),
     ])
 const items = menu ? flatten(menu.items) : []
+const selectedId = Astro.url.searchParams.get("item") ?? ""
 ---
 
 <AdminLayout manifest={manifest} title="Navigation" design>
@@ -81,14 +82,33 @@ const items = menu ? flatten(menu.items) : []
         ) : (
           <ul class="flex flex-col gap-0.5 text-admin">
             {items.map((item) => (
-              <li>
+              <li
+                class:list={[
+                  "flex h-10 items-center rounded-xs",
+                  selectedId === item.id
+                    ? "border border-sidebar-foreground bg-primary text-primary-foreground"
+                    : "text-sidebar-foreground hover:bg-white/10",
+                ]}
+              >
                 <a
-                  href="/wa-admin/nav-menus"
-                  class="flex h-10 items-center gap-3 rounded-xs px-3 text-sidebar-foreground hover:bg-white/10 focus-visible:shadow-wa-focus focus-visible:outline-none"
+                  href={`/wa-admin/appearance/navigation?item=${encodeURIComponent(item.id)}`}
+                  aria-current={selectedId === item.id ? "page" : undefined}
+                  data-navigation-item={item.id}
+                  style:--wa-indent={item.depth}
+                  class="flex h-full min-w-0 flex-1 items-center gap-3 px-3 focus-visible:shadow-wa-focus focus-visible:outline-none"
                 >
-                  <FileText size={18} aria-hidden="true" class="shrink-0 opacity-80" />
-                  <span class="truncate">{item.label}</span>
+                  <span class="flex min-w-0 flex-1 items-center gap-3 ps-[calc(var(--wa-indent)*16px)]">
+                    <FileText size={18} aria-hidden="true" class="shrink-0 opacity-80" />
+                    <span class="truncate">{item.label}</span>
+                  </span>
                 </a>
+                {selectedId === item.id && (
+                  <a
+                    href="/wa-admin/nav-menus"
+                    aria-label={t("Edit {label}", { label: item.label })}
+                    class="px-2 text-admin-xs text-primary-foreground underline focus-visible:shadow-wa-focus"
+                  >{t("Edit")}</a>
+                )}
               </li>
             ))}
           </ul>

@@ -500,10 +500,21 @@ const heading = isParts
     : t(partsLabel)
   : category ||
     (sync === "synced" ? t("Synced") : sync === "unsynced" ? t("Not synced") : t("All patterns"))
+const CATEGORY_DESCRIPTIONS: Record<string, () => string> = {
+  About: () => t("A collection of patterns for building an about section."),
+  Banners: () => t("Bold sections designed to showcase key content."),
+  "Call to action": () => t("Prompt visitors to take action with a call to action section."),
+  Contact: () => t("Patterns for contact details and ways to get in touch."),
+  Featured: () => t("Highlight featured content with these patterns."),
+  Footers: () => t("Patterns for site footers."),
+  Header: () => t("Patterns for site headers."),
+  Footer: () => t("Patterns for site footers."),
+  General: () => t("General purpose patterns for any page."),
+}
 const description = isParts
   ? t("Includes every template part defined for any area.")
   : category
-    ? t("Patterns in this category.")
+    ? (CATEGORY_DESCRIPTIONS[category]?.() ?? t("Patterns in this category."))
     : t("A list of all patterns from all sources.")
 const previewOf = (content: unknown): BlockNode[] =>
   Array.isArray(content) ? (content as BlockNode[]) : []
