@@ -241,6 +241,12 @@ const coreTail: MenuDef[] = [
         href: "/wa-admin/tools/redirects",
         capability: "settings:manage",
       },
+      {
+        id: "tools-seo-bulk",
+        label: "SEO Bulk Editor",
+        href: "/wa-admin/tools/seo-bulk",
+        capability: "settings:manage",
+      },
     ],
   },
   {
