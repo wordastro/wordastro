@@ -130,6 +130,8 @@ export interface ScanOptions {
   dir?: string
   /** Top-level folder names skipped inside the component folder. */
   skip?: string[]
+  /** Catalog namespace: project components are `site/*`, theme components are `theme/*`. */
+  namespace?: "site" | "theme"
 }
 
 /** Scans project components into catalog metadata (sorted by catalog name). */
@@ -144,7 +146,7 @@ export function scanComponents(options: ScanOptions): ComponentMeta[] {
         .pop()
         ?.replace(/\.astro$/, "") ?? ""
     if (!/^[A-Za-z][\w-]{0,62}$/.test(base)) continue
-    const name = `site/${base}`
+    const name = `${options.namespace ?? "site"}/${base}`
     if (byName.has(name)) continue
     const source = readFileSync(file, "utf8")
     let props = extractProps(source)
@@ -152,9 +154,12 @@ export function scanComponents(options: ScanOptions): ComponentMeta[] {
     if (existsSync(sidecar)) {
       props = applyFieldOverrides(props, parseFieldsSource(readFileSync(sidecar, "utf8"), sidecar))
     }
+    const folder = relative(dir, file)
+    const group = folder.includes(sep) ? folder.split(sep)[0] : undefined
     byName.set(name, {
       name,
       label: base,
+      ...(group ? { group } : {}),
       path: relative(options.root, file).split(sep).join("/"),
       file,
       props,

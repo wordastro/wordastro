@@ -72,6 +72,7 @@ test("shows T and D component badges, inserts them and applies D > T", async ({
   await page.getByRole("tab", { name: "Components" }).click()
 
   const templateItem = page.getByRole("button", { name: /TestTemplateCard/ })
+  await expect(page.getByRole("button", { name: /ThemeNote/ })).toContainText("D")
   await expect(templateItem).toContainText("T")
   await expect(templateItem.locator("[title]").last()).toHaveAttribute(
     "title",

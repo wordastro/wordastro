@@ -38,7 +38,15 @@ export default defineConfig({
     },
   ],
   vite: {
-    plugins: [waComponents({ root: fileURLToPath(new URL(".", import.meta.url)) }), tailwindcss()],
+    plugins: [
+      waComponents({
+        root: fileURLToPath(new URL(".", import.meta.url)),
+        themes: {
+          twentyfive: fileURLToPath(new URL("../../themes/twentyfive/components", import.meta.url)),
+        },
+      }),
+      tailwindcss(),
+    ],
     resolve: {
       alias: [
         {

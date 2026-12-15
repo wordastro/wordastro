@@ -9,6 +9,8 @@ export interface ComponentMeta {
   name: string
   label: string
   description?: string
+  /** First folder under the component root (for grouping the Components tab). */
+  group?: string
   /** Project-relative path, e.g. `src/components/PromoCard.astro`. */
   path: string
   /** Absolute file path, used by the virtual module to import the component. */

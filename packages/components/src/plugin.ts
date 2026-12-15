@@ -17,7 +17,9 @@ export interface ComponentsPlugin {
   load: (this: PluginThis, id: string) => string | null
 }
 
-export function waComponents(options: { root?: string } = {}): ComponentsPlugin {
+export function waComponents(
+  options: { root?: string; themes?: Record<string, string> } = {},
+): ComponentsPlugin {
   let root = options.root ?? process.cwd()
   return {
     name: "wa-components",
@@ -30,8 +32,12 @@ export function waComponents(options: { root?: string } = {}): ComponentsPlugin 
     },
     load(id) {
       if (id !== RESOLVED_ID) return null
-      const scanOptions: ScanOptions = { root }
-      const metas = scanComponents(scanOptions)
+      const metas = [
+        ...scanComponents({ root, namespace: "site" }),
+        ...Object.values(options.themes ?? {}).flatMap((dir) =>
+          scanComponents({ root, dir, namespace: "theme" }),
+        ),
+      ].sort((a, b) => a.name.localeCompare(b.name))
       for (const meta of metas) {
         this.addWatchFile?.(meta.file)
         this.addWatchFile?.(meta.file.replace(/\.astro$/, ".fields.ts"))

@@ -1,0 +1,9 @@
+---
+interface Props {
+  text?: string
+}
+const { text = "A note from the theme" } = Astro.props
+---
+<aside class="theme-note flex flex-col gap-1 border-s-2 border-current ps-3">
+  <p class="text-sm">{text}</p>
+</aside>

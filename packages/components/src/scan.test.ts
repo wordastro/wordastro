@@ -57,4 +57,13 @@ const { title = "Hello" } = Astro.props
     ])
     expect(extractSlots('<slot /><slot name="aside" />')).toEqual(["default", "aside"])
   })
+
+  it("scans theme components with the theme namespace and folder group", () => {
+    const root = mkdtempSync(join(tmpdir(), "wa-theme-components-"))
+    const dir = join(root, "themes/demo/components")
+    mkdirSync(join(dir, "cards"), { recursive: true })
+    writeFileSync(join(dir, "cards/Note.astro"), "<aside><slot /></aside>")
+    const components = scanComponents({ root, dir, namespace: "theme" })
+    expect(components[0]).toMatchObject({ name: "theme/Note", label: "Note", group: "cards" })
+  })
 })
