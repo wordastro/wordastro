@@ -139,6 +139,12 @@ const coreTail: MenuDef[] = [
         capability: "theme:edit_styles",
       },
       {
+        id: "styles",
+        label: "Styles",
+        href: "/wa-admin/appearance/styles",
+        capability: "theme:edit_styles",
+      },
+      {
         id: "ai-builder",
         label: "AI Builder",
         href: "/wa-admin/appearance/ai-builder",

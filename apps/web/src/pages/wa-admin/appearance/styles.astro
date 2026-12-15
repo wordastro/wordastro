@@ -1,0 +1,148 @@
+---
+// Appearance → Styles (docs/12 §5): site design tokens stored in `site:theme_tokens` and emitted
+// as CSS variables on public pages. Values are validated by the shared core schema.
+import AdminLayout from "@wa/admin/AdminLayout.astro"
+import { getOptions, setOptions, themeTokensSchema } from "@wa/core"
+import { msg } from "@wa/i18n"
+import { Alert, AlertDescription, Button, Input } from "@wa/ui"
+import { requireAdmin } from "@/lib/admin"
+
+export const prerender = false
+
+const admin = await requireAdmin(Astro, "theme:edit_styles")
+if (admin instanceof Response) return admin
+const { ctx, manifest } = admin
+const { t } = admin.i18n
+
+const COLORS = [
+  { key: "surface", label: msg("Surface"), hint: msg("Page background") },
+  { key: "contrast", label: msg("Contrast"), hint: msg("Body text") },
+  { key: "primary", label: msg("Primary"), hint: msg("Links and buttons") },
+  { key: "background", label: msg("Background"), hint: msg("Interface background") },
+  { key: "foreground", label: msg("Foreground"), hint: msg("Interface text") },
+  { key: "card", label: msg("Card"), hint: msg("Cards and popovers") },
+  { key: "muted", label: msg("Muted"), hint: msg("Secondary surfaces") },
+  { key: "border", label: msg("Border"), hint: msg("Lines and dividers") },
+  { key: "accent1", label: msg("Accent 1"), hint: "" },
+  { key: "accent2", label: msg("Accent 2"), hint: "" },
+  { key: "accent3", label: msg("Accent 3"), hint: "" },
+  { key: "accent4", label: msg("Accent 4"), hint: "" },
+  { key: "accent5", label: msg("Accent 5"), hint: "" },
+  { key: "accent6", label: msg("Accent 6"), hint: "" },
+] as const
+const TYPE = [
+  { key: "fontHeading", label: msg("Heading font"), hint: msg("CSS font-family list") },
+  { key: "fontBody", label: msg("Body font"), hint: msg("CSS font-family list") },
+  { key: "radius", label: msg("Corner radius"), hint: msg("For example 0.5rem") },
+] as const
+
+let notice: { kind: "success" | "error"; message: string } | null = null
+let errors: Record<string, string> = {}
+let stored: Record<string, string> =
+  ((await getOptions(ctx, ["site:theme_tokens"]))["site:theme_tokens"] as Record<string, string>) ??
+  {}
+
+if (Astro.request.method === "POST") {
+  const form = await Astro.request.formData()
+  if (form.get("do") === "reset") {
+    await setOptions(ctx, { "site:theme_tokens": {} })
+    stored = {}
+    notice = { kind: "success", message: msg("Styles reset.") }
+  } else {
+    const raw: Record<string, string> = {}
+    for (const field of [...COLORS, ...TYPE]) {
+      const value = String(form.get(field.key) ?? "").trim()
+      if (value) raw[field.key] = value
+    }
+    const parsed = themeTokensSchema.safeParse(raw)
+    if (parsed.success) {
+      await setOptions(ctx, { "site:theme_tokens": parsed.data })
+      stored = parsed.data
+      notice = { kind: "success", message: msg("Styles saved.") }
+    } else {
+      errors = {}
+      for (const issue of parsed.error.issues) {
+        const key = String(issue.path[0] ?? "surface")
+        if (!errors[key]) errors[key] = issue.message
+      }
+      stored = raw
+      notice = {
+        kind: "error",
+        message: msg("Styles were not saved. Check the highlighted fields."),
+      }
+      Astro.response.status = 422
+    }
+  }
+}
+const FIELD =
+  "h-9 w-full rounded-xs border border-input bg-card px-2 text-admin text-wa-control outline-none placeholder:text-muted-foreground focus-visible:border-primary focus-visible:shadow-wa-focus"
+---
+
+<AdminLayout manifest={manifest} title="Styles" current="/wa-admin/appearance/styles">
+  <div class="flex flex-wrap items-center justify-between gap-2 pb-2">
+    <h1 class="text-admin-title font-normal text-wa-heading">{t("Styles")}</h1>
+    <a href="/wa-admin/appearance/editor" class="inline-flex h-8 items-center rounded-xs border border-wa-control px-3 text-admin font-medium hover:text-primary focus-visible:shadow-wa-focus">{t("Open site editor")}</a>
+  </div>
+  <p class="max-w-3xl text-admin text-muted-foreground">
+    {t("Override the site palette and typography. Links and buttons use the primary colour; empty fields keep the theme default.")}
+  </p>
+  {notice && (
+    <Alert variant={notice.kind === "success" ? "success" : "destructive"} role="status" class="my-3 w-fit">
+      <AlertDescription>{t(notice.message)}</AlertDescription>
+    </Alert>
+  )}
+
+  <form method="post" class="mt-3 flex max-w-4xl flex-col gap-5 text-admin" data-style-form>
+    <section class="flex flex-col gap-2">
+      <h2 class="font-semibold text-wa-heading">{t("Colours")}</h2>
+      <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        {COLORS.map((field) => (
+          <label class="flex flex-col gap-1">
+            <span>{t(field.label)}</span>
+            <Input
+              name={field.key}
+              value={stored[field.key] ?? ""}
+              placeholder={t("Theme colour")}
+              class={FIELD}
+              data-style-token={field.key}
+            />
+            {field.hint && <span class="text-admin-xs text-muted-foreground">{t(field.hint)}</span>}
+            {errors[field.key] && (
+              <span role="alert" class="text-destructive">{t(errors[field.key])}</span>
+            )}
+          </label>
+        ))}
+      </div>
+    </section>
+    <section class="flex flex-col gap-2">
+      <h2 class="font-semibold text-wa-heading">{t("Typography")}</h2>
+      <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        {TYPE.map((field) => (
+          <label class="flex flex-col gap-1">
+            <span>{t(field.label)}</span>
+            <Input
+              name={field.key}
+              value={stored[field.key] ?? ""}
+              class={FIELD}
+              data-style-token={field.key}
+            />
+            <span class="text-admin-xs text-muted-foreground">{t(field.hint)}</span>
+            {errors[field.key] && (
+              <span role="alert" class="text-destructive">{t(errors[field.key])}</span>
+            )}
+          </label>
+        ))}
+      </div>
+    </section>
+    <div class="flex flex-wrap items-center gap-2">
+      <Button type="submit">{t("Save Styles")}</Button>
+      <button
+        type="submit"
+        name="do"
+        value="reset"
+        formnovalidate
+        class="inline-flex h-9 items-center rounded-xs border border-wa-control px-3 font-medium hover:text-primary focus-visible:shadow-wa-focus"
+      >{t("Reset to theme defaults")}</button>
+    </div>
+  </form>
+</AdminLayout>

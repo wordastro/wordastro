@@ -1,0 +1,99 @@
+// Runtime design tokens (docs/12 §5, docs/08 §2.2): a small, validated override set stored in
+// `site:theme_tokens` and emitted as CSS variables on public pages. Only values that cannot
+// break out of the `<style>` element or inject declarations are accepted.
+import { z } from "zod"
+import { msg } from "../msg.ts"
+
+const COLOR =
+  /^(?:#[0-9a-fA-F]{3,8}|(?:rgb|rgba|hsl|hsla|oklch|oklab|lab|lch|color)\([^<>;&]*\)|[a-zA-Z]{3,30})$/
+const FONT = /^[A-Za-z0-9 ,"'-]{1,120}$/
+const RADIUS = /^\d+(?:\.\d+)?(?:px|rem|em)$/
+
+const color = (label: string) =>
+  z
+    .string()
+    .trim()
+    .max(100)
+    .refine((value) => COLOR.test(value), msg(`Enter a valid ${label} color.`))
+const font = z
+  .string()
+  .trim()
+  .max(120)
+  .refine((value) => FONT.test(value), msg("Enter a font family list."))
+
+export const THEME_COLOR_KEYS = [
+  "surface",
+  "contrast",
+  "primary",
+  "background",
+  "foreground",
+  "card",
+  "muted",
+  "border",
+  "accent1",
+  "accent2",
+  "accent3",
+  "accent4",
+  "accent5",
+  "accent6",
+] as const
+
+export const themeTokensSchema = z
+  .object({
+    surface: color("surface"),
+    contrast: color("contrast"),
+    primary: color("primary"),
+    background: color("background"),
+    foreground: color("foreground"),
+    card: color("card"),
+    muted: color("muted"),
+    border: color("border"),
+    accent1: color("accent"),
+    accent2: color("accent"),
+    accent3: color("accent"),
+    accent4: color("accent"),
+    accent5: color("accent"),
+    accent6: color("accent"),
+    fontHeading: font,
+    fontBody: font,
+    radius: z
+      .string()
+      .trim()
+      .max(20)
+      .refine((value) => RADIUS.test(value), msg("Use a pixel or rem length.")),
+  })
+  .partial()
+  .strict()
+
+export type ThemeTokens = z.infer<typeof themeTokensSchema>
+
+const CSS_NAMES: Record<string, string[]> = {
+  surface: ["--color-surface"],
+  contrast: ["--color-contrast"],
+  primary: ["--primary"],
+  background: ["--background"],
+  foreground: ["--foreground"],
+  card: ["--card"],
+  muted: ["--muted"],
+  border: ["--border"],
+  accent1: ["--color-accent-1"],
+  accent2: ["--color-accent-2"],
+  accent3: ["--color-accent-3"],
+  accent4: ["--color-accent-4"],
+  accent5: ["--color-accent-5"],
+  accent6: ["--color-accent-6"],
+  fontHeading: ["--wa-font-heading", "--font-heading"],
+  fontBody: ["--wa-font-body", "--font-sans"],
+  radius: ["--radius-wa", "--radius"],
+}
+
+/** Validated inline CSS for the public theme; empty when nothing is stored. */
+export function themeTokensCss(value: unknown): string {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return ""
+  const parsed = themeTokensSchema.safeParse(value)
+  if (!parsed.success) return ""
+  const declarations = Object.entries(parsed.data)
+    .filter(([key, token]) => token && CSS_NAMES[key])
+    .flatMap(([key, token]) => (CSS_NAMES[key] ?? []).map((name) => `${name}: ${token};`))
+  return declarations.length ? `html:root{${declarations.join("")}}` : ""
+}

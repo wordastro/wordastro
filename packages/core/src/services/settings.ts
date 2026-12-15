@@ -1,5 +1,6 @@
 import { z } from "zod"
 import { msg } from "../msg.ts"
+import { themeTokensSchema } from "./theme-tokens.ts"
 
 // Site settings (docs/06 §11): one zod rule per known `site:*` key. The same
 // schema validates the options route and the admin forms, so no page can store a
@@ -205,6 +206,8 @@ const SITE_SETTINGS: Record<string, z.ZodType> = {
   "site:seo_twitter_card": oneOf(["summary_large_image", "summary"]),
   "site:seo_og": bool,
   "site:seo_twitter": bool,
+  // Appearance → Styles runtime token overrides (docs/12 §5).
+  "site:theme_tokens": themeTokensSchema,
   // Other core settings written by existing screens.
   "site:max_upload_size": integer(1, 1_000_000_000_000),
   "site:revisions_keep": integer(0, 1_000_000),

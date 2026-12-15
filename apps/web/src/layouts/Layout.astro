@@ -8,9 +8,12 @@ interface Props {
   /** Full document title (SEO override); when unset Layout builds "title | siteName". */
   documentTitle?: string
   noindex?: boolean
+  /** Public site token overrides (Appearance → Styles); admin pages leave it unset. */
+  themeCss?: string
+  bodyClass?: string
 }
 
-const { title, documentTitle, noindex: previewNoindex = false } = Astro.props
+const { title, documentTitle, noindex: previewNoindex = false, themeCss, bodyClass } = Astro.props
 const { blogname, blog_public } = await getSiteSettings()
 // Admin pages on this layout (login, 403) set `locals.waI18n`; site pages stay English.
 const { locale, dir } = i18nOf(Astro.locals)
@@ -34,8 +37,9 @@ const noindex =
     {noindex && <meta name="robots" content="noindex" />}
     <title>{documentTitle ?? (title ? `${title} | ${siteName}` : siteName)}</title>
     <slot name="head" />
+    {themeCss && <style is:inline data-wa-theme set:html={themeCss}></style>}
   </head>
-  <body>
+  <body class={bodyClass}>
     <slot />
   </body>
 </html>
