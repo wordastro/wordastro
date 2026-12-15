@@ -72,11 +72,16 @@ const when = (iso: string | null) => (iso ? formatDate(iso, dateLocale, true) : 
                 <td class="py-2 pe-3">{row.hits}</td>
                 <td class="py-2 pe-3">{when(row.lastSeen)}</td>
                 <td class="max-w-64 truncate py-2 pe-3 text-muted-foreground">{row.referrer ?? "—"}</td>
-                <td class="py-2">
+                <td class="flex flex-wrap items-center gap-2 py-2">
                   <a
                     class="text-primary underline"
                     href={`${REDIRECTS}?source=${encodeURIComponent(row.path)}`}
                   >{t("Create redirect")}</a>
+                  <form method="post">
+                    <input type="hidden" name="scope" value="404" />
+                    <input type="hidden" name="id" value={row.id} />
+                    <button type="submit" class="text-destructive underline">{t("Delete")}</button>
+                  </form>
                 </td>
               </tr>
             ))}
