@@ -33,7 +33,7 @@ const plan = {
       items: [{ title: "Sourdough", text: "Naturally leavened." }],
     },
   ],
-  pages: [],
+  pages: [{ title: "About", body: "# About\n\nOur story." }],
 }
 
 const okReply = (content: string) =>
@@ -76,13 +76,40 @@ await describeEachTarget("AI builder API", (openDb) => {
     expect(fetchMock).toHaveBeenCalledTimes(1)
 
     vi.unstubAllGlobals()
+    const pagesCollection = await call(app, "/wa-api/collections", {
+      cookie: admin,
+      body: { slug: "pages", label: "Pages", labelSingular: "Page" },
+    })
+    expect(pagesCollection.status).toBe(201)
     const built = await call(app, "/wa-api/ai/builder/build", {
       cookie: admin,
       body: { brief: "A bakery in Telluride", plan },
     })
     expect(built.status).toBe(200)
-    const result = (await json<Envelope<{ design: { content: unknown[] } }>>(built)).data
+    type BuiltBody = Envelope<{
+      design: { content: unknown[] }
+      pages: { title: string; slug: string }[]
+      menu: { id: string; items: number } | null
+    }>
+    const result = (await json<BuiltBody>(built)).data
     expect(result.design.content.length).toBeGreaterThanOrEqual(2)
+    expect(result.pages.map((page) => page.title)).toEqual(["About"])
+    expect(result.menu).toMatchObject({ label: "Primary", items: 2 })
+    const menuItems = await db.all("SELECT label, url FROM menu_items ORDER BY sort_order")
+    expect(menuItems.map((row) => [row.label, row.url])).toEqual([
+      ["Home", "/"],
+      ["About", `/${result.pages[0]?.slug}/`],
+    ])
+    const primary = await db.all(
+      "SELECT menu_id FROM menu_locations WHERE location = 'primary' AND locale = 'en'",
+    )
+    expect(primary[0]?.menu_id).toBe(result.menu?.id)
+    const secondBuild = await call(app, "/wa-api/ai/builder/build", {
+      cookie: admin,
+      body: { brief: "A bakery in Telluride", plan },
+    })
+    expect((await json<Envelope<{ menu: unknown }>>(secondBuild)).data.menu).toBeNull()
+    expect((await db.all("SELECT id FROM menus")).length).toBe(1)
     const rows = await db.all("SELECT value FROM options WHERE key = 'site:blogname'")
     expect(JSON.parse(String(rows[0]?.value))).toBe("Ridge Bakery")
     const designs = await db.all("SELECT content FROM theme_templates WHERE slug = 'front-page'")

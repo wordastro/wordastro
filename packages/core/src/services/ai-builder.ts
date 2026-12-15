@@ -3,10 +3,14 @@
 // saves the home design, updates site settings and creates draft pages for the planned pages.
 import { type BlockNode, newKey } from "@wa/blocks"
 import { z } from "zod"
+import { can } from "../auth/capabilities.ts"
 import { completeChat } from "./ai.ts"
 import { loadCollection } from "./collections.ts"
 import { parseInput, requireCan, type ServiceContext, ServiceError } from "./context.ts"
 import { createEntry } from "./entries.ts"
+import { addMenuItem } from "./menu-items.ts"
+import { getMenuLocations, setMenuLocations } from "./menu-locations.ts"
+import { createMenu, listMenus, MENU_CAPABILITY } from "./menus.ts"
 import { setOptions } from "./options.ts"
 import { checkDesign, saveSiteDesign } from "./site-design.ts"
 
@@ -75,7 +79,8 @@ export interface BuilderPlanResult {
 
 export interface BuilderBuildResult extends BuilderPlanResult {
   design: { id: string | null; revision: number; content: BlockNode[] }
-  pages: { id: string; title: string }[]
+  pages: { id: string; title: string; slug: string }[]
+  menu: { id: string; label: string; items: number } | null
   steps: string[]
 }
 
@@ -328,7 +333,7 @@ export async function buildSite(
     "site:blogname": result.plan.title,
     "site:blogdescription": result.plan.tagline,
   })
-  const pages: { id: string; title: string }[] = []
+  const pages: { id: string; title: string; slug: string }[] = []
   if (data.plan?.pages?.length && (await loadCollection(ctx, "pages"))) {
     for (const page of data.plan.pages) {
       try {
@@ -339,18 +344,51 @@ export async function buildSite(
           contentFormat: "markdown",
           content: page.body,
         })
-        pages.push({ id: created.id, title: page.title })
+        pages.push({ id: created.id, title: page.title, slug: created.slug })
       } catch (error) {
         if (!(error instanceof ServiceError)) throw error
       }
     }
   }
+  const menu = await buildPrimaryMenu(ctx, pages)
   return {
     plan: result.plan,
     model: result.model,
     fallback: result.fallback,
     design,
     pages,
+    menu,
     steps: BUILDER_STEPS,
   }
+}
+
+/** Creates and assigns a primary menu with Home and the generated pages, when none is assigned. */
+async function buildPrimaryMenu(
+  ctx: ServiceContext,
+  pages: readonly { title: string; slug: string }[],
+): Promise<BuilderBuildResult["menu"]> {
+  if (!can(ctx.user, MENU_CAPABILITY)) return null
+  const locations = await getMenuLocations(ctx, { locale: "en" })
+  if (locations.locations.find((item) => item.location === "primary")?.menuId) return null
+  const existing = await listMenus(ctx)
+  let name = "primary"
+  let suffix = 1
+  while (existing.some((row) => row.name === name)) {
+    suffix += 1
+    name = `primary-${suffix}`
+  }
+  const menu = await createMenu(ctx, { label: "Primary", name, locale: "en" })
+  let items = 0
+  await addMenuItem(ctx, menu.id, { kind: "custom", label: "Home", url: "/" })
+  items += 1
+  for (const page of pages) {
+    await addMenuItem(ctx, menu.id, {
+      kind: "custom",
+      label: page.title,
+      url: `/${page.slug}/`,
+    })
+    items += 1
+  }
+  await setMenuLocations(ctx, { locale: "en", locations: { primary: menu.id } })
+  return { id: menu.id, label: menu.label, items }
 }
