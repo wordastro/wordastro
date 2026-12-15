@@ -8,6 +8,7 @@ import {
   createPreviewUrl,
   type EntryView,
   ensureTerms,
+  entryFieldGroups,
   getEditLock,
   getEntry,
   listAuthors,
@@ -61,6 +62,8 @@ export interface EntryEditScreen {
   revisionList: Awaited<ReturnType<typeof listRevisions>>
   /** Active edit lock on this entry (docs/07 §4.8). */
   lock: { userName: string; mine: boolean } | null
+  /** Field groups matching this collection, used to group the custom field panels. */
+  fieldGroups: { key: string; title: string; settings: Record<string, unknown> }[]
   /** Template/deployed components for the Markdown editor's Insert component dialog. */
   components: EditorComponent[]
   words: number
@@ -253,6 +256,7 @@ async function sidePanel(
         (item) => item.id !== entry?.id,
       )
     : null
+  const fieldGroups = await entryFieldGroups(ctx, collection.slug).catch(() => [])
   const revisionList = entry ? await listRevisions(ctx, entry.id) : []
   const lock = entry
     ? await getEditLock(ctx, entry.id)
@@ -276,6 +280,7 @@ async function sidePanel(
     revisions: revisionList.length,
     revisionList,
     lock,
+    fieldGroups,
     components: await editorComponents(admin).catch(() => []),
     // shortcut: whitespace word count; the reading-time recipe (docs/06 §3.2) replaces it.
     words: body ? body.trim().split(/\s+/).filter(Boolean).length : 0,

@@ -42,6 +42,7 @@ test("creates a field group and uses its fields on a post", async ({ page, reque
     await page.getByLabel("Add title").fill("Field group post")
     const panel = page.locator("[data-entry-fields]")
     await expect(panel).toBeVisible()
+    await expect(panel).toContainText("Dish details")
     await expect(panel.locator("#field-notes")).toHaveValue("Default note")
     await panel.locator("#field-price").fill("14")
     await panel.locator("#field-notes").fill("Fresh bread")

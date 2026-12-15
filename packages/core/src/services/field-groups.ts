@@ -405,3 +405,20 @@ export async function deleteFieldGroup(
   await refreshCollections(ctx, mirroredCollections(current.location, true))
   return { key, deleted: true }
 }
+
+/** Active field groups whose location rules match an entry editor collection (for panel display). */
+export async function entryFieldGroups(
+  ctx: ServiceContext,
+  collectionSlug: string,
+): Promise<{ key: string; title: string; settings: Record<string, unknown> }[]> {
+  requireCan(ctx, "content:read")
+  const rows = await ctx.platform.db.client
+    .select()
+    .from(fieldGroups)
+    .where(and(eq(fieldGroups.status, "publish"), eq(fieldGroups.active, true)))
+    .orderBy(asc(fieldGroups.menuOrder), asc(fieldGroups.title))
+  return rows
+    .map(viewOf)
+    .filter((group) => matchLocation(group.location, { postType: collectionSlug }))
+    .map((group) => ({ key: group.key, title: group.title, settings: group.settings }))
+}
