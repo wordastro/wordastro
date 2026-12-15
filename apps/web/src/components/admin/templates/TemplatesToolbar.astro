@@ -1,0 +1,32 @@
+---
+import { i18nOf } from "@wa/i18n"
+import { LayoutGrid, Search } from "@wa/icons/astro"
+
+interface Props {
+  search: string
+}
+
+const { search } = Astro.props
+const { t } = i18nOf(Astro.locals)
+---
+
+<div class="flex flex-wrap items-center gap-2 border-b border-wa-nav-tab px-6 py-3">
+  <form method="get" role="search" class="flex items-center gap-2">
+    <div class="relative flex items-center">
+      <Search size={18} aria-hidden="true" class="pointer-events-none absolute start-3 text-wa-table-cell" />
+      <input
+        type="search"
+        name="s"
+        value={search}
+        placeholder={t("Search")}
+        aria-label={t("Search templates")}
+        class="h-9 w-64 rounded-xs border border-wa-control bg-card ps-9 pe-3 text-admin text-wa-control placeholder:text-wa-table-cell focus-visible:shadow-wa-focus"
+      />
+    </div>
+  </form>
+  <div class="ms-auto flex items-center gap-2 text-wa-table-cell" aria-hidden="true">
+    <span class="flex size-8 items-center justify-center rounded-xs border border-wa-nav-tab">
+      <LayoutGrid size={18} />
+    </span>
+  </div>
+</div>

@@ -1,0 +1,127 @@
+---
+import { i18nOf } from "@wa/i18n"
+import { Check, ChevronLeft, LayoutGrid, LayoutTemplate, Lock } from "@wa/icons/astro"
+import { type PatternQuery, patternsHref } from "./helpers"
+
+interface Props {
+  query: PatternQuery
+  partsFilters: readonly { id: string; label: string }[]
+  themeParts: readonly { area: string }[]
+  categories: [string, number][]
+  allPatternsCount: number
+  patternsCount: number
+  syncedCount: number
+}
+
+const {
+  query,
+  partsFilters,
+  themeParts,
+  categories,
+  allPatternsCount,
+  patternsCount,
+  syncedCount,
+} = Astro.props
+const { t } = i18nOf(Astro.locals)
+const { isParts, partsFilter, category, sync, search } = query
+const row =
+  "flex h-10 items-center gap-3 rounded-xs px-3 text-sidebar-foreground hover:bg-white/10 focus-visible:shadow-wa-focus focus-visible:outline-none"
+---
+
+<aside
+  class="hidden w-[295px] shrink-0 flex-col bg-sidebar text-sidebar-foreground lg:flex"
+  data-patterns-sidebar
+>
+  <div class="flex flex-col gap-5 px-5 pt-5 pb-4">
+    <a
+      href="/wa-admin/appearance/editor"
+      aria-label={t("Open site editor")}
+      class="flex size-6 items-center justify-start rounded-xs text-sidebar-foreground hover:text-sidebar-primary focus-visible:shadow-wa-focus"
+    >
+      <ChevronLeft size={24} aria-hidden="true" />
+    </a>
+    <div>
+      <h1 class="text-[23px] leading-tight font-normal text-sidebar-foreground">{t("Patterns")}</h1>
+      <p class="mt-2 max-w-[230px] text-admin leading-snug text-sidebar-accent-foreground">
+        {t("Manage what patterns are available when editing your site.")}
+      </p>
+    </div>
+  </div>
+  <nav aria-label={t("Pattern categories")} class="min-h-0 flex-1 overflow-y-auto px-3 pb-4">
+    <ul class="flex flex-col gap-0.5 text-admin">
+      {partsFilters.map((item, index) => (
+        <li>
+          <a
+            href={patternsHref(query, { parts: item.id, cat: "", sync: "" })}
+            aria-current={isParts && partsFilter === item.id ? "page" : undefined}
+            class:list={[
+              row,
+              index === 0 && "mt-1 text-admin-lg",
+              isParts && partsFilter === item.id && "bg-white/10",
+            ]}
+          >
+            <LayoutTemplate size={18} aria-hidden="true" class="shrink-0 opacity-80" />
+            <span class="flex-1">{t(item.label)}</span>
+            <span class="text-sidebar-accent-foreground">
+              {item.id === "all"
+                ? themeParts.length
+                : themeParts.filter((part) => part.area === item.id).length}
+            </span>
+          </a>
+        </li>
+      ))}
+      <li class="my-2 border-t border-white/10"></li>
+      <li>
+        <a
+          href={patternsHref(query, { parts: null, cat: "", sync: "", s: search })}
+          aria-current={!isParts && !category && !sync ? "page" : undefined}
+          class:list={[row, "text-admin-lg", !isParts && !category && !sync && "bg-white/10"]}
+        >
+          <LayoutGrid size={18} aria-hidden="true" class="shrink-0 opacity-90" />
+          <span class="flex-1">{t("All patterns")}</span>
+          <span class="text-sidebar-accent-foreground">{allPatternsCount}</span>
+        </a>
+      </li>
+      {categories.map(([name, count]) => (
+        <li>
+          <a
+            href={patternsHref(query, { parts: null, cat: name, sync: "" })}
+            aria-current={!isParts && category === name ? "page" : undefined}
+            class:list={[row, !isParts && category === name && "bg-white/10"]}
+          >
+            <LayoutGrid size={18} aria-hidden="true" class="shrink-0 opacity-70" />
+            <span class="flex-1 truncate">{name}</span>
+            <span class="text-sidebar-accent-foreground">{count}</span>
+          </a>
+        </li>
+      ))}
+      <li class="my-2 border-t border-white/10"></li>
+      <li>
+        <a
+          href={patternsHref(query, { parts: null, cat: "", sync: "synced" })}
+          aria-current={!isParts && sync === "synced" ? "page" : undefined}
+          class:list={[row, !isParts && sync === "synced" && "bg-white/10"]}
+        >
+          <Lock size={18} aria-hidden="true" class="shrink-0 opacity-70" />
+          <span class="flex-1">{t("Synced")}</span>
+          <span class="text-sidebar-accent-foreground">{syncedCount}</span>
+        </a>
+      </li>
+      <li>
+        <a
+          href={patternsHref(query, { parts: null, cat: "", sync: "unsynced" })}
+          aria-current={!isParts && sync === "unsynced" ? "page" : undefined}
+          class:list={[row, !isParts && sync === "unsynced" && "bg-white/10"]}
+        >
+          <LayoutGrid size={18} aria-hidden="true" class="shrink-0 opacity-70" />
+          <span class="flex-1">{t("Not synced")}</span>
+          <span class="text-sidebar-accent-foreground">{patternsCount - syncedCount}</span>
+        </a>
+      </li>
+    </ul>
+  </nav>
+  <div class="mt-auto flex items-center gap-2 border-t border-white/10 px-5 py-4 text-admin text-sidebar-foreground">
+    <Check size={16} aria-hidden="true" />
+    <span>{t("Saved")}</span>
+  </div>
+</aside>

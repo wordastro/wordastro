@@ -1,0 +1,26 @@
+---
+import { i18nOf } from "@wa/i18n"
+import { Plus } from "@wa/icons/astro"
+
+interface Props {
+  heading: string
+  description: string
+}
+
+const { heading, description } = Astro.props
+const { t } = i18nOf(Astro.locals)
+---
+
+<div class="flex flex-wrap items-start justify-between gap-3 px-6 pt-4 pb-3">
+  <div>
+    <h2 class="text-admin-title font-normal text-wa-heading">{heading}</h2>
+    <p class="mt-1 text-admin text-wa-table-cell">{description}</p>
+  </div>
+  <a
+    href="/wa-admin/appearance/patterns/new"
+    class="inline-flex h-9 items-center gap-1.5 rounded-xs bg-primary px-3 text-admin font-medium text-primary-foreground hover:bg-wa-primary-hover focus-visible:shadow-wa-focus"
+  >
+    <Plus size={16} aria-hidden="true" />
+    {t("Add Pattern")}
+  </a>
+</div>

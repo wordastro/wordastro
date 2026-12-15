@@ -1,0 +1,15 @@
+---
+import { i18nOf } from "@wa/i18n"
+
+interface Props {
+  count: number
+}
+
+const { count } = Astro.props
+const { t } = i18nOf(Astro.locals)
+---
+
+<div class="flex items-center justify-between border-t border-wa-nav-tab px-6 py-3 text-admin text-wa-table-cell">
+  <span>{t("Page 1")}</span>
+  <span>{count} {count === 1 ? t("pattern") : t("patterns")}</span>
+</div>

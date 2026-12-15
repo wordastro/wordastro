@@ -14,3 +14,10 @@
 - Never use `pkill` or `killall`.
 - Site and admin (Astro) pages are covered by `e2e` tests (docs/19): `bun run test:e2e`.
 - CI runs locally via `bun run ci`; the `.githooks/pre-push` hook runs it before every push (skip with `SKIP_CI=1`).
+
+## Component modularity (README rule 10, docs/17 §2)
+
+- Never put a whole admin screen in one large `.astro` page. Pages under `apps/web/src/pages/wa-admin` only load data and compose imported components; a page over ~200 lines or with multiple responsibilities must be split.
+- Put screen parts in a folder under `apps/web/src/components/admin/<screen>/` (e.g. `styles/`, `patterns/`, `templates/`, `identity/`): sidebar, header, toolbar, cards/grid, forms, server handlers, data modules. Import the smallest reusable piece; do not duplicate markup across screens.
+- Client state and interactive controls belong in Svelte 5 islands (`client:only="svelte"` when early clicks matter), using **Nanostores** (`nanostores`, `@nanostores/persistent`) for shared state; keep static markup in Bejamas/Astro components. Avoid growing inline vanilla `<script>` blocks in Astro pages.
+- Check every new or edited screen: `wc -l` each page/component, keep files near ~200 lines, and run `bun run --cwd apps/web check`, `node scripts/check-admin-ui.mjs ...`, and the related `e2e/browser` spec.

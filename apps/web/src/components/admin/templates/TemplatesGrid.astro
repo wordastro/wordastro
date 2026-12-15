@@ -1,0 +1,31 @@
+---
+import { i18nOf } from "@wa/i18n"
+import type { TemplateCardView } from "./server"
+import TemplateCard from "./TemplateCard.astro"
+
+interface Props {
+  templates: TemplateCardView[]
+  themeLabel: string
+}
+
+const { templates, themeLabel } = Astro.props
+const { t } = i18nOf(Astro.locals)
+---
+
+{templates.length === 0 ? (
+  <div class="flex flex-1 items-center justify-center px-6 py-16 text-admin text-wa-table-cell">
+    {t("No templates match your search.")}
+  </div>
+) : (
+  <div
+    class="grid flex-1 grid-cols-1 gap-x-5 gap-y-7 overflow-y-auto p-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
+    data-templates-grid
+  >
+    {templates.map((template) => <TemplateCard {template} {themeLabel} />)}
+  </div>
+)}
+
+<div class="flex items-center justify-between border-t border-wa-nav-tab px-6 py-3 text-admin text-wa-table-cell">
+  <span>{t("Page 1")}</span>
+  <span>{templates.length} {templates.length === 1 ? t("template") : t("templates")}</span>
+</div>

@@ -1,0 +1,58 @@
+---
+import { i18nOf } from "@wa/i18n"
+import { Check, ChevronLeft, LayoutGrid, LayoutTemplate } from "@wa/icons/astro"
+
+interface Props {
+  themeLabel: string
+}
+
+const { themeLabel } = Astro.props
+const { t } = i18nOf(Astro.locals)
+const row =
+  "flex h-10 items-center gap-3 rounded-xs px-3 text-sidebar-foreground hover:bg-white/10 focus-visible:shadow-wa-focus focus-visible:outline-none"
+---
+
+<aside
+  class="hidden w-[295px] shrink-0 flex-col bg-sidebar text-sidebar-foreground lg:flex"
+  data-templates-sidebar
+>
+  <div class="flex flex-col gap-5 px-5 pt-5 pb-4">
+    <a
+      href="/wa-admin/appearance/editor"
+      aria-label={t("Open site editor")}
+      class="flex size-6 items-center justify-start rounded-xs text-sidebar-foreground hover:text-sidebar-primary focus-visible:shadow-wa-focus"
+    >
+      <ChevronLeft size={24} aria-hidden="true" />
+    </a>
+    <div>
+      <h1 class="text-[23px] leading-tight font-normal text-sidebar-foreground">{t("Templates")}</h1>
+      <p class="mt-2 max-w-[230px] text-admin leading-snug text-sidebar-accent-foreground">
+        {t("Create new templates, or reset any customizations made to the templates supplied by your theme.")}
+      </p>
+    </div>
+  </div>
+  <nav aria-label={t("Template categories")} class="flex-1 px-3 pb-4">
+    <ul class="flex flex-col gap-0.5 text-admin-lg">
+      <li>
+        <a
+          href="/wa-admin/appearance/templates"
+          aria-current="page"
+          class:list={[row, "bg-white/10"]}
+        >
+          <LayoutTemplate size={20} aria-hidden="true" class="shrink-0 opacity-90" />
+          <span>{t("All templates")}</span>
+        </a>
+      </li>
+      <li>
+        <a href="/wa-admin/appearance/templates?theme=twentyfive" class={row}>
+          <LayoutGrid size={20} aria-hidden="true" class="shrink-0 opacity-70" />
+          <span>{themeLabel}</span>
+        </a>
+      </li>
+    </ul>
+  </nav>
+  <div class="mt-auto flex items-center gap-2 border-t border-white/10 px-5 py-4 text-admin text-sidebar-foreground">
+    <Check size={16} aria-hidden="true" />
+    <span>{t("Saved")}</span>
+  </div>
+</aside>

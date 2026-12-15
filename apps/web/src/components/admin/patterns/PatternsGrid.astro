@@ -1,0 +1,33 @@
+---
+import type { PatternView } from "@wa/core"
+import { i18nOf } from "@wa/i18n"
+import PatternCard from "./PatternCard.astro"
+
+interface Props {
+  filtered: (PatternView & { area?: string })[]
+  patternsCount: number
+}
+
+const { filtered, patternsCount } = Astro.props
+const { t } = i18nOf(Astro.locals)
+---
+
+{filtered.length === 0 ? (
+  <div class="flex flex-1 flex-col items-center justify-center gap-2 px-6 py-16 text-center text-admin text-wa-table-cell">
+    <p>
+      {patternsCount === 0
+        ? t("No patterns yet. Create a synced section from the site editor.")
+        : t("No patterns match your search.")}
+    </p>
+    <a href="/wa-admin/appearance/editor" class="text-primary underline hover:no-underline">
+      {t("Open site editor")}
+    </a>
+  </div>
+) : (
+  <div
+    class="grid flex-1 grid-cols-1 gap-x-5 gap-y-7 overflow-y-auto p-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
+    data-patterns-grid
+  >
+    {filtered.map((pattern) => <PatternCard pattern={pattern} />)}
+  </div>
+)}
