@@ -49,7 +49,7 @@ const { t } = i18nOf(Astro.locals)
                           <label class="flex flex-col gap-1">
                             <span>{t(field.label)}</span>
                             <StyleColorField
-                              client:load
+                              client:only="svelte"
                               name={field.key}
                               value={stored[field.key] ?? ""}
                               placeholder={t("Theme colour")}

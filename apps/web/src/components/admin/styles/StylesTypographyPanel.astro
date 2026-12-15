@@ -47,7 +47,7 @@ const typesetIndex = Math.max(
                     <p class="text-admin-xs font-semibold uppercase tracking-wide text-wa-control">
                       {t("Typesets")}
                     </p>
-                    <StyleTypesets client:load typesets={[...TYPESETS]} initialIndex={typesetIndex} />
+                    <StyleTypesets client:only="svelte" typesets={[...TYPESETS]} initialIndex={typesetIndex} />
                   </div>
                   <div>
                     <p class="text-admin-xs font-semibold uppercase tracking-wide text-wa-control">
@@ -60,7 +60,7 @@ const typesetIndex = Math.max(
                             {t(field.label)}
                           </span>
                           <StyleTokenField
-                            client:load
+                            client:only="svelte"
                             name={field.key}
                             value={stored[field.key] ?? ""}
                             placeholder={t("Theme font family")}

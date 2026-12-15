@@ -58,7 +58,7 @@ const gradientLabels = [1, 2, 3].map((number) => t("Gradient preset {number}", {
                         <label class="flex flex-col gap-1">
                           <span>{t("Image URL")}</span>
                           <StyleTokenField
-                            client:load
+                            client:only="svelte"
                             name="backgroundImage"
                             value={stored.backgroundImage ?? ""}
                             placeholder="https://example.com/background.jpg"
@@ -108,7 +108,7 @@ const gradientLabels = [1, 2, 3].map((number) => t("Gradient preset {number}", {
                               >{t("Upload files")}</a>
                             </div>
                             <StyleBackgroundMediaPicker
-                              client:load
+                              client:only="svelte"
                               images={backgroundImages}
                               labels={mediaLabels}
                               returnTo="/wa-admin/appearance/styles?section=background"
@@ -141,7 +141,7 @@ const gradientLabels = [1, 2, 3].map((number) => t("Gradient preset {number}", {
                           <label class="flex flex-col gap-1">
                             <span>{t(field.label)}</span>
                             <StyleColorField
-                              client:load
+                              client:only="svelte"
                               name={field.key}
                               value={stored[field.key] ?? ""}
                               placeholder={t("Theme colour")}
@@ -180,7 +180,7 @@ const gradientLabels = [1, 2, 3].map((number) => t("Gradient preset {number}", {
                         <label class="flex flex-col gap-1">
                           <span>{t("CSS gradient")}</span>
                           <StyleGradientField
-                            client:load
+                            client:only="svelte"
                             name="backgroundGradient"
                             value={stored.backgroundGradient ?? ""}
                             placeholder="linear-gradient(135deg, var(--primary), var(--background))"

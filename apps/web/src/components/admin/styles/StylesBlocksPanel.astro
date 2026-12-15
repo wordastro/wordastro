@@ -27,7 +27,7 @@ const translatedBlocks = BLOCKS.map((block) => ({ type: block.type, label: t(blo
                   ) : (
                     <>
                       <StyleBlocksList
-                        client:load
+                        client:only="svelte"
                         blocks={translatedBlocks}
                         searchLabel={t("Search blocks")}
                         placeholder={t("Search")}

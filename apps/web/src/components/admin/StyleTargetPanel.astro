@@ -82,7 +82,7 @@ const translatedErrors = Object.fromEntries(
 
   <div class="flex min-h-24 items-center justify-center rounded-xs border border-wa-nav-tab bg-card p-4">
     <StyleBlockPreview
-      client:load
+      client:only="svelte"
       variant={previewVariant}
       text={previewVariant === "paragraph" ? t(previewText.paragraph) : previewText[previewVariant]}
       initialStyle={values}
@@ -90,7 +90,7 @@ const translatedErrors = Object.fromEntries(
   </div>
 
   <StyleTargetControls
-    client:load
+    client:only="svelte"
     typeKey={typeKey}
     initialStyle={values}
     errors={translatedErrors}
