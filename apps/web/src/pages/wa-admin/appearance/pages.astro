@@ -2,7 +2,8 @@
 // Appearance → Pages (site editor reference SE04-SE05): page list inside the Design shell with
 // status filters, search, Add Page and a live site preview.
 import AdminLayout from "@wa/admin/AdminLayout.astro"
-import { listEntries } from "@wa/core"
+import { buildPermalink, loadPermalinkConfig } from "@wa/content"
+import { createPreviewUrl, getEntry, listEntries } from "@wa/core"
 import { entries, user } from "@wa/db"
 import {
   Check,
@@ -55,6 +56,7 @@ const STATUS_ICON: Record<string, typeof FileText> = {
   trash: X,
 }
 
+const selectedId = Astro.url.searchParams.get("page") ?? ""
 const rawStatus = Astro.url.searchParams.get("status") ?? "all"
 const status = STATUSES.some((item) => item.id === rawStatus) ? rawStatus : "all"
 const search = (Astro.url.searchParams.get("s") ?? "").trim()
@@ -94,6 +96,20 @@ const authors = new Map(
           .catch(() => [])
       ).map((row) => [row.id, row.name]),
 )
+let previewUrl = "/"
+if (selectedId) {
+  const selected =
+    rows.find((row) => row.id === selectedId) ?? (await getEntry(ctx, selectedId).catch(() => null))
+  if (selected && selected.collection === "pages") {
+    if (selected.status === "published") {
+      const config = await loadPermalinkConfig(ctx.platform)
+      const route = config.routes.find((item) => item.collection === "pages")
+      if (route) previewUrl = buildPermalink(route.pattern, selected, config.trailingSlash)
+    } else if (selected.status !== "trash") {
+      previewUrl = (await createPreviewUrl(ctx, "pages", selected.id).catch(() => null))?.url ?? "/"
+    }
+  }
+}
 const sidebarRow =
   "flex h-10 items-center gap-3 rounded-xs px-3 text-sidebar-foreground hover:bg-white/10 focus-visible:shadow-wa-focus focus-visible:outline-none"
 const linkFor = (next: { status?: string; s?: string }) => {
@@ -104,6 +120,13 @@ const linkFor = (next: { status?: string; s?: string }) => {
   if (nextSearch) params.set("s", nextSearch)
   const qs = params.toString()
   return `/wa-admin/appearance/pages${qs ? `?${qs}` : ""}`
+}
+const selectFor = (id: string) => {
+  const params = new URLSearchParams()
+  if (status !== "all") params.set("status", status)
+  if (search) params.set("s", search)
+  params.set("page", id)
+  return `/wa-admin/appearance/pages?${params.toString()}`
 }
 ---
 
@@ -198,14 +221,22 @@ const linkFor = (next: { status?: string; s?: string }) => {
           <ul class="flex flex-1 flex-col divide-y divide-wa-nav-tab overflow-y-auto" data-pages-list>
             {filtered.map((row) => {
               const StatusIcon = STATUS_ICON[row.status] ?? FileText
+              const selected = row.id === selectedId
               return (
-                <li class="flex items-center gap-3 px-4 py-3" data-page-row={row.id}>
+                <li
+                  class:list={[
+                    "flex items-center gap-3 px-4 py-3",
+                    selected && "bg-background",
+                  ]}
+                  data-page-row={row.id}
+                  data-selected={selected ? "true" : undefined}
+                >
                   <span class="flex size-12 shrink-0 items-center justify-center rounded-xs border border-wa-nav-tab bg-background text-wa-table-cell">
                     <FileText size={20} aria-hidden="true" />
                   </span>
                   <div class="flex min-w-0 flex-1 flex-col gap-1">
                     <a
-                      href={`/wa-admin/pages/${row.id}`}
+                      href={selectFor(row.id)}
                       class="truncate text-admin font-medium text-wa-heading hover:underline"
                     >{row.title || row.slug}</a>
                     <span class="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-admin-xs text-wa-table-cell">
@@ -216,6 +247,12 @@ const linkFor = (next: { status?: string; s?: string }) => {
                       </span>
                     </span>
                   </div>
+                  {selected && row.status !== "trash" && (
+                    <a
+                      href={`/wa-admin/pages/${row.id}`}
+                      class="text-admin-xs font-medium text-primary hover:underline"
+                    >{t("Edit")}</a>
+                  )}
                   <a
                     href={`/wa-admin/pages/${row.id}`}
                     aria-label={t("Actions for {title}", { title: row.title || row.slug })}
@@ -234,7 +271,7 @@ const linkFor = (next: { status?: string; s?: string }) => {
         class="min-w-0 flex-1 overflow-hidden rounded-lg border border-wa-nav-tab bg-card"
         data-pages-preview-wrap
       >
-        <iframe src="/" title={t("Site preview")} class="h-full w-full bg-card" data-pages-preview></iframe>
+        <iframe src={previewUrl} title={t("Site preview")} class="h-full w-full bg-card" data-pages-preview></iframe>
       </div>
     </div>
   </div>

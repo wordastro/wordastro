@@ -25,6 +25,18 @@ test("lists and filters pages inside the Design shell", async ({ page, request }
     await expect(row).toContainText(title)
     await expect(row).toContainText("Draft")
 
+    await row.getByRole("link", { name: title, exact: true }).click()
+    await expect(page).toHaveURL(new RegExp(`page=${entry.id}`))
+    await expect(page.locator("iframe[data-pages-preview]")).toHaveAttribute("src", /\?p=/)
+    const preview = page.frameLocator("iframe[data-pages-preview]")
+    await expect(preview.getByRole("heading", { level: 1, name: title })).toBeVisible({
+      timeout: 10_000,
+    })
+    await expect(page.locator(`[data-page-row="${entry.id}"]`)).toHaveAttribute(
+      "data-selected",
+      "true",
+    )
+
     await page.getByRole("link", { name: "Published", exact: true }).click()
     await expect(page).toHaveURL(/status=published/)
     await expect(row).toHaveCount(0)
