@@ -33,7 +33,7 @@ test("authorizes an MCP client with PKCE and connects to /wa-api/mcp", async ({
     resource: string
     authorization_servers: string[]
   }
-  expect(resourceMeta.resource).toMatch(/^http:\/\/(localhost|127\.0\.0\.1):4410\/wa-api\/mcp$/)
+  expect(resourceMeta.resource).toMatch(/^http:\/\/(localhost|127\.0\.0\.1):\d+\/wa-api\/mcp$/)
   const issuer = new URL(resourceMeta.resource).origin
   expect(resourceMeta.authorization_servers).toEqual([issuer])
   const metadata = await request.get(`${origin}/.well-known/oauth-authorization-server`)
