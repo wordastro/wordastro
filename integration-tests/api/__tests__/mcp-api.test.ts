@@ -22,6 +22,10 @@ interface JsonRpcResponse {
     content?: { type: string; text: string }[]
     isError?: boolean
     protocolVersion?: string
+    resources?: { uri: string }[]
+    contents?: { uri: string; text: string }[]
+    prompts?: { name: string }[]
+    messages?: { content: { text: string } }[]
   }
   error?: { code: number; message: string }
 }
@@ -122,6 +126,43 @@ await describeEachTarget("MCP server API", (openDb) => {
       method: "unknown/method",
     })
     expect((await json<JsonRpcResponse>(unknown)).error?.code).toBe(-32601)
+
+    const resources = (
+      await json<JsonRpcResponse>(
+        await rpc(app, full, { jsonrpc: "2.0", id: 7, method: "resources/list" }),
+      )
+    ).result?.resources
+    expect(resources?.map((resource) => resource.uri)).toEqual(["wa://schema", "wa://site"])
+    const schemaResource = (
+      await json<JsonRpcResponse>(
+        await rpc(app, full, {
+          jsonrpc: "2.0",
+          id: 8,
+          method: "resources/read",
+          params: { uri: "wa://schema" },
+        }),
+      )
+    ).result?.contents?.[0]
+    expect(schemaResource).toMatchObject({ uri: "wa://schema" })
+    expect(schemaResource?.text).toContain('"slug":"posts"')
+
+    const prompts = (
+      await json<JsonRpcResponse>(
+        await rpc(app, full, { jsonrpc: "2.0", id: 9, method: "prompts/list" }),
+      )
+    ).result?.prompts
+    expect(prompts?.map((prompt) => prompt.name)).toContain("build-site")
+    const prompt = (
+      await json<JsonRpcResponse>(
+        await rpc(app, full, {
+          jsonrpc: "2.0",
+          id: 10,
+          method: "prompts/get",
+          params: { name: "build-site", arguments: { brief: "A bakery" } },
+        }),
+      )
+    ).result?.messages?.[0]
+    expect(prompt?.content.text).toContain("A bakery")
 
     const activity = await db.all("SELECT tool, status FROM mcp_activity ORDER BY at")
     expect(activity.map((row) => [row.tool, row.status])).toEqual([
