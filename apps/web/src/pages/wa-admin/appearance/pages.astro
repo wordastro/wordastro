@@ -1,0 +1,241 @@
+---
+// Appearance → Pages (site editor reference SE04-SE05): page list inside the Design shell with
+// status filters, search, Add Page and a live site preview.
+import AdminLayout from "@wa/admin/AdminLayout.astro"
+import { listEntries } from "@wa/core"
+import { entries, user } from "@wa/db"
+import {
+  Check,
+  ChevronLeft,
+  CircleCheck,
+  Clock,
+  EllipsisVertical,
+  FileText,
+  LayoutGrid,
+  Lock,
+  Pencil,
+  Plus,
+  Search,
+  SlidersHorizontal,
+  X,
+} from "@wa/icons/astro"
+import { and, eq, inArray, isNotNull } from "drizzle-orm"
+import { requireAdmin } from "@/lib/admin"
+
+export const prerender = false
+
+const admin = await requireAdmin(Astro, "content:read")
+if (admin instanceof Response) return admin
+const { ctx, manifest } = admin
+const { t } = admin.i18n
+
+const STATUSES = [
+  { id: "all", label: "All Pages", Icon: FileText },
+  { id: "published", label: "Published", Icon: CircleCheck },
+  { id: "scheduled", label: "Scheduled", Icon: Clock },
+  { id: "draft", label: "Drafts", Icon: Pencil },
+  { id: "pending", label: "Pending", Icon: EllipsisVertical },
+  { id: "private", label: "Private", Icon: Lock },
+  { id: "trash", label: "Trash", Icon: X },
+] as const
+const STATUS_LABEL: Record<string, string> = {
+  draft: t("Draft"),
+  published: t("Published"),
+  pending: t("Pending"),
+  private: t("Private"),
+  scheduled: t("Scheduled"),
+  trash: t("Trash"),
+}
+const STATUS_ICON: Record<string, typeof FileText> = {
+  draft: Pencil,
+  published: CircleCheck,
+  pending: EllipsisVertical,
+  private: Lock,
+  scheduled: Clock,
+  trash: X,
+}
+
+const rawStatus = Astro.url.searchParams.get("status") ?? "all"
+const status = STATUSES.some((item) => item.id === rawStatus) ? rawStatus : "all"
+const search = (Astro.url.searchParams.get("s") ?? "").trim()
+
+let rows: Awaited<ReturnType<typeof listEntries>>["items"] = []
+if (status === "trash") {
+  const trashed = await ctx.platform.db.client
+    .select()
+    .from(entries)
+    .where(and(eq(entries.collection, "pages"), isNotNull(entries.deletedAt)))
+    .catch(() => [])
+  rows = trashed.map((row) => ({ ...row, hasPassword: row.password !== null }))
+} else {
+  const listed = await listEntries(ctx, {
+    collection: "pages",
+    ...(status === "all" ? {} : { status }),
+    limit: 100,
+  }).catch(() => ({ items: [] }))
+  rows = listed.items
+}
+const query = search.toLowerCase()
+const filtered = rows.filter((row) => {
+  if (status === "all" && row.deletedAt) return false
+  return !query || `${row.title ?? ""} ${row.slug}`.toLowerCase().includes(query)
+})
+const authorIds = [
+  ...new Set(filtered.map((row) => row.authorId).filter((id): id is string => Boolean(id))),
+]
+const authors = new Map(
+  authorIds.length === 0
+    ? []
+    : (
+        await ctx.platform.db.client
+          .select({ id: user.id, name: user.name })
+          .from(user)
+          .where(inArray(user.id, authorIds))
+          .catch(() => [])
+      ).map((row) => [row.id, row.name]),
+)
+const sidebarRow =
+  "flex h-10 items-center gap-3 rounded-xs px-3 text-sidebar-foreground hover:bg-white/10 focus-visible:shadow-wa-focus focus-visible:outline-none"
+const linkFor = (next: { status?: string; s?: string }) => {
+  const params = new URLSearchParams()
+  const nextStatus = next.status ?? status
+  const nextSearch = next.s ?? search
+  if (nextStatus && nextStatus !== "all") params.set("status", nextStatus)
+  if (nextSearch) params.set("s", nextSearch)
+  const qs = params.toString()
+  return `/wa-admin/appearance/pages${qs ? `?${qs}` : ""}`
+}
+---
+
+<AdminLayout manifest={manifest} title="Pages" design>
+  <div class="flex h-[calc(100dvh-2rem)] min-h-[560px]" data-design-shell>
+    <aside
+      class="hidden w-[295px] shrink-0 flex-col bg-sidebar text-sidebar-foreground lg:flex"
+      data-pages-sidebar
+    >
+      <div class="flex flex-col gap-5 px-5 pt-5 pb-4">
+        <a
+          href="/wa-admin/appearance/editor"
+          aria-label={t("Open site editor")}
+          class="flex size-6 items-center justify-start rounded-xs text-sidebar-foreground hover:text-sidebar-primary focus-visible:shadow-wa-focus"
+        >
+          <ChevronLeft size={24} aria-hidden="true" />
+        </a>
+        <h1 class="text-[23px] leading-tight font-normal text-sidebar-foreground">{t("Pages")}</h1>
+      </div>
+      <nav aria-label={t("Page filters")} class="flex-1 px-3 pb-4">
+        <ul class="flex flex-col gap-0.5 text-admin-lg">
+          {STATUSES.map((item) => (
+            <li>
+              <a
+                href={linkFor({ status: item.id })}
+                aria-current={status === item.id ? "page" : undefined}
+                class:list={[sidebarRow, status === item.id && "bg-white/10"]}
+              >
+                <item.Icon size={18} aria-hidden="true" class="shrink-0 opacity-80" />
+                <span>{t(item.label)}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+      <div class="mt-auto flex items-center gap-2 border-t border-white/10 px-5 py-4 text-admin text-sidebar-foreground">
+        <Check size={16} aria-hidden="true" />
+        <span>{t("Saved")}</span>
+      </div>
+    </aside>
+
+    <div class="flex min-w-0 flex-1 gap-2.5 bg-background p-2.5">
+      <section
+        class="flex w-[380px] max-w-[46%] shrink-0 flex-col overflow-hidden rounded-lg bg-card text-wa-control"
+        aria-label={t("Pages panel")}
+        data-pages-panel
+      >
+        <header class="flex h-14 shrink-0 items-center justify-between border-b border-wa-nav-tab px-5">
+          <h2 class="text-admin-lg font-semibold text-wa-heading">{t("Pages")}</h2>
+          <a
+            href="/wa-admin/pages/new"
+            class="inline-flex h-8 items-center gap-1.5 rounded-xs bg-primary px-3 text-admin font-medium text-primary-foreground hover:bg-wa-primary-hover focus-visible:shadow-wa-focus"
+          >
+            <Plus size={14} aria-hidden="true" />
+            {t("Add Page")}
+          </a>
+        </header>
+
+        <div class="flex items-center gap-2 border-b border-wa-nav-tab px-4 py-3">
+          <form method="get" role="search" class="flex flex-1 items-center gap-2">
+            {status !== "all" && <input type="hidden" name="status" value={status} />}
+            <div class="relative flex flex-1 items-center">
+              <Search
+                size={17}
+                aria-hidden="true"
+                class="pointer-events-none absolute start-3 text-wa-table-cell"
+              />
+              <input
+                type="search"
+                name="s"
+                value={search}
+                placeholder={t("Search")}
+                aria-label={t("Search pages")}
+                class="h-9 w-full rounded-xs border border-wa-control bg-card ps-9 pe-3 text-admin text-wa-control placeholder:text-wa-table-cell focus-visible:shadow-wa-focus"
+              />
+            </div>
+          </form>
+          <span class="flex size-8 items-center justify-center rounded-xs text-wa-table-cell" aria-hidden="true">
+            <SlidersHorizontal size={18} />
+          </span>
+          <span class="flex size-8 items-center justify-center rounded-xs text-wa-table-cell" aria-hidden="true">
+            <LayoutGrid size={18} />
+          </span>
+        </div>
+
+        {filtered.length === 0 ? (
+          <div class="flex flex-1 flex-col items-center justify-center gap-2 px-6 py-12 text-center text-admin text-wa-table-cell">
+            <p>{t("No pages found.")}</p>
+            <a href="/wa-admin/pages/new" class="text-primary underline">{t("Add a page")}</a>
+          </div>
+        ) : (
+          <ul class="flex flex-1 flex-col divide-y divide-wa-nav-tab overflow-y-auto" data-pages-list>
+            {filtered.map((row) => {
+              const StatusIcon = STATUS_ICON[row.status] ?? FileText
+              return (
+                <li class="flex items-center gap-3 px-4 py-3" data-page-row={row.id}>
+                  <span class="flex size-12 shrink-0 items-center justify-center rounded-xs border border-wa-nav-tab bg-background text-wa-table-cell">
+                    <FileText size={20} aria-hidden="true" />
+                  </span>
+                  <div class="flex min-w-0 flex-1 flex-col gap-1">
+                    <a
+                      href={`/wa-admin/pages/${row.id}`}
+                      class="truncate text-admin font-medium text-wa-heading hover:underline"
+                    >{row.title || row.slug}</a>
+                    <span class="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-admin-xs text-wa-table-cell">
+                      <span>{authors.get(row.authorId ?? "") ?? t("Admin")}</span>
+                      <span class="inline-flex items-center gap-1">
+                        <StatusIcon size={13} aria-hidden="true" />
+                        {STATUS_LABEL[row.status] ?? row.status}
+                      </span>
+                    </span>
+                  </div>
+                  <a
+                    href={`/wa-admin/pages/${row.id}`}
+                    aria-label={t("Actions for {title}", { title: row.title || row.slug })}
+                    class="flex size-7 items-center justify-center rounded-xs text-wa-table-cell hover:text-primary focus-visible:shadow-wa-focus"
+                  >
+                    <EllipsisVertical size={18} aria-hidden="true" />
+                  </a>
+                </li>
+              )
+            })}
+          </ul>
+        )}
+      </section>
+
+      <div
+        class="min-w-0 flex-1 overflow-hidden rounded-lg border border-wa-nav-tab bg-card"
+        data-pages-preview-wrap
+      >
+        <iframe src="/" title={t("Site preview")} class="h-full w-full bg-card" data-pages-preview></iframe>
+      </div>
+    </div>
+  </div>
+</AdminLayout>

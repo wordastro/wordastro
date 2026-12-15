@@ -25,7 +25,13 @@ const { t } = i18nOf(Astro.locals)
 const items = [
   { id: "identity", label: t("Identity"), href: "/wa-admin/appearance/identity", Icon: UsersRound },
   { id: "styles", label: t("Styles"), href: "/wa-admin/appearance/styles", Icon: Contrast },
-  { id: "pages", label: t("Pages"), href: "/wa-admin/pages", Icon: FileText, arrow: true },
+  {
+    id: "pages",
+    label: t("Pages"),
+    href: "/wa-admin/appearance/pages",
+    Icon: FileText,
+    arrow: true,
+  },
   {
     id: "navigation",
     label: t("Navigation"),

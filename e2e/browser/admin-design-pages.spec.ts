@@ -1,0 +1,46 @@
+import { expect, test } from "./admin-session.ts"
+
+// Appearance → Pages (site editor reference SE04): page list inside the Design shell with status
+// filters, search, Add Page and the live preview.
+test("lists and filters pages inside the Design shell", async ({ page, request }, testInfo) => {
+  test.setTimeout(120_000)
+  const origin = testInfo.project.use.baseURL
+  if (typeof origin !== "string") throw new Error("the project needs a baseURL")
+  const headers = { "X-WA-Request": "1", Origin: origin }
+  const title = `Design page ${Date.now()}`
+  const created = await request.post(`${origin}/wa-api/entries`, {
+    headers,
+    data: { collection: "pages", title, contentFormat: "markdown", content: "Page body" },
+  })
+  expect(created.status(), await created.text()).toBe(201)
+  const entry = (await created.json()).data as { id: string }
+  try {
+    await page.setViewportSize({ width: 1600, height: 920 })
+    await page.goto("/wa-admin/appearance/pages")
+    await expect(page.locator("[data-pages-sidebar]")).toBeVisible()
+    await expect(page.getByRole("heading", { name: "Pages", level: 2 })).toBeVisible()
+    await expect(page.getByRole("link", { name: "Add Page" })).toBeVisible()
+    await expect(page.locator("iframe[data-pages-preview]")).toBeVisible()
+    const row = page.locator(`[data-page-row="${entry.id}"]`)
+    await expect(row).toContainText(title)
+    await expect(row).toContainText("Draft")
+
+    await page.getByRole("link", { name: "Published", exact: true }).click()
+    await expect(page).toHaveURL(/status=published/)
+    await expect(row).toHaveCount(0)
+    await page.getByRole("link", { name: "Drafts", exact: true }).click()
+    await expect(page).toHaveURL(/status=draft/)
+    await expect(row).toContainText(title)
+
+    await page.getByRole("searchbox", { name: "Search pages" }).fill("no-such-page-xyz")
+    await page.getByRole("searchbox", { name: "Search pages" }).press("Enter")
+    await expect(page.getByText("No pages found.")).toBeVisible()
+  } finally {
+    await request.delete(`${origin}/wa-api/entries/${entry.id}`, {
+      headers: { ...headers, "Content-Type": "application/json" },
+    })
+    await request.delete(`${origin}/wa-api/entries/${entry.id}?permanent=1`, {
+      headers: { ...headers, "Content-Type": "application/json" },
+    })
+  }
+})
