@@ -1,6 +1,7 @@
 // Markdown directives for DB entries (docs/21 §9): `:::wa{type}` renders a block payload and
 // `:field{name}` renders an escaped value from `entry.data`. Raw HTML is disabled (docs/05 §6).
-import type { BlockNode, BlockRegistry } from "@wa/blocks"
+import type { BlockNode } from "@wa/blocks"
+import { markdownRegistry } from "./markdown-registry"
 
 interface Node {
   type: string
@@ -22,10 +23,9 @@ export interface WaDirectiveOptions {
 type Validation = {
   fromMarkdown: (
     md: string,
-    registry: BlockRegistry,
+    registry: Awaited<ReturnType<typeof markdownRegistry>>,
     options: { isValidClass: (name: string) => boolean },
   ) => BlockNode[]
-  registry: BlockRegistry
   isValidClass: (name: string) => boolean
 }
 
@@ -35,7 +35,6 @@ function loadValidation(): Promise<Validation> {
   validation = Promise.all([import("@wa/blocks"), import("@wa/style/delta")]).then(
     async ([blocks, delta]) => ({
       fromMarkdown: blocks.fromMarkdown,
-      registry: blocks.createCoreRegistry(),
       isValidClass: await delta.loadClassValidator(),
     }),
   )
@@ -95,8 +94,10 @@ export function waDirectives(options: WaDirectiveOptions = {}) {
         const end = off(node.position?.end?.offset)
         try {
           if (start === undefined || end === undefined) throw new Error("Missing source range")
-          const { fromMarkdown, registry, isValidClass } = await loadValidation()
-          const blocks = fromMarkdown(source.slice(start, end), registry, { isValidClass })
+          const { fromMarkdown, isValidClass } = await loadValidation()
+          const blocks = fromMarkdown(source.slice(start, end), await markdownRegistry(), {
+            isValidClass,
+          })
           const html = await render(blocks)
           if (html) children[index] = { type: "html", value: html }
           else children.splice(index--, 1)

@@ -39,6 +39,12 @@ const action = entry ? `${screen.base}/${entry.id}` : `${screen.base}/new`
     locale={screen.admin.i18n.locale}
     previewUrl={screen.previewUrl}
     autosaveUrl={entry ? `/wa-api/entries/${entry.id}/autosave` : null}
+    components={screen.components.map((component) => ({
+      name: component.name,
+      label: component.label,
+      props: component.props,
+    }))}
+    fieldData={(entry?.data ?? {}) as Record<string, unknown>}
     published={entry?.status === "published"}
     canPublish={screen.canPublish}
     title={entry?.title ?? ""}

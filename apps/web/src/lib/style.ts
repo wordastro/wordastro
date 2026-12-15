@@ -7,6 +7,7 @@ import type { Cache } from "@wa/platform"
 import { collectCandidates } from "@wa/style"
 import { compile, loadClassValidator, setStylesheetLoader } from "@wa/style/delta"
 import themeCss from "tailwindcss/theme.css?raw"
+import { markdownRegistry } from "./markdown-registry"
 
 /** URL prefix of delta stylesheets (`pages/wa-css/[file].ts`). */
 export const DELTA_CSS_PATH = "/wa-css/"
@@ -57,7 +58,7 @@ export async function entryStyleBlocks(
   if (data.contentFormat !== "markdown" || typeof data.content !== "string") return siteBlocks(data)
   try {
     const isValidClass = await loadClassValidator()
-    return fromMarkdown(data.content, createCoreRegistry(), { isValidClass })
+    return fromMarkdown(data.content, await markdownRegistry(), { isValidClass })
   } catch (error) {
     console.error("Markdown style blocks failed to convert", error)
     return []

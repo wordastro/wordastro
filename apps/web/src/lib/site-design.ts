@@ -142,7 +142,7 @@ async function patternCatalog(admin: AdminContext) {
   }))
 }
 
-async function editorComponents(admin: AdminContext): Promise<EditorComponent[]> {
+export async function editorComponents(admin: AdminContext): Promise<EditorComponent[]> {
   const rows = await loadActiveComponents(admin.ctx.platform.db.client).catch(() => [])
   const deployed = new Map(deployedComponents().map((component) => [component.name, component]))
   const templateNames = new Set(rows.map((component) => component.name))

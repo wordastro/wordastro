@@ -73,6 +73,11 @@ test("edits custom fields in the entry Post tab and saves typed data", async ({
   await expect(page.locator("#field-spicy")).toBeChecked()
   await expect(page.locator("#field-size")).toHaveValue("large")
   await expect(page.locator("#field-notes")).toHaveValue("Hot and fresh")
+  await page
+    .getByRole("toolbar", { name: "Formatting toolbar" })
+    .getByRole("button", { name: "Preview" })
+    .click()
+  await expect(page.getByRole("region", { name: "Content" })).toContainText("Price: 12")
 
   const jsonHeaders = { ...headers, "Content-Type": "application/json" }
   await request.delete(`/wa-api/entries/${entry.id}`, { headers: jsonHeaders })

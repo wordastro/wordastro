@@ -19,6 +19,7 @@ import type { Platform } from "@wa/platform"
 import config from "../../wa.config"
 import { deployedComponent, deployedComponentBlocks } from "./deployed-components"
 import { renderEntryMarkdown } from "./markdown"
+import { configureMarkdownComponents } from "./markdown-registry"
 import { useBundledStylesheets } from "./style"
 import { createTemplateComponentRenderer } from "./template-components"
 
@@ -60,6 +61,17 @@ async function build() {
   // One auth runtime shared by the API app and the admin pages' session checks.
   const auth = createAuthRuntime(platform, config.siteUrl)
   const app = createApp(platform, factory.kind, { siteUrl: config.siteUrl, hooks, auth })
+  configureMarkdownComponents(async () => {
+    const active = await loadActiveComponents(platform.db.client).catch(() => [])
+    return [
+      ...active.map((component) => ({
+        name: component.name,
+        title: component.label,
+        description: component.description ?? undefined,
+      })),
+      ...deployedComponentBlocks(),
+    ]
+  })
   return { platform, hooks, app, auth }
 }
 

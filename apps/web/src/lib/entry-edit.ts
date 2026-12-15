@@ -32,6 +32,7 @@ import { loadClassValidator } from "@wa/style/delta"
 import type { AstroGlobal } from "astro"
 import { type AdminContext, requireAdmin } from "./admin"
 import { type EntryForm, parseEntryForm } from "./entry-form"
+import { type EditorComponent, editorComponents } from "./site-design"
 
 export interface TaxonomyBox {
   taxonomy: Taxonomy
@@ -60,6 +61,8 @@ export interface EntryEditScreen {
   revisionList: Awaited<ReturnType<typeof listRevisions>>
   /** Active edit lock on this entry (docs/07 §4.8). */
   lock: { userName: string; mine: boolean } | null
+  /** Template/deployed components for the Markdown editor's Insert component dialog. */
+  components: EditorComponent[]
   words: number
   canPublish: boolean
   /** Translated "Edit Post" / "Add New Post". */
@@ -273,6 +276,7 @@ async function sidePanel(
     revisions: revisionList.length,
     revisionList,
     lock,
+    components: await editorComponents(admin).catch(() => []),
     // shortcut: whitespace word count; the reading-time recipe (docs/06 §3.2) replaces it.
     words: body ? body.trim().split(/\s+/).filter(Boolean).length : 0,
     canPublish: can(user, "content:publish_others", { authorId: entry?.authorId ?? user?.id }),

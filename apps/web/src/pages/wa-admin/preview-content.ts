@@ -16,15 +16,20 @@ export const POST: APIRoute = async ({ request }) => {
     return new Response(null, { status: 401 })
   }
   let content: unknown
+  let data: Record<string, unknown> = {}
   try {
-    content = ((await request.json()) as { content?: unknown }).content
+    const body = (await request.json()) as { content?: unknown; data?: unknown }
+    content = body.content
+    if (body.data && typeof body.data === "object" && !Array.isArray(body.data)) {
+      data = body.data as Record<string, unknown>
+    }
   } catch {
     return new Response(null, { status: 400 })
   }
   if (typeof content !== "string") return new Response(null, { status: 400 })
   if (content.length > 1_000_000) return new Response(null, { status: 413 })
   // getWa() first installs the bundled Tailwind stylesheet loader the `:::wa` class check uses.
-  const { html } = await renderMarkdown(content)
+  const { html } = await renderMarkdown(content, data)
   const fragment = `<div class="prose dark:prose-invert prose-headings:font-heading max-w-none">${html}</div>`
   return new Response(fragment, {
     status: 200,

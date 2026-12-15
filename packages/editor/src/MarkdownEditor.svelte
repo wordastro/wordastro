@@ -8,6 +8,7 @@ import {
   Heading,
   Image,
   Italic,
+  LayoutTemplate,
   Link,
   List,
   ListOrdered,
@@ -34,6 +35,12 @@ interface MarkdownImage {
   title: string
 }
 
+interface MarkdownComponent {
+  name: string
+  label: string
+  props: { name: string; default?: unknown }[]
+}
+
 interface Props {
   content: string
   locale: string
@@ -47,6 +54,9 @@ interface Props {
   converted?: boolean
   post?: Snippet
   images?: MarkdownImage[]
+  components?: MarkdownComponent[]
+  /** Entry custom fields for `:field{name}` in the preview. */
+  fieldData?: Record<string, unknown>
 }
 
 let {
@@ -62,6 +72,8 @@ let {
   converted = false,
   post,
   images = [],
+  components = [],
+  fieldData = {},
 }: Props = $props()
 
 // svelte-ignore state_referenced_locally
@@ -76,6 +88,7 @@ let previewHtml = $state("")
 let previewError = $state("")
 let loading = $state(false)
 let mediaOpen = $state(false)
+let componentsOpen = $state(false)
 let sidebar = $state(true)
 let textarea = $state<HTMLTextAreaElement | null>(null)
 let autosaveStatus = $state<"idle" | "saving" | "saved" | "error">("idle")
@@ -156,6 +169,41 @@ function pickImage(image: MarkdownImage) {
   mediaOpen = false
 }
 
+function componentDirective(component: MarkdownComponent): string {
+  const attrs = Object.fromEntries(
+    component.props
+      .filter((prop) => "default" in prop && prop.default !== undefined)
+      .map((prop) => [prop.name, prop.default]),
+  )
+  const payload = JSON.stringify({ attrs }, null, 2)
+  return `:::wa{type="${component.name}"}\n\`\`\`json\n${payload}\n\`\`\`\n:::\n`
+}
+
+function pickComponent(component: MarkdownComponent) {
+  const snippet = componentDirective(component)
+  const el = textarea
+  if (!el) {
+    body += snippet
+    componentsOpen = false
+    return
+  }
+  const start = el.selectionStart
+  const end = el.selectionEnd
+  const before = body.slice(0, start)
+  const after = body.slice(end)
+  const lead = before === "" || before.endsWith("\n\n") ? "" : before.endsWith("\n") ? "\n" : "\n\n"
+  const trail = after === "" || after.startsWith("\n") ? "" : "\n"
+  body = before + lead + snippet + trail + after
+  componentsOpen = false
+  mode = "write"
+  void tick().then(() => {
+    if (!textarea) return
+    const position = before.length + lead.length + snippet.length
+    textarea.focus()
+    textarea.setSelectionRange(position, position)
+  })
+}
+
 async function showPreview() {
   mode = "preview"
   loading = true
@@ -164,7 +212,7 @@ async function showPreview() {
     const response = await fetch("/wa-admin/preview-content", {
       method: "POST",
       headers: { "content-type": "application/json", "x-wa-request": "1" },
-      body: JSON.stringify({ content: body }),
+      body: JSON.stringify({ content: body, data: fieldData }),
     })
     if (!response.ok) throw new Error(String(response.status))
     previewHtml = await response.text()
@@ -236,6 +284,7 @@ async function showPreview() {
             <button type="button" aria-label={t("Quote")} class={tool} onclick={() => apply((state) => toggleLines(state, "quote"))}><Quote size={18} strokeWidth={1.5} /></button>
             <button type="button" aria-label={t("Code")} class={tool} onclick={() => apply((state) => wrapSelection(state, "`"))}><Code size={18} strokeWidth={1.5} /></button>
             <button type="button" aria-label={t("Insert image")} class={tool} aria-pressed={mediaOpen} onclick={() => (mediaOpen = !mediaOpen)}><Image size={18} strokeWidth={1.5} /></button>
+            <button type="button" aria-label={t("Insert component")} class={tool} aria-pressed={componentsOpen} onclick={() => (componentsOpen = !componentsOpen)}><LayoutTemplate size={18} strokeWidth={1.5} /></button>
             <span class="flex-1"></span>
             <div role="group" aria-label={t("Editor mode")} class="flex items-center gap-1">
               <button type="button" aria-pressed={mode === "write"} class={tab} onclick={() => (mode = "write")}>{t("Write")}</button>
@@ -260,6 +309,30 @@ async function showPreview() {
                       onclick={() => pickImage(image)}
                     >
                       <img src={image.url} alt={image.alt || image.title} class="aspect-square w-full object-cover" />
+                    </button>
+                  {/each}
+                </div>
+              {/if}
+            </div>
+          {/if}
+          {#if componentsOpen}
+            <div role="dialog" aria-label={t("Insert component")} class="flex flex-col gap-3 rounded-md border border-wa-nav-tab bg-card p-3">
+              <div class="flex items-center justify-between">
+                <p class="font-semibold text-admin">{t("Components")}</p>
+                <button type="button" aria-label={t("Close")} class={tool} onclick={() => (componentsOpen = false)}><X size={18} strokeWidth={1.5} /></button>
+              </div>
+              {#if components.length === 0}
+                <p class="text-admin text-muted-foreground">{t("No components found.")}</p>
+              {:else}
+                <div class="flex flex-col gap-2">
+                  {#each components as component (component.name)}
+                    <button
+                      type="button"
+                      class="flex items-center gap-2 rounded-xs border border-wa-nav-tab px-3 py-2 text-start text-admin hover:border-primary focus-visible:shadow-wa-focus"
+                      onclick={() => pickComponent(component)}
+                    >
+                      <span class="min-w-0 flex-1 truncate font-medium">{component.label}</span>
+                      <span class="font-mono text-admin-xs text-wa-table-cell">{component.name}</span>
                     </button>
                   {/each}
                 </div>
