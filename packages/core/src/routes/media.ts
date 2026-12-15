@@ -23,6 +23,7 @@ import {
   updateMedia,
   uploadMedia,
 } from "../services/media.ts"
+import { mediaFromUrlSchema, uploadMediaFromUrl } from "../services/media-url.ts"
 import { invalidInput, serviceContext } from "./service-context.ts"
 
 const idParam = z.object({ id: z.string().min(1).max(64) })
@@ -60,6 +61,13 @@ export function mediaRoutes(hooks: HookEngine) {
       zValidator("form", uploadForm, invalidInput),
       async (c) =>
         ok(c, await uploadMedia(await serviceContext(c, hooks), c.req.valid("form").file), 201),
+    )
+    .post(
+      "/media/from-url",
+      requireCapability("media:upload"),
+      zValidator("json", mediaFromUrlSchema, invalidInput),
+      async (c) =>
+        ok(c, await uploadMediaFromUrl(await serviceContext(c, hooks), c.req.valid("json")), 201),
     )
     .post(
       "/media/generate",

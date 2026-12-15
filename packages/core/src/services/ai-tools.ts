@@ -21,6 +21,7 @@ import {
   updateFieldGroup,
 } from "./field-groups.ts"
 import { getMedia, listMedia, mediaListSchema, mediaUpdateSchema, updateMedia } from "./media.ts"
+import { mediaFromUrlSchema, uploadMediaFromUrl } from "./media-url.ts"
 import { addMenuItem, deleteMenuItem } from "./menu-items.ts"
 import { getMenuLocations, setMenuLocations } from "./menu-locations.ts"
 import { createMenu, getMenu, listMenus, MENU_CAPABILITY, updateMenu } from "./menus.ts"
@@ -337,6 +338,13 @@ export const AI_TOOLS: AiTool[] = [
       const { mediaId, ...patch } = input as z.infer<typeof imageEditSchema> & { mediaId: string }
       return editImage(ctx, mediaId, patch)
     },
+  },
+  {
+    name: "media.uploadFromUrl",
+    description: "Import a public image URL into the media library.",
+    capability: "media:upload",
+    input: mediaFromUrlSchema,
+    run: async (ctx, input) => uploadMediaFromUrl(ctx, input as z.input<typeof mediaFromUrlSchema>),
   },
   {
     name: "media.updateMeta",
