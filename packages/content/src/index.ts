@@ -9,6 +9,7 @@ export {
   type WaHeading,
   type WaRendered,
 } from "./entry.ts"
+export * from "./fields.ts"
 export {
   type WaCollectionFilter,
   type WaEntryFilter,
