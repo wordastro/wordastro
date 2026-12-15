@@ -4,5 +4,8 @@
   "/wa-api/search",
   "/wa-api/entries/:id/comments",
   "/wa-api/privacy/confirm",
-  "/wa-api/privacy/download"
+  "/wa-api/privacy/download",
+  "/wa-api/oauth/register",
+  "/wa-api/oauth/token",
+  "/wa-api/oauth/device/code"
 ]

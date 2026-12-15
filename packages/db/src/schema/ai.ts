@@ -1,4 +1,4 @@
-import { index, sqliteTable, text } from "drizzle-orm/sqlite-core"
+import { index, integer, sqliteTable, text, uniqueIndex } from "drizzle-orm/sqlite-core"
 import { jsonText, timestamps } from "./shared.ts"
 
 export const aiConversations = sqliteTable(
@@ -72,6 +72,54 @@ export const oauthGrants = sqliteTable(
   (table) => [index("oauth_grants_client_idx").on(table.clientId)],
 )
 
+/** Short-lived OAuth 2.1 authorization codes (docs/09 §4); only the hash is stored. */
+export const oauthAuthorizationCodes = sqliteTable(
+  "oauth_authorization_codes",
+  {
+    id: text("id").primaryKey(),
+    codeHash: text("code_hash").notNull(),
+    clientId: text("client_id")
+      .notNull()
+      .references(() => oauthClients.id, { onDelete: "cascade" }),
+    userId: text("user_id").notNull(),
+    redirectUri: text("redirect_uri").notNull(),
+    scope: text("scope").notNull(),
+    codeChallenge: text("code_challenge").notNull(),
+    expiresAt: text("expires_at").notNull(),
+    usedAt: text("used_at"),
+    ...timestamps(),
+  },
+  (table) => [
+    uniqueIndex("oauth_authorization_codes_hash_unique").on(table.codeHash),
+    index("oauth_authorization_codes_client_idx").on(table.clientId),
+  ],
+)
+
+/** Device flow requests (RFC 8628) waiting for approval in the admin. */
+export const oauthDeviceCodes = sqliteTable(
+  "oauth_device_codes",
+  {
+    id: text("id").primaryKey(),
+    deviceCodeHash: text("device_code_hash").notNull(),
+    userCode: text("user_code").notNull(),
+    clientId: text("client_id")
+      .notNull()
+      .references(() => oauthClients.id, { onDelete: "cascade" }),
+    scope: text("scope").notNull(),
+    status: text("status").notNull().default("pending"),
+    userId: text("user_id"),
+    expiresAt: text("expires_at").notNull(),
+    interval: integer("interval").notNull().default(5),
+    lastPolledAt: text("last_polled_at"),
+    ...timestamps(),
+  },
+  (table) => [
+    uniqueIndex("oauth_device_codes_hash_unique").on(table.deviceCodeHash),
+    uniqueIndex("oauth_device_codes_user_code_unique").on(table.userCode),
+    index("oauth_device_codes_client_idx").on(table.clientId),
+  ],
+)
+
 export const mcpActivity = sqliteTable(
   "mcp_activity",
   {
@@ -98,5 +146,9 @@ export type OauthClient = typeof oauthClients.$inferSelect
 export type NewOauthClient = typeof oauthClients.$inferInsert
 export type OauthGrant = typeof oauthGrants.$inferSelect
 export type NewOauthGrant = typeof oauthGrants.$inferInsert
+export type OauthAuthorizationCode = typeof oauthAuthorizationCodes.$inferSelect
+export type NewOauthAuthorizationCode = typeof oauthAuthorizationCodes.$inferInsert
+export type OauthDeviceCode = typeof oauthDeviceCodes.$inferSelect
+export type NewOauthDeviceCode = typeof oauthDeviceCodes.$inferInsert
 export type McpActivity = typeof mcpActivity.$inferSelect
 export type NewMcpActivity = typeof mcpActivity.$inferInsert

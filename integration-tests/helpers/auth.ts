@@ -27,7 +27,7 @@ export async function openAuthApp(db: TestDb, options: TestPlatformOptions = {})
   await migrate(db.database)
   const { platform, sent } = testPlatform(db, options)
   const app = createApp(platform, "node", { siteUrl: SITE })
-  return { app, sent }
+  return { app, platform, sent }
 }
 
 export function call(app: TestApp, path: string, options: CallOptions = {}): Promise<Response> {

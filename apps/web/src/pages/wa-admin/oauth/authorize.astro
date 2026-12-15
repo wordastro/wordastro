@@ -1,0 +1,138 @@
+---
+// OAuth 2.1 consent screen (docs/09 §4): a signed-in user approves an MCP client's authorization
+// code request with PKCE; approving redirects to the client's registered redirect URI.
+import AdminLayout from "@wa/admin/AdminLayout.astro"
+import { decideAuthorization, OAuthError, readAuthorizationRequest } from "@wa/core"
+import { Alert, AlertDescription } from "@wa/ui"
+import { requireAdmin } from "@/lib/admin"
+
+export const prerender = false
+
+const admin = await requireAdmin(Astro, "mcp:connect")
+if (admin instanceof Response) return admin
+const { t } = admin.i18n
+const platform = admin.ctx.platform
+
+interface RequestParams {
+  clientId: string | null
+  redirectUri: string | null
+  responseType: string | null
+  scope: string | null
+  state: string | null
+  codeChallenge: string | null
+  codeChallengeMethod: string | null
+}
+
+function paramsFrom(source: URLSearchParams | FormData): RequestParams {
+  const get = (key: string) => {
+    const value = source.get(key)
+    return typeof value === "string" ? value : null
+  }
+  return {
+    clientId: get("client_id"),
+    redirectUri: get("redirect_uri"),
+    responseType: get("response_type"),
+    scope: get("scope"),
+    state: get("state"),
+    codeChallenge: get("code_challenge"),
+    codeChallengeMethod: get("code_challenge_method"),
+  }
+}
+
+let params = paramsFrom(Astro.url.searchParams)
+let error: string | null = null
+let request: Awaited<ReturnType<typeof readAuthorizationRequest>> | null = null
+
+if (Astro.request.method === "POST") {
+  const form = await Astro.request.formData()
+  params = paramsFrom(form)
+  const decision = String(form.get("decision") ?? "")
+  try {
+    const parsed = await readAuthorizationRequest(platform, params)
+    const target = await decideAuthorization(
+      platform,
+      admin.state.user.id,
+      parsed,
+      decision === "approve",
+    )
+    return new Response(null, { status: 303, headers: { location: target } })
+  } catch (caught) {
+    error = caught instanceof OAuthError ? caught.message : t("The authorization request failed.")
+    Astro.response.status = 400
+  }
+}
+
+if (!error) {
+  try {
+    request = await readAuthorizationRequest(platform, params)
+  } catch (caught) {
+    error =
+      caught instanceof OAuthError ? caught.message : t("The authorization request is invalid.")
+    Astro.response.status = 400
+  }
+}
+const scopes = request ? request.scope.split(" ") : []
+const hidden = request
+  ? [
+      ["client_id", request.clientId],
+      ["redirect_uri", request.redirectUri],
+      ["response_type", "code"],
+      ["scope", request.scope],
+      ["state", request.state ?? ""],
+      ["code_challenge", request.codeChallenge],
+      ["code_challenge_method", "S256"],
+    ]
+  : []
+---
+
+<AdminLayout manifest={admin.manifest} title={t("Authorize access")} current="/wa-admin">
+  <div class="flex max-w-2xl flex-col gap-4">
+    <h1 class="pt-[9px] text-admin-title font-normal text-wa-heading">{t("Authorize access")}</h1>
+    {error ? (
+      <Alert variant="destructive" role="alert" data-oauth-error>
+        <AlertDescription>{error}</AlertDescription>
+      </Alert>
+    ) : request ? (
+      <section class="flex flex-col gap-4 rounded-xs border border-wa-nav-tab bg-card p-4 text-admin">
+        <p>
+          <strong data-oauth-client>{request.clientName}</strong>
+          {" "}
+          {t("wants to connect to your site with MCP.")}
+        </p>
+        <div class="flex flex-col gap-1">
+          <span class="text-wa-table-cell">{t("Requested scopes")}</span>
+          <ul class="flex flex-wrap gap-2" data-oauth-scopes>
+            {scopes.map((scope) => (
+              <li class="rounded-xs border border-wa-nav-tab px-2 py-0.5 font-mono text-admin-xs">{scope}</li>
+            ))}
+          </ul>
+        </div>
+        <p class="break-all font-mono text-admin-xs text-wa-table-cell" data-oauth-redirect>
+          {request.redirectUri}
+        </p>
+        <p class="text-wa-table-cell">
+          {t("Signed in as {email}. Access uses your role's capabilities limited by the requested scopes.", { email: admin.state.user.email })}
+        </p>
+        <form method="post" class="flex flex-wrap items-center gap-2">
+          {hidden.map(([name, value]) => <input type="hidden" name={name} value={value} />)}
+          <button
+            type="submit"
+            name="decision"
+            value="approve"
+            class="inline-flex h-8 items-center rounded-xs bg-primary px-3 text-admin font-medium text-primary-foreground hover:opacity-90 focus-visible:shadow-wa-focus"
+          >
+            {t("Approve")}
+          </button>
+          <button
+            type="submit"
+            name="decision"
+            value="deny"
+            class="inline-flex h-8 items-center rounded-xs border border-wa-control px-3 text-admin font-medium hover:text-primary focus-visible:shadow-wa-focus"
+          >
+            {t("Deny")}
+          </button>
+        </form>
+      </section>
+    ) : null}
+  </div>
+</AdminLayout>

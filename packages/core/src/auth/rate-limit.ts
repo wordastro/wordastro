@@ -23,6 +23,20 @@ const RULES: Rule[] = [
   { name: "comment", match: (p) => p === "/comments", limit: 10, windowMs: MINUTE },
   // Public personal data confirmation (`POST /privacy/confirm`).
   { name: "privacy-confirm", match: (p) => p === "/privacy/confirm", limit: 10, windowMs: MINUTE },
+  // OAuth 2.1 public endpoints (docs/04 §1); paths include the `/wa-api` base.
+  {
+    name: "oauth-register",
+    match: (p) => p === "/wa-api/oauth/register",
+    limit: 10,
+    windowMs: MINUTE,
+  },
+  {
+    name: "oauth-device",
+    match: (p) => p === "/wa-api/oauth/device/code",
+    limit: 10,
+    windowMs: MINUTE,
+  },
+  { name: "oauth-token", match: (p) => p === "/wa-api/oauth/token", limit: 30, windowMs: MINUTE },
 ]
 
 /**

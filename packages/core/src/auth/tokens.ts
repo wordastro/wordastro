@@ -33,6 +33,8 @@ export interface IssueTokenInput {
   name: string
   scopes: string[]
   expiresInDays: number | null
+  /** Short-lived tokens (OAuth access tokens) can set an exact lifetime instead of days. */
+  ttlMs?: number
 }
 
 /** Creates a token; the plain value is returned once and only its hash is stored. */
@@ -41,9 +43,11 @@ export async function issueToken(platform: Platform, input: IssueTokenInput) {
   const token = `${PREFIX}${id}_${randomSecret()}`
   const now = nowIso()
   const expiresAt =
-    input.expiresInDays === null
-      ? null
-      : new Date(Date.now() + input.expiresInDays * 86_400_000).toISOString()
+    input.ttlMs !== undefined
+      ? new Date(Date.now() + input.ttlMs).toISOString()
+      : input.expiresInDays === null
+        ? null
+        : new Date(Date.now() + input.expiresInDays * 86_400_000).toISOString()
   await platform.db.client.insert(apiTokens).values({
     id,
     userId: input.userId,

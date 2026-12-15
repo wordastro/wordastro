@@ -1,0 +1,116 @@
+---
+// OAuth 2.1 device flow approval (RFC 8628, docs/09 §4): the admin enters or scans a user code and
+// approves or denies the CLI agent's request.
+import AdminLayout from "@wa/admin/AdminLayout.astro"
+import { decideDeviceAuthorization, getDeviceRequest, normalizeUserCode } from "@wa/core"
+import { Alert, AlertDescription } from "@wa/ui"
+import { requireAdmin } from "@/lib/admin"
+
+export const prerender = false
+
+const admin = await requireAdmin(Astro, "mcp:connect")
+if (admin instanceof Response) return admin
+const { t } = admin.i18n
+const platform = admin.ctx.platform
+
+let rawCode = Astro.url.searchParams.get("user_code") ?? ""
+let notice: { kind: "success" | "error"; message: string } | null = null
+
+if (Astro.request.method === "POST") {
+  const form = await Astro.request.formData()
+  rawCode = String(form.get("user_code") ?? "")
+  const decision = String(form.get("decision") ?? "")
+  const decided = await decideDeviceAuthorization(
+    platform,
+    admin.state.user.id,
+    rawCode,
+    decision === "approve",
+  )
+  notice = decided
+    ? {
+        kind: "success",
+        message:
+          decision === "approve"
+            ? t("Device approved. You can return to your terminal.")
+            : t("Device request denied."),
+      }
+    : { kind: "error", message: t("This code is no longer valid.") }
+}
+
+const code = rawCode.trim() ? normalizeUserCode(rawCode) : ""
+const view = code ? await getDeviceRequest(platform, code) : null
+const scopes = view ? view.scope.split(" ") : []
+const pending = view && view.status === "pending" && !view.expired
+---
+
+<AdminLayout manifest={admin.manifest} title={t("Connect a device")} current="/wa-admin">
+  <div class="flex max-w-2xl flex-col gap-4">
+    <h1 class="pt-[9px] text-admin-title font-normal text-wa-heading">{t("Connect a device")}</h1>
+    {notice && (
+      <Alert variant={notice.kind === "success" ? "success" : "destructive"} role="status">
+        <AlertDescription>{notice.message}</AlertDescription>
+      </Alert>
+    )}
+    {!view ? (
+      <form method="get" class="flex flex-wrap items-end gap-2 text-admin">
+        <label class="flex flex-col gap-1">
+          <span>{t("Device code")}</span>
+          <input
+            name="user_code"
+            value={rawCode}
+            placeholder="XXXX-XXXX"
+            autocomplete="off"
+            class="h-9 w-48 rounded-xs border border-input bg-card px-2 font-mono uppercase text-wa-control outline-none focus-visible:border-primary focus-visible:shadow-wa-focus"
+          />
+        </label>
+        <button
+          type="submit"
+          class="inline-flex h-9 items-center rounded-xs border border-wa-control px-3 font-medium hover:text-primary focus-visible:shadow-wa-focus"
+        >
+          {t("Continue")}
+        </button>
+      </form>
+    ) : pending ? (
+      <section class="flex flex-col gap-4 rounded-xs border border-wa-nav-tab bg-card p-4 text-admin">
+        <p>
+          <strong data-oauth-client>{view.clientName}</strong>
+          {" "}
+          {t("wants to connect to your site with MCP.")}
+        </p>
+        <div class="flex flex-col gap-1">
+          <span class="text-wa-table-cell">{t("Requested scopes")}</span>
+          <ul class="flex flex-wrap gap-2" data-oauth-scopes>
+            {scopes.map((scope) => (
+              <li class="rounded-xs border border-wa-nav-tab px-2 py-0.5 font-mono text-admin-xs">{scope}</li>
+            ))}
+          </ul>
+        </div>
+        <form method="post" class="flex flex-wrap items-center gap-2">
+          <input type="hidden" name="user_code" value={code} />
+          <button
+            type="submit"
+            name="decision"
+            value="approve"
+            class="inline-flex h-8 items-center rounded-xs bg-primary px-3 text-admin font-medium text-primary-foreground hover:opacity-90 focus-visible:shadow-wa-focus"
+          >
+            {t("Approve")}
+          </button>
+          <button
+            type="submit"
+            name="decision"
+            value="deny"
+            class="inline-flex h-8 items-center rounded-xs border border-wa-control px-3 text-admin font-medium hover:text-primary focus-visible:shadow-wa-focus"
+          >
+            {t("Deny")}
+          </button>
+        </form>
+      </section>
+    ) : (
+      <Alert variant="destructive" role="alert">
+        <AlertDescription>
+          {view.expired ? t("This code has expired. Start a new sign-in from your terminal.") : t("This code was already handled.")}
+        </AlertDescription>
+      </Alert>
+    )}
+  </div>
+</AdminLayout>
