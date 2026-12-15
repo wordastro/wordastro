@@ -196,6 +196,15 @@ const SITE_SETTINGS: Record<string, z.ZodType> = {
   "site:social_tiktok": text(500),
   "site:og_default_image": text(500),
   "site:title_separator": text(20),
+  // SEO plugin (docs/11 seo)
+  "site:seo_home_title": text(200),
+  "site:seo_home_description": text(500),
+  "site:seo_google_verify": text(200),
+  "site:seo_bing_verify": text(200),
+  "site:robots_txt": text(5000),
+  "site:seo_twitter_card": oneOf(["summary_large_image", "summary"]),
+  "site:seo_og": bool,
+  "site:seo_twitter": bool,
   // Other core settings written by existing screens.
   "site:max_upload_size": integer(1, 1_000_000_000_000),
   "site:revisions_keep": integer(0, 1_000_000),

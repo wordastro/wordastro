@@ -52,12 +52,4 @@ export const siteFields: SettingDef[] = [
     type: "text" as const,
     default: "",
   })),
-  {
-    key: "og_default_image",
-    label: msg("Default social image"),
-    type: "text",
-    default: "",
-    description: msg("Used as the Open Graph image when an entry has none."),
-  },
-  { key: "title_separator", label: msg("Title separator"), type: "text", default: "|" },
 ]

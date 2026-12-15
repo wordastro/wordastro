@@ -38,13 +38,6 @@ const design = resolved.kind === "home" ? await siteHomeDesign() : null
 const designSheet = design ? await designStylesheet(design) : null
 const fallbackTitle =
   resolved.kind === "entry" ? (resolved.entry.data.title ?? "Untitled") : undefined
-const documentTitle = seo.title
-  ? applySeoTitle(seo.title, {
-      title: fallbackTitle,
-      siteName,
-      excerpt: resolved.kind === "entry" ? resolved.entry.data.excerpt : null,
-    })
-  : undefined
 const description =
   seo.description ||
   (resolved.kind === "entry" ? resolved.entry.data.excerpt : undefined) ||
@@ -53,14 +46,57 @@ const canonical = new URL(
   seo.canonical || Astro.url.pathname,
   seo.canonical?.startsWith("http") ? undefined : Astro.url,
 ).href
-const socialTitle = seo.ogTitle || documentTitle || fallbackTitle || siteName
-const socialDescription = seo.ogDescription || description
+const robots = seoRobots(seo)
+const separator = typeof settings.title_separator === "string" ? settings.title_separator : "|"
+const separatorWithSpaces = ` ${separator} `
+const homeTitle =
+  typeof settings.seo_home_title === "string" && settings.seo_home_title.trim()
+    ? applySeoTitle(settings.seo_home_title, {
+        title: siteName,
+        siteName,
+        separator,
+      })
+    : undefined
+const defaultDocumentTitle =
+  resolved.kind === "entry" ? fallbackTitle : resolved.kind === "home" ? siteName : "Page not found"
+const entryVars = {
+  title: fallbackTitle,
+  siteName,
+  separator,
+  excerpt: resolved.kind === "entry" ? resolved.entry.data.excerpt : null,
+}
+const pageTitle = seo.title
+  ? applySeoTitle(seo.title, entryVars)
+  : resolved.kind === "home" && homeTitle
+    ? homeTitle
+    : resolved.kind === "home"
+      ? siteName
+      : `${defaultDocumentTitle}${separatorWithSpaces}${siteName}`
+const homeDescription =
+  typeof settings.seo_home_description === "string" ? settings.seo_home_description.trim() : ""
+const pageDescription =
+  resolved.kind === "home"
+    ? homeDescription ||
+      (typeof settings.blogdescription === "string" ? settings.blogdescription : "")
+    : description
+const socialTitle = seo.ogTitle || pageTitle || fallbackTitle || siteName
+const socialDescription = seo.ogDescription || pageDescription
+const ogEnabled = settings.seo_og !== false && settings.seo_og !== 0 && settings.seo_og !== "0"
+const twitterEnabled =
+  settings.seo_twitter !== false && settings.seo_twitter !== 0 && settings.seo_twitter !== "0"
+const twitterCard =
+  typeof settings.seo_twitter_card === "string" ? settings.seo_twitter_card : "summary_large_image"
+const googleVerify =
+  typeof settings.seo_google_verify === "string" ? settings.seo_google_verify.trim() : ""
+const bingVerify =
+  typeof settings.seo_bing_verify === "string" ? settings.seo_bing_verify.trim() : ""
+const defaultSocialImage =
+  typeof settings.og_default_image === "string" ? settings.og_default_image.trim() : ""
 const socialImage = seo.ogImage
   ? new URL(seo.ogImage, Astro.url).href
-  : typeof settings.default_social_image === "string"
-    ? new URL(settings.default_social_image, Astro.url).href
+  : defaultSocialImage
+    ? new URL(defaultSocialImage, Astro.url).href
     : undefined
-const robots = seoRobots(seo)
 const jsonLd =
   resolved.kind === "entry"
     ? JSON.stringify({
@@ -77,22 +113,38 @@ const jsonLd =
 
 <Layout
   title={title}
-  documentTitle={documentTitle}
+  documentTitle={pageTitle}
   noindex={resolved.kind === "entry" && resolved.isPreview}
 >
   <link slot="head" rel="canonical" href={canonical} />
-  {description && <meta slot="head" name="description" content={description} />}
+  {pageDescription && <meta slot="head" name="description" content={pageDescription} />}
   {robots && <meta slot="head" name="robots" content={robots} />}
-  <meta slot="head" property="og:site_name" content={siteName} />
-  <meta slot="head" property="og:type" content={resolved.kind === "entry" ? "article" : "website"} />
-  <meta slot="head" property="og:title" content={socialTitle} />
-  {socialDescription && <meta slot="head" property="og:description" content={socialDescription} />}
-  <meta slot="head" property="og:url" content={canonical} />
-  {socialImage && <meta slot="head" property="og:image" content={socialImage} />}
-  <meta slot="head" name="twitter:card" content={socialImage ? "summary_large_image" : "summary"} />
-  <meta slot="head" name="twitter:title" content={socialTitle} />
-  {socialDescription && <meta slot="head" name="twitter:description" content={socialDescription} />}
-  {socialImage && <meta slot="head" name="twitter:image" content={socialImage} />}
+  {googleVerify && <meta slot="head" name="google-site-verification" content={googleVerify} />}
+  {bingVerify && <meta slot="head" name="msvalidate.01" content={bingVerify} />}
+  {ogEnabled && <meta slot="head" property="og:site_name" content={siteName} />}
+  {ogEnabled && (
+    <meta
+      slot="head"
+      property="og:type"
+      content={resolved.kind === "entry" ? "article" : "website"}
+    />
+  )}
+  {ogEnabled && <meta slot="head" property="og:title" content={socialTitle} />}
+  {ogEnabled && socialDescription && (
+    <meta slot="head" property="og:description" content={socialDescription} />
+  )}
+  {ogEnabled && <meta slot="head" property="og:url" content={canonical} />}
+  {ogEnabled && socialImage && <meta slot="head" property="og:image" content={socialImage} />}
+  {twitterEnabled && (
+    <meta slot="head" name="twitter:card" content={socialImage ? twitterCard : "summary"} />
+  )}
+  {twitterEnabled && <meta slot="head" name="twitter:title" content={socialTitle} />}
+  {twitterEnabled && socialDescription && (
+    <meta slot="head" name="twitter:description" content={socialDescription} />
+  )}
+  {twitterEnabled && socialImage && (
+    <meta slot="head" name="twitter:image" content={socialImage} />
+  )}
   {jsonLd && <script slot="head" type="application/ld+json" set:html={jsonLd} />}
   {stylesheet && <link slot="head" rel="stylesheet" href={stylesheet} />}
   {designSheet && <link slot="head" rel="stylesheet" href={designSheet} />}

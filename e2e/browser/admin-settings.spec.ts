@@ -11,7 +11,7 @@ const PAGES = [
   { path: "permalinks", label: "Category base", value: "topics" },
   { path: "privacy", label: "Change your Privacy Policy page", value: "01PRIVACY" },
   { path: "security", label: "Script Content Security Policy", value: "enforce" },
-  { path: "site", label: "Title separator", value: "·" },
+  { path: "seo", label: "Title separator", value: "·" },
 ]
 
 test("saves every settings page and restores the original value", async ({ page }, testInfo) => {

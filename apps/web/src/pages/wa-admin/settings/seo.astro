@@ -1,0 +1,27 @@
+---
+import AdminLayout from "@wa/admin/AdminLayout.astro"
+import WaSettingsForm from "@wa/admin/WaSettingsForm.astro"
+import { requireAdmin } from "@/lib/admin"
+import { seoFields } from "@/lib/seo-settings"
+import { loadSettings, saveSettings, settingsFields } from "@/lib/settings-page"
+
+export const prerender = false
+
+const admin = await requireAdmin(Astro, "settings:manage")
+if (admin instanceof Response) return admin
+const { ctx, manifest } = admin
+const defs = seoFields
+const state =
+  Astro.request.method === "POST"
+    ? await saveSettings(ctx, defs, await Astro.request.formData())
+    : { notice: null, errors: {}, values: await loadSettings(ctx, defs) }
+if (Astro.request.method === "POST" && state.notice?.kind === "error") Astro.response.status = 422
+---
+
+<AdminLayout manifest={manifest} title="SEO Settings">
+  <h1 class="pt-[9px] pb-1 me-[5px] text-admin-title font-normal text-wa-heading">{admin.i18n.t("SEO Settings")}</h1>
+  <p class="pb-4 text-admin text-muted-foreground">
+    {admin.i18n.t("Search appearance defaults, verification codes and the virtual robots.txt file.")}
+  </p>
+  <WaSettingsForm fields={settingsFields(defs, state.values)} notice={state.notice} errors={state.errors} />
+</AdminLayout>
