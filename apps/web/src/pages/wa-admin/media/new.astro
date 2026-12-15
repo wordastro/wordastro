@@ -12,6 +12,17 @@ const admin = await requireAdmin(Astro, "media:upload")
 if (admin instanceof Response) return admin
 const { t } = admin.i18n
 
+const rawReturn = Astro.url.searchParams.get("return") ?? ""
+const returnTo =
+  rawReturn.startsWith("/") && !rawReturn.startsWith("//") && !rawReturn.startsWith("/wa-api")
+    ? rawReturn
+    : ""
+const afterUpload = (fallback: string) => {
+  if (!returnTo) return fallback
+  const separator = returnTo.includes("?") ? "&" : "?"
+  return `${returnTo}${separator}uploaded=1`
+}
+
 let errors: string[] = []
 if (Astro.request.method === "POST") {
   const form = await readUploadForm(Astro.request)
@@ -22,7 +33,7 @@ if (Astro.request.method === "POST") {
         url: String(form.get("url") ?? ""),
         ...(alt ? { alt } : {}),
       })
-      return Astro.redirect(`${LIBRARY}?uploaded=1`, 303)
+      return Astro.redirect(afterUpload(`${LIBRARY}?uploaded=1`), 303)
     } catch (error) {
       if (!(error instanceof ServiceError)) throw error
       errors = [Object.values(error.fields ?? {})[0] ?? t(error.message)]
@@ -31,7 +42,7 @@ if (Astro.request.method === "POST") {
   } else {
     const result = form ? await uploadFiles(admin, form) : { count: 0, errors: [t(TOO_LARGE)] }
     if (result.errors.length === 0)
-      return Astro.redirect(`${LIBRARY}?uploaded=${result.count}`, 303)
+      return Astro.redirect(afterUpload(`${LIBRARY}?uploaded=${result.count}`), 303)
     errors = result.errors
     Astro.response.status = 422
   }
@@ -51,7 +62,10 @@ const FIELD =
     </Alert>
   )}
   <div class="mt-3 max-w-3xl">
-    <MediaUploadForm action={`${LIBRARY}/new`} maxSize={maxSize} />
+    <MediaUploadForm
+      action={`${LIBRARY}/new${returnTo ? `?return=${encodeURIComponent(returnTo)}` : ""}`}
+      maxSize={maxSize}
+    />
   </div>
   <section class="mt-6 max-w-3xl border-t border-wa-nav-tab pt-4 text-admin">
     <h2 class="text-admin-lg font-semibold text-wa-heading">{t("Import from URL")}</h2>

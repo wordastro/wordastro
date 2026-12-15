@@ -50,7 +50,7 @@ test("edits the site identity with a logo from the media library", async ({
     await dialog.getByRole("searchbox", { name: "Search media" }).fill(logoName)
     await expect(dialog.getByRole("link", { name: "Upload files" })).toHaveAttribute(
       "href",
-      "/wa-admin/media/new",
+      /\/wa-admin\/media\/new\?return=%2Fwa-admin%2Fappearance%2Fidentity/,
     )
     await dialog.getByRole("button", { name: new RegExp(logoName) }).click()
     await expect(dialog).toBeHidden()

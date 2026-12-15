@@ -35,6 +35,8 @@ let values: Record<string, string> = {
   site_icon: typeof stored["site:site_icon"] === "string" ? stored["site:site_icon"] : "",
 }
 let notice: { kind: "success" | "error"; message: string } | null = null
+const uploadedNotice = Astro.url.searchParams.get("uploaded") === "1"
+if (uploadedNotice) notice = { kind: "success", message: t("Media uploaded.") }
 
 if (Astro.request.method === "POST") {
   const form = await Astro.request.formData()
@@ -158,7 +160,7 @@ const LABEL = "text-admin-xs font-semibold uppercase tracking-wide text-wa-contr
                     class="h-9 min-w-0 flex-1 rounded-xs border border-wa-control bg-card px-3 text-admin text-wa-control placeholder:text-wa-table-cell focus-visible:shadow-wa-focus"
                   />
                   <a
-                    href="/wa-admin/media/new"
+                    href={`/wa-admin/media/new?return=${encodeURIComponent("/wa-admin/appearance/identity")}`}
                     class="inline-flex h-9 items-center rounded-xs border border-primary px-3 text-admin font-medium text-primary hover:bg-background focus-visible:shadow-wa-focus"
                   >{t("Upload files")}</a>
                 </div>
@@ -243,7 +245,7 @@ const LABEL = "text-admin-xs font-semibold uppercase tracking-wide text-wa-contr
                     class="h-9 min-w-0 flex-1 rounded-xs border border-wa-control bg-card px-3 text-admin text-wa-control placeholder:text-wa-table-cell focus-visible:shadow-wa-focus"
                   />
                   <a
-                    href="/wa-admin/media/new"
+                    href={`/wa-admin/media/new?return=${encodeURIComponent("/wa-admin/appearance/identity")}`}
                     class="inline-flex h-9 items-center rounded-xs border border-primary px-3 text-admin font-medium text-primary hover:bg-background focus-visible:shadow-wa-focus"
                   >{t("Upload files")}</a>
                 </div>
