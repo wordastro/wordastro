@@ -55,6 +55,7 @@ test("imports an MDX file and keeps the mdx content format", async ({
     mimeType: "text/mdx",
     buffer: Buffer.from('---\ntitle: "MDX post"\n---\n\n# MDX body\n\nSome text.\n'),
   })
+  await expect(page.getByRole("combobox", { name: "Content format" })).toHaveValue("mdx")
   const engine = page.getByRole("group", { name: "Editor mode" })
   await engine.getByRole("button", { name: "Write" }).click()
   await expect(page.getByRole("textbox", { name: "Content" })).toHaveValue(

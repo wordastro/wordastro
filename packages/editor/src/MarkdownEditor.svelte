@@ -589,6 +589,20 @@ async function showPreview() {
               />
             </div>
           {:else if mode === "code"}
+            <div class="flex flex-wrap items-center gap-2 text-admin">
+              <label for="content-format" class="text-admin-xs font-semibold uppercase tracking-wide text-wa-table-cell">
+                {t("Content format")}
+              </label>
+              <select
+                id="content-format"
+                bind:value={contentFormat}
+                aria-label={t("Content format")}
+                class="h-8 rounded-xs border border-wa-control bg-card px-2 text-admin text-wa-control focus-visible:shadow-wa-focus"
+              >
+                <option value="markdown">{t("Markdown (.md)")}</option>
+                <option value="mdx">{t("MDX (.mdx)")}</option>
+              </select>
+            </div>
             {#if codeError}<p role="alert" class="text-admin text-destructive">{codeError}</p>{/if}
             <textarea
               value={code}
