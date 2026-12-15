@@ -66,6 +66,7 @@ test("edits the site identity with a logo from the media library", async ({
 
     await page.goto("/")
     await expect(page.getByRole("heading", { level: 1, name: newTitle })).toBeVisible()
+    await expect(page.locator("[data-site-logo]")).toHaveAttribute("src", /\/wa-media\//)
   } finally {
     await page.goto("/wa-admin/appearance/identity")
     await page.locator('input[name="blogname"]').fill(original["site:blogname"] ?? "WordAstro")

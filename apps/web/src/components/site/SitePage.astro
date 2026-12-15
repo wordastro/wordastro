@@ -185,6 +185,8 @@ const SOCIAL_LINKS: [string, string][] = [
   ["social_mastodon", "Mastodon"],
   ["social_tiktok", "TikTok"],
 ]
+const logoValue = typeof settings.logo === "string" ? settings.logo.trim() : ""
+const logoUrl = /^(?:\/(?!\/)|https?:\/\/)/i.test(logoValue) ? logoValue : ""
 const socialLinks = SOCIAL_LINKS.flatMap(([key, label]) => {
   const value = settings[key]
   return typeof value === "string" && /^https?:\/\//i.test(value.trim())
@@ -264,22 +266,27 @@ const jsonLd =
       </section>
     )}
   </main>
-  {socialLinks.length > 0 && (
+  {(logoUrl || socialLinks.length > 0) && (
     <footer class="mx-auto max-w-2xl px-6 pb-12 text-sm text-muted-foreground" data-site-footer>
-      <nav aria-label="Social links">
-        <ul class="flex flex-wrap gap-4">
-          {socialLinks.map((link) => (
-            <li>
-              <a
-                href={link.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                class="hover:text-primary hover:underline underline-offset-4"
-              >{link.label}</a>
-            </li>
-          ))}
-        </ul>
-      </nav>
+      {logoUrl && (
+        <img src={logoUrl} alt={siteName} class="mb-4 h-8 w-auto" data-site-logo />
+      )}
+      {socialLinks.length > 0 && (
+        <nav aria-label="Social links">
+          <ul class="flex flex-wrap gap-4">
+            {socialLinks.map((link) => (
+              <li>
+                <a
+                  href={link.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="hover:text-primary hover:underline underline-offset-4"
+                >{link.label}</a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      )}
     </footer>
   )}
 </Layout>
