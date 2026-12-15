@@ -1,6 +1,6 @@
 import { createCoreRegistry, toMarkdown, validateDocument } from "@wa/blocks"
-import { collections, entries, fields, type SeedData, taxonomies, terms } from "@wa/db"
-import { and, asc, eq, gte, inArray, isNull, lt, type SQL } from "drizzle-orm"
+import { collections, entries, fields, options, type SeedData, taxonomies, terms } from "@wa/db"
+import { and, asc, eq, gte, inArray, isNull, like, lt, type SQL } from "drizzle-orm"
 import { z } from "zod"
 import { parseInput, requireCan, type ServiceContext } from "./context.ts"
 
@@ -50,7 +50,7 @@ function parentsFirst<T extends { id: string; parentId: string | null }>(rows: T
  * Export (docs/06 §10.3) in the seed JSON shape `seed()` loads: collections, taxonomies,
  * terms and entries. Trashed entries are left out. Blocks entries carry both `content` (JSON, what
  * import loads, lossless) and `contentMarkdown` (docs/07 §4.9, for Markdown tools).
- * shortcut: seed JSON only; WXR, zip packages, media, field groups, entry terms and menus come
+ * Site settings travel as `options` for a full export; media, field groups and menus still come
  * with the formats of docs/14.
  */
 export async function exportSite(ctx: ServiceContext, query: ExportQuery = {}): Promise<SeedData> {
@@ -126,6 +126,11 @@ export async function exportSite(ctx: ServiceContext, query: ExportQuery = {}): 
     content[row.collection] = list
   }
 
+  const optionRows =
+    filter.content === "all"
+      ? await db.select().from(options).where(like(options.key, "site:%"))
+      : []
+  const optionValues = Object.fromEntries(optionRows.map((row) => [row.key, row.value]))
   const taxonomyRows = await db.select().from(taxonomies).orderBy(asc(taxonomies.name))
   const termRows = await db
     .select()
@@ -148,6 +153,6 @@ export async function exportSite(ctx: ServiceContext, query: ExportQuery = {}): 
       strip({ ...row, parentSlug: parentId ? termSlug.get(parentId) : undefined }),
     ) as SeedData["terms"],
     content,
-    options: {},
+    options: optionValues,
   }
 }

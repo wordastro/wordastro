@@ -97,7 +97,13 @@ await describeEachTarget("site export and import", (open) => {
     const source = await open()
     dbs.push(source)
     await prepare(source)
-    await seed(source.database, SITE)
+    await seed(source.database, {
+      ...SITE,
+      options: {
+        "site:seo_home_title": "Transfer home",
+        "site:theme_tokens": { background: "#faf7f0" },
+      },
+    })
     const exported = await exportSite(ctxFor(source, "administrator"))
     // Blocks entries also carry a Markdown copy; import keeps their JSON (docs/07 §4.9).
     const dune = exported.content.books?.[0]
@@ -112,6 +118,11 @@ await describeEachTarget("site export and import", (open) => {
     const plan = await planImport(ctx, file)
     expect(plan.counts.entries).toBe(4)
     expect(plan.counts.fields).toBe(1)
+    expect(plan.counts.options).toBeGreaterThanOrEqual(2)
+    expect(exported.options).toMatchObject({
+      "site:seo_home_title": "Transfer home",
+      "site:theme_tokens": { background: "#faf7f0" },
+    })
     expect(exported.fields).toEqual([
       expect.objectContaining({ collectionSlug: "books", slug: "rating", type: "number" }),
     ])
@@ -120,9 +131,14 @@ await describeEachTarget("site export and import", (open) => {
     const result = await runImport(ctx, file)
     expect(result.imported.entries).toBe(4)
     expect(result.imported.fields).toBe(1)
+    expect(result.imported.options).toBeGreaterThanOrEqual(2)
     expect(await snapshot(target)).toEqual(await snapshot(source))
     const importedFields = await target.all("SELECT slug, type FROM fields WHERE slug = 'rating'")
     expect(importedFields).toEqual([{ slug: "rating", type: "number" }])
+    const importedOptions = await target.all(
+      "SELECT key FROM options WHERE key IN ('site:seo_home_title', 'site:theme_tokens') ORDER BY key",
+    )
+    expect(importedOptions).toEqual([{ key: "site:seo_home_title" }, { key: "site:theme_tokens" }])
 
     // A second run skips every existing slug instead of failing.
     const again = await runImport(ctx, file)

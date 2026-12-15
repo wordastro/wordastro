@@ -1,6 +1,7 @@
 import {
   collections,
   entries,
+  options,
   type SeedData,
   seed,
   seedSchema,
@@ -28,6 +29,7 @@ export interface ImportPlan {
     taxonomies: number
     terms: number
     entries: number
+    options: number
   }
   /** Items that already exist by slug; the import keeps the stored ones and skips these. */
   conflicts: ImportConflict[]
@@ -114,6 +116,7 @@ export async function planImport(ctx: ServiceContext, text: string): Promise<Imp
       taxonomies: data.taxonomies.length,
       terms: data.terms.length,
       entries: entryCount,
+      options: Object.keys(data.options).length,
     },
     conflicts: await findConflicts(ctx, data),
   }
@@ -126,6 +129,7 @@ export interface ImportResult {
     taxonomies: number
     terms: number
     entries: number
+    options: number
   }
   skipped: number
 }
@@ -167,7 +171,25 @@ export async function runImport(ctx: ServiceContext, text: string): Promise<Impo
   const fields = data.fields.filter(
     (item) => !item.collectionSlug || !has("collection", item.collectionSlug),
   )
-  const result = await seed(ctx.platform.db, { ...data, fields, content, options: {} })
+  const optionKeys = Object.keys(data.options)
+  const existingOptions = new Set(
+    optionKeys.length === 0
+      ? []
+      : (
+          await ctx.platform.db.client
+            .select({ key: options.key })
+            .from(options)
+            .where(inArray(options.key, optionKeys))
+        ).map((row) => row.key),
+  )
+  const result = await seed(ctx.platform.db, {
+    ...data,
+    fields,
+    content,
+    options: Object.fromEntries(
+      Object.entries(data.options).filter(([key]) => !existingOptions.has(key)),
+    ),
+  })
   const skipped = conflicts.length
   return {
     imported: {
@@ -177,6 +199,7 @@ export async function runImport(ctx: ServiceContext, text: string): Promise<Impo
       taxonomies: result.taxonomies - conflicts.filter((item) => item.kind === "taxonomy").length,
       terms: result.terms - conflicts.filter((item) => item.kind === "term").length,
       entries: result.entries,
+      options: result.options,
     },
     skipped,
   }
