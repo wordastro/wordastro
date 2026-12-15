@@ -122,6 +122,11 @@ test("applies background image and gradient tokens", async ({ page }) => {
   try {
     await page.goto("/wa-admin/appearance/styles?section=background")
     await page.locator("summary").filter({ hasText: "Image" }).first().click()
+    await page.getByRole("button", { name: "Choose from media library" }).click()
+    const mediaDialog = page.getByRole("dialog", { name: "Choose background image" })
+    await expect(mediaDialog).toBeVisible()
+    await mediaDialog.getByRole("button", { name: "Close" }).click()
+    await expect(mediaDialog).toBeHidden()
     await page.locator('[data-style-token="backgroundImage"]').fill("/samples/home-cover.webp")
     await page.getByRole("button", { name: "Save Styles" }).click()
     await expect(page.getByText("Styles saved.")).toBeVisible()

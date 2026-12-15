@@ -5,6 +5,7 @@ import AdminLayout from "@wa/admin/AdminLayout.astro"
 import {
   blockStylesSchema,
   getOptions,
+  listMedia,
   setOptions,
   THEME_VARIATIONS,
   themeTokensSchema,
@@ -23,8 +24,20 @@ import {
   LayoutTemplate,
   Plus,
   Search,
+  X,
 } from "@wa/icons/astro"
-import { Alert, AlertDescription, Button, Input } from "@wa/ui"
+import {
+  Alert,
+  AlertDescription,
+  Button,
+  Dialog,
+  DialogClose,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+  Input,
+} from "@wa/ui"
 import ColorField from "@/components/admin/ColorField.astro"
 import DesignSidebar from "@/components/admin/DesignSidebar.astro"
 import StyleTargetPanel from "@/components/admin/StyleTargetPanel.astro"
@@ -330,6 +343,12 @@ if (Astro.request.method === "POST") {
     }
   }
 }
+const backgroundImages =
+  section === "background"
+    ? await listMedia(ctx, { type: "images", perPage: 40 })
+        .then((result) => result.items)
+        .catch(() => [])
+    : []
 const selectedStyle: Record<string, string> = selectedBlock
   ? (blockStyles[selectedBlock.type] ?? {})
   : selectedElement
@@ -636,21 +655,36 @@ const rowClass =
                       {t("Elements")}
                     </p>
                     <div class="mt-2 flex flex-col divide-y divide-wa-nav-tab rounded-xs border border-wa-nav-tab text-admin">
-                      {ELEMENT_ROWS.map((row) => (
-                        <span class="flex h-11 items-center gap-3 px-3">
-                          <span class="flex items-center gap-1">
-                            <span
-                              class="size-4 rounded-full border border-wa-nav-tab bg-[var(--wa-swatch)]"
-                              style:--wa-swatch={`var(--swatch-${row.color}, var(--${row.color}))`}
-                            ></span>
-                            <span
-                              class="size-4 rounded-full border border-wa-nav-tab bg-[var(--wa-swatch)]"
-                              style:--wa-swatch="var(--background)"
-                            ></span>
-                          </span>
-                          <span class={row.className}>{t(row.label)}</span>
-                        </span>
-                      ))}
+                      {ELEMENT_ROWS.map((row) => {
+                        const elementId =
+                          row.id === "link"
+                            ? "links"
+                            : row.id === "button"
+                              ? "buttons"
+                              : row.id === "heading"
+                                ? "headings"
+                                : row.id
+                        return (
+                          <a
+                            href={`/wa-admin/appearance/styles?section=typography&element=${elementId}`}
+                            data-color-element={row.id}
+                            class="flex h-11 items-center gap-3 px-3 hover:bg-background focus-visible:shadow-wa-focus"
+                          >
+                            <span class="flex items-center gap-1">
+                              <span
+                                class="size-4 rounded-full border border-wa-nav-tab bg-[var(--wa-swatch)]"
+                                style:--wa-swatch={`var(--swatch-${row.color}, var(--${row.color}))`}
+                              ></span>
+                              <span
+                                class="size-4 rounded-full border border-wa-nav-tab bg-[var(--wa-swatch)]"
+                                style:--wa-swatch="var(--background)"
+                              ></span>
+                            </span>
+                            <span class="{row.className} flex-1">{t(row.label)}</span>
+                            <ChevronRight size={16} aria-hidden="true" class="text-wa-table-cell" />
+                          </a>
+                        )
+                      })}
                     </div>
                   </div>
                 </div>
@@ -783,7 +817,7 @@ const rowClass =
                     <span class="text-wa-table-cell" aria-hidden="true"><EllipsisVertical size={18} /></span>
                   </div>
                   <div class="flex flex-col divide-y divide-wa-nav-tab rounded-xs border border-wa-nav-tab text-admin">
-                    <details class="group">
+                    <details class="group/bgimage">
                       <summary class="flex h-11 cursor-pointer list-none items-center gap-3 px-3 focus-visible:shadow-wa-focus">
                         <Image size={18} aria-hidden="true" />
                         <span class="flex-1">{t("Image")}</span>
@@ -797,10 +831,10 @@ const rowClass =
                         <ChevronRight
                           size={18}
                           aria-hidden="true"
-                          class="text-wa-table-cell transition-transform group-open:rotate-90"
+                          class="text-wa-table-cell transition-transform group-open/bgimage:rotate-90"
                         />
                       </summary>
-                      <div class="flex flex-col gap-1 border-t border-wa-nav-tab p-3">
+                      <div class="flex flex-col gap-3 border-t border-wa-nav-tab p-3">
                         <label class="flex flex-col gap-1">
                           <span>{t("Image URL")}</span>
                           <Input
@@ -816,6 +850,56 @@ const rowClass =
                             </span>
                           )}
                         </label>
+                        <Dialog data-background-media-root>
+                          <DialogTrigger asChild>
+                            <button
+                              type="button"
+                              class="inline-flex h-9 items-center justify-center gap-1.5 rounded-xs border border-primary px-3 text-admin font-medium text-primary hover:bg-background focus-visible:shadow-wa-focus"
+                            >
+                              <Image size={15} aria-hidden="true" />
+                              {t("Choose from media library")}
+                            </button>
+                          </DialogTrigger>
+                          <DialogContent class="sm:max-w-[760px]" showCloseButton={false}>
+                            <DialogHeader>
+                              <DialogTitle>{t("Choose background image")}</DialogTitle>
+                            </DialogHeader>
+                            <div class="max-h-[60vh] overflow-y-auto">
+                              {backgroundImages.length === 0 ? (
+                                <p class="text-wa-table-cell">
+                                  {t("No images in the media library yet. Upload one from Media → Add Media File.")}
+                                </p>
+                              ) : (
+                                <div class="grid grid-cols-3 gap-3 sm:grid-cols-4">
+                                  {backgroundImages.map((image) => (
+                                    <button
+                                      type="button"
+                                      data-pick-background
+                                      data-url={image.url}
+                                      aria-label={image.title || image.filename}
+                                      class="group flex flex-col gap-1.5 rounded-xs border border-wa-nav-tab p-2 text-start hover:border-primary focus-visible:shadow-wa-focus"
+                                    >
+                                      <img
+                                        src={image.url}
+                                        alt={image.alt ?? image.title ?? image.filename}
+                                        class="aspect-[4/3] w-full rounded-xs object-cover"
+                                      />
+                                      <span class="truncate text-admin-xs text-wa-table-cell">
+                                        {image.title || image.filename}
+                                      </span>
+                                    </button>
+                                  ))}
+                                </div>
+                              )}
+                            </div>
+                            <DialogClose
+                              aria-label={t("Close")}
+                              class="text-wa-table-cell hover:text-primary focus-visible:shadow-wa-focus"
+                            >
+                              <X size={20} aria-hidden="true" />
+                            </DialogClose>
+                          </DialogContent>
+                        </Dialog>
                       </div>
                     </details>
                     <details class="group">
@@ -1118,6 +1202,21 @@ const rowClass =
       })
       text.addEventListener("input", syncFromText)
       syncFromText()
+    })
+
+    document.querySelectorAll<HTMLButtonElement>("[data-pick-background]").forEach((button) => {
+      button.addEventListener("click", () => {
+        const input = document.querySelector<HTMLInputElement>(
+          '[data-style-token="backgroundImage"]',
+        )
+        if (!input) return
+        input.value = button.dataset.url ?? ""
+        input.dispatchEvent(new Event("input", { bubbles: true }))
+        button
+          .closest('[data-slot="dialog-content"]')
+          ?.querySelector<HTMLButtonElement>('[data-slot="dialog-close"]')
+          ?.click()
+      })
     })
 
     const blockSearch = document.querySelector<HTMLInputElement>("[data-block-search]")
