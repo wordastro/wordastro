@@ -63,6 +63,10 @@ test("saves entry SEO fields and reflects them in head, sitemap and robots", asy
 
   const sitemap = await (await page.request.get("/sitemap.xml")).text()
   expect(sitemap).toContain(permalink)
+  expect(sitemap).toContain("/sitemap.xsl")
+  const xsl = await page.request.get("/sitemap.xsl")
+  expect(xsl.status()).toBe(200)
+  expect(await xsl.text()).toContain("xsl:stylesheet")
   const robots = await (await page.request.get("/robots.txt")).text()
   expect(robots).toContain("Disallow: /wa-admin/")
   expect(robots).toContain("Sitemap: ")
