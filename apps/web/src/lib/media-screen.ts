@@ -175,6 +175,15 @@ export async function loadLibrary(Astro: AstroGlobal): Promise<LibraryScreen | R
     )
     notice = { kind: "success", message }
   }
+  const generated = Number(Astro.url.searchParams.get("generated"))
+  if (generated > 0) {
+    notice = {
+      kind: "success",
+      message: t("{count, plural, one {# image generated.} other {# images generated.}}", {
+        count: generated,
+      }),
+    }
+  }
 
   const input: MediaListInput = {
     type: (state.type || undefined) as MediaListInput["type"],

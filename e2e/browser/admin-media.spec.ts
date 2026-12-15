@@ -58,3 +58,16 @@ test("uploads, edits, serves and deletes a media file", async ({ page, request }
 
   expect(errors).toEqual([])
 })
+
+test("opens the AI image generation screen and reports a missing provider", async ({ page }) => {
+  test.setTimeout(120_000)
+  await page.goto("/wa-admin/media")
+  await page.getByRole("link", { name: "Generate with AI" }).click()
+  await expect(page.getByRole("heading", { name: "Generate with AI" })).toBeVisible()
+  await page.locator('textarea[name="prompt"]').fill("A red bicycle")
+  await page.locator('select[name="aspect_ratio"]').selectOption("16:9")
+  await page.getByRole("button", { name: "Generate Image" }).click()
+  await expect(page.locator("[data-image-generate-error]")).toContainText(
+    "No AI provider configured.",
+  )
+})

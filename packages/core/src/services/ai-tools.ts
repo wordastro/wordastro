@@ -3,6 +3,7 @@
 import { z } from "zod"
 import { can } from "../auth/capabilities.ts"
 import { builderBriefSchema, builderBuildSchema, buildSite, planSite } from "./ai-builder.ts"
+import { editImage, generateImage, imageEditSchema, imageGenerateSchema } from "./ai-image.ts"
 import { getCollection, listCollections } from "./collections.ts"
 import { parseInput, requireCan, type ServiceContext, ServiceError } from "./context.ts"
 import { createEntry, getEntry, listEntries, updateEntry } from "./entries.ts"
@@ -203,6 +204,24 @@ export const AI_TOOLS: AiTool[] = [
     capability: "media:upload",
     input: z.object({ id: z.string().min(1).max(64) }),
     run: async (ctx, input) => getMedia(ctx, (input as { id: string }).id),
+  },
+  {
+    name: "media.generate",
+    description:
+      "Generate images from a text prompt with the AI provider and add them to the library.",
+    capability: "ai:use",
+    input: imageGenerateSchema,
+    run: async (ctx, input) => generateImage(ctx, input as z.input<typeof imageGenerateSchema>),
+  },
+  {
+    name: "media.edit",
+    description: "Edit an existing media image with a prompt and add the result to the library.",
+    capability: "ai:use",
+    input: imageEditSchema.extend({ mediaId: z.string().min(1).max(64) }),
+    run: async (ctx, input) => {
+      const { mediaId, ...patch } = input as z.infer<typeof imageEditSchema> & { mediaId: string }
+      return editImage(ctx, mediaId, patch)
+    },
   },
   {
     name: "media.updateMeta",

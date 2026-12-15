@@ -1,6 +1,7 @@
 export * from "./admin-locale.ts"
 export * from "./ai.ts"
 export * from "./ai-builder.ts"
+export * from "./ai-image.ts"
 export * from "./ai-tools.ts"
 export * from "./collections.ts"
 export * from "./comment-moderation.ts"

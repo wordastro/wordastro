@@ -83,6 +83,8 @@ await describeEachTarget("MCP server API", (openDb) => {
     ).result?.tools
     expect(listedFull?.map((tool) => tool.name)).toContain("site.getInfo")
     expect(listedFull?.map((tool) => tool.name)).toContain("media.list")
+    expect(listedFull?.map((tool) => tool.name)).toContain("media.generate")
+    expect(listedFull?.map((tool) => tool.name)).toContain("media.edit")
     expect(listedFull?.map((tool) => tool.name)).toContain("menus.set")
     expect(listedFull?.map((tool) => tool.name)).toContain("content.create")
 

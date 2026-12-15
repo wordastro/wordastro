@@ -75,8 +75,18 @@ export async function maxUploadSize(platform: Platform): Promise<number> {
   return Number.isFinite(value) && value > 0 ? value : DEFAULT_MAX_UPLOAD_SIZE
 }
 
+export interface UploadMediaOptions {
+  title?: string
+  alt?: string
+  meta?: Record<string, unknown>
+}
+
 /** Stores one upload; the type comes from the extension allow-list and, for images, magic bytes. */
-export async function uploadMedia(ctx: ServiceContext, file: File): Promise<MediaView> {
+export async function uploadMedia(
+  ctx: ServiceContext,
+  file: File,
+  options: UploadMediaOptions = {},
+): Promise<MediaView> {
   const actor = requireCan(ctx, "media:upload")
   const filename = sanitizeFilename(file.name)
   const type = MEDIA_TYPES[extensionOf(filename)]
@@ -110,7 +120,9 @@ export async function uploadMedia(ctx: ServiceContext, file: File): Promise<Medi
     size: data.byteLength,
     width: size?.width ?? null,
     height: size?.height ?? null,
-    title: filename.replace(/\.[^.]+$/, ""),
+    title: options.title ?? filename.replace(/\.[^.]+$/, ""),
+    alt: options.alt ?? null,
+    meta: options.meta ?? null,
     contentHash: [...new Uint8Array(hash)].map((b) => b.toString(16).padStart(2, "0")).join(""),
     status: "ready",
     authorId: actor.id,

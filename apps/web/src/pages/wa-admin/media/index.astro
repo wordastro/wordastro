@@ -23,6 +23,7 @@ const views = [
   <div class="flex items-center gap-2">
     <h1 class="pt-[9px] pb-1 me-[5px] text-admin-title font-normal text-wa-heading">{t("Media Library")}</h1>
     <Button as="a" href={`${LIBRARY}/new`} variant="outline" size="sm">{t("Add Media File")}</Button>
+    <Button as="a" href={`${LIBRARY}/generate`} variant="outline" size="sm">{t("Generate with AI")}</Button>
   </div>
   {notice && (
     <Alert variant={notice.kind === "success" ? "success" : "destructive"} role="status" class="mb-2">

@@ -8,6 +8,12 @@ import type { HookEngine } from "../hooks/engine.ts"
 import { msg } from "../msg.ts"
 import { fail, ok } from "../responses.ts"
 import {
+  editImage,
+  generateImage,
+  imageEditSchema,
+  imageGenerateSchema,
+} from "../services/ai-image.ts"
+import {
   deleteMedia,
   getMedia,
   listMedia,
@@ -54,6 +60,23 @@ export function mediaRoutes(hooks: HookEngine) {
       zValidator("form", uploadForm, invalidInput),
       async (c) =>
         ok(c, await uploadMedia(await serviceContext(c, hooks), c.req.valid("form").file), 201),
+    )
+    .post(
+      "/media/generate",
+      requireCapability("media:upload"),
+      zValidator("json", imageGenerateSchema, invalidInput),
+      async (c) =>
+        ok(c, await generateImage(await serviceContext(c, hooks), c.req.valid("json")), 201),
+    )
+    .post(
+      "/media/:id/edit",
+      requireCapability("media:upload"),
+      zValidator("param", idParam, invalidInput),
+      zValidator("json", imageEditSchema, invalidInput),
+      async (c) => {
+        const ctx = await serviceContext(c, hooks)
+        return ok(c, await editImage(ctx, c.req.valid("param").id, c.req.valid("json")), 201)
+      },
     )
     .get(
       "/media/:id",

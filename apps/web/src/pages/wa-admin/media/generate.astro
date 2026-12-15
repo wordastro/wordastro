@@ -1,0 +1,106 @@
+---
+// Media → Generate with AI (docs/09 AIB9, media.generate): creates images from a text prompt via
+// the configured image provider and adds them to the media library.
+import AdminLayout from "@wa/admin/AdminLayout.astro"
+import { generateImage, IMAGE_ASPECT_RATIOS, ServiceError } from "@wa/core"
+import { Alert, AlertDescription } from "@wa/ui"
+import { requireAdmin } from "@/lib/admin"
+import { LIBRARY } from "@/lib/media-screen"
+
+export const prerender = false
+
+const admin = await requireAdmin(Astro, "ai:use")
+if (admin instanceof Response) return admin
+if (!admin.ctx.user?.capabilities.has("media:upload")) return Astro.redirect("/wa-admin/forbidden")
+const { t } = admin.i18n
+
+const STYLES = ["natural", "vivid", "photographic", "illustration", "minimal"]
+let error: string | null = null
+let values = { prompt: "", style: "natural", aspectRatio: "1:1", count: "1", alt: "" }
+
+if (Astro.request.method === "POST") {
+  const form = await Astro.request.formData()
+  values = {
+    prompt: String(form.get("prompt") ?? "").trim(),
+    style: String(form.get("style") ?? "natural"),
+    aspectRatio: String(form.get("aspect_ratio") ?? "1:1"),
+    count: String(form.get("count") ?? "1"),
+    alt: String(form.get("alt") ?? "").trim(),
+  }
+  try {
+    const result = await generateImage(admin.ctx, {
+      prompt: values.prompt,
+      style: values.style || undefined,
+      aspectRatio: values.aspectRatio as (typeof IMAGE_ASPECT_RATIOS)[number],
+      count: Math.min(4, Math.max(1, Number.parseInt(values.count, 10) || 1)),
+      ...(values.alt ? { alt: values.alt } : {}),
+    })
+    return Astro.redirect(`${LIBRARY}?generated=${result.items.length}`, 303)
+  } catch (caught) {
+    if (!(caught instanceof ServiceError)) throw caught
+    error = caught.message
+    Astro.response.status = caught.status
+  }
+}
+
+const FIELD =
+  "h-9 w-full rounded-xs border border-input bg-card px-2 text-admin text-wa-control outline-none placeholder:text-muted-foreground focus-visible:border-primary focus-visible:shadow-wa-focus"
+const LABEL = "flex flex-col gap-1 text-admin"
+---
+
+<AdminLayout manifest={admin.manifest} title={t("Generate with AI")} current={LIBRARY}>
+  <div class="flex flex-wrap items-center justify-between gap-2 pb-3">
+    <h1 class="text-admin-title font-normal text-wa-heading">{t("Generate with AI")}</h1>
+    <a href={LIBRARY} class="text-primary underline hover:no-underline">{t("Back to media library")}</a>
+  </div>
+  {error && (
+    <Alert variant="destructive" role="alert" class="mb-3 w-fit max-w-3xl" data-image-generate-error>
+      <AlertDescription>{t(error)}</AlertDescription>
+    </Alert>
+  )}
+  <form method="post" data-image-generate-form class="flex max-w-3xl flex-col gap-3 text-admin">
+    <label class={LABEL}>
+      <span class="font-medium">{t("Describe the image")} *</span>
+      <textarea
+        class={`${FIELD} h-28 py-2`}
+        name="prompt"
+        required
+        maxlength="4000"
+        placeholder={t("A warm photograph of fresh bread on a wooden table")}
+        set:text={values.prompt}
+      />
+    </label>
+    <div class="grid gap-3 md:grid-cols-3">
+      <label class={LABEL}>
+        <span>{t("Style")}</span>
+        <select class={FIELD} name="style">
+          {STYLES.map((style) => (
+            <option value={style} selected={style === values.style}>{t(style)}</option>
+          ))}
+        </select>
+      </label>
+      <label class={LABEL}>
+        <span>{t("Aspect ratio")}</span>
+        <select class={FIELD} name="aspect_ratio">
+          {IMAGE_ASPECT_RATIOS.map((ratio) => (
+            <option value={ratio} selected={ratio === values.aspectRatio}>{ratio}</option>
+          ))}
+        </select>
+      </label>
+      <label class={LABEL}>
+        <span>{t("Number of images")}</span>
+        <input class={FIELD} type="number" name="count" min="1" max="4" value={values.count} />
+      </label>
+    </div>
+    <label class={LABEL}>
+      <span>{t("Alternative text (optional)")}</span>
+      <input class={FIELD} name="alt" maxlength="1000" value={values.alt} />
+    </label>
+    <div class="flex items-center gap-2">
+      <button
+        type="submit"
+        class="h-9 rounded-xs bg-primary px-3 font-medium text-primary-foreground hover:bg-wa-primary-hover focus-visible:shadow-wa-focus"
+      >{t("Generate Image")}</button>
+    </div>
+  </form>
+</AdminLayout>
