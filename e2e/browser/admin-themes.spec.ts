@@ -17,10 +17,10 @@ test("shows the active theme, Add Theme dialog and Fonts shortcut", async ({ pag
   await expect(page.getByRole("heading", { name: "Typography" })).toBeVisible()
 
   await page.goto("/wa-admin/appearance/themes")
-  await page.getByRole("button", { name: "Add Theme" }).first().click()
+  await page.getByRole("button", { name: "Add Theme" }).click()
   const dialog = page.getByRole("dialog", { name: "Add Theme" })
   await expect(dialog).toBeVisible()
   await expect(dialog).toContainText("themes/")
-  await dialog.getByRole("button", { name: "Close" }).last().click()
+  await dialog.getByRole("button", { name: "Close" }).click()
   await expect(dialog).toBeHidden()
 })

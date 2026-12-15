@@ -97,6 +97,90 @@ export const themeTokensSchema = z
 
 export type ThemeTokens = z.infer<typeof themeTokensSchema>
 
+/** Block types that can carry site-wide styles from Appearance → Styles → Blocks. */
+export const BLOCK_STYLE_TYPES = [
+  "core/paragraph",
+  "core/image",
+  "core/heading",
+  "core/gallery",
+  "core/list",
+  "core/list-item",
+  "core/quote",
+  "core/accordion",
+  "core/accordion-item",
+  "core/accordion-heading",
+  "core/accordion-panel",
+  "core/archives",
+  "core/audio",
+  "core/button",
+  "core/buttons",
+  "core/calendar",
+  "core/columns",
+  "core/cover",
+  "core/navigation",
+  "core/query",
+] as const
+
+export const BLOCK_FONT_SIZES = ["S", "M", "L", "XL", "XXL"] as const
+const FONT_SIZE_VALUES: Record<(typeof BLOCK_FONT_SIZES)[number], string> = {
+  S: "0.875rem",
+  M: "1rem",
+  L: "1.25rem",
+  XL: "1.5rem",
+  XXL: "2rem",
+}
+
+export const blockStyleSchema = z
+  .object({
+    color: color("text"),
+    font: z.enum(["default", "serif", "mono"]),
+    fontSize: z.enum(BLOCK_FONT_SIZES),
+    appearance: z.enum(["default", "italic", "oblique"]),
+    lineHeight: z
+      .string()
+      .trim()
+      .max(10)
+      .refine((value) => /^\d+(?:\.\d+)?$/.test(value), msg("Use a unitless line height.")),
+    letterSpacing: z
+      .string()
+      .trim()
+      .max(20)
+      .refine(
+        (value) => /^-?\d+(?:\.\d+)?(?:px|em)$/.test(value),
+        msg("Use a pixel or em letter spacing."),
+      ),
+  })
+  .partial()
+  .strict()
+
+export const blockStylesSchema = z.partialRecord(z.enum(BLOCK_STYLE_TYPES), blockStyleSchema)
+
+export type BlockStyles = z.infer<typeof blockStylesSchema>
+
+/** Public CSS for stored block-level styles; empty when nothing valid is stored. */
+export function blockStylesCss(value: unknown): string {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return ""
+  const parsed = blockStylesSchema.safeParse(value)
+  if (!parsed.success) return ""
+  const rules: string[] = []
+  for (const [type, style] of Object.entries(parsed.data)) {
+    const declarations: string[] = []
+    if (style.color) declarations.push(`color:${style.color};`)
+    if (style.font === "serif") declarations.push("font-family:Georgia,serif;")
+    if (style.font === "mono")
+      declarations.push("font-family:ui-monospace,SFMono-Regular,Menlo,monospace;")
+    if (style.fontSize) declarations.push(`font-size:${FONT_SIZE_VALUES[style.fontSize]};`)
+    if (style.appearance && style.appearance !== "default")
+      declarations.push(`font-style:${style.appearance};`)
+    if (style.lineHeight) declarations.push(`line-height:${style.lineHeight};`)
+    if (style.letterSpacing) declarations.push(`letter-spacing:${style.letterSpacing};`)
+    if (declarations.length) {
+      rules.push(`[data-wa-type="${type}"]{${declarations.join("")}}`)
+    }
+  }
+  return rules.join("")
+}
+
 const CSS_NAMES: Record<string, string[]> = {
   surface: ["--color-surface"],
   contrast: ["--color-contrast"],

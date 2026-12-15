@@ -5,8 +5,17 @@ import AdminLayout from "@wa/admin/AdminLayout.astro"
 import { SITE_THEME } from "@wa/core"
 import { entries, nowIso, themeTemplates, ulid } from "@wa/db"
 import { msg } from "@wa/i18n"
-import { Check, ChevronLeft, LayoutGrid, LayoutTemplate, Plus, Search, X } from "@wa/icons/astro"
-import { Alert, AlertDescription, Button } from "@wa/ui"
+import { Check, ChevronLeft, LayoutGrid, LayoutTemplate, Plus, Search } from "@wa/icons/astro"
+import {
+  Alert,
+  AlertDescription,
+  Button,
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@wa/ui"
 import { and, eq, isNull } from "drizzle-orm"
 import { requireAdmin } from "@/lib/admin"
 
@@ -170,6 +179,7 @@ const ADD_OPTIONS = [
 ---
 
 <AdminLayout manifest={manifest} title="Templates" design>
+  <Dialog data-add-template-root>
   <div class="flex h-[calc(100dvh-2rem)] min-h-[560px]" data-design-shell>
     <aside
       class="hidden w-[295px] shrink-0 flex-col bg-sidebar text-sidebar-foreground lg:flex"
@@ -233,10 +243,12 @@ const ADD_OPTIONS = [
               {t("A list of all templates from all sources.")}
             </p>
           </div>
-          <Button type="button" data-open-add-template class="h-9 gap-1.5 rounded-xs">
-            <Plus size={16} aria-hidden="true" />
-            {t("Add Template")}
-          </Button>
+          <DialogTrigger asChild>
+            <Button type="button" class="h-9 gap-1.5 rounded-xs">
+              <Plus size={16} aria-hidden="true" />
+              {t("Add Template")}
+            </Button>
+          </DialogTrigger>
         </div>
 
         <div class="flex flex-wrap items-center gap-2 border-b border-wa-nav-tab px-6 py-3">
@@ -333,133 +345,119 @@ const ADD_OPTIONS = [
     </div>
   </div>
 
-  <dialog
-    class="m-auto w-[min(820px,94vw)] rounded-lg bg-card p-0 text-admin text-wa-control shadow-lg backdrop:bg-wa-control/40"
-    data-add-template-dialog
-    aria-label={t("Add Template")}
-  >
-    <div class="flex items-center justify-between px-6 pt-5 pb-3">
-      <h2 class="text-admin-title font-normal text-wa-heading" data-add-template-title>
-        {t("Add Template")}
-      </h2>
-      <button
-        type="button"
-        data-close-add-template
-        class="flex size-8 items-center justify-center rounded-xs hover:text-primary focus-visible:shadow-wa-focus"
-        aria-label={t("Close")}
-      >
-        <X size={20} aria-hidden="true" />
-      </button>
-    </div>
-    <div class="px-6 pb-5" data-add-template-step="choose">
-      <p class="text-admin text-wa-control">{t("Select what the new template should apply to:")}</p>
-      <ul class="mt-3 flex flex-col gap-1">
-        {ADD_OPTIONS.map((option) => (
-          <li>
+    <DialogContent class="sm:max-w-[820px]" data-add-template-dialog>
+      <DialogHeader>
+        <DialogTitle data-add-template-title role="heading" aria-level={2}>
+          {t("Add Template")}
+        </DialogTitle>
+      </DialogHeader>
+      <div data-add-template-step="choose">
+        <p class="text-admin text-wa-control">{t("Select what the new template should apply to:")}</p>
+        <ul class="mt-3 flex flex-col gap-1">
+          {ADD_OPTIONS.map((option) => (
+            <li>
+              <button
+                type="button"
+                data-add-template-option={option}
+                class="flex h-10 w-full items-center justify-between rounded-xs px-3 text-start text-admin text-wa-control hover:bg-background focus-visible:shadow-wa-focus"
+              >
+                <span>{t(option)}</span>
+                <span aria-hidden="true">›</span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      <div class="flex flex-col gap-4" data-add-template-step="custom" hidden>
+        <form method="post" class="flex flex-col gap-4" data-add-template-form>
+          <input type="hidden" name="do" value="create-template" />
+          <label class="flex flex-col gap-1.5">
+            <span class="text-admin-xs font-semibold uppercase tracking-wide">{t("Name")}</span>
+            <input
+              type="text"
+              name="name"
+              required
+              maxlength="200"
+              value="Custom Template"
+              data-add-template-name
+              class="h-10 w-full rounded-xs border border-primary bg-card px-3 text-admin text-wa-control focus-visible:shadow-wa-focus"
+            />
+          </label>
+          <p class="text-admin text-wa-table-cell">
+            {t('Describe the template, e.g. "Post with sidebar". A custom template can be manually applied to any post or page.')}
+          </p>
+          {templateError && <p role="alert" class="text-destructive">{t(templateError)}</p>}
+          <div class="flex items-center justify-end gap-3 pt-2">
             <button
               type="button"
-              data-add-template-option={option}
-              class="flex h-10 w-full items-center justify-between rounded-xs px-3 text-start text-admin text-wa-control hover:bg-background focus-visible:shadow-wa-focus"
-            >
-              <span>{t(option)}</span>
-              <span aria-hidden="true">›</span>
-            </button>
-          </li>
-        ))}
-      </ul>
-    </div>
+              data-add-template-back
+              class="h-9 rounded-xs px-3 font-medium text-primary hover:underline focus-visible:shadow-wa-focus"
+            >{t("Back")}</button>
+            <button
+              type="submit"
+              class="h-9 rounded-xs bg-primary px-4 font-medium text-primary-foreground hover:bg-wa-primary-hover focus-visible:shadow-wa-focus"
+            >{t("Create")}</button>
+          </div>
+        </form>
+      </div>
 
-    <div class="flex flex-col gap-4 px-6 pb-5" data-add-template-step="custom" hidden>
-      <form method="post" class="flex flex-col gap-4" data-add-template-form>
-        <input type="hidden" name="do" value="create-template" />
-        <label class="flex flex-col gap-1.5">
-          <span class="text-admin-xs font-semibold uppercase tracking-wide">{t("Name")}</span>
-          <input
-            type="text"
-            name="name"
-            required
-            maxlength="200"
-            value="Custom Template"
-            data-add-template-name
-            class="h-10 w-full rounded-xs border border-primary bg-card px-3 text-admin text-wa-control focus-visible:shadow-wa-focus"
-          />
-        </label>
-        <p class="text-admin text-wa-table-cell">
-          {t('Describe the template, e.g. "Post with sidebar". A custom template can be manually applied to any post or page.')}
+      <div class="flex flex-col gap-4" data-add-template-step="pages" hidden>
+        <p class="text-admin text-wa-control">
+          {t("This template will be used only for the specific item chosen.")}
         </p>
-        {templateError && (
-          <p role="alert" class="text-destructive">{t(templateError)}</p>
+        {pageRows.length > 0 ? (
+          <ul class="flex flex-col divide-y divide-wa-nav-tab rounded-xs border border-wa-nav-tab">
+            {pageRows.map((row) => (
+              <li>
+                <a
+                  href={`/wa-admin/pages/${row.id}`}
+                  class="flex flex-col gap-0.5 px-4 py-2.5 hover:bg-background focus-visible:shadow-wa-focus"
+                >
+                  <span class="text-admin font-medium text-wa-heading">
+                    {row.title || row.slug}
+                  </span>
+                  <span class="text-admin-xs text-wa-table-cell">/{row.slug}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p class="text-admin text-wa-table-cell">{t("No pages are available yet.")}</p>
         )}
-        <div class="flex items-center justify-end gap-3 pt-2">
+        <div class="flex justify-start">
           <button
             type="button"
             data-add-template-back
             class="h-9 rounded-xs px-3 font-medium text-primary hover:underline focus-visible:shadow-wa-focus"
           >{t("Back")}</button>
-          <button
-            type="submit"
-            class="h-9 rounded-xs bg-primary px-4 font-medium text-primary-foreground hover:bg-wa-primary-hover focus-visible:shadow-wa-focus"
-          >{t("Create")}</button>
         </div>
-      </form>
-    </div>
-
-    <div class="flex flex-col gap-4 px-6 pb-5" data-add-template-step="pages" hidden>
-      <p class="text-admin text-wa-control">
-        {t("This template will be used only for the specific item chosen.")}
-      </p>
-      {pageRows.length > 0 ? (
-        <ul class="flex flex-col divide-y divide-wa-nav-tab rounded-xs border border-wa-nav-tab">
-          {pageRows.map((row) => (
-            <li>
-              <a
-                href={`/wa-admin/pages/${row.id}`}
-                class="flex flex-col gap-0.5 px-4 py-2.5 hover:bg-background focus-visible:shadow-wa-focus"
-              >
-                <span class="text-admin font-medium text-wa-heading">
-                  {row.title || row.slug}
-                </span>
-                <span class="text-admin-xs text-wa-table-cell">/{row.slug}</span>
-              </a>
-            </li>
-          ))}
-        </ul>
-      ) : (
-        <p class="text-admin text-wa-table-cell">{t("No pages are available yet.")}</p>
-      )}
-      <div class="flex justify-start">
-        <button
-          type="button"
-          data-add-template-back
-          class="h-9 rounded-xs px-3 font-medium text-primary hover:underline focus-visible:shadow-wa-focus"
-        >{t("Back")}</button>
       </div>
-    </div>
 
-    <div class="flex flex-col gap-4 px-6 pb-5" data-add-template-step="other" hidden>
-      <p class="text-admin text-wa-control" data-add-template-other-text></p>
-      <div class="flex items-center justify-end gap-3">
-        <button
-          type="button"
-          data-add-template-back
-          class="h-9 rounded-xs px-3 font-medium text-primary hover:underline focus-visible:shadow-wa-focus"
-        >{t("Back")}</button>
-        <a
-          href="/wa-admin/appearance/editor"
-          class="inline-flex h-9 items-center rounded-xs bg-primary px-4 font-medium text-primary-foreground hover:bg-wa-primary-hover focus-visible:shadow-wa-focus"
-        >{t("Open Site Editor")}</a>
+      <div class="flex flex-col gap-4" data-add-template-step="other" hidden>
+        <p class="text-admin text-wa-control" data-add-template-other-text></p>
+        <div class="flex items-center justify-end gap-3">
+          <button
+            type="button"
+            data-add-template-back
+            class="h-9 rounded-xs px-3 font-medium text-primary hover:underline focus-visible:shadow-wa-focus"
+          >{t("Back")}</button>
+          <a
+            href="/wa-admin/appearance/editor"
+            class="inline-flex h-9 items-center rounded-xs bg-primary px-4 font-medium text-primary-foreground hover:bg-wa-primary-hover focus-visible:shadow-wa-focus"
+          >{t("Open Site Editor")}</a>
+        </div>
       </div>
-    </div>
-  </dialog>
+    </DialogContent>
+  </Dialog>
 </AdminLayout>
 
 <script>
   ;(() => {
-    const dialog = document.querySelector<HTMLDialogElement>("[data-add-template-dialog]")
-    const open = document.querySelector<HTMLButtonElement>("[data-open-add-template]")
-    if (!dialog || !open) return
-    const title = dialog.querySelector<HTMLElement>("[data-add-template-title]")
-    const steps = [...dialog.querySelectorAll<HTMLElement>("[data-add-template-step]")]
+    const root = document.querySelector<HTMLElement>("[data-add-template-root]")
+    if (!root) return
+    const title = root.querySelector<HTMLElement>("[data-add-template-title]")
+    const steps = [...root.querySelectorAll<HTMLElement>("[data-add-template-step]")]
     const showStep = (name: string) => {
       for (const step of steps) {
         step.hidden = step.dataset.addTemplateStep !== name
@@ -469,21 +467,16 @@ const ADD_OPTIONS = [
       if (title) title.textContent = "Add Template"
       showStep("choose")
     }
-    open.addEventListener("click", () => {
-      reset()
-      dialog.showModal()
-      dialog.querySelector<HTMLInputElement>("[data-add-template-name]")?.focus()
+    root.addEventListener("dialog:change", (event) => {
+      if ((event as CustomEvent<{ open?: boolean }>).detail?.open) {
+        reset()
+        root.querySelector<HTMLInputElement>("[data-add-template-name]")?.focus()
+      }
     })
-    dialog.querySelectorAll("[data-close-add-template]").forEach((button) => {
-      button.addEventListener("click", () => dialog.close())
-    })
-    dialog.addEventListener("click", (event) => {
-      if (event.target === dialog) dialog.close()
-    })
-    dialog.querySelectorAll<HTMLButtonElement>("[data-add-template-back]").forEach((button) => {
+    root.querySelectorAll<HTMLButtonElement>("[data-add-template-back]").forEach((button) => {
       button.addEventListener("click", reset)
     })
-    dialog.querySelectorAll<HTMLButtonElement>("[data-add-template-option]").forEach((button) => {
+    root.querySelectorAll<HTMLButtonElement>("[data-add-template-option]").forEach((button) => {
       button.addEventListener("click", () => {
         const option = button.dataset.addTemplateOption ?? ""
         if (option === "Custom template") {
@@ -494,7 +487,7 @@ const ADD_OPTIONS = [
           showStep("pages")
         } else {
           if (title) title.textContent = `Add template: ${option}`
-          const text = dialog.querySelector<HTMLElement>("[data-add-template-other-text]")
+          const text = root.querySelector<HTMLElement>("[data-add-template-other-text]")
           if (text) {
             text.textContent = `Create a template for ${option} from the Site Editor canvas.`
           }

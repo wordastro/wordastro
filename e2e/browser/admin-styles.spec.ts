@@ -9,7 +9,7 @@ test("saves site style tokens and resets them", async ({ page }) => {
   await expect(page.getByRole("heading", { name: "Styles", level: 2 })).toBeVisible()
   await expect(page.getByRole("link", { name: "Typography", exact: true })).toBeVisible()
   await expect(page.getByRole("link", { name: "Colors", exact: true })).toBeVisible()
-  await expect(page.getByRole("link", { name: "Blocks & Elements" })).toBeVisible()
+  await expect(page.getByRole("link", { name: "Blocks", exact: true })).toBeVisible()
   await expect(page.locator("iframe[data-style-preview]")).toBeVisible()
 
   await page.getByRole("link", { name: "Style Book" }).click()
@@ -132,5 +132,37 @@ test("applies background image and gradient tokens", async ({ page }) => {
     await page.goto("/wa-admin/appearance/styles?section=colors")
     await page.getByRole("button", { name: "Reset to theme defaults" }).click()
     await expect(page.getByText("Styles reset.")).toBeVisible()
+  }
+})
+
+test("browses block styles and saves a block-level typography override", async ({ page }) => {
+  test.setTimeout(120_000)
+  try {
+    await page.goto("/wa-admin/appearance/styles?section=blocks")
+    await expect(page.getByLabel("Search blocks")).toBeVisible()
+    await page.getByLabel("Search blocks").fill("quote")
+    await expect(page.locator("[data-block-row]").filter({ hasText: "Quote" })).toBeVisible()
+    await expect(page.locator("[data-block-row]").filter({ hasText: "Paragraph" })).toBeHidden()
+    await page.getByLabel("Search blocks").fill("")
+    await page.getByRole("link", { name: "Paragraph", exact: true }).click()
+    await expect(page.locator("[data-block-detail]")).toBeVisible()
+    await page.getByRole("button", { name: "Display" }).click()
+    await expect(page.locator('[data-block-field="fontSize"]')).toHaveValue("XXL")
+    await page.locator('[data-block-field="color"]').fill("#b45309")
+    await page.locator('[data-block-field="lineHeight"]').fill("1.7")
+    await page.getByRole("button", { name: "Save Styles" }).click()
+    await expect(page.getByText("Block styles saved.")).toBeVisible()
+
+    await page.goto("/")
+    const css = await page.locator("style[data-wa-theme]").textContent()
+    expect(css).toContain('[data-wa-type="core/paragraph"]')
+    expect(css).toContain("color:#b45309")
+  } finally {
+    await page.goto("/wa-admin/appearance/styles?section=blocks&block=core%2Fparagraph")
+    await page.locator("[data-block-field]").evaluateAll((nodes) => {
+      for (const node of nodes) (node as HTMLInputElement).value = ""
+    })
+    await page.getByRole("button", { name: "Save Styles" }).click()
+    await expect(page.getByText("Block styles saved.")).toBeVisible()
   }
 })

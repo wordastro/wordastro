@@ -2,7 +2,7 @@
 import Blocks from "@wa/blocks/Blocks.astro"
 import { getSiteSettings } from "@wa/content"
 import type { Resolved } from "@wa/content/resolve"
-import { applySeoTitle, seoOf, seoRobots, themeTokensCss } from "@wa/core"
+import { applySeoTitle, blockStylesCss, seoOf, seoRobots, themeTokensCss } from "@wa/core"
 import Layout from "@/layouts/Layout.astro"
 import { designStylesheet, siteHomeDesign } from "@/lib/site-design"
 import { entryStyleBlocks, entryStylesheet, siteBlocks } from "@/lib/style"
@@ -16,7 +16,7 @@ interface Props {
 
 const { resolved } = Astro.props
 const settings = await getSiteSettings()
-const themeCss = themeTokensCss(settings.theme_tokens)
+const themeCss = `${themeTokensCss(settings.theme_tokens)}${blockStylesCss(settings.block_styles)}`
 const siteName =
   typeof settings.blogname === "string" && settings.blogname ? settings.blogname : "WordAstro"
 const seo = resolved.kind === "entry" ? seoOf(resolved.entry.data) : {}

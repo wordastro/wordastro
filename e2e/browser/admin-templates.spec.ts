@@ -19,7 +19,7 @@ test("lists templates in the Design shell and opens the Add Template dialog", as
 
   await page.goto("/wa-admin/appearance/templates")
   await page.getByRole("button", { name: "Add Template" }).click()
-  const dialog = page.getByRole("dialog", { name: "Add Template" })
+  const dialog = page.getByRole("dialog")
   await expect(dialog).toBeVisible()
   await expect(dialog.getByRole("button", { name: "Front Page" })).toBeVisible()
   await expect(dialog.getByRole("button", { name: "Single item: Post" })).toBeVisible()

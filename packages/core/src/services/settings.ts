@@ -1,6 +1,6 @@
 import { z } from "zod"
 import { msg } from "../msg.ts"
-import { themeTokensSchema } from "./theme-tokens.ts"
+import { blockStylesSchema, themeTokensSchema } from "./theme-tokens.ts"
 
 // Site settings (docs/06 §11): one zod rule per known `site:*` key. The same
 // schema validates the options route and the admin forms, so no page can store a
@@ -214,6 +214,7 @@ const SITE_SETTINGS: Record<string, z.ZodType> = {
   "site:seo_monitor_limit": integer(10, 100_000),
   // Appearance → Styles runtime token overrides (docs/12 §5).
   "site:theme_tokens": themeTokensSchema,
+  "site:block_styles": blockStylesSchema,
   // Other core settings written by existing screens.
   "site:max_upload_size": integer(1, 1_000_000_000_000),
   "site:revisions_keep": integer(0, 1_000_000),
