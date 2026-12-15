@@ -145,6 +145,12 @@ const coreTail: MenuDef[] = [
         capability: "ai:build",
       },
       {
+        id: "patterns",
+        label: "Patterns",
+        href: "/wa-admin/appearance/patterns",
+        capability: "patterns:manage",
+      },
+      {
         id: "menus",
         label: "Menus",
         href: "/wa-admin/nav-menus",

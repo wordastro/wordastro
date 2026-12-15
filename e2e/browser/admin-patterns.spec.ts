@@ -1,0 +1,46 @@
+import { expect, test } from "./admin-session.ts"
+
+// Appearance → Patterns (docs/21 §5): stored patterns can be toggled between synced/unsynced
+// and deleted from the admin screen.
+test("lists, toggles and deletes a stored pattern", async ({ page, request }, testInfo) => {
+  test.setTimeout(120_000)
+  const origin = testInfo.project.use.baseURL
+  if (typeof origin !== "string") throw new Error("the project needs a baseURL")
+  const headers = { "X-WA-Request": "1", Origin: origin }
+  const title = `Pattern admin ${Date.now()}`
+  const created = await request.post("/wa-api/patterns", {
+    headers,
+    data: {
+      title,
+      synced: true,
+      content: [
+        {
+          _type: "core/paragraph",
+          _key: "p1",
+          _version: 1,
+          attrs: { text: { spans: [{ text: "Pattern text" }] } },
+        },
+      ],
+    },
+  })
+  expect(created.status(), await created.text()).toBe(201)
+  const id = (await created.json()).data.id as string
+  try {
+    await page.goto("/wa-admin/appearance/patterns")
+    const row = page.locator(`[data-pattern="${id}"]`)
+    await expect(row).toContainText(title)
+    await expect(row).toContainText("Synced")
+    await row.getByRole("button", { name: "Make unsynced" }).click()
+    await expect(page.getByText("Pattern updated.")).toBeVisible()
+    await expect(row).toContainText("Unsynced")
+    const detail = await request.get(`/wa-api/patterns/${id}`, { headers })
+    expect((await detail.json()).data.synced).toBe(false)
+    await row.getByRole("button", { name: "Delete" }).click()
+    await expect(page.getByText("Pattern deleted.")).toBeVisible()
+    await expect(row).toHaveCount(0)
+  } finally {
+    await request.delete(`/wa-api/patterns/${id}`, {
+      headers: { ...headers, "Content-Type": "application/json" },
+    })
+  }
+})
