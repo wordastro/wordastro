@@ -37,6 +37,14 @@ const KIND: Record<string, string> = {
             </div>
             <button
               type="button"
+              data-view-revision={revision.id}
+              data-entry-id={entry.id}
+              class="h-7 shrink-0 rounded-xs border border-wa-control px-2 font-medium hover:text-primary focus-visible:shadow-wa-focus disabled:opacity-40"
+            >
+              {t("View")}
+            </button>
+            <button
+              type="button"
               data-restore-revision={revision.id}
               data-entry-id={entry.id}
               data-version={String(entry.version)}
@@ -48,6 +56,25 @@ const KIND: Record<string, string> = {
         ))}
       </ul>
     )}
+    <div
+      data-revision-preview
+      hidden
+      class="mt-3 flex flex-col gap-2 rounded-xs border border-wa-nav-tab bg-background p-3"
+    >
+      <div class="flex items-start justify-between gap-2">
+        <div class="flex min-w-0 flex-col gap-0.5">
+          <strong class="truncate" data-preview-title></strong>
+          <span class="text-admin-xs text-wa-table-cell" data-preview-meta></span>
+        </div>
+        <button
+          type="button"
+          data-close-revision-preview
+          class="h-7 shrink-0 rounded-xs border border-wa-control px-2 font-medium hover:text-primary focus-visible:shadow-wa-focus"
+        >{t("Close")}</button>
+      </div>
+      <p class="text-admin text-wa-table-cell" data-preview-excerpt hidden></p>
+      <pre class="max-h-72 overflow-auto whitespace-pre-wrap break-words font-mono text-admin-xs" data-preview-content></pre>
+    </div>
     <p data-revision-status role="status" class="mt-2 text-admin-xs text-destructive"></p>
   </details>
 )}
@@ -82,6 +109,88 @@ const KIND: Record<string, string> = {
         window.location.href = `${window.location.pathname}?message=restored`
       } catch {
         if (status) status.textContent = "Restore failed."
+        button.disabled = false
+      }
+    })
+
+    function blockText(node: unknown): string {
+      if (!node || typeof node !== "object") return ""
+      const value = node as {
+        attrs?: { text?: { spans?: { text?: string }[] } }
+        children?: unknown[]
+      }
+      const own = (value.attrs?.text?.spans ?? []).map((span) => span.text ?? "").join("")
+      const children = (value.children ?? []).map(blockText).filter(Boolean).join("\n")
+      return [own, children].filter(Boolean).join("\n")
+    }
+
+    function previewText(content: unknown, format: string): string {
+      if (typeof content === "string") return content
+      if (Array.isArray(content)) {
+        if (format === "blocks") {
+          const text = content.map(blockText).filter(Boolean).join("\n\n")
+          if (text.trim()) return text
+        }
+        return JSON.stringify(content, null, 2)
+      }
+      return content === null || content === undefined ? "" : JSON.stringify(content, null, 2)
+    }
+
+    document.addEventListener("click", async (event) => {
+      const target = event.target instanceof Element ? event.target : null
+      const close = target?.closest("[data-close-revision-preview]")
+      if (close) {
+        const preview = close.closest("[data-revision-preview]")
+        if (preview instanceof HTMLElement) preview.hidden = true
+        return
+      }
+      const button = target?.closest("[data-view-revision]")
+      if (!(button instanceof HTMLButtonElement)) return
+      const entryId = button.dataset.entryId
+      const revisionId = button.dataset.viewRevision
+      const section = button.closest("[data-revisions]")
+      const preview = section?.querySelector<HTMLElement>("[data-revision-preview]")
+      const status = section?.querySelector("[data-revision-status]")
+      if (!entryId || !revisionId || !preview) return
+      button.disabled = true
+      try {
+        const response = await fetch(
+          `/wa-api/entries/${encodeURIComponent(entryId)}/revisions/${encodeURIComponent(revisionId)}`,
+        )
+        const body = await response.json().catch(() => null)
+        if (!response.ok || !body?.success) {
+          if (status) status.textContent = body?.error?.message ?? "Could not load the revision."
+          return
+        }
+        const revision = body.data as {
+          title?: string | null
+          excerpt?: string | null
+          kind?: string
+          createdAt?: string
+          contentFormat?: string
+          content?: unknown
+        }
+        const title = preview.querySelector("[data-preview-title]")
+        const meta = preview.querySelector("[data-preview-meta]")
+        const excerpt = preview.querySelector("[data-preview-excerpt]")
+        const content = preview.querySelector("[data-preview-content]")
+        if (title) title.textContent = revision.title || "(no title)"
+        if (meta) {
+          const when = revision.createdAt ? new Date(revision.createdAt).toLocaleString() : ""
+          meta.textContent = [revision.kind ?? "", when].filter(Boolean).join(" · ")
+        }
+        if (excerpt instanceof HTMLElement) {
+          const text = revision.excerpt?.trim() ?? ""
+          excerpt.textContent = text
+          excerpt.hidden = !text
+        }
+        if (content) content.textContent = previewText(revision.content, revision.contentFormat ?? "")
+        preview.dataset.revisionId = revisionId
+        preview.hidden = false
+        preview.scrollIntoView({ block: "nearest" })
+      } catch {
+        if (status) status.textContent = "Could not load the revision."
+      } finally {
         button.disabled = false
       }
     })
