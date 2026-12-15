@@ -68,6 +68,11 @@ async function build() {
         name: component.name,
         title: component.label,
         description: component.description ?? undefined,
+        fields: component.document.props.map((prop) => ({
+          name: prop.name,
+          type: prop.type,
+          ...(prop.options ? { options: prop.options } : {}),
+        })),
       })),
       ...deployedComponentBlocks(),
     ]

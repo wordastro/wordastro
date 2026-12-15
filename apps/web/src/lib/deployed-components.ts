@@ -43,5 +43,10 @@ export function deployedComponentBlocks() {
     name: component.name,
     title: component.label,
     description: `Deployed component ${component.path}`,
+    fields: component.props.map((prop) => ({
+      name: prop.name,
+      type: prop.type,
+      ...(prop.options ? { options: prop.options } : {}),
+    })),
   }))
 }

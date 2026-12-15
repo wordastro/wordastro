@@ -172,7 +172,16 @@ describe("validateDocument", () => {
 
   it("validates template component blocks with default and named slots", () => {
     const registry = createCoreRegistry()
-    registry.register(defineComponentBlock({ name: "site/Price", title: "Price" }))
+    registry.register(
+      defineComponentBlock({
+        name: "site/Price",
+        title: "Price",
+        fields: [
+          { name: "title", type: "string" },
+          { name: "amount", type: "number" },
+        ],
+      }),
+    )
     const { blocks } = ok(
       [
         {
@@ -187,6 +196,11 @@ describe("validateDocument", () => {
     )
     expect(blocks[0]?.children?.[0]?._key).toBe("child")
     expect(blocks[0]?.slots?.footer?.[0]?._key).toBe("foot")
-    expect(issues([{ ...para("p"), slots: {} }])[0]?.path).toBe("0.slots")
+    expect(issues([{ ...para("p"), slots: {} }], registry)[0]?.path).toBe("0.slots")
+    const badType = issues(
+      [{ _type: "site/Price", _key: "p", attrs: { title: "Pro", amount: "free" } }],
+      registry,
+    )
+    expect(badType[0]?.path).toBe("0.attrs.amount")
   })
 })
