@@ -157,6 +157,11 @@ function onmessage(event: MessageEvent) {
     if (result.insertedKey) store.select(result.insertedKey)
     return
   }
+  if (message?.wa === "replace-blocks") {
+    store.select(null)
+    store.commit(message.blocks.map(cloneBlock))
+    return
+  }
   if (message?.wa === "attrs") {
     store.setAttrs(message.key, message.attrs)
     return

@@ -29,6 +29,8 @@ interface Props {
   canRedo: boolean
   /** Unsaved changes: Save is disabled while the design matches the stored one. */
   dirty: boolean
+  /** Autosave status text next to the Save button. */
+  draftStatus?: string | null
   canLaunch: boolean
   ai: boolean
   /** The right block settings panel is open. */
@@ -52,6 +54,7 @@ let {
   canUndo,
   canRedo,
   dirty,
+  draftStatus = null,
   canLaunch,
   ai,
   settings,
@@ -119,6 +122,9 @@ const icon =
   <button type="button" aria-label={t("AI assistant")} aria-pressed={ai} class={icon} onclick={onai}><Sparkles size={22} strokeWidth={1.5} /></button>
   <button type="button" aria-label={t("Settings")} aria-pressed={settings} class={icon} onclick={onsettings}><PanelRight size={22} strokeWidth={1.5} /></button>
   <button type="button" aria-label={t("Styles")} title={t("Not configured")} class={icon} disabled><Contrast size={22} strokeWidth={1.5} /></button>
+  {#if draftStatus}
+    <span role="status" data-draft-status class="me-1 max-w-48 truncate text-admin-xs text-wa-table-cell">{draftStatus}</span>
+  {/if}
   <Button type="submit" name="do" value="save" variant="outline" disabled={!dirty} class="h-9 rounded-xs">{t("Save")}</Button>
   <Button type="submit" name="do" value={canLaunch ? "publish" : "save"} class="h-9 rounded-xs">{t("Publish")}</Button>
   <Menu label={t("Options")} icon={EllipsisVertical} items={options} end class="w-9" menuClass="w-64" />

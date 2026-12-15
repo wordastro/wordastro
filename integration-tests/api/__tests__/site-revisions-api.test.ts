@@ -94,4 +94,62 @@ await describeEachTarget("site design revisions API", (openDb) => {
     const templates = await db.all("SELECT content FROM theme_templates WHERE id = 'home-template'")
     expect(String(templates[0]?.content)).toContain("Older title")
   })
+
+  it("keeps an autosave draft separate from the live design and clears it", async () => {
+    db = await openDb()
+    const { app } = await openAuthApp(db)
+    const admin = await signUp(app, "admin@example.com")
+    const now = new Date().toISOString()
+    await insertRows(db, "theme_templates", [
+      {
+        id: "home-template",
+        theme: "twentyfive",
+        slug: "front-page",
+        title: "Homepage",
+        content: JSON.stringify(design("Live title")),
+        status: "publish",
+        source: "user",
+        revision: 1,
+        created_at: now,
+        updated_at: now,
+      },
+    ])
+    const empty = await call(app, "/wa-api/site-design/autosave", { cookie: admin })
+    expect(empty.status).toBe(200)
+    expect((await json<Envelope<unknown>>(empty)).data).toBeNull()
+
+    const saved = await call(app, "/wa-api/site-design/autosave", {
+      method: "PUT",
+      cookie: admin,
+      body: { content: design("Draft title") },
+    })
+    expect(saved.status, await saved.clone().text()).toBe(200)
+    const draft = (await json<Envelope<{ savedAt: string }>>(saved)).data
+    expect(draft.savedAt).toBeTruthy()
+    const fetched = await call(app, "/wa-api/site-design/autosave", { cookie: admin })
+    expect(
+      (
+        await json<Envelope<{ content: { attrs: { text: { spans: { text: string }[] } } }[] }>>(
+          fetched,
+        )
+      ).data.content[0]?.attrs.text.spans[0]?.text,
+    ).toBe("Draft title")
+    const templates = await db.all("SELECT content FROM theme_templates WHERE id = 'home-template'")
+    expect(String(templates[0]?.content)).toContain("Live title")
+    expect((await db.all("SELECT id FROM theme_document_revisions")).length).toBe(0)
+
+    const invalid = await call(app, "/wa-api/site-design/autosave", {
+      method: "PUT",
+      cookie: admin,
+      body: { content: [{ _type: "core/missing" }] },
+    })
+    expect(invalid.status).toBe(422)
+    const cleared = await call(app, "/wa-api/site-design/autosave", {
+      method: "DELETE",
+      cookie: admin,
+    })
+    expect(cleared.status).toBe(200)
+    const after = await call(app, "/wa-api/site-design/autosave", { cookie: admin })
+    expect((await json<Envelope<unknown>>(after)).data).toBeNull()
+  })
 })

@@ -5,6 +5,7 @@ import {
   can,
   checkDesign,
   DESIGN_CAPABILITY,
+  getDesignAutosave,
   getSiteDesign,
   HOME_DESIGN_PATTERN,
   listDesignRevisions,
@@ -133,6 +134,8 @@ export interface SiteEditorScreen {
     synced: boolean
     content: BlockNode[]
   }[]
+  /** Unsaved autosave draft left by the editor, if any. */
+  draft: { content: BlockNode[]; savedAt: string } | null
   /** Home design revision snapshots, newest first. */
   revisions: {
     id: string
@@ -235,6 +238,7 @@ export async function loadSiteEditor(Astro: AstroGlobal): Promise<SiteEditorScre
     images: await images(admin),
     components: await editorComponents(admin),
     patterns: await patternCatalog(admin),
+    draft: await getDesignAutosave(admin.ctx).catch(() => null),
     revisions: (await listDesignRevisions(admin.ctx).catch(() => [])).map((revision) => ({
       id: revision.id,
       kind: revision.kind,

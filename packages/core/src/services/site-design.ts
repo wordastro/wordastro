@@ -9,7 +9,7 @@ import {
   registerComponentBlocks,
   validateDocument,
 } from "@wa/blocks"
-import { nowIso, themeDocumentRevisions, themeTemplates, ulid } from "@wa/db"
+import { nowIso, options, themeDocumentRevisions, themeTemplates, ulid } from "@wa/db"
 import type { Database } from "@wa/platform"
 import { loadClassValidator } from "@wa/style/delta"
 import { and, eq } from "drizzle-orm"
@@ -27,6 +27,8 @@ export const HOME_TEMPLATE_SLUG = "front-page"
 /** Cache tag of pages that show the home design. */
 export const DESIGN_CACHE_TAG = "wa:design"
 export const DESIGN_CAPABILITY = "theme:edit_styles"
+/** Editor autosave draft lives in `options`; saving the design clears it. */
+export const DESIGN_AUTOSAVE_KEY = "theme:design_autosave"
 
 export interface SiteDesign {
   /** `null` when nothing is stored yet; the content is the sample pattern then. */
@@ -147,6 +149,7 @@ export async function saveSiteDesign(
     updatedAt: now,
   })
   if (input.launch) await setOptions(ctx, { "site:blog_public": true })
+  await db.delete(options).where(eq(options.key, DESIGN_AUTOSAVE_KEY))
   await invalidate(ctx, [DESIGN_CACHE_TAG])
   return { id, revision, content }
 }

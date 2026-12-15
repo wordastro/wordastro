@@ -33,6 +33,8 @@ interface Props {
   canLaunch?: boolean
   /** Recent library images for the left panel's Media tab. */
   images?: LibraryImage[]
+  /** Unsaved autosave draft offered for restoring on load. */
+  draft?: { content: BlockNode[]; savedAt: string } | null
   /** Template components for the Components tab and the block registry. */
   components?: ComponentCatalogItem[]
   /** Stored section patterns for the Patterns tab. */
@@ -53,6 +55,7 @@ let {
   canvasUrl,
   canLaunch = false,
   images = [],
+  draft: initialDraft = null,
   components = [],
   patterns = [],
   revisions = [],
@@ -96,6 +99,11 @@ const stored = JSON.stringify(initial)
 let content = $state(stored)
 let canUndo = $state(false)
 let canRedo = $state(false)
+// svelte-ignore state_referenced_locally
+let draft = $state<{ content: BlockNode[]; savedAt: string } | null>(
+  initialDraft && JSON.stringify(initialDraft.content) !== stored ? initialDraft : null,
+)
+let draftStatus = $state<string | null>(null)
 let selected = $state<CanvasSelection | null>(null)
 let ai = $state(true)
 let device = $state<Device>("desktop")
@@ -163,6 +171,72 @@ const selectedComponent = $derived(
 const updateSelected = (key: string, attrs: Record<string, unknown>) =>
   send(frame?.contentWindow ?? null, { wa: "attrs", key, attrs })
 
+function draftTime(iso: string): string {
+  try {
+    return new Date(iso).toLocaleTimeString(locale, { hour: "2-digit", minute: "2-digit" })
+  } catch {
+    return iso
+  }
+}
+
+let pendingDraft: string | null = null
+let savingDraft = false
+
+async function persistDraft() {
+  if (savingDraft || !pendingDraft) return
+  savingDraft = true
+  const value = pendingDraft
+  pendingDraft = null
+  try {
+    const response = await fetch("/wa-api/site-design/autosave", {
+      method: "PUT",
+      headers: { "content-type": "application/json", "X-WA-Request": "1" },
+      body: JSON.stringify({ content: JSON.parse(value) }),
+    })
+    const body = await response.json().catch(() => null)
+    if (response.ok && body?.success) {
+      const savedAt = String(body.data?.savedAt ?? new Date().toISOString())
+      draftStatus = t("Draft saved at {time}.", { time: draftTime(savedAt) })
+    } else {
+      draftStatus = t("Draft could not be saved.")
+    }
+  } catch {
+    draftStatus = t("Draft could not be saved.")
+  } finally {
+    savingDraft = false
+    if (pendingDraft) void persistDraft()
+  }
+}
+
+$effect(() => {
+  const value = content
+  if (!value || value === stored) return
+  const timer = setTimeout(() => {
+    pendingDraft = value
+    void persistDraft()
+  }, 1500)
+  return () => clearTimeout(timer)
+})
+
+function restoreDraft() {
+  if (!draft) return
+  const blocks = JSON.parse(JSON.stringify(draft.content)) as BlockNode[]
+  content = JSON.stringify(blocks)
+  send(frame?.contentWindow ?? null, { wa: "replace-blocks", blocks })
+  draft = null
+  draftStatus = t("Draft restored. Save to keep it.")
+}
+
+async function discardDraft() {
+  draft = null
+  pendingDraft = null
+  draftStatus = null
+  await fetch("/wa-api/site-design/autosave", {
+    method: "DELETE",
+    headers: { "X-WA-Request": "1" },
+  }).catch(() => {})
+}
+
 function onmessage(event: MessageEvent) {
   if (event.source !== frame?.contentWindow) return
   const message = received<FromCanvas>(event)
@@ -193,6 +267,26 @@ const WIDTHS: Record<Device, string> = {
 <svelte:window {onmessage} {onkeydown} />
 
 <input type="hidden" name="content" value={content} />
+{#if draft}
+  <div
+    role="dialog"
+    aria-label={t("Autosaved draft")}
+    data-draft-banner
+    class="fixed top-3 start-1/2 z-50 flex -translate-x-1/2 flex-wrap items-center gap-3 rounded-sm border border-wa-nav-tab bg-card px-4 py-2 text-admin text-wa-control shadow-lg"
+  >
+    <span>{t("An autosaved draft from {time} is available.", { time: draftTime(draft.savedAt) })}</span>
+    <button
+      type="button"
+      class="h-8 rounded-xs bg-primary px-3 font-medium text-primary-foreground hover:bg-wa-primary-hover focus-visible:shadow-wa-focus"
+      onclick={restoreDraft}
+    >{t("Restore draft")}</button>
+    <button
+      type="button"
+      class="h-8 rounded-xs border border-wa-control px-3 font-medium hover:text-primary focus-visible:shadow-wa-focus"
+      onclick={() => void discardDraft()}
+    >{t("Discard draft")}</button>
+  </div>
+{/if}
 <div class="flex min-h-0 flex-1 bg-wa-control" data-site-editor>
   <div class="flex min-w-0 flex-1 flex-col overflow-hidden bg-card">
     <SiteTopBar
@@ -200,6 +294,7 @@ const WIDTHS: Record<Device, string> = {
       {canUndo}
       {canRedo}
       dirty={content !== stored}
+      {draftStatus}
       {canLaunch}
       {ai}
       settings={settingsOpen}
