@@ -237,6 +237,7 @@ const WIDTHS: Record<Device, string> = {
       {selected}
       node={selectedNode}
       component={selectedComponent}
+      definition={selectedNode ? (registry.get(selectedNode._type) ?? null) : null}
       {components}
       {patterns}
       onupdate={updateSelected}

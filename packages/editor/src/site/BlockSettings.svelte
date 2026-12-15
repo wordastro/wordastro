@@ -1,7 +1,7 @@
 <script lang="ts">
 // Right-side block settings (docs/07 §4.6, docs/21 §6): edits the selected template/deployed
 // component's props based on the catalog field definitions; changes go to the canvas via message.
-import type { BlockNode } from "@wa/blocks"
+import type { BlockDefinition, BlockNode } from "@wa/blocks"
 import type { WaI18n } from "@wa/i18n"
 import { X } from "@wa/icons/svelte"
 import {
@@ -11,6 +11,8 @@ import {
   type PatternCatalogItem,
   SELECT,
 } from "../context.ts"
+import { fieldsOf } from "../inspector/fields.ts"
+import { ATTR_LABELS } from "../labels.ts"
 import type { CanvasSelection } from "./protocol.ts"
 
 interface Props {
@@ -18,6 +20,7 @@ interface Props {
   selected: CanvasSelection | null
   node: BlockNode | null
   component: ComponentCatalogItem | null
+  definition?: BlockDefinition | null
   components?: ComponentCatalogItem[]
   patterns?: PatternCatalogItem[]
   onupdate: (key: string, attrs: Record<string, unknown>) => void
@@ -29,12 +32,14 @@ let {
   selected,
   node,
   component,
+  definition = null,
   components = [],
   patterns = [],
   onupdate,
   onclose,
 }: Props = $props()
 const fields = $derived(component?.props ?? [])
+const coreFields = $derived(definition ? fieldsOf(definition, ["text", "content"]) : [])
 const fieldValue = (name: string, fallback?: unknown) =>
   node && name in node.attrs ? node.attrs[name] : fallback
 const set = (name: string, value: unknown) => {
@@ -112,7 +117,64 @@ function setOverride(block: BlockNode, prop: string, value: unknown) {
         <p class="font-mono text-admin-xs text-wa-table-cell">{node._type}</p>
       </div>
       {#if !component}
-        <p class="text-wa-table-cell">{t("This block has no component settings.")}</p>
+        {#if coreFields.length === 0}
+          <p class="text-wa-table-cell">{t("This block has no editable settings.")}</p>
+        {:else}
+          {#each coreFields as field (field.key)}
+            {@const value = fieldValue(field.key)}
+            {@const id = `attr-${node._key}-${field.key}`}
+            {#if field.kind === "boolean"}
+              <label class="flex items-center gap-2" for={id}>
+                <input
+                  {id}
+                  type="checkbox"
+                  checked={value === true}
+                  onchange={(event) => set(field.key, event.currentTarget.checked || undefined)}
+                />
+                <span>{t(ATTR_LABELS[field.key] ?? field.key)}</span>
+              </label>
+            {:else if field.kind === "select"}
+              <label class={LABEL} for={id}>
+                <span>{t(ATTR_LABELS[field.key] ?? field.key)}</span>
+                <select
+                  {id}
+                  class={SELECT}
+                  value={value === undefined ? "" : String(value)}
+                  onchange={(event) => set(field.key, event.currentTarget.value || undefined)}
+                >
+                  {#if field.optional}<option value="">{t("Default")}</option>{/if}
+                  {#each field.options as option (option)}
+                    <option value={option}>{option}</option>
+                  {/each}
+                </select>
+              </label>
+            {:else if field.kind === "number"}
+              <label class={LABEL} for={id}>
+                <span>{t(ATTR_LABELS[field.key] ?? field.key)}</span>
+                <input
+                  {id}
+                  class={FIELD}
+                  type="number"
+                  value={value === undefined ? "" : String(value)}
+                  oninput={(event) => {
+                    const raw = event.currentTarget.value
+                    set(field.key, raw === "" ? undefined : Number(raw))
+                  }}
+                />
+              </label>
+            {:else}
+              <label class={LABEL} for={id}>
+                <span>{t(ATTR_LABELS[field.key] ?? field.key)}</span>
+                <input
+                  {id}
+                  class={FIELD}
+                  value={value === undefined ? "" : String(value)}
+                  oninput={(event) => set(field.key, event.currentTarget.value || undefined)}
+                />
+              </label>
+            {/if}
+          {/each}
+        {/if}
       {:else if fields.length === 0}
         <p class="text-wa-table-cell">{t("This component has no editable properties.")}</p>
       {:else}

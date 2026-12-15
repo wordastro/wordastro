@@ -55,3 +55,24 @@ test("shows the AI Access MCP endpoint and tools", async ({ page }) => {
   await expect(page.locator("[data-mcp-endpoint]")).toContainText("/wa-api/mcp")
   await expect(page.locator("[data-mcp-tools]")).toContainText("site.getInfo")
 })
+
+test("edits core block attributes from the block settings panel", async ({ page }) => {
+  test.setTimeout(120_000)
+  await page.goto("/wa-admin/appearance/editor")
+  const canvas = page.frameLocator("iframe[title='Editor canvas']")
+  const group = canvas.locator("[data-wa-type='core/group']", { hasText: "Services" }).first()
+  await expect(group).toHaveCount(1)
+  await group
+    .locator("div")
+    .first()
+    .click({ position: { x: 4, y: 4 } })
+  await page
+    .getByRole("toolbar", { name: "Editor toolbar" })
+    .getByRole("button", { name: "Settings" })
+    .click()
+  const panel = page.locator('aside[aria-label="Block settings"]')
+  await panel.getByLabel("HTML element").selectOption("section")
+  await expect(canvas.locator("[data-wa-type='core/group'] section").first()).toBeVisible()
+  await panel.getByLabel("HTML element").selectOption("div")
+  await expect(canvas.locator("[data-wa-type='core/group'] section")).toHaveCount(0)
+})
