@@ -29,6 +29,34 @@ test("creates a draft page from the AI assistant quick action", async ({
   }
 })
 
+test("creates a draft post from the AI assistant quick action", async ({
+  page,
+  request,
+}, testInfo) => {
+  test.setTimeout(120_000)
+  const origin = testInfo.project.use.baseURL
+  if (typeof origin !== "string") throw new Error("the project needs a baseURL")
+  const headers = { "X-WA-Request": "1", Origin: origin }
+  const before = await request.get("/wa-api/entries?collection=posts", { headers })
+  const beforeIds = new Set(
+    ((await before.json()).data.items as { id: string }[]).map((entry) => entry.id),
+  )
+  await page.goto("/wa-admin/appearance/editor")
+  const panel = page.locator('aside[aria-label="AI assistant"]')
+  await panel.getByRole("button", { name: "Add new post" }).click()
+  await expect(panel.getByText(/Created a draft post/)).toBeVisible({ timeout: 10_000 })
+  const after = await request.get("/wa-api/entries?collection=posts", { headers })
+  const created = ((await after.json()).data.items as { id: string; title: string | null }[]).find(
+    (entry) => !beforeIds.has(entry.id),
+  )
+  expect(created?.title).toBe("New post")
+  if (created) {
+    const jsonHeaders = { ...headers, "Content-Type": "application/json" }
+    await request.delete(`/wa-api/entries/${created.id}`, { headers: jsonHeaders })
+    await request.delete(`/wa-api/entries/${created.id}?permanent=1`, { headers: jsonHeaders })
+  }
+})
+
 test("duplicates a section from the section toolbar", async ({ page }) => {
   test.setTimeout(120_000)
   await page.goto("/wa-admin/appearance/editor")

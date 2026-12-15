@@ -18,6 +18,7 @@ export const NEXT_STEPS = [
   msg("Change page layout"),
   msg("Choose new fonts"),
   msg("Add new page"),
+  msg("Add new post"),
   msg("Add new section"),
   msg("What else can you do?"),
 ]

@@ -103,6 +103,8 @@ const isWhatElse = (text: string) =>
   /^(what else can you do\??|help)$/i.test(text.trim()) || same(text, "What else can you do?")
 const isAddPage = (text: string) =>
   /^add new page$/i.test(text.trim()) || same(text, "Add new page")
+const isAddPost = (text: string) =>
+  /^add new post$/i.test(text.trim()) || same(text, "Add new post")
 
 function respond(text: string, reply: string) {
   chat = [...chat, { from: "user", text }, { from: "assistant", text: reply }]
@@ -116,6 +118,7 @@ function capabilities(): string {
     `- ${t("Images: Replace, Edit with AI.")}`,
     `- ${t("Blocks: Move up/down, Delete.")}`,
     `- ${t("Add section: choose before/after the selected section.")}`,
+    `- ${t("Create a draft page or post from the quick actions.")}`,
     `- ${t("Colors: palette card or custom color picker for the selected block or the whole site.")}`,
     `- ${t("Preview: Desktop/Tablet/Mobile.")}`,
     `- ${t("Undo/Redo, Save and Publish.")}`,
@@ -235,20 +238,24 @@ function applySection(index: number, template: SectionTemplateId, placement: Sec
   ]
 }
 
-async function createPage(text: string) {
+async function createEntry(text: string, kind: "pages" | "posts") {
   const next = [...chat, { from: "user" as const, text }]
   chat = next
   loading = true
+  const singular = kind === "pages" ? "page" : "post"
+  const collection = kind === "pages" ? "Pages" : "Posts"
+  const title = kind === "pages" ? "New page" : "New post"
+  const failure = kind === "pages" ? "Could not create the page." : "Could not create the post."
   try {
     const response = await fetch("/wa-api/entries", {
       method: "POST",
       headers: { "content-type": "application/json", "X-WA-Request": "1" },
       body: JSON.stringify({
-        collection: "pages",
-        title: "New page",
-        slug: `new-page-${Date.now().toString(36)}`,
+        collection: kind,
+        title,
+        slug: `${kind === "pages" ? "new-page" : "new-post"}-${Date.now().toString(36)}`,
         contentFormat: "markdown",
-        content: "# New page\n",
+        content: `# ${title}\n`,
       }),
     })
     const body = (await response.json().catch(() => null)) as {
@@ -257,14 +264,16 @@ async function createPage(text: string) {
       error?: { message?: string }
     } | null
     if (!response.ok || !body?.success) {
-      throw new Error(body?.error?.message ?? t("Could not create the page."))
+      throw new Error(body?.error?.message ?? t(failure))
     }
     chat = [
       ...chat,
       {
         from: "assistant",
-        text: t("Created a draft page “{title}”. You can edit it in Pages.", {
-          title: body.data?.title || "New page",
+        text: t("Created a draft {kind} “{title}”. You can edit it in {collection}.", {
+          kind: t(singular),
+          title: body.data?.title || title,
+          collection: t(collection),
         }),
       },
     ]
@@ -273,7 +282,7 @@ async function createPage(text: string) {
       ...chat,
       {
         from: "assistant",
-        text: error instanceof Error ? error.message : t("Could not create the page."),
+        text: error instanceof Error ? error.message : t(failure),
       },
     ]
   } finally {
@@ -285,7 +294,8 @@ async function ask(text: string) {
   if (loading) return
   const value = text.trim()
   prompt = ""
-  if (isAddPage(value)) return void createPage(value)
+  if (isAddPage(value)) return void createEntry(value, "pages")
+  if (isAddPost(value)) return void createEntry(value, "posts")
   if (isCustomizeColors(value)) return showPalettes(value)
   if (isAddSection(value)) return showSections(value)
   if (isWhatElse(value)) return respond(value, capabilities())
@@ -305,14 +315,7 @@ async function ask(text: string) {
       ),
     )
   }
-  if (same(value, "Add new page")) {
-    return respond(
-      value,
-      t(
-        "Create pages from Posts > Pages in the admin. This editor changes the homepage; you can add a new section here instead.",
-      ),
-    )
-  }
+
   const next = [...chat, { from: "user" as const, text: value }]
   chat = next
   loading = true
