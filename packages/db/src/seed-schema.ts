@@ -122,6 +122,15 @@ const entrySchema = z
     parentSlug: z.string().optional(),
     menuOrder: z.number().int().optional(),
     sticky: z.boolean().optional(),
+    terms: z
+      .array(
+        z.object({
+          taxonomy: z.string().min(1),
+          slug: z.string().min(1),
+          locale: z.string().optional(),
+        }),
+      )
+      .optional(),
   })
   .catchall(z.unknown())
 

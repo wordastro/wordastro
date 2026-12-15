@@ -109,6 +109,7 @@ const SITE = {
         status: "published",
         contentMarkdown: "# Hi",
         publishedAt: "2026-01-02T00:00:00.000Z",
+        terms: [{ taxonomy: "category", slug: "news" }],
       },
       { slug: "child", title: "Child", parentSlug: "hello", data: { a: 1 } },
     ],
@@ -193,6 +194,9 @@ await describeEachTarget("site export and import", (open) => {
       key: "group_transfer",
       title: "Transfer fields",
     })
+    expect(exported.content.posts?.find((item) => item.slug === "hello")?.terms).toEqual([
+      { taxonomy: "category", slug: "news", locale: "en" },
+    ])
     expect(exported.patterns?.[0]).toMatchObject({
       slug: "transfer-pattern",
       title: "Transfer pattern",
@@ -249,6 +253,10 @@ await describeEachTarget("site export and import", (open) => {
       "SELECT title FROM patterns WHERE slug = 'transfer-pattern'",
     )
     expect(importedPatterns).toEqual([{ title: "Transfer pattern" }])
+    const importedTerms = await target.all(
+      "SELECT t.slug FROM entry_terms et JOIN terms t ON t.translation_group = et.term_group WHERE et.taxonomy = 'category'",
+    )
+    expect(importedTerms).toEqual([{ slug: "news" }])
     const importedTemplates = await target.all(
       "SELECT title FROM theme_templates WHERE theme = 'twentyfive' AND slug = 'front-page'",
     )

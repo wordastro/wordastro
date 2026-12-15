@@ -1,8 +1,9 @@
 import type { Database } from "@wa/platform"
-import { eq } from "drizzle-orm"
+import { and, eq } from "drizzle-orm"
 import { entries } from "./schema/entries.ts"
 import {
   collections,
+  entryTerms,
   fieldGroups,
   fields,
   menuItems,
@@ -233,6 +234,50 @@ export async function seed(db: Database, input: SeedInput): Promise<SeedResult> 
         updatedAt: now,
       })
       result.entries += 1
+    }
+  }
+
+  for (const [collectionSlug, items] of Object.entries(data.content)) {
+    for (const item of items) {
+      if (!item.terms || item.terms.length === 0) continue
+      const [entryRow] = await db.client
+        .select({ group: entries.translationGroup })
+        .from(entries)
+        .where(
+          and(
+            eq(entries.collection, collectionSlug),
+            eq(entries.slug, item.slug),
+            eq(entries.locale, item.locale ?? "en"),
+          ),
+        )
+      if (!entryRow) continue
+      let order = 0
+      for (const term of item.terms) {
+        const locale = term.locale ?? item.locale ?? "en"
+        const [termRow] = await db.client
+          .select({ group: terms.translationGroup })
+          .from(terms)
+          .where(
+            and(
+              eq(terms.taxonomy, term.taxonomy),
+              eq(terms.slug, term.slug),
+              eq(terms.locale, locale),
+            ),
+          )
+        if (!termRow) continue
+        await db.client
+          .insert(entryTerms)
+          .values({
+            entryGroup: entryRow.group,
+            termGroup: termRow.group,
+            taxonomy: term.taxonomy,
+            sortOrder: order,
+            createdAt: now,
+            updatedAt: now,
+          })
+          .onConflictDoNothing()
+        order += 1
+      }
     }
   }
 

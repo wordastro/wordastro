@@ -2,6 +2,7 @@ import { createCoreRegistry, toMarkdown, validateDocument } from "@wa/blocks"
 import {
   collections,
   entries,
+  entryTerms,
   fieldGroups,
   fields,
   menuItems,
@@ -93,6 +94,20 @@ export async function exportSite(ctx: ServiceContext, query: ExportQuery = {}): 
           .from(entries)
           .where(and(...where))
           .orderBy(asc(entries.collection), asc(entries.createdAt), asc(entries.id))
+  const entryGroups = entryRows.map((row) => row.translationGroup)
+  const entryTermRows =
+    entryGroups.length > 0
+      ? await db.select().from(entryTerms).where(inArray(entryTerms.entryGroup, entryGroups))
+      : []
+  const termRefRows = await db
+    .select({
+      slug: terms.slug,
+      taxonomy: terms.taxonomy,
+      locale: terms.locale,
+      translationGroup: terms.translationGroup,
+    })
+    .from(terms)
+  const termByGroup = new Map(termRefRows.map((row) => [row.translationGroup, row]))
   const slugById = new Map(entryRows.map((row) => [row.id, row.slug]))
   const collectionSlugById = new Map(collectionRows.map((row) => [row.id, row.slug]))
   const fieldRows =
@@ -135,6 +150,12 @@ export async function exportSite(ctx: ServiceContext, query: ExportQuery = {}): 
       parentSlug: row.parentId ? slugById.get(row.parentId) : undefined,
       menuOrder: row.menuOrder,
       sticky: row.sticky,
+      terms: entryTermRows
+        .filter((term) => term.entryGroup === row.translationGroup)
+        .flatMap((term) => {
+          const found = termByGroup.get(term.termGroup)
+          return found ? [{ taxonomy: found.taxonomy, slug: found.slug, locale: found.locale }] : []
+        }),
     })
     const list = content[row.collection] ?? []
     list.push(item as SeedData["content"][string][number])
