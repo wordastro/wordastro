@@ -1,5 +1,5 @@
 import { createCoreRegistry, toMarkdown, validateDocument } from "@wa/blocks"
-import { collections, entries, type SeedData, taxonomies, terms } from "@wa/db"
+import { collections, entries, fields, type SeedData, taxonomies, terms } from "@wa/db"
 import { and, asc, eq, gte, inArray, isNull, lt, type SQL } from "drizzle-orm"
 import { z } from "zod"
 import { parseInput, requireCan, type ServiceContext } from "./context.ts"
@@ -50,8 +50,8 @@ function parentsFirst<T extends { id: string; parentId: string | null }>(rows: T
  * Export (docs/06 §10.3) in the seed JSON shape `seed()` loads: collections, taxonomies,
  * terms and entries. Trashed entries are left out. Blocks entries carry both `content` (JSON, what
  * import loads, lossless) and `contentMarkdown` (docs/07 §4.9, for Markdown tools).
- * shortcut: seed JSON only; WXR, zip packages, media, fields, entry terms and menus come with the
- * formats of docs/14.
+ * shortcut: seed JSON only; WXR, zip packages, media, field groups, entry terms and menus come
+ * with the formats of docs/14.
  */
 export async function exportSite(ctx: ServiceContext, query: ExportQuery = {}): Promise<SeedData> {
   requireCan(ctx, "tools:export")
@@ -79,6 +79,20 @@ export async function exportSite(ctx: ServiceContext, query: ExportQuery = {}): 
           .where(and(...where))
           .orderBy(asc(entries.collection), asc(entries.createdAt), asc(entries.id))
   const slugById = new Map(entryRows.map((row) => [row.id, row.slug]))
+  const collectionSlugById = new Map(collectionRows.map((row) => [row.id, row.slug]))
+  const fieldRows =
+    collectionRows.length === 0
+      ? []
+      : await db
+          .select()
+          .from(fields)
+          .where(
+            inArray(
+              fields.collectionId,
+              collectionRows.map((row) => row.id),
+            ),
+          )
+          .orderBy(asc(fields.collectionId), asc(fields.sortOrder), asc(fields.slug))
 
   const content: SeedData["content"] = {}
   const registry = createCoreRegistry()
@@ -123,7 +137,12 @@ export async function exportSite(ctx: ServiceContext, query: ExportQuery = {}): 
   return {
     version: "1",
     collections: collectionRows.map(({ id, ...row }) => strip(row)) as SeedData["collections"],
-    fields: [],
+    fields: fieldRows.map(({ id, collectionId, createdAt, updatedAt, ...row }) =>
+      strip({
+        ...row,
+        collectionSlug: collectionId ? collectionSlugById.get(collectionId) : undefined,
+      }),
+    ) as SeedData["fields"],
     taxonomies: taxonomyRows.map((row) => strip(row)) as SeedData["taxonomies"],
     terms: termRows.map(({ id, parentId, translationGroup, ...row }) =>
       strip({ ...row, parentSlug: parentId ? termSlug.get(parentId) : undefined }),

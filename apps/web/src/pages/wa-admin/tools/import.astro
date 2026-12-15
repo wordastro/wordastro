@@ -48,6 +48,7 @@ if (Astro.request.method === "POST") {
 }
 const COUNTS: Record<string, string> = {
   collections: msg("{count, plural, one {# collection} other {# collections}}"),
+  fields: msg("{count, plural, one {# field} other {# fields}}"),
   taxonomies: msg("{count, plural, one {# taxonomy} other {# taxonomies}}"),
   terms: msg("{count, plural, one {# term} other {# terms}}"),
   entries: msg("{count, plural, one {# entry} other {# entries}}"),

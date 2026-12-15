@@ -25,6 +25,16 @@ async function prepare(db: TestDb): Promise<void> {
 
 const SITE = {
   collections: [{ slug: "books", label: "Books", labelSingular: "Book" }],
+  fields: [
+    {
+      collectionSlug: "books",
+      slug: "rating",
+      label: "Rating",
+      type: "number",
+      required: true,
+      sortOrder: 1,
+    },
+  ],
   terms: [{ taxonomy: "category", slug: "news", label: "News" }],
   content: {
     posts: [
@@ -101,11 +111,18 @@ await describeEachTarget("site export and import", (open) => {
     const ctx = ctxFor(target, "administrator")
     const plan = await planImport(ctx, file)
     expect(plan.counts.entries).toBe(4)
+    expect(plan.counts.fields).toBe(1)
+    expect(exported.fields).toEqual([
+      expect.objectContaining({ collectionSlug: "books", slug: "rating", type: "number" }),
+    ])
     expect(plan.conflicts.map((item) => item.key)).toContain("posts")
     expect(plan.conflicts.some((item) => item.kind === "entry")).toBe(false)
     const result = await runImport(ctx, file)
     expect(result.imported.entries).toBe(4)
+    expect(result.imported.fields).toBe(1)
     expect(await snapshot(target)).toEqual(await snapshot(source))
+    const importedFields = await target.all("SELECT slug, type FROM fields WHERE slug = 'rating'")
+    expect(importedFields).toEqual([{ slug: "rating", type: "number" }])
 
     // A second run skips every existing slug instead of failing.
     const again = await runImport(ctx, file)

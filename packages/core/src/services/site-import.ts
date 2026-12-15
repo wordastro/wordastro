@@ -22,7 +22,13 @@ export interface ImportConflict {
 }
 
 export interface ImportPlan {
-  counts: { collections: number; taxonomies: number; terms: number; entries: number }
+  counts: {
+    collections: number
+    fields: number
+    taxonomies: number
+    terms: number
+    entries: number
+  }
   /** Items that already exist by slug; the import keeps the stored ones and skips these. */
   conflicts: ImportConflict[]
 }
@@ -104,6 +110,7 @@ export async function planImport(ctx: ServiceContext, text: string): Promise<Imp
   return {
     counts: {
       collections: data.collections.length,
+      fields: data.fields.length,
       taxonomies: data.taxonomies.length,
       terms: data.terms.length,
       entries: entryCount,
@@ -113,7 +120,13 @@ export async function planImport(ctx: ServiceContext, text: string): Promise<Imp
 }
 
 export interface ImportResult {
-  imported: { collections: number; taxonomies: number; terms: number; entries: number }
+  imported: {
+    collections: number
+    fields: number
+    taxonomies: number
+    terms: number
+    entries: number
+  }
   skipped: number
 }
 
@@ -160,6 +173,7 @@ export async function runImport(ctx: ServiceContext, text: string): Promise<Impo
     imported: {
       collections:
         result.collections - conflicts.filter((item) => item.kind === "collection").length,
+      fields: result.fields,
       taxonomies: result.taxonomies - conflicts.filter((item) => item.kind === "taxonomy").length,
       terms: result.terms - conflicts.filter((item) => item.kind === "term").length,
       entries: result.entries,
