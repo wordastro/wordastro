@@ -31,6 +31,8 @@ test("lists, toggles and deletes a stored pattern", async ({ page, request }, te
   const id = (await created.json()).data.id as string
   try {
     await page.goto("/wa-admin/appearance/patterns")
+    await expect(page.locator('[data-pattern="theme-about"]')).toContainText("About Row")
+    await expect(page.locator("[data-patterns-sidebar]")).toContainText("About")
     const row = page.locator(`[data-pattern="${id}"]`)
     await expect(row).toContainText(title)
     await expect(row).toContainText("Synced")
