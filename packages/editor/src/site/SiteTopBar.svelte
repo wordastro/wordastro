@@ -101,6 +101,7 @@ const icon =
     type="button"
     aria-label={t("Block inserter")}
     aria-pressed={inserter}
+    data-inserter-trigger
     class="ms-3 flex size-9 items-center justify-center rounded-xs bg-primary text-primary-foreground focus-visible:shadow-wa-focus aria-pressed:bg-wa-control"
     onclick={oninserter}
   >

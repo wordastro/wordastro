@@ -37,6 +37,11 @@ export interface BlockNode {
   children?: BlockNode[]
   /** Named slots for template components (docs/21 §4); `children` is the default slot. */
   slots?: Record<string, BlockNode[]>
+  /** Editor metadata: custom name, lock, hidden and note flags (docs/07 §4). */
+  name?: string
+  locked?: boolean
+  hidden?: boolean
+  note?: string
 }
 
 /** The envelope every stored block shares; `attrs` and `children` are checked per block. */
@@ -53,6 +58,10 @@ export const blockEnvelopeSchema = z.object({
   className: z.string().max(500).optional(),
   children: z.array(z.unknown()).max(1_000).optional(),
   slots: z.record(z.string().max(64), z.array(z.unknown()).max(1_000)).optional(),
+  name: z.string().max(200).optional(),
+  locked: z.boolean().optional(),
+  hidden: z.boolean().optional(),
+  note: z.string().max(2000).optional(),
 })
 
 export const documentBytes = (blocks: unknown) =>

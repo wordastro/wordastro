@@ -4,6 +4,7 @@
 import type { EditorState } from "../state/editor.svelte.ts"
 import { locate, type Place } from "../state/tree.ts"
 import { type Box, blockAt, boxOf, elementOf } from "./canvas-dom.ts"
+import { type InserterDragData, readInserterDrag } from "./drag.ts"
 import { DRAG_TYPE } from "./protocol.ts"
 
 export interface DropTarget {
@@ -23,16 +24,9 @@ export function dropTarget(event: DragEvent): DropTarget | null {
   return { key: hit.key, before: event.clientY < box.top + box.height / 2, box }
 }
 
-/** The dragged item: `{ type, attrs }` set by the inserter's buttons. */
-export function dragged(
-  event: DragEvent,
-): { type: string; attrs?: Record<string, unknown> } | null {
-  try {
-    const data = JSON.parse(event.dataTransfer?.getData(DRAG_TYPE) ?? "")
-    return typeof data?.type === "string" ? data : null
-  } catch {
-    return null
-  }
+/** The dragged item set by the inserter's buttons: block/component, section template or blocks. */
+export function dragged(event: DragEvent): InserterDragData | null {
+  return readInserterDrag(event)
 }
 
 export function dropPlace(store: EditorState, type: string, target: DropTarget | null): Place {

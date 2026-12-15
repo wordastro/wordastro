@@ -1,7 +1,7 @@
 <script lang="ts">
 // The inserter's Media tab: recent library images; a click inserts an Image block with it.
 import { getEditorContext } from "../context.ts"
-import { DRAG_TYPE } from "../site/protocol.ts"
+import { startInserterDrag } from "../site/drag.ts"
 
 interface Props {
   onpick: (type: string, attrs?: Record<string, unknown>) => void
@@ -36,7 +36,7 @@ const insert = (image: (typeof images)[number]) => onpick("core/image", attrsOf(
               onclick={() => insert(image)}
               {draggable}
               ondragstart={(event) =>
-                event.dataTransfer?.setData(DRAG_TYPE, JSON.stringify({ type: "core/image", attrs: attrsOf(image) }))}
+                startInserterDrag(event, { type: "core/image", attrs: attrsOf(image) })}
             >
               <img src={image.url} alt="" class="size-full object-cover" loading="lazy" />
             </button>

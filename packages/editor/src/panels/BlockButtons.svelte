@@ -4,7 +4,7 @@
 import type { BlockDefinition } from "@wa/blocks"
 import { getEditorContext } from "../context.ts"
 import { blockIcon } from "../icons.ts"
-import { DRAG_TYPE } from "../site/protocol.ts"
+import { startInserterDrag } from "../site/drag.ts"
 
 interface Props {
   blocks: BlockDefinition[]
@@ -26,7 +26,7 @@ const { t } = getEditorContext()
         class="flex h-[93px] w-full flex-col items-center justify-center gap-3.5 rounded-xs px-1 text-admin font-medium text-wa-control hover:text-primary focus-visible:shadow-wa-focus"
         onclick={() => onpick(block.name)}
         {draggable}
-        ondragstart={(event) => event.dataTransfer?.setData(DRAG_TYPE, JSON.stringify({ type: block.name }))}
+        ondragstart={(event) => startInserterDrag(event, { type: block.name })}
       >
         <Icon size={24} strokeWidth={1.5} />
         {t(block.title)}

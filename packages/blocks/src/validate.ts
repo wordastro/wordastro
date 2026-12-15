@@ -150,6 +150,10 @@ export function validateDocument(
       attrs: parsed.data,
     }
     if (node.style && Object.keys(node.style).length > 0) out.style = node.style
+    if (node.name !== undefined) out.name = node.name
+    if (node.locked) out.locked = true
+    if (node.hidden) out.hidden = true
+    if (node.note !== undefined) out.note = node.note
     if (node.className !== undefined) {
       const classes = node.className.split(/\s+/).filter(Boolean)
       const kept = classes.filter((candidate) => isValidClass(candidate))

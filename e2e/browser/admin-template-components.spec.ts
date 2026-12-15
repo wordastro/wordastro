@@ -88,8 +88,7 @@ test("shows T and D component badges, inserts them and applies D > T", async ({
   const canvas = page.frameLocator("iframe[title='Editor canvas']")
   await page.getByRole("tab", { name: "Patterns" }).click()
   const pattern = page.getByRole("button", { name: /Text section/ })
-  await expect(pattern).toContainText("A")
-  await expect(pattern.locator("[title]")).toHaveAttribute("title", "Composition")
+  await expect(pattern).toHaveAttribute("title", "Composition")
   await pattern.click()
   await expect(
     canvas.locator("[data-wa-type='core/group']", { hasText: "New section" }),

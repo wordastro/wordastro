@@ -2,11 +2,21 @@
 // Block inserter (docs/07 §4.3) with the reference's Blocks / Patterns / Media tabs: blocks are
 // searched over titles and keywords and grouped by category, Media inserts a library image.
 import type { BlockNode } from "@wa/blocks"
-import { Pencil, Search, X } from "@wa/icons/svelte"
+import {
+  Bookmark,
+  Columns3,
+  LayoutTemplate,
+  Megaphone,
+  Pencil,
+  Pilcrow,
+  Search,
+  X,
+} from "@wa/icons/svelte"
+import type { Component } from "svelte"
 import { onMount } from "svelte"
 import { getEditorContext } from "../context.ts"
 import { CATEGORIES } from "../labels.ts"
-import { DRAG_TYPE } from "../site/protocol.ts"
+import { startInserterDrag } from "../site/drag.ts"
 import { SECTION_TEMPLATES, type SectionTemplateId } from "../site/sections.ts"
 import BlockButtons from "./BlockButtons.svelte"
 import ComponentEditorModal from "./ComponentEditorModal.svelte"
@@ -78,16 +88,15 @@ const filteredComponents = $derived.by(() => {
       (component.description ?? "").toLowerCase().includes(needle),
   )
 })
-const componentGroups = $derived.by(() => {
-  const groups = new Map<string, typeof catalog>()
-  for (const component of filteredComponents) {
-    const label = component.group ?? (component.name.startsWith("theme/") ? t("Theme") : t("Site"))
-    groups.set(label, [...(groups.get(label) ?? []), component])
-  }
-  return [...groups.entries()]
-    .sort(([left], [right]) => left.localeCompare(right))
-    .map(([label, items]) => ({ label, items }))
-})
+const SECTION_ICONS: Record<SectionTemplateId, Component> = {
+  text: Pilcrow,
+  columns: Columns3,
+  callout: Megaphone,
+}
+const savedPatternDrag = (pattern: (typeof savedPatterns)[number]) =>
+  pattern.synced
+    ? ({ type: "core/ref", attrs: { ref: pattern.id } } as const)
+    : ({ blocks: pattern.content } as const)
 const defaultsOf = (component: (typeof catalog)[number]) =>
   Object.fromEntries(
     component.props
@@ -162,24 +171,21 @@ onMount(() =>
           {#if filteredComponents.length === 0}
             <p class="py-4 text-center text-wa-table-cell">{t("No components found.")}</p>
           {:else}
-            <div class="flex flex-col gap-4">
-              {#each componentGroups as group (group.label)}
-                <div class="flex flex-col gap-2">
-                  <h3 class="text-admin-xs font-medium uppercase text-wa-table-cell">{group.label}</h3>
-                  <ul class="flex flex-col gap-2" aria-label={t("Components")}>
-              {#each group.items as component (component.name)}
-                <li class="flex items-stretch gap-1">
+            <ul class="flex flex-col gap-2" aria-label={t("Components")}>
+              {#each filteredComponents as component (component.name)}
+                <li class="group relative flex items-stretch">
                   <button
                     type="button"
-                    class="flex h-10 min-w-0 flex-1 items-center gap-2 rounded-xs border border-wa-nav-tab px-3 text-start hover:text-primary focus-visible:shadow-wa-focus"
+                    class="flex h-10 min-w-0 flex-1 items-center gap-2 rounded-xs border border-wa-nav-tab px-3 pe-3 text-start group-hover:pe-10 hover:text-primary focus-visible:shadow-wa-focus"
                     draggable={site}
-                    ondragstart={(event) => event.dataTransfer?.setData(DRAG_TYPE, JSON.stringify({ type: component.name, attrs: defaultsOf(component) }))}
+                    ondragstart={(event) =>
+                      startInserterDrag(event, { type: component.name, attrs: defaultsOf(component) })}
                     onclick={() => onpick(component.name, defaultsOf(component))}
                   >
                     <span class="min-w-0 flex-1 truncate font-medium">{component.label}</span>
-                    <span class="font-mono text-admin-xs text-wa-table-cell">{component.name}</span>
+                    <span class="truncate font-mono text-admin-xs text-wa-table-cell">{component.name}</span>
                     <span
-                      class="flex size-5 items-center justify-center rounded-xs border border-wa-nav-tab font-mono text-admin-xs font-semibold text-wa-control"
+                      class="flex size-5 shrink-0 items-center justify-center rounded-xs border border-wa-nav-tab font-mono text-admin-xs font-semibold text-wa-control"
                       title={component.overriddenBy ? `Overridden by ${component.overriddenBy}` : component.source === "compiled" ? "Deployed component" : "Template component"}
                     >{component.overriddenBy || component.source === "compiled" ? "D" : "T"}</span>
                   </button>
@@ -188,7 +194,7 @@ onMount(() =>
                       type="button"
                       aria-label={t("Edit source")}
                       title={t("Edit source")}
-                      class="flex size-10 shrink-0 items-center justify-center rounded-xs border border-wa-nav-tab hover:text-primary focus-visible:shadow-wa-focus"
+                      class="absolute end-1 top-1/2 flex size-8 -translate-y-1/2 items-center justify-center rounded-xs bg-card text-wa-control opacity-0 hover:text-primary focus-visible:opacity-100 focus-visible:shadow-wa-focus group-hover:opacity-100"
                       onclick={() => {
                         editingComponent = component.name
                         editorOpen = true
@@ -197,59 +203,63 @@ onMount(() =>
                   {/if}
                 </li>
               {/each}
-                  </ul>
-                </div>
-              {/each}
-            </div>
+            </ul>
           {/if}
         {:else if tab === "patterns"}
           {#if site && onpattern}
             {#if filteredPatterns.length === 0 && filteredSavedPatterns.length === 0}
               <p class="py-4 text-center text-wa-table-cell">{t("No patterns found.")}</p>
             {:else}
-              <ul class="flex flex-col gap-2" aria-label={t("Patterns")}>
-                {#each filteredSavedPatterns as pattern (pattern.id)}
-                  <li>
-                    <button
-                      type="button"
-                      class="flex w-full items-start gap-2 rounded-xs border border-wa-nav-tab px-3 py-2 text-start hover:text-primary focus-visible:shadow-wa-focus"
-                      onclick={() =>
-                        pattern.synced
-                          ? onpick("core/ref", { ref: pattern.id })
-                          : onblocks?.(pattern.content)}
-                    >
-                      <span class="flex min-w-0 flex-1 flex-col gap-0.5">
-                        <span class="font-medium">{pattern.title}</span>
-                        <span class="text-admin-xs text-wa-table-cell">
-                          {pattern.synced ? t("Synced section") : pattern.description || t("Section")}
-                        </span>
-                      </span>
-                      <span
-                        class="flex size-5 shrink-0 items-center justify-center rounded-xs border border-wa-nav-tab font-mono text-admin-xs font-semibold text-wa-control"
-                        title={t("Composition")}
-                      >A</span>
-                    </button>
-                  </li>
-                {/each}
-                {#each filteredPatterns as pattern (pattern.id)}
-                  <li>
-                    <button
-                      type="button"
-                      class="flex w-full items-start gap-2 rounded-xs border border-wa-nav-tab px-3 py-2 text-start hover:text-primary focus-visible:shadow-wa-focus"
-                      onclick={() => onpattern(pattern.id)}
-                    >
-                      <span class="flex min-w-0 flex-1 flex-col gap-0.5">
-                        <span class="font-medium">{t(pattern.name)}</span>
-                        <span class="text-admin-xs text-wa-table-cell">{t(pattern.description)}</span>
-                      </span>
-                      <span
-                        class="flex size-5 shrink-0 items-center justify-center rounded-xs border border-wa-nav-tab font-mono text-admin-xs font-semibold text-wa-control"
-                        title={t("Composition")}
-                      >A</span>
-                    </button>
-                  </li>
-                {/each}
-              </ul>
+              {#if filteredSavedPatterns.length > 0}
+                <div class="flex flex-col gap-[19px]">
+                  <h3 class="text-admin-xs font-medium uppercase text-wa-table-cell">{t("Saved patterns")}</h3>
+                  <ul class="grid grid-cols-2" aria-label={t("Patterns")}>
+                    {#each filteredSavedPatterns as pattern (pattern.id)}
+                      {@const Icon = pattern.synced ? Bookmark : LayoutTemplate}
+                      <li>
+                        <button
+                          type="button"
+                          class="flex h-[93px] w-full flex-col items-center justify-center gap-3.5 rounded-xs px-2 text-center text-admin font-medium text-wa-control hover:text-primary focus-visible:shadow-wa-focus"
+                          draggable={site}
+                          ondragstart={(event) => startInserterDrag(event, savedPatternDrag(pattern))}
+                          onclick={() =>
+                            pattern.synced
+                              ? onpick("core/ref", { ref: pattern.id })
+                              : onblocks?.(pattern.content)}
+                          title={pattern.description || (pattern.synced ? t("Synced section") : t("Section"))}
+                        >
+                          <Icon size={24} strokeWidth={1.5} />
+                          <span class="max-w-full truncate">{pattern.title}</span>
+                        </button>
+                      </li>
+                    {/each}
+                  </ul>
+                </div>
+              {/if}
+              {#if filteredPatterns.length > 0}
+                <div class="flex flex-col gap-[19px]">
+                  <h3 class="text-admin-xs font-medium uppercase text-wa-table-cell">{t("Sections")}</h3>
+                  <ul class="grid grid-cols-2" aria-label={t("Patterns")}>
+                    {#each filteredPatterns as pattern (pattern.id)}
+                      {@const Icon = SECTION_ICONS[pattern.id]}
+                      <li>
+                        <button
+                          type="button"
+                          class="flex h-[93px] w-full flex-col items-center justify-center gap-3.5 rounded-xs px-2 text-center text-admin font-medium text-wa-control hover:text-primary focus-visible:shadow-wa-focus"
+                          title={t("Composition")}
+                          draggable={site}
+                          ondragstart={(event) =>
+                            startInserterDrag(event, { section: pattern.id })}
+                          onclick={() => onpattern(pattern.id)}
+                        >
+                          <Icon size={24} strokeWidth={1.5} />
+                          <span class="max-w-full truncate">{t(pattern.name)}</span>
+                        </button>
+                      </li>
+                    {/each}
+                  </ul>
+                </div>
+              {/if}
             {/if}
           {:else}
             <!-- shortcut: no pattern library yet (docs/07 §5.7); the tab says so until patterns land. -->

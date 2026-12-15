@@ -4,6 +4,7 @@
 // surrounding form's hidden `content`.
 import { type BlockNode, createCoreRegistry, registerComponentBlocks } from "@wa/blocks"
 import { createI18n } from "@wa/i18n"
+import Popover from "@wa/ui/svelte/Popover.svelte"
 import AiPanel from "../ai/AiPanel.svelte"
 import ImageEditor from "../ai/ImageEditor.svelte"
 import { Slash } from "../canvas/slash.svelte.ts"
@@ -218,6 +219,17 @@ $effect(() => {
   return () => clearTimeout(timer)
 })
 
+$effect(() => {
+  if (!inserter || !frame) return
+  const document = frame.contentDocument
+  if (!document) return
+  const close = () => {
+    inserter = false
+  }
+  document.addEventListener("click", close)
+  return () => document.removeEventListener("click", close)
+})
+
 function restoreDraft() {
   if (!draft) return
   const blocks = JSON.parse(JSON.stringify(draft.content)) as BlockNode[]
@@ -264,7 +276,7 @@ const WIDTHS: Record<Device, string> = {
 }
 </script>
 
-<svelte:window {onmessage} {onkeydown} />
+<svelte:window {onmessage} {onkeydown} oncontextmenu={(event) => event.preventDefault()} />
 
 <input type="hidden" name="content" value={content} />
 {#if draft}
@@ -312,7 +324,16 @@ const WIDTHS: Record<Device, string> = {
     />
     <div class="flex min-h-0 flex-1 border-t border-wa-nav-tab">
       {#if inserter}
-        <aside class="w-[350px] shrink-0 border-e border-wa-nav-tab bg-card">
+        <Popover
+          open={inserter}
+          onclose={() => (inserter = false)}
+          label={t("Block inserter")}
+          ignoreSelector="[data-inserter-trigger]"
+          ignoreFocusOut
+          side="bottom"
+          align="start"
+          class="w-[350px] shrink-0 overflow-hidden rounded-none border-e border-wa-nav-tab bg-card text-wa-control shadow-none"
+        >
           <Inserter
             site
             accepts={ready}
@@ -321,7 +342,7 @@ const WIDTHS: Record<Device, string> = {
             onblocks={(blocks) => send(frame?.contentWindow ?? null, { wa: "insert-blocks", blocks })}
             onclose={() => (inserter = false)}
           />
-        </aside>
+        </Popover>
       {/if}
       <div class="flex min-w-0 flex-1 justify-center bg-background">
       <iframe bind:this={frame} src={canvasUrl} title={t("Editor canvas")} class="h-full bg-card {WIDTHS[device]}"></iframe>
