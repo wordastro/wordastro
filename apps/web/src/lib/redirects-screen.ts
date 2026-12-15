@@ -31,6 +31,7 @@ export interface RedirectsScreen {
   notFound: NotFoundLog[]
   editing: Partial<Redirect> | null
   notice: RedirectsNotice | null
+  search: string
 }
 
 const CODES = ["301", "302", "307", "410", "451"]
@@ -117,7 +118,11 @@ export async function loadRedirectsScreen(Astro: AstroGlobal): Promise<Redirects
       Astro.response.status = error.status
     }
   }
-  const [items, notFound] = await Promise.all([listRedirects(ctx), listNotFound(ctx)])
+  const search = Astro.url.searchParams.get("s")?.trim() ?? ""
+  const [items, notFound] = await Promise.all([
+    listRedirects(ctx, { search }),
+    listNotFound(ctx, { search }),
+  ])
   const editId = Astro.url.searchParams.get("edit")
   const sourceParam = Astro.url.searchParams.get("source")
   const editing = editId
@@ -129,7 +134,7 @@ export async function loadRedirectsScreen(Astro: AstroGlobal): Promise<Redirects
     const message = Astro.url.searchParams.get("message")
     if (message) notice = { kind: "success", message }
   }
-  return { admin, tab, items, notFound, editing, notice }
+  return { admin, tab, items, notFound, editing, notice, search }
 }
 
 export const redirectLabels = {

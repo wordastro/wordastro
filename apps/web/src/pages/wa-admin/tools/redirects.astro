@@ -8,7 +8,7 @@ export const prerender = false
 
 const screen = await loadRedirectsScreen(Astro)
 if (screen instanceof Response) return screen
-const { admin, tab, items, notFound, editing, notice } = screen
+const { admin, tab, items, notFound, editing, notice, search } = screen
 const { t, dateLocale } = admin.i18n
 const tabBase =
   "-mb-px border border-transparent border-b-2 px-3 py-1.5 hover:text-primary aria-[current=page]:border-wa-control aria-[current=page]:font-semibold"
@@ -40,6 +40,11 @@ const when = (iso: string | null) => (iso ? formatDate(iso, dateLocale, true) : 
         <p class="text-admin text-muted-foreground">
           {t("Paths visitors requested that do not exist. Create a redirect to fix a miss.")}
         </p>
+        <form method="get" role="search" class="flex items-center gap-1.5">
+          <input type="hidden" name="tab" value="404" />
+          <Input name="s" value={search} placeholder={t("Search paths")} class="h-8 w-48" aria-label={t("Search 404 paths")} />
+          <Button type="submit" variant="outline" size="sm">{t("Search")}</Button>
+        </form>
         {notFound.length > 0 && (
           <form method="post">
             <input type="hidden" name="scope" value="404" />
@@ -166,6 +171,10 @@ const when = (iso: string | null) => (iso ? formatDate(iso, dateLocale, true) : 
         </p>
       </form>
 
+      <form method="get" role="search" class="flex items-center gap-1.5">
+        <Input name="s" value={search} placeholder={t("Search redirects")} class="h-8 w-64" aria-label={t("Search redirects")} />
+        <Button type="submit" variant="outline" size="sm">{t("Search")}</Button>
+      </form>
       {items.length === 0 ? (
         <p class="text-admin text-muted-foreground">{t("No redirects yet.")}</p>
       ) : (
