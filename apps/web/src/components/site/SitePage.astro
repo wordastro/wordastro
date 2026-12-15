@@ -151,6 +151,23 @@ const pageNode =
         isPartOf: { "@id": `${origin}/#website` },
         about: { "@id": entityNode["@id"] },
       }
+const SOCIAL_LINKS: [string, string][] = [
+  ["social_x", "X"],
+  ["social_facebook", "Facebook"],
+  ["social_instagram", "Instagram"],
+  ["social_linkedin", "LinkedIn"],
+  ["social_youtube", "YouTube"],
+  ["social_github", "GitHub"],
+  ["social_bluesky", "Bluesky"],
+  ["social_mastodon", "Mastodon"],
+  ["social_tiktok", "TikTok"],
+]
+const socialLinks = SOCIAL_LINKS.flatMap(([key, label]) => {
+  const value = settings[key]
+  return typeof value === "string" && /^https?:\/\//i.test(value.trim())
+    ? [{ label, url: value.trim() }]
+    : []
+})
 const jsonLd =
   resolved.kind === "entry" || resolved.kind === "home"
     ? JSON.stringify({
@@ -219,4 +236,22 @@ const jsonLd =
       </section>
     )}
   </main>
+  {socialLinks.length > 0 && (
+    <footer class="mx-auto max-w-2xl px-6 pb-12 text-sm text-muted-foreground" data-site-footer>
+      <nav aria-label="Social links">
+        <ul class="flex flex-wrap gap-4">
+          {socialLinks.map((link) => (
+            <li>
+              <a
+                href={link.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="hover:text-primary hover:underline underline-offset-4"
+              >{link.label}</a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+    </footer>
+  )}
 </Layout>
