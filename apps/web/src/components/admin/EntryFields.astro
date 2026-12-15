@@ -1,0 +1,147 @@
+---
+// Custom field panels for the entry Post tab (docs/21 §9, docs/11 custom fields): renders each
+// collection field with the widget matching its type and posts `field:<slug>` inputs in the form.
+import type { Field } from "@wa/db"
+import type { EntryEditScreen } from "@/lib/entry-edit"
+
+interface Props {
+  screen: EntryEditScreen
+}
+
+const { screen } = Astro.props
+const { collection, entry, images } = screen
+const { t } = screen.admin.i18n
+const fields = collection.fields
+const data = (entry?.data ?? {}) as Record<string, unknown>
+const FIELD =
+  "h-9 w-full rounded-xs border border-input bg-card px-2 text-admin text-wa-control outline-none placeholder:text-muted-foreground focus-visible:border-primary focus-visible:shadow-wa-focus"
+const LABEL = "flex flex-col gap-1 text-admin"
+
+const optionList = (field: Field): { value: string; label: string }[] => {
+  const raw =
+    (field.validation as { options?: unknown } | null)?.options ??
+    (Array.isArray(field.options) ? field.options : undefined)
+  if (!Array.isArray(raw)) return []
+  return raw.map((option) => {
+    if (option && typeof option === "object") {
+      const item = option as { value?: unknown; label?: unknown }
+      return { value: String(item.value ?? ""), label: String(item.label ?? item.value ?? "") }
+    }
+    return { value: String(option), label: String(option) }
+  })
+}
+const fieldValue = (field: Field) =>
+  data[field.slug] !== undefined ? data[field.slug] : field.defaultValue
+const stringValue = (field: Field) => {
+  const value = fieldValue(field)
+  return value === null || value === undefined ? "" : String(value)
+}
+const isChecked = (field: Field) => fieldValue(field) === true
+const selectedList = (field: Field) => {
+  const value = fieldValue(field)
+  return Array.isArray(value) ? value.map(String) : []
+}
+const jsonText = (field: Field) => {
+  const value = fieldValue(field)
+  if (value === undefined) return ""
+  if (typeof value === "string") return value
+  return JSON.stringify(value, null, 2)
+}
+const dateValue = (field: Field) => stringValue(field).slice(0, 10)
+const localValue = (field: Field) => stringValue(field).slice(0, 16)
+---
+
+{fields.length > 0 && (
+  <section class="flex flex-col gap-3 border-b border-wa-nav-tab p-4 text-admin" aria-label={t("Custom fields")} data-entry-fields>
+    {fields.map((field) => {
+      const id = `field-${field.slug}`
+      const label = field.label || field.slug
+      const options = optionList(field)
+      return (
+        <div class="flex flex-col gap-1">
+          {field.type === "boolean" || field.type === "trueFalse" ? (
+            <label class="flex items-center gap-2" for={id}>
+              <input id={id} type="checkbox" name={`field:${field.slug}`} value="1" checked={isChecked(field)} />
+              <span>{label}</span>
+            </label>
+          ) : field.type === "multiSelect" || field.type === "checkbox" ? (
+            <fieldset class="flex flex-col gap-1">
+              <legend class="font-medium">{label}</legend>
+              {options.map((option) => (
+                <label class="flex items-center gap-2">
+                  <input
+                    type="checkbox"
+                    name={`field:${field.slug}`}
+                    value={option.value}
+                    checked={selectedList(field).includes(option.value)}
+                  />
+                  <span>{option.label}</span>
+                </label>
+              ))}
+            </fieldset>
+          ) : (
+            <label class={LABEL} for={id}>
+              <span>
+                {label}
+                {field.required && <span aria-hidden="true"> *</span>}
+              </span>
+              {field.type === "textarea" || field.type === "markdown" || field.type === "richText" || field.type === "wysiwyg" ? (
+                <textarea id={id} name={`field:${field.slug}`} rows={field.type === "textarea" ? 4 : 6} class={`${FIELD} h-auto py-2`} set:text={stringValue(field)} />
+              ) : field.type === "select" || field.type === "radio" || field.type === "buttonGroup" ? (
+                <select id={id} name={`field:${field.slug}`} class={FIELD}>
+                  {!field.required && <option value="">{t("— Select —")}</option>}
+                  {options.map((option) => (
+                    <option value={option.value} selected={stringValue(field) === option.value}>
+                      {option.label}
+                    </option>
+                  ))}
+                </select>
+              ) : field.type === "number" || field.type === "integer" || field.type === "range" ? (
+                <input
+                  id={id}
+                  name={`field:${field.slug}`}
+                  type="number"
+                  step="any"
+                  value={stringValue(field)}
+                  min={typeof (field.validation as { min?: number } | null)?.min === "number" ? (field.validation as { min: number }).min : undefined}
+                  max={typeof (field.validation as { max?: number } | null)?.max === "number" ? (field.validation as { max: number }).max : undefined}
+                  class={FIELD}
+                />
+              ) : field.type === "boolean" ? (
+                <input id={id} name={`field:${field.slug}`} type="checkbox" />
+              ) : field.type === "datePicker" || field.type === "date" ? (
+                <input id={id} name={`field:${field.slug}`} type="date" value={dateValue(field)} class={FIELD} />
+              ) : field.type === "dateTimePicker" || field.type === "datetime" ? (
+                <input id={id} name={`field:${field.slug}`} type="datetime-local" value={localValue(field)} class={FIELD} />
+              ) : field.type === "timePicker" || field.type === "time" ? (
+                <input id={id} name={`field:${field.slug}`} type="time" value={stringValue(field)} class={FIELD} />
+              ) : field.type === "colorPicker" ? (
+                <input id={id} name={`field:${field.slug}`} type="color" value={stringValue(field)} class={`${FIELD} w-16 p-1`} />
+              ) : field.type === "image" ? (
+                <select id={id} name={`field:${field.slug}`} class={FIELD}>
+                  <option value="">{t("— Select —")}</option>
+                  {images.map((image) => (
+                    <option value={image.id} selected={stringValue(field) === image.id}>
+                      {image.title || image.filename}
+                    </option>
+                  ))}
+                </select>
+              ) : field.type === "json" || field.type === "repeater" || field.type === "group" || field.type === "flexibleContent" || field.type === "blocks" || field.type === "object" ? (
+                <textarea id={id} name={`field:${field.slug}`} rows={4} spellcheck="false" class={`${FIELD} h-auto py-2 font-mono`} set:text={jsonText(field)} />
+              ) : (
+                <input
+                  id={id}
+                  name={`field:${field.slug}`}
+                  type={field.type === "email" ? "email" : field.type === "url" || field.type === "link" ? "url" : "text"}
+                  value={stringValue(field)}
+                  class={FIELD}
+                />
+              )}
+            </label>
+          )}
+          {field.instructions && <p class="text-admin-xs text-wa-table-cell">{field.instructions}</p>}
+        </div>
+      )
+    })}
+  </section>
+)}

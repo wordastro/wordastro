@@ -1,5 +1,6 @@
 // Reads the Add/Edit entry form (docs/06 §3.2) into service input; services validate it.
 import { type EntryUpdateInput, type EntryView, slugify } from "@wa/core"
+import type { Field } from "@wa/db"
 
 export type EntryAction = "save" | "publish" | "trash"
 export type EntryStatus = "draft" | "pending" | "private" | "published"
@@ -30,7 +31,66 @@ const text = (form: FormData, name: string) => {
   return typeof value === "string" ? value : null
 }
 
-export function parseEntryForm(form: FormData, entry: EntryView | null): EntryForm {
+const LAYOUT_TYPES = new Set(["message", "accordion", "tab"])
+
+/** Reads custom field inputs (`field:<slug>`) into typed `data` values for the service validator. */
+export function parseFieldData(
+  form: FormData,
+  fields: Field[],
+): Record<string, unknown> | undefined {
+  if (fields.length === 0) return undefined
+  const data: Record<string, unknown> = {}
+  for (const field of fields) {
+    if (LAYOUT_TYPES.has(field.type)) continue
+    const name = `field:${field.slug}`
+    if (field.type === "boolean" || field.type === "trueFalse") {
+      data[field.slug] = form.get(name) !== null
+      continue
+    }
+    if (
+      field.type === "multiSelect" ||
+      field.type === "checkbox" ||
+      field.type === "gallery" ||
+      field.type === "relationship"
+    ) {
+      data[field.slug] = form.getAll(name).map(String)
+      continue
+    }
+    const raw = form.get(name)
+    if (raw === null) continue
+    const text = String(raw)
+    if (text === "") {
+      data[field.slug] = null
+      continue
+    }
+    if (field.type === "number" || field.type === "integer" || field.type === "range") {
+      const parsed = Number(text)
+      data[field.slug] = Number.isFinite(parsed) ? parsed : text
+    } else if (
+      field.type === "json" ||
+      field.type === "repeater" ||
+      field.type === "group" ||
+      field.type === "flexibleContent" ||
+      field.type === "blocks" ||
+      field.type === "object"
+    ) {
+      try {
+        data[field.slug] = JSON.parse(text)
+      } catch {
+        data[field.slug] = text
+      }
+    } else {
+      data[field.slug] = text
+    }
+  }
+  return data
+}
+
+export function parseEntryForm(
+  form: FormData,
+  entry: EntryView | null,
+  fields: Field[] = [],
+): EntryForm {
   const action = (
     ["publish", "trash"].includes(text(form, "do") ?? "") ? text(form, "do") : "save"
   ) as EntryAction
@@ -84,5 +144,7 @@ export function parseEntryForm(form: FormData, entry: EntryView | null): EntryFo
       terms.push({ taxonomy, ids: form.getAll(`terms:${taxonomy}`).map(String) })
     }
   }
+  const data = parseFieldData(form, fields)
+  if (data) input.data = data
   return { action, desired, input, terms }
 }

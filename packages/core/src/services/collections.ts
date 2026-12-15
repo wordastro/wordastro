@@ -19,7 +19,10 @@ const fieldInput = z.object({
   label: z.string().trim().min(1).max(200),
   type: z.string().min(1).max(40),
   required: z.boolean().optional(),
+  instructions: z.string().trim().max(1000).optional(),
+  defaultValue: z.unknown().optional(),
   validation: z.record(z.string(), z.unknown()).optional(),
+  options: z.unknown().optional(),
 })
 
 const collectionFields = {
@@ -113,7 +116,10 @@ export async function createCollection(
       label: field.label,
       type: field.type,
       required: field.required ?? false,
+      instructions: field.instructions ?? null,
+      defaultValue: field.defaultValue ?? null,
       validation: field.validation ?? null,
+      options: (field.options as Record<string, unknown> | undefined) ?? null,
       sortOrder: index,
       createdAt: now,
       updatedAt: now,

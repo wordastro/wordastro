@@ -165,7 +165,7 @@ export async function loadEntryEditor(
     const created = { id: "" }
     const data = await Astro.request.formData()
     try {
-      const form = parseEntryForm(data, entry)
+      const form = parseEntryForm(data, entry, collection.fields)
       return Astro.redirect(
         await applySave(admin, slug, entry, form, (value) => {
           created.id = value
