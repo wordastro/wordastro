@@ -1,7 +1,16 @@
 import type { Database } from "@wa/platform"
 import { eq } from "drizzle-orm"
 import { entries } from "./schema/entries.ts"
-import { collections, fields, options, taxonomies, terms } from "./schema/index.ts"
+import {
+  collections,
+  fields,
+  menuItems,
+  menuLocations,
+  menus,
+  options,
+  taxonomies,
+  terms,
+} from "./schema/index.ts"
 import { type SeedInput, seedSchema } from "./seed-schema.ts"
 import { nowIso, ulid } from "./ulid.ts"
 
@@ -13,6 +22,7 @@ export interface SeedResult {
   taxonomies: number
   terms: number
   entries: number
+  menus: number
   options: number
 }
 
@@ -29,6 +39,7 @@ export async function seed(db: Database, input: SeedInput): Promise<SeedResult> 
     taxonomies: 0,
     terms: 0,
     entries: 0,
+    menus: 0,
     options: 0,
   }
 
@@ -211,6 +222,81 @@ export async function seed(db: Database, input: SeedInput): Promise<SeedResult> 
       })
       result.entries += 1
     }
+  }
+
+  for (const item of data.menus) {
+    const [existing] = await db.client
+      .select({ id: menus.id })
+      .from(menus)
+      .where(eq(menus.name, item.name))
+    if (existing) continue
+    const id = item.id ?? ulid()
+    await db.client.insert(menus).values({
+      id,
+      name: item.name,
+      label: item.label,
+      locale: item.locale ?? "en",
+      translationGroup: id,
+      data: item.data ?? null,
+      createdAt: now,
+      updatedAt: now,
+    })
+    const insertItems = async (
+      list: {
+        label: string
+        url?: string
+        kind?: string
+        target?: string
+        titleAttr?: string
+        cssClasses?: string
+        rel?: string
+        description?: string
+        data?: Record<string, unknown>
+        sortOrder?: number
+        children?: unknown[]
+      }[],
+      parentId: string | null,
+    ) => {
+      let order = 0
+      for (const child of list) {
+        const childId = ulid()
+        await db.client.insert(menuItems).values({
+          id: childId,
+          menuId: id,
+          parentId,
+          sortOrder: child.sortOrder ?? order,
+          kind: child.kind ?? (child.url ? "custom" : "custom"),
+          label: child.label,
+          url: child.url ?? null,
+          target: child.target ?? null,
+          titleAttr: child.titleAttr ?? null,
+          cssClasses: child.cssClasses ?? null,
+          rel: child.rel ?? null,
+          description: child.description ?? null,
+          data: child.data ?? null,
+          createdAt: now,
+          updatedAt: now,
+        })
+        order += 1
+        if (child.children && child.children.length > 0) {
+          await insertItems(child.children as Parameters<typeof insertItems>[0], childId)
+        }
+      }
+    }
+    await insertItems(item.items, null)
+    for (const location of item.locations ?? []) {
+      await db.client
+        .insert(menuLocations)
+        .values({
+          location,
+          menuId: id,
+          locale: item.locale ?? "en",
+          createdAt: now,
+          updatedAt: now,
+        })
+        .onConflictDoNothing()
+    }
+    result.menus += 1
   }
 
   for (const [key, value] of Object.entries(data.options)) {

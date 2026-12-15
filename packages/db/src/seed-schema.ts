@@ -125,6 +125,44 @@ const entrySchema = z
   })
   .catchall(z.unknown())
 
+const menuItemSchema: z.ZodType<{
+  label: string
+  url?: string
+  kind?: string
+  target?: string
+  titleAttr?: string
+  cssClasses?: string
+  rel?: string
+  description?: string
+  data?: Record<string, unknown>
+  sortOrder?: number
+  children?: unknown[]
+}> = z.lazy(() =>
+  z.object({
+    label: z.string().min(1),
+    url: z.string().optional(),
+    kind: z.string().optional(),
+    target: z.string().optional(),
+    titleAttr: z.string().optional(),
+    cssClasses: z.string().optional(),
+    rel: z.string().optional(),
+    description: z.string().optional(),
+    data: z.record(z.string(), z.unknown()).optional(),
+    sortOrder: z.number().int().optional(),
+    children: z.array(menuItemSchema).optional(),
+  }),
+)
+
+const menuSchema = z.object({
+  id: idSchema.optional(),
+  name: z.string().min(1),
+  label: z.string().min(1),
+  locale: z.string().optional(),
+  data: z.record(z.string(), z.unknown()).optional(),
+  locations: z.array(z.string()).optional(),
+  items: z.array(menuItemSchema).default([]),
+})
+
 export const seedSchema = z
   .object({
     version: z.string().default("1"),
@@ -132,6 +170,7 @@ export const seedSchema = z
     fields: z.array(fieldSchema).default([]),
     taxonomies: z.array(taxonomySchema).default([]),
     terms: z.array(termSchema).default([]),
+    menus: z.array(menuSchema).default([]),
     content: z.record(z.string(), z.array(entrySchema)).default({}),
     options: z.record(z.string(), z.unknown()).default({}),
   })

@@ -52,6 +52,7 @@ const COUNTS: Record<string, string> = {
   taxonomies: msg("{count, plural, one {# taxonomy} other {# taxonomies}}"),
   terms: msg("{count, plural, one {# term} other {# terms}}"),
   entries: msg("{count, plural, one {# entry} other {# entries}}"),
+  menus: msg("{count, plural, one {# menu} other {# menus}}"),
   options: msg("{count, plural, one {# setting} other {# settings}}"),
 }
 const label = (counts: Record<string, number>) =>
@@ -63,6 +64,7 @@ const KINDS: Record<string, string> = {
   taxonomy: msg("Taxonomy"),
   term: msg("Term"),
   entry: msg("Entry"),
+  menu: msg("Menu"),
 }
 ---
 

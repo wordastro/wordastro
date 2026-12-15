@@ -1,5 +1,16 @@
 import { createCoreRegistry, toMarkdown, validateDocument } from "@wa/blocks"
-import { collections, entries, fields, options, type SeedData, taxonomies, terms } from "@wa/db"
+import {
+  collections,
+  entries,
+  fields,
+  menuItems,
+  menuLocations,
+  menus,
+  options,
+  type SeedData,
+  taxonomies,
+  terms,
+} from "@wa/db"
 import { and, asc, eq, gte, inArray, isNull, like, lt, type SQL } from "drizzle-orm"
 import { z } from "zod"
 import { parseInput, requireCan, type ServiceContext } from "./context.ts"
@@ -131,13 +142,59 @@ export async function exportSite(ctx: ServiceContext, query: ExportQuery = {}): 
       ? await db.select().from(options).where(like(options.key, "site:%"))
       : []
   const optionValues = Object.fromEntries(optionRows.map((row) => [row.key, row.value]))
+  const menuRows =
+    filter.content === "all" ? await db.select().from(menus).orderBy(asc(menus.label)) : []
+  const menuIds = menuRows.map((row) => row.id)
+  const itemRows =
+    menuIds.length > 0
+      ? await db
+          .select()
+          .from(menuItems)
+          .where(inArray(menuItems.menuId, menuIds))
+          .orderBy(asc(menuItems.sortOrder), asc(menuItems.id))
+      : []
+  const locationRows =
+    menuIds.length > 0
+      ? await db.select().from(menuLocations).where(inArray(menuLocations.menuId, menuIds))
+      : []
+  const strip = ({ createdAt, updatedAt, ...rest }: Record<string, unknown>) => compact(rest)
+  const menuTree = (menuId: string, parentId: string | null): SeedData["menus"][number]["items"] =>
+    itemRows
+      .filter((row) => row.menuId === menuId && row.parentId === parentId)
+      .map((row) =>
+        strip({
+          label: row.label,
+          url: row.url,
+          kind: row.kind,
+          target: row.target,
+          titleAttr: row.titleAttr,
+          cssClasses: row.cssClasses,
+          rel: row.rel,
+          description: row.description,
+          data: row.data,
+          sortOrder: row.sortOrder,
+          children: menuTree(menuId, row.id),
+        }),
+      ) as SeedData["menus"][number]["items"]
+  const menusValue = menuRows.map((row) =>
+    strip({
+      name: row.name,
+      label: row.label,
+      locale: row.locale,
+      data: row.data,
+      locations: locationRows
+        .filter((location) => location.menuId === row.id)
+        .map((location) => location.location),
+      items: menuTree(row.id, null),
+    }),
+  ) as SeedData["menus"]
+
   const taxonomyRows = await db.select().from(taxonomies).orderBy(asc(taxonomies.name))
   const termRows = await db
     .select()
     .from(terms)
     .orderBy(asc(terms.taxonomy), asc(terms.sortOrder), asc(terms.slug))
   const termSlug = new Map(termRows.map((row) => [row.id, row.slug]))
-  const strip = ({ createdAt, updatedAt, ...rest }: Record<string, unknown>) => compact(rest)
 
   return {
     version: "1",
@@ -153,6 +210,7 @@ export async function exportSite(ctx: ServiceContext, query: ExportQuery = {}): 
       strip({ ...row, parentSlug: parentId ? termSlug.get(parentId) : undefined }),
     ) as SeedData["terms"],
     content,
+    menus: menusValue,
     options: optionValues,
   }
 }

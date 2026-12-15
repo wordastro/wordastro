@@ -1,6 +1,7 @@
 import {
   collections,
   entries,
+  menus,
   options,
   type SeedData,
   seed,
@@ -17,7 +18,7 @@ import { requireCan, type ServiceContext, ServiceError } from "./context.ts"
 export const IMPORT_MAX_BYTES = 10 * 1024 * 1024
 
 export interface ImportConflict {
-  kind: "collection" | "taxonomy" | "term" | "entry"
+  kind: "collection" | "taxonomy" | "term" | "entry" | "menu"
   /** `collection/slug`, `taxonomy/slug` or the plain slug or name. */
   key: string
 }
@@ -29,6 +30,7 @@ export interface ImportPlan {
     taxonomies: number
     terms: number
     entries: number
+    menus: number
     options: number
   }
   /** Items that already exist by slug; the import keeps the stored ones and skips these. */
@@ -86,6 +88,10 @@ async function findConflicts(ctx: ServiceContext, data: SeedData): Promise<Impor
       )
     if (row) out.push({ kind: "term", key: `${item.taxonomy}/${item.slug}` })
   }
+  for (const item of data.menus) {
+    const [row] = await db.select({ name: menus.name }).from(menus).where(eq(menus.name, item.name))
+    if (row) out.push({ kind: "menu", key: item.name })
+  }
   for (const [collection, items] of Object.entries(data.content)) {
     for (const item of items) {
       const [row] = await db
@@ -116,6 +122,7 @@ export async function planImport(ctx: ServiceContext, text: string): Promise<Imp
       taxonomies: data.taxonomies.length,
       terms: data.terms.length,
       entries: entryCount,
+      menus: data.menus.length,
       options: Object.keys(data.options).length,
     },
     conflicts: await findConflicts(ctx, data),
@@ -129,6 +136,7 @@ export interface ImportResult {
     taxonomies: number
     terms: number
     entries: number
+    menus: number
     options: number
   }
   skipped: number
@@ -199,6 +207,7 @@ export async function runImport(ctx: ServiceContext, text: string): Promise<Impo
       taxonomies: result.taxonomies - conflicts.filter((item) => item.kind === "taxonomy").length,
       terms: result.terms - conflicts.filter((item) => item.kind === "term").length,
       entries: result.entries,
+      menus: result.menus,
       options: result.options,
     },
     skipped,

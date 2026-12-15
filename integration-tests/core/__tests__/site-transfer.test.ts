@@ -36,6 +36,17 @@ const SITE = {
     },
   ],
   terms: [{ taxonomy: "category", slug: "news", label: "News" }],
+  menus: [
+    {
+      name: "transfer-menu",
+      label: "Transfer menu",
+      locations: ["footer"],
+      items: [
+        { label: "Home", url: "/" },
+        { label: "Books", url: "/books/", children: [{ label: "Dune", url: "/books/dune/" }] },
+      ],
+    },
+  ],
   content: {
     posts: [
       {
@@ -119,6 +130,19 @@ await describeEachTarget("site export and import", (open) => {
     expect(plan.counts.entries).toBe(4)
     expect(plan.counts.fields).toBe(1)
     expect(plan.counts.options).toBeGreaterThanOrEqual(2)
+    expect(plan.counts.menus).toBeGreaterThanOrEqual(1)
+    expect(exported.menus?.find((menu) => menu.name === "transfer-menu")).toMatchObject({
+      name: "transfer-menu",
+      locations: ["footer"],
+      items: [
+        { label: "Home", url: "/" },
+        {
+          label: "Books",
+          url: "/books/",
+          children: [{ label: "Dune", url: "/books/dune/" }],
+        },
+      ],
+    })
     expect(exported.options).toMatchObject({
       "site:seo_home_title": "Transfer home",
       "site:theme_tokens": { background: "#faf7f0" },
@@ -132,9 +156,21 @@ await describeEachTarget("site export and import", (open) => {
     expect(result.imported.entries).toBe(4)
     expect(result.imported.fields).toBe(1)
     expect(result.imported.options).toBeGreaterThanOrEqual(2)
+    expect(result.imported.menus).toBe(1)
     expect(await snapshot(target)).toEqual(await snapshot(source))
     const importedFields = await target.all("SELECT slug, type FROM fields WHERE slug = 'rating'")
     expect(importedFields).toEqual([{ slug: "rating", type: "number" }])
+    const importedMenus = await target.all(
+      "SELECT mi.label, mi.url, mi.parent_id FROM menu_items mi JOIN menus m ON m.id = mi.menu_id WHERE m.name = 'transfer-menu'",
+    )
+    expect(importedMenus.map((row: { label: string }) => row.label).sort()).toEqual([
+      "Books",
+      "Dune",
+      "Home",
+    ])
+    expect(
+      importedMenus.find((row: { label: string }) => row.label === "Dune")?.parent_id,
+    ).toBeTruthy()
     const importedOptions = await target.all(
       "SELECT key FROM options WHERE key IN ('site:seo_home_title', 'site:theme_tokens') ORDER BY key",
     )
