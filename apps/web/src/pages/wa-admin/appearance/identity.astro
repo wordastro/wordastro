@@ -3,11 +3,13 @@
 // Design sidebar and live site preview.
 import AdminLayout from "@wa/admin/AdminLayout.astro"
 import { getOptions, listMedia, ServiceError, setOptions } from "@wa/core"
+import { X } from "@wa/icons/astro"
 import {
   Alert,
   AlertDescription,
   Button,
   Dialog,
+  DialogClose,
   DialogContent,
   DialogDescription,
   DialogHeader,
@@ -143,7 +145,7 @@ const LABEL = "text-admin-xs font-semibold uppercase tracking-wide text-wa-contr
                   class="h-9 w-full rounded-xs border border-dashed border-primary text-admin font-medium text-primary hover:bg-background focus-visible:shadow-wa-focus"
                 >{t("Choose logo")}</button>
               </DialogTrigger>
-              <DialogContent class="sm:max-w-[760px]" data-media-dialog data-media-picker="logo">
+              <DialogContent class="sm:max-w-[760px]" showCloseButton={false} data-media-dialog data-media-picker="logo">
                 <DialogHeader>
                   <DialogTitle>{t("Choose image")}</DialogTitle>
                   <DialogDescription>{t("Drag and drop an image, upload, or choose from your library.")}</DialogDescription>
@@ -174,6 +176,12 @@ const LABEL = "text-admin-xs font-semibold uppercase tracking-wide text-wa-contr
                     </div>
                   )}
                 </div>
+                <DialogClose
+                  aria-label={t("Close")}
+                  class="text-wa-table-cell hover:text-primary focus-visible:shadow-wa-focus"
+                >
+                  <X size={20} aria-hidden="true" />
+                </DialogClose>
               </DialogContent>
             </Dialog>
               <span class="text-admin-xs text-wa-table-cell">
@@ -206,7 +214,7 @@ const LABEL = "text-admin-xs font-semibold uppercase tracking-wide text-wa-contr
                   class="h-9 w-full rounded-xs border border-dashed border-primary text-admin font-medium text-primary hover:bg-background focus-visible:shadow-wa-focus"
                 >{t("Choose icon")}</button>
               </DialogTrigger>
-              <DialogContent class="sm:max-w-[760px]" data-media-dialog data-media-picker="site_icon">
+              <DialogContent class="sm:max-w-[760px]" showCloseButton={false} data-media-dialog data-media-picker="site_icon">
                 <DialogHeader>
                   <DialogTitle>{t("Choose image")}</DialogTitle>
                   <DialogDescription>{t("Drag and drop an image, upload, or choose from your library.")}</DialogDescription>
@@ -237,6 +245,12 @@ const LABEL = "text-admin-xs font-semibold uppercase tracking-wide text-wa-contr
                     </div>
                   )}
                 </div>
+                <DialogClose
+                  aria-label={t("Close")}
+                  class="text-wa-table-cell hover:text-primary focus-visible:shadow-wa-focus"
+                >
+                  <X size={20} aria-hidden="true" />
+                </DialogClose>
               </DialogContent>
             </Dialog>
               <span class="text-admin-xs text-wa-table-cell">

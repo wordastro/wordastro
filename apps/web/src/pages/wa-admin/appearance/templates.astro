@@ -5,12 +5,13 @@ import AdminLayout from "@wa/admin/AdminLayout.astro"
 import { SITE_THEME } from "@wa/core"
 import { entries, nowIso, themeTemplates, ulid } from "@wa/db"
 import { msg } from "@wa/i18n"
-import { Check, ChevronLeft, LayoutGrid, LayoutTemplate, Plus, Search } from "@wa/icons/astro"
+import { Check, ChevronLeft, LayoutGrid, LayoutTemplate, Plus, Search, X } from "@wa/icons/astro"
 import {
   Alert,
   AlertDescription,
   Button,
   Dialog,
+  DialogClose,
   DialogContent,
   DialogHeader,
   DialogTitle,
@@ -345,12 +346,18 @@ const ADD_OPTIONS = [
     </div>
   </div>
 
-    <DialogContent class="sm:max-w-[820px]" data-add-template-dialog>
+    <DialogContent class="sm:max-w-[820px]" showCloseButton={false} data-add-template-dialog>
       <DialogHeader>
         <DialogTitle data-add-template-title role="heading" aria-level={2}>
           {t("Add Template")}
         </DialogTitle>
       </DialogHeader>
+      <DialogClose
+        aria-label={t("Close")}
+        class="text-wa-table-cell hover:text-primary focus-visible:shadow-wa-focus"
+      >
+        <X size={20} aria-hidden="true" />
+      </DialogClose>
       <div data-add-template-step="choose">
         <p class="text-admin text-wa-control">{t("Select what the new template should apply to:")}</p>
         <ul class="mt-3 flex flex-col gap-1">

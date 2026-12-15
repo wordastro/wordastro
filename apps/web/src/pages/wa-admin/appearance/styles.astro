@@ -689,8 +689,26 @@ const rowClass =
                     <p class="text-admin-xs font-semibold uppercase tracking-wide text-wa-control">
                       {t("Font sizes")}
                     </p>
-                    <div class="mt-2 rounded-xs border border-wa-nav-tab px-3 py-3 text-admin text-wa-table-cell">
-                      {t("Font size presets")}
+                    <div class="mt-2 flex flex-col divide-y divide-wa-nav-tab rounded-xs border border-wa-nav-tab">
+                      {[
+                        ["Small", "0.8125rem", "text-[13px]"],
+                        ["Medium", "1rem", "text-[16px]"],
+                        ["Large", "1.25rem", "text-[20px]"],
+                        ["Extra Large", "1.8125rem", "text-[29px]"],
+                        ["Extra Extra Large", "2.5rem", "text-[40px]"],
+                      ].map(([label, size, className]) => (
+                        <div class="flex min-h-11 items-center gap-3 px-3 py-2" data-font-size={label}>
+                          <span class={`w-10 shrink-0 text-center leading-none ${className}`}>Aa</span>
+                          <span class="flex min-w-0 flex-1 flex-col">
+                            <span class="text-admin text-wa-table-cell">{t(label)}</span>
+                            <span class="text-admin-xs text-wa-table-cell">{size}</span>
+                          </span>
+                        </div>
+                      ))}
+                    </div>
+                    <div class="mt-3 flex items-center justify-between px-1 text-admin text-wa-control">
+                      <span>{t("Custom")}</span>
+                      <span class="text-wa-table-cell">{t("Add font size")}</span>
                     </div>
                   </div>
                 </div>

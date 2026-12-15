@@ -34,6 +34,7 @@ test("saves site style tokens and resets them", async ({ page }) => {
 
     await page.getByRole("link", { name: "Back to Styles" }).click()
     await page.getByRole("link", { name: "Typography", exact: true }).click()
+    await expect(page.locator('[data-font-size="Extra Extra Large"]')).toContainText("2.5rem")
     await page.locator("[data-typeset]").nth(1).click()
     await expect(page.locator('[data-style-token="fontBody"]')).toHaveValue("Georgia, serif")
     await page.locator('[data-style-token="fontBody"]').fill("Georgia, serif")
