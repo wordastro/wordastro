@@ -5,7 +5,7 @@ import { expect, test } from "./admin-session.ts"
 test("saves entry SEO fields and reflects them in head, sitemap and robots", async ({ page }) => {
   test.setTimeout(120_000)
   const title = `Burrow trail ${Date.now()}`
-  await page.goto("/wa-admin/posts/new")
+  await page.goto("/wa-admin/posts/new?editor=markdown")
   await page.getByRole("textbox", { name: "Add title" }).fill(title)
   await page.getByRole("textbox", { name: "Content" }).fill("A short route through the dunes.")
   await page.locator("[data-seo-panel] summary").click()
@@ -77,7 +77,7 @@ test("saves entry SEO fields and reflects them in head, sitemap and robots", asy
   expect(robots).toContain("/sitemap.xml")
 
   // noindex entries keep the robots meta and disappear from the sitemap.
-  await page.goto("/wa-admin/posts/new")
+  await page.goto("/wa-admin/posts/new?editor=markdown")
   const hiddenTitle = `${title} hidden`
   await page.getByRole("textbox", { name: "Add title" }).fill(hiddenTitle)
   await page.getByRole("textbox", { name: "Content" }).fill("Not for crawlers.")

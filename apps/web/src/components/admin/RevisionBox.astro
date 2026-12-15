@@ -135,7 +135,9 @@ const KIND: Record<string, string> = {
           button.disabled = false
           return
         }
-        window.location.href = `${window.location.pathname}?message=restored`
+        const restored = new URLSearchParams(window.location.search)
+        restored.set("message", "restored")
+        window.location.href = `${window.location.pathname}?${restored.toString()}`
       } catch {
         if (status) status.textContent = "Restore failed."
         button.disabled = false

@@ -15,7 +15,9 @@ interface Props {
 const { screen } = Astro.props
 const { entry, collection } = screen
 const { t } = screen.admin.i18n
-const action = entry ? `${screen.base}/${entry.id}` : `${screen.base}/new`
+const action = entry
+  ? `${screen.base}/${entry.id}?editor=markdown`
+  : `${screen.base}/new?editor=markdown`
 const blockHref = `${Astro.url.pathname}?editor=blocks`
 const format = entry?.contentFormat === "mdx" ? "mdx" : "markdown"
 ---

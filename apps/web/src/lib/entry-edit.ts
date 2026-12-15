@@ -174,12 +174,13 @@ export async function loadEntryEditor(
     const data = await Astro.request.formData()
     try {
       const form = parseEntryForm(data, entry, collection.fields)
-      return Astro.redirect(
-        await applySave(admin, slug, entry, form, (value) => {
-          created.id = value
-        }),
-        303,
-      )
+      const savedUrl = await applySave(admin, slug, entry, form, (value) => {
+        created.id = value
+      })
+      const keepMarkdown =
+        Astro.url.searchParams.get("editor") === "markdown" ? "editor=markdown" : ""
+      if (!keepMarkdown) return Astro.redirect(savedUrl, 303)
+      return Astro.redirect(`${savedUrl}${savedUrl.includes("?") ? "&" : "?"}${keepMarkdown}`, 303)
     } catch (error) {
       if (!(error instanceof ServiceError)) throw error
       const fields = Object.values(error.fields ?? {}).map((text) => t(text))

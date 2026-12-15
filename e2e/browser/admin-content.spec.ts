@@ -38,7 +38,7 @@ test("creates a category, publishes, edits and trashes a post", async ({ page })
   await expect(terms.getByRole("link", { name: "Uncategorized" })).toBeVisible()
 
   // Add New Post with body, excerpt, category and tags, then Publish.
-  await page.goto("/wa-admin/posts/new")
+  await page.goto("/wa-admin/posts/new?editor=markdown")
   await page.getByRole("textbox", { name: "Add title" }).fill(TITLE)
   await page.getByRole("textbox", { name: "Content" }).fill(BODY)
   // The post's own fields live in the Post tab.
@@ -55,7 +55,9 @@ test("creates a category, publishes, edits and trashes a post", async ({ page })
   const bar = page.getByRole("toolbar", { name: "Editor toolbar" })
   await bar.getByRole("button", { name: "Publish" }).click()
   await expect(page.getByText("Post published.")).toBeVisible()
-  await expect(page).toHaveURL(/\/wa-admin\/posts\/[0-9A-Z]+\?message=published$/)
+  await expect(page).toHaveURL(
+    /\/wa-admin\/posts\/[0-9A-Z]+\?message=published(&editor=markdown)?$/,
+  )
   const editUrl = page.url().split("?")[0] ?? ""
   await expect(page.getByRole("checkbox", { name: CATEGORY, includeHidden: true })).toBeChecked()
   await expect(page.getByRole("textbox", { name: "Tags", includeHidden: true })).toHaveValue(
