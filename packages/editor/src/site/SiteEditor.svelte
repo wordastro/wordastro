@@ -332,7 +332,7 @@ const WIDTHS: Record<Device, string> = {
       <nav aria-label={t("Design sections")}>
         <ul class="flex flex-col gap-0.5 text-admin-lg">
           <li>
-            <a href="/wa-admin/settings/site" class="flex h-10 items-center gap-3 rounded-xs px-3 text-sidebar-foreground hover:bg-white/10 focus-visible:shadow-wa-focus focus-visible:outline-none">
+            <a href="/wa-admin/appearance/identity" class="flex h-10 items-center gap-3 rounded-xs px-3 text-sidebar-foreground hover:bg-white/10 focus-visible:shadow-wa-focus focus-visible:outline-none">
               <UsersRound size={20} aria-hidden="true" class="shrink-0 opacity-90" />
               <span>{t("Identity")}</span>
             </a>
