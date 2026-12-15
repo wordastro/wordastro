@@ -1,7 +1,10 @@
 <script lang="ts">
 // Markdown entry editor (docs/07 §4.9, docs/20): title, toolbar over a textarea and a preview that
 // renders through the site's `fromMarkdown` + `Blocks.astro` endpoint. Posts the body as Markdown.
+import { sanitizeHtml } from "@wa/blocks"
 import { createI18n } from "@wa/i18n"
+import { Carta, MarkdownEditor as CartaEditor } from "carta-md"
+import "carta-md/default.css"
 import {
   Bold,
   Code,
@@ -111,6 +114,8 @@ let mediaOpen = $state(false)
 let componentsOpen = $state(false)
 let sidebar = $state(true)
 let textarea = $state<HTMLTextAreaElement | null>(null)
+let writeHost = $state<HTMLDivElement | null>(null)
+const carta = new Carta({ sanitizer: sanitizeHtml })
 let autosaveStatus = $state<"idle" | "saving" | "saved" | "error">("idle")
 let copyNotice = $state("")
 let fileInput = $state<HTMLInputElement | null>(null)
@@ -144,6 +149,32 @@ $effect(() => {
   }
 })
 
+// Carta owns the markdown textarea inside its split editor; keep a reference for the toolbar
+// commands and attach the keyboard shortcuts to its textarea.
+$effect(() => {
+  if (mode !== "write" || !writeHost) return
+  const host = writeHost
+  let frame = 0
+  let attached: HTMLTextAreaElement | null = null
+  let tries = 0
+  const attach = () => {
+    const el = host.querySelector<HTMLTextAreaElement>("textarea")
+    if (el) {
+      attached = el
+      textarea = el
+      el.addEventListener("keydown", onKeydown)
+      return
+    }
+    if (tries++ < 30) frame = requestAnimationFrame(attach)
+  }
+  attach()
+  return () => {
+    cancelAnimationFrame(frame)
+    attached?.removeEventListener("keydown", onKeydown)
+    if (textarea === attached) textarea = null
+  }
+})
+
 const tool =
   "flex size-8 items-center justify-center rounded-xs text-wa-control hover:bg-accent hover:text-primary focus-visible:shadow-wa-focus aria-pressed:bg-wa-control aria-pressed:text-white"
 const tab =
@@ -152,10 +183,12 @@ const tab =
 function apply(command: (state: EditState) => EditResult) {
   if (!textarea) return
   const result = command({
-    value: body,
+    value: textarea.value,
     selectionStart: textarea.selectionStart,
     selectionEnd: textarea.selectionEnd,
   })
+  textarea.value = result.value
+  textarea.dispatchEvent(new Event("input", { bubbles: true }))
   body = result.value
   mode = "write"
   void tick().then(() => {
@@ -513,15 +546,16 @@ async function showPreview() {
             </div>
           {/if}
           {#if mode === "write"}
-            <textarea
-              bind:this={textarea}
-              bind:value={body}
-              rows="20"
-              aria-label={t("Content")}
-              placeholder={t("Write in Markdown…")}
-              class="min-h-[420px] w-full resize-y rounded-md border border-input bg-card px-3 py-2 font-mono text-admin leading-6 text-wa-control shadow-wa-none outline-none placeholder:text-muted-foreground focus-visible:border-primary focus-visible:shadow-wa-focus"
-              onkeydown={onKeydown}
-            ></textarea>
+            <div bind:this={writeHost} class="carta-host" data-carta-editor>
+              <CartaEditor
+                {carta}
+                bind:value={body}
+                mode="auto"
+                disableToolbar
+                placeholder={t("Write in Markdown…")}
+                textarea={{ "aria-label": t("Content") }}
+              />
+            </div>
           {:else if mode === "code"}
             {#if codeError}<p role="alert" class="text-admin text-destructive">{codeError}</p>{/if}
             <textarea
@@ -553,3 +587,83 @@ async function showPreview() {
     </aside>
   </div>
 </div>
+
+
+<style>
+	:global(.carta-font-code) {
+		font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+		font-size: 13px;
+		line-height: 1.6;
+		letter-spacing: normal;
+	}
+	:global(.carta-host .carta-theme__default.carta-editor) {
+		border: 1px solid var(--border);
+		border-radius: 6px;
+		background: var(--card);
+	}
+	:global(.carta-host .carta-theme__default .carta-wrapper) {
+		padding: 0 12px;
+	}
+	:global(.carta-host .carta-theme__default .carta-container > *) {
+		margin: 12px 0;
+	}
+	:global(.carta-host .carta-theme__default .carta-input),
+	:global(.carta-host .carta-theme__default .carta-renderer) {
+		height: min(62vh, 600px);
+		overflow-y: auto;
+	}
+	:global(.carta-host .carta-renderer) {
+		color: var(--foreground);
+		line-height: 1.7;
+	}
+	:global(.carta-host .carta-highlight) {
+		color: var(--foreground);
+	}
+	:global(.carta-host .carta-renderer h1) {
+		font-size: 1.75rem;
+		font-weight: 700;
+		line-height: 1.2;
+		margin: 0.75rem 0;
+	}
+	:global(.carta-host .carta-renderer h2) {
+		font-size: 1.4rem;
+		font-weight: 700;
+		line-height: 1.25;
+		margin: 0.75rem 0;
+	}
+	:global(.carta-host .carta-renderer h3) {
+		font-size: 1.15rem;
+		font-weight: 600;
+		margin: 0.75rem 0;
+	}
+	:global(.carta-host .carta-renderer p) {
+		margin: 0.6rem 0;
+	}
+	:global(.carta-host .carta-renderer ul) {
+		list-style: disc;
+		padding-inline-start: 1.5rem;
+	}
+	:global(.carta-host .carta-renderer ol) {
+		list-style: decimal;
+		padding-inline-start: 1.5rem;
+	}
+	:global(.carta-host .carta-renderer a) {
+		color: var(--primary);
+		text-decoration: underline;
+	}
+	:global(.carta-host .carta-renderer blockquote) {
+		border-inline-start: 3px solid var(--border);
+		padding-inline-start: 1rem;
+		color: var(--muted-foreground);
+	}
+	:global(.carta-host .carta-renderer pre) {
+		background: var(--muted);
+		padding: 0.75rem;
+		border-radius: 4px;
+		overflow-x: auto;
+	}
+	:global(.carta-host .carta-renderer img) {
+		max-width: 100%;
+		height: auto;
+	}
+</style>

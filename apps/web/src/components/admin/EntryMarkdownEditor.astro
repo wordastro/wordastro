@@ -2,7 +2,9 @@
 import { Font } from "astro:assets"
 // Entry edit screen: full-screen Markdown editor (docs/20) with the entry's own Post tab as the
 // settings sidebar, so the fields post with the same form.
+import { listEntries } from "@wa/core"
 import MarkdownEditor from "@wa/editor/MarkdownEditor.svelte"
+import { ChevronLeft, Plus } from "@wa/icons/astro"
 import { Alert, AlertDescription } from "@wa/ui"
 import type { EntryEditScreen } from "@/lib/entry-edit"
 import EditorPostPanel from "./EditorPostPanel.astro"
@@ -15,11 +17,21 @@ interface Props {
 const { screen } = Astro.props
 const { entry, collection } = screen
 const { t } = screen.admin.i18n
+const keepMarkdown =
+  collection.slug !== "posts" && Astro.url.searchParams.get("editor") === "markdown"
+    ? "?editor=markdown"
+    : ""
 const action = entry
-  ? `${screen.base}/${entry.id}?editor=markdown`
-  : `${screen.base}/new?editor=markdown`
+  ? `${screen.base}/${entry.id}${keepMarkdown}`
+  : `${screen.base}/new${keepMarkdown}`
 const blockHref = `${Astro.url.pathname}?editor=blocks`
 const format = entry?.contentFormat === "mdx" ? "mdx" : "markdown"
+const posts =
+  collection.slug === "posts"
+    ? await listEntries(screen.admin.ctx, { collection: "posts", limit: 30 })
+        .then((result) => result.items)
+        .catch(() => [])
+    : null
 ---
 
 <Font cssVariable="--wa-font-body" preload />
@@ -34,37 +46,97 @@ const format = entry?.contentFormat === "mdx" ? "mdx" : "markdown"
   </Alert>
 )}
 <EntryLock screen={screen} />
-<form method="post" action={action} class="flex min-h-0 flex-1 flex-col [&>astro-island]:contents">
+<form method="post" action={action} class="flex min-h-0 flex-1">
   {entry && <input type="hidden" name="version" value={entry.version} />}
-  <MarkdownEditor
-    client:only="svelte"
-    content={screen.body}
-    format={format}
-    blockHref={blockHref}
-    converted={screen.converted}
-    locale={screen.admin.i18n.locale}
-    previewUrl={screen.previewUrl}
-    autosaveUrl={entry ? `/wa-api/entries/${entry.id}/autosave` : null}
-    components={screen.components.map((component) => ({
-      name: component.name,
-      label: component.label,
-      props: component.props,
-    }))}
-    fieldData={(entry?.data ?? {}) as Record<string, unknown>}
-    fields={collection.fields.map((field) => ({ slug: field.slug, type: field.type }))}
-    markdownUrl={entry ? `/wa-api/entries/${entry.id}/markdown` : null}
-    published={entry?.status === "published"}
-    canPublish={screen.canPublish}
-    title={entry?.title ?? ""}
-    entity={t(collection.labelSingular)}
-    back={screen.base}
-    images={screen.images.map((image) => ({
-      id: image.id,
-      url: image.url,
-      alt: image.alt ?? "",
-      title: image.title || image.filename,
-    }))}
-  >
-    <EditorPostPanel slot="post" screen={screen} />
-  </MarkdownEditor>
+  {posts && (
+    <aside
+      class="hidden w-[260px] shrink-0 flex-col border-e border-wa-nav-tab bg-sidebar text-sidebar-foreground lg:flex"
+      data-posts-sidebar
+    >
+      <div class="flex flex-col gap-4 px-4 py-5">
+        <a
+          href={screen.base}
+          aria-label={t("Back to Posts")}
+          class="flex size-6 items-center justify-start rounded-xs text-sidebar-foreground hover:text-sidebar-primary focus-visible:shadow-wa-focus"
+        >
+          <ChevronLeft size={22} aria-hidden="true" />
+        </a>
+        <div class="flex items-center justify-between gap-2">
+          <h2 class="text-[22px] leading-tight font-normal text-sidebar-foreground">
+            {t("Posts")}
+          </h2>
+          <a
+            href={`${screen.base}/new`}
+            aria-label={t("Add New Post")}
+            class="flex size-7 items-center justify-center rounded-xs text-sidebar-foreground hover:bg-white/10 focus-visible:shadow-wa-focus"
+          >
+            <Plus size={18} aria-hidden="true" />
+          </a>
+        </div>
+        <p class="text-admin leading-snug text-sidebar-accent-foreground">
+          {t("Edit or create posts in Markdown or MDX.")}
+        </p>
+      </div>
+      <nav aria-label={t("Post list")} class="min-h-0 flex-1 overflow-y-auto px-2 pb-4">
+        {posts.length === 0 ? (
+          <p class="px-3 text-admin text-sidebar-accent-foreground">{t("No posts yet.")}</p>
+        ) : (
+          <ul class="flex flex-col gap-0.5 text-admin">
+            {posts.map((post) => (
+              <li>
+                <a
+                  href={`/wa-admin/posts/${post.id}`}
+                  aria-current={entry?.id === post.id ? "page" : undefined}
+                  class:list={[
+                    "flex h-10 items-center gap-2 rounded-xs px-3 text-sidebar-foreground hover:bg-white/10 focus-visible:shadow-wa-focus focus-visible:outline-none",
+                    entry?.id === post.id && "bg-white/15 font-medium",
+                  ]}
+                >
+                  <span class="min-w-0 flex-1 truncate">{post.title || t("(no title)")}</span>
+                  {post.status !== "published" && (
+                    <span class="shrink-0 text-admin-xs text-sidebar-accent-foreground">
+                      {t(post.status)}
+                    </span>
+                  )}
+                </a>
+              </li>
+            ))}
+          </ul>
+        )}
+      </nav>
+    </aside>
+  )}
+  <div class="flex min-h-0 min-w-0 flex-1 flex-col [&>astro-island]:contents">
+    <MarkdownEditor
+      client:only="svelte"
+      content={screen.body}
+      format={format}
+      blockHref={posts ? null : blockHref}
+      converted={screen.converted}
+      locale={screen.admin.i18n.locale}
+      previewUrl={screen.previewUrl}
+      autosaveUrl={entry ? `/wa-api/entries/${entry.id}/autosave` : null}
+      components={screen.components.map((component) => ({
+        name: component.name,
+        label: component.label,
+        props: component.props,
+      }))}
+      fieldData={(entry?.data ?? {}) as Record<string, unknown>}
+      fields={collection.fields.map((field) => ({ slug: field.slug, type: field.type }))}
+      markdownUrl={entry ? `/wa-api/entries/${entry.id}/markdown` : null}
+      published={entry?.status === "published"}
+      canPublish={screen.canPublish}
+      title={entry?.title ?? ""}
+      entity={t(collection.labelSingular)}
+      back={screen.base}
+      images={screen.images.map((image) => ({
+        id: image.id,
+        url: image.url,
+        alt: image.alt ?? "",
+        title: image.title || image.filename,
+      }))}
+    >
+      <EditorPostPanel slot="post" screen={screen} />
+    </MarkdownEditor>
+  </div>
 </form>

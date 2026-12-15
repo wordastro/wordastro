@@ -33,9 +33,9 @@ test("writes Markdown with the toolbar, previews, publishes and renders on the s
   await tools.getByRole("button", { name: "Bulleted list" }).click()
   await page.keyboard.type("Claws")
   await page.keyboard.press("Enter")
-  await tools.getByRole("button", { name: "Bulleted list" }).click()
   await page.keyboard.type("Snout")
   await page.keyboard.press("Enter")
+  await tools.getByRole("button", { name: "Bulleted list" }).click()
   await page.keyboard.press("Enter")
   await tools.getByRole("button", { name: "Bold" }).click()
   await page.keyboard.type("deep")
@@ -167,7 +167,6 @@ test("publishes a Quick Draft Markdown entry to the site", async ({ page }) => {
   await expect(page.getByText("Draft saved.")).toBeVisible()
   await page.goto("/wa-admin/posts")
   await page.getByRole("table").getByRole("link", { name: title }).click()
-  await page.getByRole("link", { name: "Markdown / MDX" }).click()
   await page
     .getByRole("toolbar", { name: "Editor toolbar" })
     .getByRole("button", { name: "Publish", exact: true })
@@ -187,7 +186,7 @@ test("publishes a Quick Draft Markdown entry to the site", async ({ page }) => {
   await expect(article.locator("pre.astro-code code span").first()).toBeVisible()
 })
 
-test("opens posts and pages in the block editor and switches to Markdown mode", async ({
+test("opens posts in the Carta Markdown editor and pages in the block editor", async ({
   page,
   request,
 }, testInfo) => {
@@ -218,14 +217,17 @@ test("opens posts and pages in the block editor and switches to Markdown mode", 
   const { id } = (await created.json()).data as { id: string }
   try {
     await page.goto("/wa-admin/posts/new")
-    await expect(page.locator("[data-block-editor]")).toBeVisible()
-    await expect(page.getByRole("link", { name: "Markdown / MDX" })).toBeVisible()
+    await expect(page.locator("[data-markdown-editor]")).toBeVisible()
+    await expect(page.locator("[data-carta-editor]")).toBeVisible()
+    await expect(page.locator("[data-posts-sidebar]")).toBeVisible()
+    await expect(page.getByRole("textbox", { name: "Content" })).toBeVisible()
 
     await page.goto(`/wa-admin/pages/${id}`)
     await expect(page.locator("[data-block-editor]")).toBeVisible()
     await expect(page.getByRole("region", { name: "Content" })).toContainText("Block heading")
     await page.getByRole("link", { name: "Markdown / MDX" }).click()
     await expect(page.locator("[data-markdown-editor]")).toBeVisible()
+    await expect(page.locator("[data-carta-editor]")).toBeVisible()
     await expect(page.getByRole("link", { name: "Block editor" })).toBeVisible()
   } finally {
     const jsonHeaders = { ...headers, "Content-Type": "application/json" }
