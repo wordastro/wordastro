@@ -99,6 +99,12 @@ await describeEachTarget("revisions, autosave and edit locks API", (openDb) => {
     const afterRestore = (await json<Envelope<EntryBody>>(restored)).data
     expect(afterRestore).toMatchObject({ title: "Two", content: "# Two" })
     expect(afterRestore.version).toBe(three.version + 1)
+    const history = (
+      await json<Envelope<RevisionBody[]>>(
+        await call(app, `/wa-api/entries/${entry.id}/revisions`, { cookie: admin }),
+      )
+    ).data
+    expect(history[0]?.kind).toBe("restore")
 
     const auto = await call(app, `/wa-api/entries/${entry.id}/autosave`, {
       method: "PUT",

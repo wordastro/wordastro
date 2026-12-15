@@ -143,7 +143,7 @@ export async function restoreRevision(
     contentFormat,
     ...(revision.data ? { data: revision.data } : {}),
   }
-  return updateEntry(ctx, entryId, payload)
+  return updateEntry(ctx, entryId, payload, { kind: "restore" })
 }
 
 /**

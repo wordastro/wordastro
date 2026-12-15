@@ -135,6 +135,7 @@ export async function updateEntry(
   ctx: ServiceContext,
   id: string,
   input: EntryUpdateInput,
+  options: { kind?: string } = {},
 ): Promise<EntryView> {
   const data = parseInput(entryUpdateSchema, input)
   const row = await loadEntry(ctx, id)
@@ -175,7 +176,7 @@ export async function updateEntry(
         ...(data.status && row.status !== "published" ? { status: data.status } : {}),
         data: merged,
       },
-      "manual",
+      options.kind ?? "manual",
     )
   } catch (error) {
     if (isUniqueViolation(error)) throw slugConflict()
