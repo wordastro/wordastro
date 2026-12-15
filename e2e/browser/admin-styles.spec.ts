@@ -168,3 +168,31 @@ test("browses block styles and saves a block-level typography override", async (
     await expect(page.getByText("Block styles saved.")).toBeVisible()
   }
 })
+
+test("opens typography element details and saves element styles", async ({ page }) => {
+  test.setTimeout(120_000)
+  try {
+    await page.goto("/wa-admin/appearance/styles?section=typography")
+    await page.locator('[data-typography-element="headings"]').click()
+    await expect(page).toHaveURL(/element=headings/)
+    const detail = page.locator("[data-block-detail]")
+    await expect(detail).toContainText("Headings")
+    await expect(detail).toContainText("Manage the fonts and typography used on headings.")
+    await expect(page.locator("[data-block-preview]")).toContainText("Heading")
+    await page.locator('[data-block-field="font"]').selectOption("serif")
+    await page.locator('[data-block-field="color"]').fill("#b45309")
+    await page.getByRole("button", { name: "Save Styles" }).click()
+    await expect(page.getByText("Block styles saved.")).toBeVisible()
+    await page.goto("/")
+    const css = await page.locator("style[data-wa-theme]").textContent()
+    expect(css).toContain("h1,h2,h3,h4,h5,h6")
+    expect(css).toContain("color:#b45309")
+  } finally {
+    await page.goto("/wa-admin/appearance/styles?section=typography&element=headings")
+    await page.locator("[data-block-field]").evaluateAll((nodes) => {
+      for (const node of nodes) (node as HTMLInputElement).value = ""
+    })
+    await page.getByRole("button", { name: "Save Styles" }).click()
+    await expect(page.getByText("Block styles saved.")).toBeVisible()
+  }
+})

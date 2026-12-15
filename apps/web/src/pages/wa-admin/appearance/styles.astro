@@ -26,6 +26,7 @@ import {
 } from "@wa/icons/astro"
 import { Alert, AlertDescription, Button, Input } from "@wa/ui"
 import DesignSidebar from "@/components/admin/DesignSidebar.astro"
+import StyleTargetPanel from "@/components/admin/StyleTargetPanel.astro"
 import { requireAdmin } from "@/lib/admin"
 
 export const prerender = false
@@ -153,6 +154,43 @@ const ELEMENT_ROWS = [
   { id: "button", label: "Button", className: "font-sans", color: "primary" },
   { id: "heading", label: "Heading", className: "font-serif", color: "foreground" },
 ] as const
+const TYPOGRAPHY_ELEMENTS = [
+  {
+    id: "text",
+    label: msg("Text"),
+    key: "element/text",
+    description: msg("Manage the fonts used on the site."),
+    previewVariant: "text" as const,
+  },
+  {
+    id: "links",
+    label: msg("Links"),
+    key: "element/links",
+    description: msg("Manage the fonts and typography used on links."),
+    previewVariant: "links" as const,
+  },
+  {
+    id: "headings",
+    label: msg("Headings"),
+    key: "element/headings",
+    description: msg("Manage the fonts and typography used on headings."),
+    previewVariant: "headings" as const,
+  },
+  {
+    id: "captions",
+    label: msg("Captions"),
+    key: "element/captions",
+    description: msg("Manage the fonts and typography used on captions."),
+    previewVariant: "captions" as const,
+  },
+  {
+    id: "buttons",
+    label: msg("Buttons"),
+    key: "element/buttons",
+    description: msg("Manage the fonts and typography used on buttons."),
+    previewVariant: "buttons" as const,
+  },
+] as const
 const VARIATION_LABELS: Record<string, string> = {
   default: msg("Default"),
   warm: msg("Warm"),
@@ -192,6 +230,11 @@ const BLOCKS = [
 const blockParam = Astro.url.searchParams.get("block") ?? ""
 const selectedBlock =
   section === "blocks" ? (BLOCKS.find((item) => item.type === blockParam) ?? null) : null
+const elementParam = Astro.url.searchParams.get("element") ?? ""
+const selectedElement =
+  section === "typography"
+    ? (TYPOGRAPHY_ELEMENTS.find((item) => item.id === elementParam) ?? null)
+    : null
 
 let notice: { kind: "success" | "error"; message: string } | null = null
 let errors: Record<string, string> = {}
@@ -288,8 +331,9 @@ if (Astro.request.method === "POST") {
 }
 const selectedStyle: Record<string, string> = selectedBlock
   ? (blockStyles[selectedBlock.type] ?? {})
-  : {}
-const BLOCK_ERROR = (key: string) => errors[key]
+  : selectedElement
+    ? (blockStyles[selectedElement.key] ?? {})
+    : {}
 
 const FIELD =
   "h-9 w-full rounded-xs border border-input bg-card px-2 text-admin text-wa-control outline-none placeholder:text-muted-foreground focus-visible:border-primary focus-visible:shadow-wa-focus"
@@ -617,6 +661,19 @@ const rowClass =
               )}
               {section === "typography" && (
                 <div class="flex flex-col gap-5">
+                  {selectedElement ? (
+                    <StyleTargetPanel
+                      typeKey={selectedElement.key}
+                      label={t(selectedElement.label)}
+                      description={t(selectedElement.description)}
+                      previewVariant={selectedElement.previewVariant}
+                      backHref="/wa-admin/appearance/styles?section=typography"
+                      backLabel={t("Back to Typography")}
+                      values={selectedStyle}
+                      errors={errors}
+                    />
+                  ) : (
+                    <>
                   <div>
                     <p class="text-admin-xs font-semibold uppercase tracking-wide text-wa-control">
                       {t("Typesets")}
@@ -674,17 +731,22 @@ const rowClass =
                       {t("Elements")}
                     </p>
                     <div class="mt-2 flex flex-col divide-y divide-wa-nav-tab rounded-xs border border-wa-nav-tab text-admin">
-                      {[
-                        ["Text", "font-sans"],
-                        ["Links", "font-sans underline"],
-                        ["Headings", "font-serif font-bold"],
-                        ["Captions", "font-sans"],
-                        ["Buttons", "font-sans"],
-                      ].map(([label, className]) => (
-                        <span class="flex h-11 items-center gap-3 px-3">
-                          <span class={`w-5 text-center text-admin ${className}`}>Aa</span>
-                          <span>{t(label)}</span>
-                        </span>
+                      {TYPOGRAPHY_ELEMENTS.map((element, index) => (
+                        <a
+                          href={`/wa-admin/appearance/styles?section=typography&element=${element.id}`}
+                          data-typography-element={element.id}
+                          class="flex h-11 items-center gap-3 px-3 hover:bg-background focus-visible:shadow-wa-focus"
+                        >
+                          <span
+                            class:list={[
+                              "w-5 text-center text-admin",
+                              index === 1 && "underline",
+                              index === 2 && "font-serif font-bold",
+                            ]}
+                          >Aa</span>
+                          <span class="flex-1">{t(element.label)}</span>
+                          <ChevronRight size={16} aria-hidden="true" class="text-wa-table-cell" />
+                        </a>
                       ))}
                     </div>
                   </div>
@@ -714,6 +776,8 @@ const rowClass =
                       <span class="text-wa-table-cell">{t("Add font size")}</span>
                     </div>
                   </div>
+                    </>
+                  )}
                 </div>
               )}
               {section === "background" && (
@@ -906,164 +970,15 @@ const rowClass =
               {section === "blocks" && (
                 <div class="flex flex-col gap-4">
                   {selectedBlock ? (
-                    <div
-                      class="flex flex-col gap-4"
-                      data-block-detail
-                      data-block-type={selectedBlock.type}
-                    >
-                      <input type="hidden" name="do" value="block-style" />
-                      <input type="hidden" name="block" value={selectedBlock.type} />
-                      <div class="flex items-center gap-3">
-                        <a
-                          href="/wa-admin/appearance/styles?section=blocks"
-                          aria-label={t("Back to Blocks")}
-                          class="flex size-11 shrink-0 items-center justify-center rounded-xs border border-primary text-primary hover:bg-background focus-visible:shadow-wa-focus"
-                        >
-                          <ChevronLeft size={22} aria-hidden="true" />
-                        </a>
-                        <h4 class="flex-1 text-admin-lg font-medium text-wa-heading">
-                          {t(selectedBlock.label)}
-                        </h4>
-                        <span class="text-admin text-wa-table-cell">{t("States")}</span>
-                      </div>
-                      <div class="rounded-xs border border-wa-nav-tab bg-card p-4">
-                        <p class="text-admin leading-relaxed" data-block-preview>
-                          {t("In a village of La Mancha, the name of which I have no desire to call to mind, there lived not long since one of those gentlemen that keep a lance in the lance-rack, an old buckler, a lean hack, and a greyhound for coursing.")}
-                        </p>
-                      </div>
-                      <div class="flex flex-col gap-2 border-t border-wa-nav-tab pt-4">
-                        <p class="text-admin-xs font-semibold uppercase tracking-wide text-wa-control">
-                          {t("Style Variations")}
-                        </p>
-                        <div class="flex flex-col divide-y divide-wa-nav-tab rounded-xs border border-wa-nav-tab">
-                          {["Display", "Subtitle", "Annotation"].map((variation) => (
-                            <button
-                              type="button"
-                              data-block-variation={variation.toLowerCase()}
-                              class="flex h-10 items-center px-3 text-start text-admin hover:bg-background focus-visible:shadow-wa-focus"
-                            >{t(variation)}</button>
-                          ))}
-                        </div>
-                      </div>
-                      <div class="flex flex-col gap-3 border-t border-wa-nav-tab pt-4">
-                        <p class="font-medium">{t("Typography")}</p>
-                        <label class="flex flex-col gap-1">
-                          <span class="flex h-10 items-center gap-2 rounded-xs border border-wa-nav-tab px-2">
-                            <span
-                              class="size-4 rounded-full border border-wa-nav-tab bg-[var(--wa-swatch)]"
-                              style:--wa-swatch={selectedStyle.color || "var(--foreground)"}
-                            ></span>
-                            <input
-                              type="text"
-                              name="blockColor"
-                              value={selectedStyle.color ?? ""}
-                              placeholder={t("Color")}
-                              aria-label={t("Color")}
-                              data-block-field="color"
-                              class="h-full min-w-0 flex-1 bg-transparent text-admin text-wa-control outline-none placeholder:text-wa-table-cell"
-                            />
-                          </span>
-                          {BLOCK_ERROR("color") && (
-                            <span role="alert" class="text-destructive">{t(BLOCK_ERROR("color"))}</span>
-                          )}
-                        </label>
-                        <label class="flex flex-col gap-1">
-                          <span class="text-admin-xs font-semibold uppercase tracking-wide">
-                            {t("Font")}
-                          </span>
-                          <select name="blockFont" data-block-field="font" class={FIELD}>
-                            <option value="" selected={!selectedStyle.font}>{t("Default")}</option>
-                            <option value="serif" selected={selectedStyle.font === "serif"}>
-                              {t("Serif")}
-                            </option>
-                            <option value="mono" selected={selectedStyle.font === "mono"}>
-                              {t("Monospace")}
-                            </option>
-                          </select>
-                        </label>
-                        <fieldset class="flex flex-col gap-1">
-                          <legend class="text-admin-xs font-semibold uppercase tracking-wide">
-                            {t("Font size")}
-                          </legend>
-                          <div class="grid grid-cols-5 overflow-hidden rounded-xs border border-wa-nav-tab">
-                            {(["S", "M", "L", "XL", "XXL"] as const).map((size) => (
-                              <button
-                                type="button"
-                                data-block-size={size}
-                                aria-pressed={selectedStyle.fontSize === size ? "true" : "false"}
-                                class:list={[
-                                  "flex h-10 items-center justify-center text-admin hover:bg-background focus-visible:shadow-wa-focus",
-                                  selectedStyle.fontSize === size && "bg-background font-semibold",
-                                ]}
-                              >{size}</button>
-                            ))}
-                          </div>
-                          <input
-                            type="hidden"
-                            name="blockFontSize"
-                            value={selectedStyle.fontSize ?? ""}
-                            data-block-field="fontSize"
-                          />
-                          {BLOCK_ERROR("fontSize") && (
-                            <span role="alert" class="text-destructive">
-                              {t(BLOCK_ERROR("fontSize"))}
-                            </span>
-                          )}
-                        </fieldset>
-                        <label class="flex flex-col gap-1">
-                          <span class="text-admin-xs font-semibold uppercase tracking-wide">
-                            {t("Appearance")}
-                          </span>
-                          <select name="blockAppearance" data-block-field="appearance" class={FIELD}>
-                            <option value="" selected={!selectedStyle.appearance}>{t("Default")}</option>
-                            <option value="italic" selected={selectedStyle.appearance === "italic"}>
-                              {t("Italic")}
-                            </option>
-                            <option value="oblique" selected={selectedStyle.appearance === "oblique"}>
-                              {t("Oblique")}
-                            </option>
-                          </select>
-                        </label>
-                        <div class="grid grid-cols-2 gap-3">
-                          <label class="flex flex-col gap-1">
-                            <span class="text-admin-xs font-semibold uppercase tracking-wide">
-                              {t("Line height")}
-                            </span>
-                            <input
-                              type="text"
-                              name="blockLineHeight"
-                              value={selectedStyle.lineHeight ?? ""}
-                              placeholder="1.5"
-                              data-block-field="lineHeight"
-                              class={FIELD}
-                            />
-                            {BLOCK_ERROR("lineHeight") && (
-                              <span role="alert" class="text-destructive">
-                                {t(BLOCK_ERROR("lineHeight"))}
-                              </span>
-                            )}
-                          </label>
-                          <label class="flex flex-col gap-1">
-                            <span class="text-admin-xs font-semibold uppercase tracking-wide">
-                              {t("Letter spacing")}
-                            </span>
-                            <input
-                              type="text"
-                              name="blockLetterSpacing"
-                              value={selectedStyle.letterSpacing ?? ""}
-                              placeholder="0em"
-                              data-block-field="letterSpacing"
-                              class={FIELD}
-                            />
-                            {BLOCK_ERROR("letterSpacing") && (
-                              <span role="alert" class="text-destructive">
-                                {t(BLOCK_ERROR("letterSpacing"))}
-                              </span>
-                            )}
-                          </label>
-                        </div>
-                      </div>
-                    </div>
+                    <StyleTargetPanel
+                      typeKey={selectedBlock.type}
+                      label={t(selectedBlock.label)}
+                      showStates
+                      backHref="/wa-admin/appearance/styles?section=blocks"
+                      backLabel={t("Back to Blocks")}
+                      values={selectedStyle}
+                      errors={errors}
+                    />
                   ) : (
                     <>
                       <div class="relative flex items-center">
@@ -1110,7 +1025,7 @@ const rowClass =
               (section !== "blocks" || selectedBlock) && (
                 <div class="flex flex-wrap items-center gap-2 border-t border-wa-nav-tab px-5 py-4">
                   <Button type="submit">{t("Save Styles")}</Button>
-                  {section !== "blocks" && (
+                  {section !== "blocks" && !selectedElement && (
                     <button
                       type="submit"
                       name="do"
@@ -1238,8 +1153,16 @@ const rowClass =
         const targets: HTMLElement[] = []
         if (preview) targets.push(preview)
         const blockType = blockDetail.dataset.blockType ?? ""
+        const ELEMENT_SELECTORS: Record<string, string> = {
+          "element/text": "body",
+          "element/links": "a",
+          "element/headings": "h1,h2,h3,h4,h5,h6",
+          "element/captions": "figcaption",
+          "element/buttons": 'button,[role="button"]',
+        }
+        const selector = ELEMENT_SELECTORS[blockType] ?? `[data-wa-type="${blockType}"]`
         frame.contentDocument
-          ?.querySelectorAll<HTMLElement>(`[data-wa-type="${blockType}"]`)
+          ?.querySelectorAll<HTMLElement>(selector)
           .forEach((node) => targets.push(node))
         for (const node of targets) {
           node.style.color = color

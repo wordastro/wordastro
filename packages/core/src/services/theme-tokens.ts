@@ -121,6 +121,25 @@ export const BLOCK_STYLE_TYPES = [
   "core/query",
 ] as const
 
+/** Typography elements that carry site-wide styles from Appearance → Styles → Typography. */
+export const ELEMENT_STYLE_TYPES = [
+  "element/text",
+  "element/links",
+  "element/headings",
+  "element/captions",
+  "element/buttons",
+] as const
+
+export const STYLE_TARGET_TYPES = [...BLOCK_STYLE_TYPES, ...ELEMENT_STYLE_TYPES] as const
+
+const ELEMENT_SELECTORS: Record<(typeof ELEMENT_STYLE_TYPES)[number], string> = {
+  "element/text": "body",
+  "element/links": "a",
+  "element/headings": "h1,h2,h3,h4,h5,h6",
+  "element/captions": "figcaption",
+  "element/buttons": 'button,[role="button"]',
+}
+
 export const BLOCK_FONT_SIZES = ["S", "M", "L", "XL", "XXL"] as const
 const FONT_SIZE_VALUES: Record<(typeof BLOCK_FONT_SIZES)[number], string> = {
   S: "0.875rem",
@@ -153,7 +172,7 @@ export const blockStyleSchema = z
   .partial()
   .strict()
 
-export const blockStylesSchema = z.partialRecord(z.enum(BLOCK_STYLE_TYPES), blockStyleSchema)
+export const blockStylesSchema = z.partialRecord(z.enum(STYLE_TARGET_TYPES), blockStyleSchema)
 
 export type BlockStyles = z.infer<typeof blockStylesSchema>
 
@@ -175,7 +194,10 @@ export function blockStylesCss(value: unknown): string {
     if (style.lineHeight) declarations.push(`line-height:${style.lineHeight};`)
     if (style.letterSpacing) declarations.push(`letter-spacing:${style.letterSpacing};`)
     if (declarations.length) {
-      rules.push(`[data-wa-type="${type}"]{${declarations.join("")}}`)
+      const selector =
+        ELEMENT_SELECTORS[type as (typeof ELEMENT_STYLE_TYPES)[number]] ??
+        `[data-wa-type="${type}"]`
+      rules.push(`${selector}{${declarations.join("")}}`)
     }
   }
   return rules.join("")
