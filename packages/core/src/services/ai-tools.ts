@@ -8,6 +8,13 @@ import { parseInput, requireCan, type ServiceContext, ServiceError } from "./con
 import { createEntry, getEntry, listEntries, updateEntry } from "./entries.ts"
 import { entryCreateSchema, entryListSchema, entryUpdateSchema } from "./entry-input.ts"
 import { publishEntry, unpublishEntry } from "./entry-status.ts"
+import {
+  createFieldGroup,
+  fieldGroupCreateSchema,
+  getFieldGroup,
+  listFieldGroups,
+  updateFieldGroup,
+} from "./field-groups.ts"
 import { getMenuLocations } from "./menu-locations.ts"
 import { getMenu, listMenus, MENU_CAPABILITY } from "./menus.ts"
 import { getOptions, setOptions } from "./options.ts"
@@ -33,6 +40,16 @@ const settingsInput = z.object({
   show_on_front: z.enum(["posts", "page"]).optional(),
   posts_per_page: z.number().int().min(1).max(100).optional(),
   blog_public: z.boolean().optional(),
+})
+
+const fieldGroupSaveSchema = z.object({
+  key: z.string().min(1).max(64).optional(),
+  title: fieldGroupCreateSchema.shape.title,
+  active: z.boolean().optional(),
+  location: fieldGroupCreateSchema.shape.location,
+  fields: fieldGroupCreateSchema.shape.fields,
+  settings: z.record(z.string(), z.unknown()).optional(),
+  menuOrder: z.number().int().min(0).max(100_000).optional(),
 })
 
 const menuQueryInput = z
@@ -181,6 +198,31 @@ export const AI_TOOLS: AiTool[] = [
         menus: await listMenus(ctx),
         locations: (await getMenuLocations(ctx, { locale })).locations,
       }
+    },
+  },
+  {
+    name: "fields.listGroups",
+    description: "List custom field groups with their fields and location rules.",
+    capability: "schema:manage",
+    input: z.object({}),
+    run: async (ctx) => listFieldGroups(ctx),
+  },
+  {
+    name: "fields.getGroup",
+    description: "Read one custom field group by key.",
+    capability: "schema:manage",
+    input: z.object({ key: z.string().min(1).max(64) }),
+    run: async (ctx, input) => getFieldGroup(ctx, (input as { key: string }).key),
+  },
+  {
+    name: "fields.saveGroup",
+    description:
+      "Create a custom field group (or update it when key is given) and mirror its fields.",
+    capability: "schema:manage",
+    input: fieldGroupSaveSchema,
+    run: async (ctx, input) => {
+      const { key, ...data } = input as z.infer<typeof fieldGroupSaveSchema>
+      return key ? updateFieldGroup(ctx, key, data) : createFieldGroup(ctx, data)
     },
   },
   {

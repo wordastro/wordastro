@@ -263,4 +263,59 @@ await describeEachTarget("MCP server API", (openDb) => {
     expect(readTool.status).toBe(200)
     expect(readTool.headers.get("ratelimit-limit")).toBe("60")
   })
+
+  it("creates and reads custom field groups through MCP tools", async () => {
+    db = await openDb()
+    const { app } = await openAuthApp(db)
+    const admin = await signUp(app, "admin@example.com")
+    const full = await createToken(app, admin, ["full"])
+    const collection = await call(app, "/wa-api/collections", {
+      cookie: admin,
+      body: { slug: "listings", label: "Listings", labelSingular: "Listing" },
+    })
+    expect(collection.status).toBe(201)
+
+    const saved = await rpc(app, full, {
+      jsonrpc: "2.0",
+      id: 1,
+      method: "tools/call",
+      params: {
+        name: "fields.saveGroup",
+        arguments: {
+          title: "Listing details",
+          location: [[{ param: "postType", operator: "==", value: "listings" }]],
+          fields: [{ name: "price", label: "Price", type: "number" }],
+        },
+      },
+    })
+    const savedResult = JSON.parse(
+      (await json<JsonRpcResponse>(saved)).result?.content?.[0]?.text ?? "{}",
+    ) as { key: string; fields: { name: string }[] }
+    expect(savedResult.key).toMatch(/^group_/)
+    expect(savedResult.fields[0]?.name).toBe("price")
+
+    const listed = await rpc(app, full, {
+      jsonrpc: "2.0",
+      id: 2,
+      method: "tools/call",
+      params: { name: "fields.listGroups", arguments: {} },
+    })
+    const groups = JSON.parse(
+      (await json<JsonRpcResponse>(listed)).result?.content?.[0]?.text ?? "{}",
+    ) as { items: { key: string }[] }
+    expect(groups.items.map((item) => item.key)).toContain(savedResult.key)
+
+    const schema = await rpc(app, full, {
+      jsonrpc: "2.0",
+      id: 3,
+      method: "tools/call",
+      params: { name: "schema.getCollection", arguments: { slug: "listings" } },
+    })
+    const collectionResult = JSON.parse(
+      (await json<JsonRpcResponse>(schema)).result?.content?.[0]?.text ?? "{}",
+    ) as { fields: { slug: string; type: string }[] }
+    expect(collectionResult.fields).toEqual([
+      expect.objectContaining({ slug: "price", type: "number" }),
+    ])
+  })
 })
