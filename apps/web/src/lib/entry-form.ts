@@ -100,6 +100,8 @@ export function parseSeoForm(form: FormData): EntrySeo | null {
   const ogDescription = text(form, "seo_og_description")?.replace(/\r\n?/g, "\n").trim()
   const ogImage = text(form, "seo_og_image")?.trim()
   const schemaType = text(form, "seo_schema_type")?.trim()
+  const maxImagePreview = text(form, "seo_max_image_preview")?.trim()
+  const maxSnippetRaw = text(form, "seo_max_snippet")?.trim()
   if (title) seo.title = title
   if (description) seo.description = description
   if (focusKeyphrase) seo.focusKeyphrase = focusKeyphrase
@@ -111,6 +113,16 @@ export function parseSeoForm(form: FormData): EntrySeo | null {
   if (form.get("seo_noindex") === "1") seo.noindex = true
   if (form.get("seo_nofollow") === "1") seo.nofollow = true
   if (form.get("seo_exclude_sitemap") === "1") seo.excludeFromSitemap = true
+  if (form.get("seo_noarchive") === "1") seo.noarchive = true
+  if (form.get("seo_nosnippet") === "1") seo.nosnippet = true
+  if (form.get("seo_noimageindex") === "1") seo.noimageindex = true
+  if (maxImagePreview === "none" || maxImagePreview === "standard" || maxImagePreview === "large") {
+    seo.maxImagePreview = maxImagePreview
+  }
+  if (maxSnippetRaw !== "") {
+    const parsed = Number(maxSnippetRaw)
+    if (Number.isInteger(parsed) && parsed >= -1 && parsed <= 1000) seo.maxSnippet = parsed
+  }
   return Object.keys(seo).length ? seo : null
 }
 

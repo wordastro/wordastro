@@ -12,6 +12,11 @@ export const entrySeoSchema = z.object({
   canonical: z.string().trim().max(2000).refine(safeUrl, "must be a URL or site path").optional(),
   noindex: z.boolean().optional(),
   nofollow: z.boolean().optional(),
+  noarchive: z.boolean().optional(),
+  nosnippet: z.boolean().optional(),
+  noimageindex: z.boolean().optional(),
+  maxImagePreview: z.enum(["none", "standard", "large"]).optional(),
+  maxSnippet: z.number().int().min(-1).max(1000).optional(),
   ogTitle: z.string().trim().max(200).optional(),
   ogDescription: z.string().trim().max(500).optional(),
   ogImage: z.string().trim().max(2000).refine(safeUrl, "must be a URL or site path").optional(),
@@ -68,5 +73,10 @@ export function seoRobots(seo: EntrySeo): string | null {
   const parts: string[] = []
   if (seo.noindex) parts.push("noindex")
   if (seo.nofollow) parts.push("nofollow")
+  if (seo.noarchive) parts.push("noarchive")
+  if (seo.nosnippet) parts.push("nosnippet")
+  if (seo.noimageindex) parts.push("noimageindex")
+  if (seo.maxSnippet !== undefined) parts.push(`max-snippet:${seo.maxSnippet}`)
+  if (seo.maxImagePreview) parts.push(`max-image-preview:${seo.maxImagePreview}`)
   return parts.length ? parts.join(", ") : null
 }

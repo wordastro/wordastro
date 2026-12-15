@@ -143,6 +143,44 @@ const LABEL = "flex flex-col gap-1 text-admin"
         />
       </label>
     </div>
+    <div class="grid gap-3 md:grid-cols-3">
+      <label class={LABEL}>
+        <span>{t("Max image preview")}</span>
+        <select name="seo_max_image_preview" class={FIELD} data-seo-field="max-image-preview">
+          <option value="" selected={!seo.maxImagePreview}>{t("Default")}</option>
+          <option value="none" selected={seo.maxImagePreview === "none"}>none</option>
+          <option value="standard" selected={seo.maxImagePreview === "standard"}>standard</option>
+          <option value="large" selected={seo.maxImagePreview === "large"}>large</option>
+        </select>
+      </label>
+      <label class={LABEL}>
+        <span>{t("Max snippet")}</span>
+        <input
+          class={FIELD}
+          name="seo_max_snippet"
+          type="number"
+          min="-1"
+          max="1000"
+          value={seo.maxSnippet ?? ""}
+          placeholder="-1"
+          data-seo-field="max-snippet"
+        />
+      </label>
+      <div class="flex flex-col gap-1 text-admin md:pt-6">
+        <label class="flex items-center gap-2">
+          <input type="checkbox" name="seo_noarchive" value="1" checked={seo.noarchive === true} />
+          <span>{t("No archive (noarchive)")}</span>
+        </label>
+        <label class="flex items-center gap-2">
+          <input type="checkbox" name="seo_nosnippet" value="1" checked={seo.nosnippet === true} />
+          <span>{t("No snippet (nosnippet)")}</span>
+        </label>
+        <label class="flex items-center gap-2">
+          <input type="checkbox" name="seo_noimageindex" value="1" checked={seo.noimageindex === true} />
+          <span>{t("No image index")}</span>
+        </label>
+      </div>
+    </div>
     <label class="flex max-w-xs flex-col gap-1 text-admin">
       <span>{t("Schema type")}</span>
       <select class={FIELD} name="seo_schema_type" data-seo-field="schema-type">

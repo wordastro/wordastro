@@ -16,6 +16,9 @@ test("saves entry SEO fields and reflects them in head, sitemap and robots", asy
   await page.getByLabel("Social title").fill("Trail report")
   await page.getByLabel("Social description").fill("Read the ridge report.")
   await page.getByLabel("Schema type").selectOption("BlogPosting")
+  await page.getByLabel("Max image preview").selectOption("large")
+  await page.getByLabel("Max snippet").fill("80")
+  await page.getByLabel("No archive (noarchive)").check()
   await page
     .getByRole("toolbar", { name: "Editor toolbar" })
     .getByRole("button", { name: "Publish", exact: true })
