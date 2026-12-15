@@ -16,10 +16,16 @@ const current = Astro.url.searchParams.get("status") ?? "all"
 <AdminLayout manifest={screen.admin.manifest} title="Field Groups" current={FIELD_GROUPS}>
   <div class="flex flex-wrap items-center justify-between gap-2 pb-2">
     <h1 class="text-admin-title font-normal text-wa-heading">{t("Field Groups")}</h1>
-    <a
-      href={`${FIELD_GROUPS}/new`}
-      class="inline-flex h-8 items-center rounded-xs border border-wa-control px-3 text-admin font-medium hover:text-primary focus-visible:shadow-wa-focus"
-    >{t("Add New")}</a>
+    <div class="flex items-center gap-2">
+      <a
+        href="/wa-api/plugins/custom-fields/field-groups/export"
+        class="inline-flex h-8 items-center rounded-xs border border-wa-control px-3 text-admin font-medium hover:text-primary focus-visible:shadow-wa-focus"
+      >{t("Export JSON")}</a>
+      <a
+        href={`${FIELD_GROUPS}/new`}
+        class="inline-flex h-8 items-center rounded-xs border border-wa-control px-3 text-admin font-medium hover:text-primary focus-visible:shadow-wa-focus"
+      >{t("Add New")}</a>
+    </div>
   </div>
   {screen.notice && (
     <Alert variant={screen.notice.kind === "success" ? "success" : "destructive"} role="status" class="mb-3 w-fit">

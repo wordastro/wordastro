@@ -420,6 +420,67 @@ export async function duplicateFieldGroup(
   })
 }
 
+export const fieldGroupImportSchema = z.object({
+  groups: z
+    .array(fieldGroupCreateSchema.extend({ key: z.string().min(1).max(64).optional() }))
+    .min(1)
+    .max(100),
+})
+
+export interface FieldGroupExport {
+  key: string
+  title: string
+  active: boolean
+  location: FieldGroupView["location"]
+  fields: FieldDefInput[]
+  settings: Record<string, unknown>
+  menuOrder: number
+}
+
+/** Portable JSON representation of field groups (docs/11 §10); restorable via import. */
+export async function exportFieldGroups(ctx: ServiceContext): Promise<FieldGroupExport[]> {
+  requireCan(ctx, "schema:manage")
+  const groups = (await listFieldGroups(ctx)).items
+  return groups.map((group) => ({
+    key: group.key,
+    title: group.title,
+    active: group.active,
+    location: group.location,
+    fields: group.fields,
+    settings: group.settings,
+    menuOrder: group.menuOrder,
+  }))
+}
+
+/** Imports exported groups: existing keys are updated, new titles/groups are created. */
+export async function importFieldGroups(
+  ctx: ServiceContext,
+  input: z.input<typeof fieldGroupImportSchema>,
+): Promise<{ created: number; updated: number; groups: FieldGroupView[] }> {
+  requireCan(ctx, "schema:manage")
+  const data = parseInput(fieldGroupImportSchema, input)
+  let created = 0
+  let updated = 0
+  const saved: FieldGroupView[] = []
+  for (const group of data.groups) {
+    const { key, ...payload } = group
+    const existing = key
+      ? await ctx.platform.db.client
+          .select({ key: fieldGroups.key })
+          .from(fieldGroups)
+          .where(eq(fieldGroups.key, key))
+      : []
+    if (key && existing.length > 0) {
+      saved.push(await updateFieldGroup(ctx, key, payload))
+      updated += 1
+    } else {
+      saved.push(await createFieldGroup(ctx, payload))
+      created += 1
+    }
+  }
+  return { created, updated, groups: saved }
+}
+
 export async function deleteFieldGroup(
   ctx: ServiceContext,
   key: string,

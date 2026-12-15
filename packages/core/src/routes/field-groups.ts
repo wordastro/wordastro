@@ -9,10 +9,13 @@ import {
   createFieldGroup,
   deleteFieldGroup,
   duplicateFieldGroup,
+  exportFieldGroups,
   fieldGroupCreateSchema,
+  fieldGroupImportSchema,
   fieldGroupListSchema,
   fieldGroupUpdateSchema,
   getFieldGroup,
+  importFieldGroups,
   listFieldGroups,
   updateFieldGroup,
 } from "../services/field-groups.ts"
@@ -30,6 +33,19 @@ export function fieldGroupRoutes(hooks: HookEngine) {
       async (c) => {
         const ctx = await serviceContext(c, hooks)
         return ok(c, await listFieldGroups(ctx, c.req.valid("query")))
+      },
+    )
+    .get("/plugins/custom-fields/field-groups/export", requireUser(), async (c) => {
+      const ctx = await serviceContext(c, hooks)
+      return ok(c, await exportFieldGroups(ctx))
+    })
+    .post(
+      "/plugins/custom-fields/field-groups/import",
+      requireUser(),
+      zValidator("json", fieldGroupImportSchema, invalidInput),
+      async (c) => {
+        const ctx = await serviceContext(c, hooks)
+        return ok(c, await importFieldGroups(ctx, c.req.valid("json")))
       },
     )
     .get(

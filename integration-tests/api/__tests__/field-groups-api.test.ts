@@ -153,6 +153,28 @@ await describeEachTarget("field groups API", (openDb) => {
     expect(copy.fields.map((field) => field.name)).toEqual(["price", "size", "notes"])
     expect(copy.fields.every((field) => field.key !== group.fields[0]?.key)).toBe(true)
 
+    const exported = await call(app, "/wa-api/plugins/custom-fields/field-groups/export", {
+      cookie: admin,
+    })
+    expect(exported.status).toBe(200)
+    const exportedGroups = (
+      await json<Envelope<{ key: string; title: string; fields: { name: string }[] }[]>>(exported)
+    ).data
+    const exportedGroup = exportedGroups.find((item) => item.key === group.key)
+    expect(exportedGroup?.title).toBe("Menu details")
+    expect(exportedGroup?.fields.map((field) => field.name)).toEqual(["price", "size", "notes"])
+
+    const imported = await call(app, "/wa-api/plugins/custom-fields/field-groups/import", {
+      cookie: admin,
+      body: {
+        groups: exportedGroups.map((item) => ({ ...item, title: `${item.title} imported` })),
+      },
+    })
+    expect(imported.status, await imported.clone().text()).toBe(200)
+    const importedBody = (await json<Envelope<{ updated: number; created: number }>>(imported)).data
+    expect(importedBody.updated).toBe(exportedGroups.length)
+    expect(importedBody.created).toBe(0)
+
     const removed = await call(app, `/wa-api/plugins/custom-fields/field-groups/${group.key}`, {
       method: "DELETE",
       cookie: admin,
