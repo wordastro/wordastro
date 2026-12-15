@@ -122,7 +122,7 @@ const icon =
   <button type="button" aria-label={t("Help")} class={icon} onclick={onhelp}><CircleQuestionMark size={22} strokeWidth={1.5} /></button>
   <button type="button" aria-label={t("AI assistant")} aria-pressed={ai} class={icon} onclick={onai}><Sparkles size={22} strokeWidth={1.5} /></button>
   <button type="button" aria-label={t("Settings")} aria-pressed={settings} class={icon} onclick={onsettings}><PanelRight size={22} strokeWidth={1.5} /></button>
-  <button type="button" aria-label={t("Styles")} title={t("Not configured")} class={icon} disabled><Contrast size={22} strokeWidth={1.5} /></button>
+  <a href="/wa-admin/appearance/styles" aria-label={t("Styles")} title={t("Styles")} class={icon}><Contrast size={22} strokeWidth={1.5} /></a>
   {#if draftStatus}
     <span role="status" data-draft-status class="me-1 max-w-48 truncate text-admin-xs text-wa-table-cell">{draftStatus}</span>
   {/if}

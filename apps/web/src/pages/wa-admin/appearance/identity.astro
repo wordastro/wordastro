@@ -357,6 +357,11 @@ const LABEL = "text-admin-xs font-semibold uppercase tracking-wide text-wa-contr
         })
         if (mine !== saveSeq) return
         setStatus(response.ok ? "saved" : "error")
+        if (response.ok) {
+          document
+            .querySelector<HTMLIFrameElement>("[data-identity-preview]")
+            ?.contentWindow?.location.reload()
+        }
       } catch {
         if (mine === saveSeq) setStatus("error")
       }

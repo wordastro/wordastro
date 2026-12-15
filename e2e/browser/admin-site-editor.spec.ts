@@ -189,3 +189,11 @@ test("applies a custom color and adds a section before the selected section", as
   await expect(panel.locator("p.whitespace-pre-wrap")).toHaveCount(replies + 1)
   await expect(panel.getByText(/Here is what this editor can do:/)).toBeVisible()
 })
+
+test("links the Site Editor toolbar Styles button to the Styles screen", async ({ page }) => {
+  await page.goto("/wa-admin/appearance/editor")
+  const link = page
+    .getByRole("toolbar", { name: "Editor toolbar" })
+    .getByRole("link", { name: "Styles", exact: true })
+  await expect(link).toHaveAttribute("href", "/wa-admin/appearance/styles")
+})
