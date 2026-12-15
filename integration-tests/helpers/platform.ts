@@ -24,6 +24,8 @@ function unavailable<T extends object>(name: string): T {
 
 export interface TestPlatformOptions {
   mail?: boolean
+  /** Extra secrets for provider tests (e.g. `WA_AI_9ROUTER_KEY`). */
+  secrets?: Record<string, string>
   /** Rate limiter clock; pin it so fixed-window tests never straddle a boundary. */
   now?: () => number
   /** Object storage (for example a local temp dir); unavailable when absent. */
@@ -48,7 +50,9 @@ export function testPlatform(db: TestDb, options: TestPlatformOptions = {}): Tes
       },
     },
     // A fresh random secret per platform; nothing is hard-coded.
-    secrets: createNodeSecrets({ env: { WA_AUTH_SECRET: randomBytes(32).toString("hex") } }),
+    secrets: createNodeSecrets({
+      env: { ...(options.secrets ?? {}), WA_AUTH_SECRET: randomBytes(32).toString("hex") },
+    }),
     clientIp: createNodeClientIp({ trustedProxyHeaders: ["x-forwarded-for"] }),
     rateLimiter: createMemoryRateLimiter({ now: options.now }),
     features: {

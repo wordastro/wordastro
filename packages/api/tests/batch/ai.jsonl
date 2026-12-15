@@ -1,3 +1,6 @@
 {"method":"POST","path":"/wa-api/ai/chat","headers":{"Authorization":"Basic !"},"body":{"messages":[{"role":"user","content":"Hi"}]},"expect":{"status":401,"body":{"success":false,"error":{"code":"UNAUTHENTICATED"}}}}
 {"path":"/wa-api/ai/chat","expect":{"status":405,"body":{"success":false,"error":{"code":"METHOD_NOT_ALLOWED"}}}}
 {"method":"DELETE","path":"/wa-api/ai/chat","expect":{"status":405,"body":{"success":false,"error":{"code":"METHOD_NOT_ALLOWED"}}}}
+{"method":"POST","path":"/wa-api/ai/builder/plan","headers":{"Authorization":"Basic !"},"body":{"brief":"Bakery"},"expect":{"status":401,"body":{"success":false,"error":{"code":"UNAUTHENTICATED"}}}}
+{"method":"POST","path":"/wa-api/ai/builder/build","headers":{"Authorization":"Basic !"},"body":{"brief":"Bakery"},"expect":{"status":401,"body":{"success":false,"error":{"code":"UNAUTHENTICATED"}}}}
+{"method":"GET","path":"/wa-api/ai/builder/plan","expect":{"status":405,"body":{"success":false,"error":{"code":"METHOD_NOT_ALLOWED"}}}}

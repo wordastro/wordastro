@@ -40,6 +40,8 @@ const routeTable: Record<string, ReadonlySet<string>> = {
   "/wa-api/api-tokens": new Set(["GET", "HEAD", "POST"]),
   "/wa-api/entries": new Set(["GET", "HEAD", "POST"]),
   "/wa-api/ai/chat": new Set(["POST"]),
+  "/wa-api/ai/builder/plan": new Set(["POST"]),
+  "/wa-api/ai/builder/build": new Set(["POST"]),
   "/wa-api/collections": new Set(["GET", "HEAD", "POST"]),
   "/wa-api/search": new Set(["GET", "HEAD"]),
   "/wa-api/manifest": new Set(["GET", "HEAD"]),

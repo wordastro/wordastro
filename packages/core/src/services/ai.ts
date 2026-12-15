@@ -123,16 +123,24 @@ function systemPrompt(
   return `${facts.join("\n")}\n\n${state}`
 }
 
-export async function chatWithAi(ctx: ServiceContext, input: AiChatInput): Promise<AiChatReply> {
-  requireCan(ctx, "ai:use")
-  const data = parseInput(aiChatSchema, input)
+export interface CompletionRequest {
+  system: string
+  messages: { role: "user" | "assistant"; content: string }[]
+  maxTokens?: number
+}
+
+/** Calls the configured OpenAI-compatible provider with any system prompt (no capability check). */
+export async function completeChat(
+  ctx: ServiceContext,
+  request: CompletionRequest,
+): Promise<AiChatReply> {
   const config = await aiProviderConfig(ctx)
   if (!config.key) {
     throw new ServiceError(503, "AI_NOT_CONFIGURED", msg("No AI provider configured."))
   }
   const messages = [
-    { role: "system", content: systemPrompt(data.mode, data.context, data.locale) },
-    ...data.messages.map((item) => ({ role: item.role, content: item.content })),
+    { role: "system", content: request.system },
+    ...request.messages.map((item) => ({ role: item.role, content: item.content })),
   ]
   const controller = new AbortController()
   const timer = setTimeout(() => controller.abort(), TIMEOUT_MS)
@@ -144,7 +152,11 @@ export async function chatWithAi(ctx: ServiceContext, input: AiChatInput): Promi
         "content-type": "application/json",
         authorization: `Bearer ${config.key}`,
       },
-      body: JSON.stringify({ model: config.model, messages, max_tokens: 4096 }),
+      body: JSON.stringify({
+        model: config.model,
+        messages,
+        max_tokens: request.maxTokens ?? 4096,
+      }),
       signal: controller.signal,
     })
   } catch (error) {
@@ -170,4 +182,13 @@ export async function chatWithAi(ctx: ServiceContext, input: AiChatInput): Promi
     message: content.trim(),
     model: typeof payload?.model === "string" ? payload.model : config.model,
   }
+}
+
+export async function chatWithAi(ctx: ServiceContext, input: AiChatInput): Promise<AiChatReply> {
+  requireCan(ctx, "ai:use")
+  const data = parseInput(aiChatSchema, input)
+  return completeChat(ctx, {
+    system: systemPrompt(data.mode, data.context, data.locale),
+    messages: data.messages,
+  })
 }

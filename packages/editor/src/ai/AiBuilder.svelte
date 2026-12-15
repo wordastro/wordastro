@@ -1,10 +1,11 @@
 <script lang="ts">
-// Appearance → AI Builder (docs/09 AIB1–AIB5): the start screen, the chat with the site summary
-// card, and the generating view next to the canvas. Chat requests go to the configured AI
-// provider; without one the API returns the "No AI provider configured" notice.
+// Appearance → AI Builder (docs/09 AIB1–AIB5): brief chat, the live plan summary card, and the
+// generating view that saves the AI-built design and shows the finished canvas.
 import { createI18n } from "@wa/i18n"
+import { onDestroy } from "svelte"
 import AiPanel from "./AiPanel.svelte"
 import BuilderChat from "./BuilderChat.svelte"
+import { type BuilderPlan, requestBuilderBuild, requestBuilderPlan } from "./builder.ts"
 import { chatErrorText, requestChat } from "./chat.ts"
 import PromptBox from "./PromptBox.svelte"
 import { type BuilderView, type ChatMessage, SAMPLE_CHAT, STARTERS } from "./texts.ts"
@@ -25,6 +26,19 @@ let view = $state<BuilderView>(initial)
 let prompt = $state("")
 let chat = $state<ChatMessage[]>([])
 let loading = $state(false)
+let plan = $state<BuilderPlan | null>(null)
+let brief = $state("")
+let planning = $state(false)
+let building = $state(false)
+// svelte-ignore state_referenced_locally
+let progress = $state<number | null>(initial === "generating" ? 5 : null)
+let canvasNonce = $state(0)
+let buildTimer: ReturnType<typeof setInterval> | undefined
+
+onDestroy(() => {
+  if (buildTimer) clearInterval(buildTimer)
+})
+
 const shown = $derived(initial !== "start" && chat.length === 0 ? SAMPLE_CHAT : chat)
 
 async function ask(history: ChatMessage[], text: string) {
@@ -51,12 +65,62 @@ function start(text: string) {
 function reply(text: string) {
   void ask(shown, text)
 }
+
+function extractBrief(): string {
+  const history = chat.length ? chat : shown
+  const user = history.filter((message) => message.from === "user").map((message) => message.text)
+  return user.join("\n").trim() || prompt.trim()
+}
+
+async function planFromChat() {
+  if (planning) return
+  const text = extractBrief()
+  if (!text) return
+  brief = text
+  planning = true
+  try {
+    const result = await requestBuilderPlan(text, locale)
+    plan = result.plan
+    view = "summary"
+  } catch (error) {
+    chat = [...shown, { from: "assistant", text: chatErrorText(error, t) }]
+    view = "chat"
+  } finally {
+    planning = false
+  }
+}
+
+async function startBuild() {
+  if (building) return
+  const text = brief || extractBrief() || "Build a website"
+  brief = text
+  building = true
+  view = "generating"
+  progress = 0
+  if (buildTimer) clearInterval(buildTimer)
+  buildTimer = setInterval(() => {
+    if (progress !== null && progress < 5) progress += 1
+  }, 500)
+  try {
+    await requestBuilderBuild(text, locale, plan)
+    if (buildTimer) clearInterval(buildTimer)
+    progress = null
+    canvasNonce += 1
+  } catch (error) {
+    if (buildTimer) clearInterval(buildTimer)
+    progress = null
+    view = "chat"
+    chat = [...shown, { from: "assistant", text: chatErrorText(error, t) }]
+  } finally {
+    building = false
+  }
+}
 </script>
 
 {#if view === "generating"}
   <div class="flex min-h-0 flex-1 bg-wa-control">
-    <iframe src={canvasUrl} title={t("Editor canvas")} tabindex="-1" class="pointer-events-none min-w-0 flex-1 bg-card"></iframe>
-    <AiPanel {t} progress={5} {locale} />
+    <iframe src={canvasNonce ? `${canvasUrl}?t=${canvasNonce}` : canvasUrl} title={t("Editor canvas")} tabindex="-1" class="pointer-events-none min-w-0 flex-1 bg-card"></iframe>
+    <AiPanel {t} {progress} {locale} />
   </div>
 {:else if view === "start"}
   <section class="flex flex-1 flex-col items-center overflow-y-auto bg-card px-6 pt-20 pb-12 text-wa-control">
@@ -72,6 +136,26 @@ function reply(text: string) {
       {/each}
     </div>
   </section>
+{:else if view === "summary"}
+  <BuilderChat
+    {t}
+    chat={shown}
+    {loading}
+    summary
+    {plan}
+    oncreate={() => void startBuild()}
+    onupdate={() => (view = "chat")}
+    onsend={reply}
+  />
 {:else}
-  <BuilderChat {t} chat={shown} {loading} summary={view === "summary"} oncreate={() => (view = "generating")} onsend={reply} />
+  <BuilderChat
+    {t}
+    chat={shown}
+    {loading}
+    summary={false}
+    {planning}
+    oncreate={() => void startBuild()}
+    onplan={() => void planFromChat()}
+    onsend={reply}
+  />
 {/if}
