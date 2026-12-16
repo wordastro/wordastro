@@ -8,5 +8,6 @@
   "/wa-api/providers/callback",
   "/wa-api/oauth/register",
   "/wa-api/oauth/token",
-  "/wa-api/oauth/device/code"
+  "/wa-api/oauth/device/code",
+  "/wa-api/definitions/:pluginId/actions/:action"
 ]

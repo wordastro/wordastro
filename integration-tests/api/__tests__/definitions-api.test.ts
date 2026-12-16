@@ -1,0 +1,197 @@
+import { readFileSync } from "node:fs"
+import { afterEach, expect, it } from "vitest"
+import {
+  call,
+  describeEachTarget,
+  json,
+  openAuthApp,
+  openRegistration,
+  signUp,
+  type TestDb,
+} from "../../helpers"
+
+interface Envelope<T = Record<string, unknown>> {
+  success: boolean
+  data: T
+  error?: { code: string; fields?: Record<string, string> }
+}
+
+interface VersionView {
+  pluginId: string
+  version: number
+  status: string
+}
+
+interface RunView {
+  response: Record<string, unknown>
+  events: string[]
+}
+
+const fixture = JSON.parse(
+  readFileSync(
+    new URL("../../../packages/core/src/definitions/fixtures/contact-form.json", import.meta.url),
+    "utf8",
+  ),
+) as Record<string, unknown>
+
+async function open(db: TestDb) {
+  const { app, platform, sent } = await openAuthApp(db, { mail: true })
+  const admin = await signUp(app, "admin@example.com")
+  await openRegistration(db, "editor")
+  const editor = await signUp(app, "editor@example.com", "203.0.113.2")
+  await call(app, "/wa-api/options", {
+    method: "PATCH",
+    body: { "site:admin_email": "owner@example.com" },
+    cookie: admin,
+  })
+  return { app, platform, sent, admin, editor }
+}
+
+await describeEachTarget("definitions API", (openDb) => {
+  let db: TestDb
+  afterEach(() => db?.close())
+
+  it("creates, activates and runs the Contact Form definition", async () => {
+    db = await openDb()
+    const { app, sent, admin, editor } = await open(db)
+
+    const forbiddenCreate = await call(app, "/wa-api/definitions", {
+      body: fixture,
+      cookie: editor,
+    })
+    expect(forbiddenCreate.status).toBe(403)
+    expect((await json<Envelope>(forbiddenCreate)).error?.code).toBe("FORBIDDEN")
+
+    const created = await call(app, "/wa-api/definitions", { body: fixture, cookie: admin })
+    expect(created.status).toBe(201)
+    const draft = (await json<Envelope<VersionView>>(created)).data
+    expect(draft).toMatchObject({ pluginId: "contact-form", version: 1, status: "draft" })
+
+    const listed = await call(app, "/wa-api/definitions", { cookie: admin })
+    expect(listed.status).toBe(200)
+    const groups = (await json<Envelope<{ pluginId: string; versions: VersionView[] }[]>>(listed))
+      .data
+    expect(groups[0]?.pluginId).toBe("contact-form")
+    expect(groups[0]?.versions.map((item) => item.version)).toEqual([1])
+
+    const activated = await call(app, "/wa-api/definitions/contact-form/versions/1/activate", {
+      method: "POST",
+      cookie: admin,
+    })
+    expect(activated.status).toBe(200)
+    expect((await json<Envelope<VersionView>>(activated)).data.status).toBe("active")
+
+    const submitted = await call(app, "/wa-api/definitions/contact-form/actions/submit", {
+      body: {
+        to: "attacker@example.com",
+        name: "Ada",
+        email: "ada@example.com",
+        message: "Hello there",
+      },
+    })
+    expect(submitted.status).toBe(200)
+    expect((await json<Envelope<RunView>>(submitted)).data.response).toEqual({ ok: true })
+
+    const records = await db.all(
+      "SELECT plugin_id, collection, data FROM definition_records WHERE plugin_id = ?",
+      ["contact-form"],
+    )
+    expect(records).toHaveLength(1)
+    expect(records[0]?.collection).toBe("entries")
+    const stored =
+      typeof records[0]?.data === "string"
+        ? JSON.parse(records[0].data as string)
+        : records[0]?.data
+    expect(stored).toEqual({ name: "Ada", email: "ada@example.com", message: "Hello there" })
+    expect(sent).toHaveLength(1)
+    expect(sent[0]).toMatchObject({
+      to: "owner@example.com",
+      subject: "New message from Ada",
+    })
+    expect(sent[0]?.to).not.toContain("attacker@example.com")
+
+    const injected = await call(app, "/wa-api/definitions/contact-form/actions/submit", {
+      body: { name: "Ada\r\nBcc: x@y", email: "ada@example.com", message: "Hi" },
+    })
+    expect(injected.status).toBe(200)
+    expect(sent).toHaveLength(2)
+    expect(sent[1]?.subject).toBe("New message from Ada Bcc: x@y")
+    expect(sent[1]?.subject).not.toMatch(/[\r\n]/)
+
+    const templateTo = await call(app, "/wa-api/definitions", {
+      body: {
+        ...fixture,
+        id: "template-recipient",
+        actions: {
+          submit: {
+            public: true,
+            steps: [{ call: "email.send", input: { to: "{{input.email}}", subject: "x" } }],
+          },
+        },
+      },
+      cookie: admin,
+    })
+    expect(templateTo.status).toBe(422)
+    expect((await json<Envelope>(templateTo)).error?.code).toBe("VALIDATION_ERROR")
+
+    const templateArray = await call(app, "/wa-api/definitions", {
+      body: {
+        ...fixture,
+        id: "template-recipient-array",
+        actions: {
+          submit: {
+            public: true,
+            steps: [{ call: "email.send", input: { to: ["{{input.email}}"], subject: "x" } }],
+          },
+        },
+      },
+      cookie: admin,
+    })
+    expect(templateArray.status).toBe(422)
+    expect((await json<Envelope>(templateArray)).error?.code).toBe("VALIDATION_ERROR")
+
+    const invalid = await call(app, "/wa-api/definitions/contact-form/actions/submit", {
+      body: { name: "Ada", email: "not-an-email", message: "Hello" },
+    })
+    expect(invalid.status).toBe(422)
+    const invalidBody = await json<Envelope>(invalid)
+    expect(invalidBody.error?.code).toBe("VALIDATION_ERROR")
+    expect(invalidBody.error?.fields?.email).toEqual(expect.any(String))
+
+    const v2Body = {
+      ...fixture,
+      version: 2,
+      actions: {
+        ...(fixture.actions as Record<string, unknown>),
+        archive: { public: false, steps: [{ respond: { archived: true } }] },
+      },
+    }
+    const second = await call(app, "/wa-api/definitions", { body: v2Body, cookie: admin })
+    expect(second.status).toBe(201)
+    expect((await json<Envelope<VersionView>>(second)).data.version).toBe(2)
+    const activatedV2 = await call(app, "/wa-api/definitions/contact-form/versions/2/activate", {
+      method: "POST",
+      cookie: admin,
+    })
+    expect(activatedV2.status).toBe(200)
+
+    const rows = await db.all(
+      "SELECT version, status FROM definitions WHERE plugin_id = ? ORDER BY version",
+      ["contact-form"],
+    )
+    expect(rows).toEqual([
+      { version: 1, status: "archived" },
+      { version: 2, status: "active" },
+    ])
+    const audit = await db.all("SELECT action, object_id FROM audit_log WHERE action = ?", [
+      "definition.activate",
+    ])
+    expect(audit).toHaveLength(2)
+
+    const nonPublic = await call(app, "/wa-api/definitions/contact-form/actions/archive", {
+      body: {},
+    })
+    expect(nonPublic.status).toBe(403)
+    expect((await json<Envelope>(nonPublic)).error?.code).toBe("FORBIDDEN")
+  })
+})

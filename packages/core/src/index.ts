@@ -8,6 +8,7 @@ export {
 export * from "./auth/index.ts"
 export { defineConfig, type WaConfig, type WaConfigInput, waConfigSchema } from "./config.ts"
 export * from "./contracts/index.ts"
+export * from "./definitions/index.ts"
 export * from "./hooks/index.ts"
 export { type AppFactory, createLazyApp } from "./lazy-app.ts"
 export * from "./providers/index.ts"

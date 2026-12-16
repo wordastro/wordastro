@@ -1,3 +1,4 @@
+import { sql } from "drizzle-orm"
 import { index, integer, sqliteTable, text, uniqueIndex } from "drizzle-orm/sqlite-core"
 import { jsonText, timestamps } from "./shared.ts"
 
@@ -67,3 +68,48 @@ export type ProviderFlow = typeof providerFlows.$inferSelect
 export type NewProviderFlow = typeof providerFlows.$inferInsert
 export type ProviderHold = typeof providerHolds.$inferSelect
 export type NewProviderHold = typeof providerHolds.$inferInsert
+
+/** Versioned Tanım plugin bodies; one `active` version per plugin enforced by a partial index. */
+export const definitions = sqliteTable(
+  "definitions",
+  {
+    id: text("id").primaryKey(),
+    pluginId: text("plugin_id").notNull(),
+    version: integer("version").notNull(),
+    body: jsonText<Record<string, unknown>>("body").notNull(),
+    status: text("status").notNull().default("draft"),
+    source: text("source").notNull().default("user"),
+    createdBy: text("created_by"),
+    createdAt: text("created_at").notNull(),
+  },
+  (table) => [
+    uniqueIndex("definitions_plugin_version_unique").on(table.pluginId, table.version),
+    uniqueIndex("definitions_active_unique")
+      .on(table.pluginId)
+      .where(sql`${table.status} = 'active'`),
+  ],
+)
+
+/** Generic Tanım data records; every definition plugin shares this table (docs/03 §11.2). */
+export const definitionRecords = sqliteTable(
+  "definition_records",
+  {
+    id: text("id").primaryKey(),
+    pluginId: text("plugin_id").notNull(),
+    collection: text("collection").notNull(),
+    data: jsonText<unknown>("data").notNull(),
+    createdAt: text("created_at").notNull(),
+  },
+  (table) => [
+    index("definition_records_plugin_collection_idx").on(
+      table.pluginId,
+      table.collection,
+      table.createdAt,
+    ),
+  ],
+)
+
+export type Definition = typeof definitions.$inferSelect
+export type NewDefinition = typeof definitions.$inferInsert
+export type DefinitionRecord = typeof definitionRecords.$inferSelect
+export type NewDefinitionRecord = typeof definitionRecords.$inferInsert

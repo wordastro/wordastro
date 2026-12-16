@@ -1,0 +1,32 @@
+{
+  "id": "contact-form",
+  "name": "Contact Form",
+  "version": 1,
+  "collections": {
+    "entries": {
+      "fields": [
+        { "name": "name", "type": "text", "required": true, "maxLength": 100 },
+        { "name": "email", "type": "email", "required": true },
+        { "name": "message", "type": "textarea", "required": true, "maxLength": 5000 }
+      ]
+    }
+  },
+  "actions": {
+    "submit": {
+      "public": true,
+      "steps": [
+        { "validate": "entries" },
+        { "insert": "entries", "data": "$.input" },
+        {
+          "call": "email.send",
+          "input": {
+            "subject": "New message from {{input.name}}",
+            "text": "Name: {{input.name}}\nEmail: {{input.email}}\n\n{{input.message}}",
+            "replyTo": "{{input.email}}"
+          }
+        },
+        { "respond": { "ok": true } }
+      ]
+    }
+  }
+}
