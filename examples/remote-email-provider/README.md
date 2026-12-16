@@ -26,6 +26,13 @@ When `WA_CALLBACK_URL` and `X-WA-Callback-Token` are present, the worker posts
 `{ "action": "log", "data": { "to": ..., "subject": ... } }` to the callback URL
 with `Authorization: Bearer <token>` using `ctx.waitUntil`.
 
+## Same account
+
+When the provider runs on the same Cloudflare account as the WordAstro site Worker,
+add `"compatibility_flags": ["global_fetch_strictly_public"]` to the site Worker's
+wrangler config as well. Without it, calls between same-account `workers.dev` Workers
+return 404 in both directions.
+
 ## Deploy
 
 ```sh
