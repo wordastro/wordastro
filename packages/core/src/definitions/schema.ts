@@ -1,4 +1,4 @@
-// Tanım definition body schema: versioned JSON data, no executable code (docs/10 provider.md §3.1).
+// Definition body schema: versioned JSON data, no executable code (docs/10 provider.md §3.1).
 import { z } from "zod"
 
 export const MAX_DEFINITION_BYTES = 256 * 1024

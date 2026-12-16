@@ -21,7 +21,7 @@ const actionBody = z.record(z.string(), z.unknown())
 
 const ACTION_RATE_LIMIT = { limit: 20, windowMs: 60_000 }
 
-/** Tanım definition routes (docs/10 provider.md §3.1, §11, §16); public action route included.
+/** Definition routes (docs/10 provider.md §3.1, §11, §16); public action route included.
  * The direct version-activate route was removed: admins merge a definition changeset instead. */
 export function definitionRoutes(hooks: HookEngine) {
   const admin = requireCapability("settings:manage")

@@ -69,7 +69,7 @@ export type NewProviderFlow = typeof providerFlows.$inferInsert
 export type ProviderHold = typeof providerHolds.$inferSelect
 export type NewProviderHold = typeof providerHolds.$inferInsert
 
-/** Versioned Tanım plugin bodies; one `active` version per plugin enforced by a partial index. */
+/** Versioned definition plugin bodies; one `active` version per plugin enforced by a partial index. */
 export const definitions = sqliteTable(
   "definitions",
   {
@@ -90,7 +90,7 @@ export const definitions = sqliteTable(
   ],
 )
 
-/** Generic Tanım data records; every definition plugin shares this table (docs/03 §11.2). */
+/** Generic definition data records; every definition plugin shares this table (docs/03 §11.2). */
 export const definitionRecords = sqliteTable(
   "definition_records",
   {

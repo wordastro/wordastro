@@ -1,4 +1,4 @@
-// Tanım interpreter: fixed step types only, hard limits, and no `eval` (docs/10 provider.md §3.1).
+// Definition interpreter: fixed step types only, hard limits, and no `eval` (docs/10 provider.md §3.1).
 import { definitionRecords, nowIso, options as optionsTable, ulid } from "@wa/db"
 import type { Platform } from "@wa/platform"
 import { and, desc, eq } from "drizzle-orm"
