@@ -1,11 +1,12 @@
 import { mkdtempSync, rmSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
-import { changesets, migrate } from "@wa/db"
+import { changesets, ensureCoreContent, entries, migrate } from "@wa/db"
 import type { Platform } from "@wa/platform"
 import { node } from "@wa/platform/node"
 import { afterEach, describe, expect, it, vi } from "vitest"
 import contactForm from "../definitions/fixtures/contact-form.json" with { type: "json" }
+import { HookEngine } from "../hooks/engine.ts"
 import { agentChatWithTransport, MAX_AGENT_ROUNDS } from "./ai-agent.ts"
 import { completeAgentTurn, parseAgentReply, WORKERS_AI_MODEL } from "./ai-transport.ts"
 import type { ServiceContext } from "./context.ts"
@@ -14,7 +15,7 @@ const context = (platform: Platform, capabilities: string[] = []): ServiceContex
   ({
     platform,
     user: { id: "u1", role: "administrator", capabilities: new Set(capabilities) },
-    hooks: {},
+    hooks: new HookEngine(),
     origin: { source: "api" },
   }) as unknown as ServiceContext
 
@@ -42,7 +43,7 @@ afterEach(async () => {
   dir = ""
 })
 
-const caps = ["ai:build", "settings:manage"]
+const caps = ["ai:build", "settings:manage", "content:create"]
 
 describe("AI agent loop", () => {
   it("runs definitions.draft through the fake transport and opens a pending changeset", async () => {
@@ -83,6 +84,7 @@ describe("AI agent loop", () => {
     expect(requests[0]?.system).toContain("Settings > Inbox")
     expect(requests[0]?.tools.map((tool) => tool.name).sort()).toEqual([
       "changesets.list",
+      "content.create",
       "definitions.draft",
       "providers.describe",
       "providers.list",
@@ -90,6 +92,151 @@ describe("AI agent loop", () => {
     const rows = await db.db.client.select().from(changesets)
     expect(rows).toHaveLength(1)
     expect(rows[0]).toMatchObject({ kind: "definition", target: "contact-form", status: "pending" })
+  })
+
+  it("drafts a member definition and creates a draft page with auth and form blocks", async () => {
+    const db = await openPlatform()
+    await ensureCoreContent(db.db)
+    const appointmentForm = {
+      id: "appointment-request",
+      name: "Appointment Request",
+      version: 1,
+      collections: {
+        requests: {
+          fields: [
+            { name: "name", type: "text", required: true },
+            { name: "email", type: "email", required: true },
+            { name: "message", type: "textarea", required: true },
+          ],
+        },
+      },
+      actions: {
+        submit: {
+          access: "member",
+          steps: [
+            { validate: "requests" },
+            { insert: "requests", data: "$.input" },
+            {
+              call: "email.send",
+              input: { subject: "New request from {{user.name}}", text: "{{input.message}}" },
+            },
+            { respond: { ok: true } },
+          ],
+        },
+      },
+    }
+    const pageBody = [
+      ':::wa{type="core/auth" mode="register"}',
+      ":::",
+      "",
+      ':::wa{type="core/auth" mode="login"}',
+      ":::",
+      "",
+      ':::wa{type="core/form" definition="appointment-request" action="submit"}',
+      ":::",
+    ].join("\n")
+    let call = 0
+    const transport = async (
+      _ctx: ServiceContext,
+      request: Parameters<typeof completeAgentTurn>[1],
+    ) => {
+      call += 1
+      if (call === 1) {
+        expect(request.system).toContain("access")
+        expect(request.system).toContain("core/form")
+        expect(request.system).toContain("core/auth")
+        expect(request.system).toContain("Anyone can register")
+        return {
+          message: "",
+          model: "fake-model",
+          toolCalls: [
+            { id: "c1", name: "definitions.draft", arguments: appointmentForm },
+            {
+              id: "c2",
+              name: "content.create",
+              arguments: {
+                collection: "pages",
+                title: "Appointments",
+                status: "draft",
+                contentFormat: "markdown",
+                content: pageBody,
+              },
+            },
+          ],
+        }
+      }
+      return {
+        message:
+          "Approve the definition in Settings > Inbox, enable Anyone can register in Settings > General, then publish the draft page.",
+        model: "fake-model",
+        toolCalls: [],
+      }
+    }
+    const result = await agentChatWithTransport(
+      context(db, caps),
+      { messages: [{ role: "user", content: "I'm a psychologist; clients register and book" }] },
+      transport,
+    )
+    expect(result.toolCalls).toEqual([
+      { name: "definitions.draft", ok: true },
+      { name: "content.create", ok: true },
+    ])
+    expect(result.changesets).toEqual([
+      {
+        id: expect.any(String),
+        kind: "definition",
+        target: "appointment-request",
+        status: "pending",
+      },
+    ])
+    const rows = await db.db.client.select().from(entries)
+    expect(rows).toHaveLength(1)
+    expect(rows[0]).toMatchObject({
+      collection: "pages",
+      status: "draft",
+      contentFormat: "markdown",
+    })
+    expect(rows[0]?.content).toContain('type="core/form"')
+    expect(rows[0]?.content).toContain('definition="appointment-request"')
+    expect(rows[0]?.content).toContain('type="core/auth"')
+  })
+
+  it("forces content.create to draft even when the model asks for published", async () => {
+    const db = await openPlatform()
+    await ensureCoreContent(db.db)
+    let call = 0
+    const transport = async () => {
+      call += 1
+      if (call === 1) {
+        return {
+          message: "",
+          model: "fake-model",
+          toolCalls: [
+            {
+              id: "c1",
+              name: "content.create",
+              arguments: {
+                collection: "pages",
+                title: "Live now",
+                status: "published",
+                contentFormat: "markdown",
+                content: "hello",
+              },
+            },
+          ],
+        }
+      }
+      return { message: "done", model: "fake-model", toolCalls: [] }
+    }
+    const result = await agentChatWithTransport(
+      context(db, caps),
+      { messages: [{ role: "user", content: "publish a page" }] },
+      transport,
+    )
+    expect(result.toolCalls).toEqual([{ name: "content.create", ok: true }])
+    const rows = await db.db.client.select().from(entries)
+    expect(rows).toHaveLength(1)
+    expect(rows[0]).toMatchObject({ collection: "pages", status: "draft", title: "Live now" })
   })
 
   it("returns a tool error for a non-allowlisted tool and merges nothing", async () => {

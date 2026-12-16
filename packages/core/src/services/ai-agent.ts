@@ -1,7 +1,7 @@
 // AI agent loop: offers the allowlisted registry tools over an OpenAI-compatible or
 // Workers AI transport, runs tool calls with `ctx.ai` guards, and reports created changesets.
 import { z } from "zod"
-import contactForm from "../definitions/fixtures/contact-form.json" with { type: "json" }
+import { systemPrompt } from "./ai-agent-prompt.ts"
 import { availableTools, callTool, toolSchema } from "./ai-tools.ts"
 import {
   type AgentMessage,
@@ -20,6 +20,7 @@ export const AGENT_TOOL_ALLOWLIST = [
   "providers.list",
   "providers.describe",
   "definitions.draft",
+  "content.create",
   "changesets.list",
 ] as const
 
@@ -56,20 +57,6 @@ export interface AgentChatResult {
   model: string
   toolCalls: AgentToolResult[]
   changesets: AgentChangesetRef[]
-}
-
-function systemPrompt(locale: string | undefined): string {
-  return [
-    "You are the WordAstro AI site assistant and can call the provided tools.",
-    locale
-      ? `Reply in the user's language (locale ${locale}); use plain text.`
-      : "Reply in the user's language; use plain text.",
-    "A definition is a versioned JSON document with `collections` (field schemas such as text, email, textarea) and `actions` (steps that validate, insert, query, call email.send, emit or respond).",
-    "Recipients must be a literal address or omitted; never invent placeholders.",
-    "Always use definitions.draft to propose definitions; never claim a definition is active. Tell the user to approve it in Settings > Inbox.",
-    "Contact Form example definition:",
-    JSON.stringify(contactForm),
-  ].join("\n")
 }
 
 function toolSpecs(tools: ReturnType<typeof availableTools>): AgentToolSpec[] {
@@ -112,8 +99,15 @@ async function runTool(
   call: AgentToolCall,
 ): Promise<{ ok: true; value: unknown } | { ok: false; error: string }> {
   if (!offered.has(call.name)) return { ok: false, error: `Tool not available: ${call.name}` }
+  const args =
+    call.name === "content.create" &&
+    call.arguments &&
+    typeof call.arguments === "object" &&
+    !Array.isArray(call.arguments)
+      ? { ...(call.arguments as Record<string, unknown>), status: "draft" }
+      : call.arguments
   try {
-    return { ok: true, value: await callTool(ctx, call.name, call.arguments) }
+    return { ok: true, value: await callTool(ctx, call.name, args) }
   } catch (error) {
     if (error instanceof ServiceError) return { ok: false, error: error.message }
     console.error("AI tool call failed", error instanceof Error ? error.name : "error")
