@@ -49,6 +49,20 @@ export function systemPrompt(locale: string | undefined): string {
     ':::wa{type="core/auth" mode="register"}\n:::',
     ':::wa{type="core/auth" mode="login"}\n:::',
     ':::wa{type="core/form" definition="appointment-request" action="submit"}\n:::',
+    'When a form needs to be on the site, after definitions.draft succeeds ALWAYS call content.create yourself in the same turn with `collection: "pages"`, a title, and a Markdown body containing an intro paragraph plus the `core/auth` register and login blocks (when sign-up is needed) and the `core/form` block with the drafted definition id and its action name. Never paste `:::wa` Markdown in the reply instead of calling the tool.',
+    "content.create example arguments:",
+    JSON.stringify({
+      name: "content.create",
+      arguments: {
+        collection: "pages",
+        title: "Appointments",
+        status: "draft",
+        contentFormat: "markdown",
+        content:
+          'Book an appointment below.\n\n:::wa{type="core/auth" mode="register"}\n:::\n\n:::wa{type="core/auth" mode="login"}\n:::\n\n:::wa{type="core/form" definition="appointment-request" action="submit"}\n:::',
+      },
+    }),
+    "Use ASCII lowercase English field and action names (e.g. `name`, `email`, `submit`) even when the user writes in another language; labels come from the site's translations.",
     'User registration is a site setting you cannot change: tell the user to turn on "Anyone can register" in Settings > General if sign-up is needed.',
     "For sensitive data (health, therapy), collect only what is needed, never add diagnosis fields, and mention privacy in your reply.",
     "Contact Form example definition:",

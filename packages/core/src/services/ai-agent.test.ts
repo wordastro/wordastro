@@ -146,6 +146,11 @@ describe("AI agent loop", () => {
         expect(request.system).toContain("core/form")
         expect(request.system).toContain("core/auth")
         expect(request.system).toContain("Anyone can register")
+        expect(request.system).toContain("ALWAYS call content.create yourself")
+        expect(request.system).toContain('`collection: "pages"`')
+        expect(request.system).toContain("Never paste")
+        expect(request.system).toContain('"name":"content.create"')
+        expect(request.system).toContain("ASCII lowercase English")
         return {
           message: "",
           model: "fake-model",
