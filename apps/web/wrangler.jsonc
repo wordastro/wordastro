@@ -23,5 +23,6 @@
   "triggers": { "crons": ["* * * * *"] }
   // Workers Paid features, enable on a paid plan:
   // "worker_loaders": [{ "binding": "LOADER" }],
-  // "send_email": [{ "name": "EMAIL", "destination_address": "noreply@example.com" }]
+  // "send_email": [{ "name": "EMAIL" }],
+  // Onboard the sender domain in Email Service > Email Sending and set EMAIL_FROM before enabling.
 }

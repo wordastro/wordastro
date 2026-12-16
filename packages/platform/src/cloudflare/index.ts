@@ -35,14 +35,14 @@ export interface CloudflarePlatformFactory {
   create(env: CloudflareBindings): Promise<Platform>
 }
 
-/** Cloudflare profili: D1 + R2 + KV + Queues + Cron + send_email + Images. */
+/** Cloudflare profile: D1 + R2 + KV + Queues + Cron + send_email + Images. */
 export function cloudflare(config: CloudflareConfig = {}): CloudflarePlatformFactory {
   return {
     kind: "cloudflare",
     async create(env: CloudflareBindings): Promise<Platform> {
       const dbName = config.db ?? "DB"
       const d1 = env[dbName] as D1Database | undefined
-      if (!d1) throw new Error(`D1 binding yok: ${dbName}`)
+      if (!d1) throw new Error(`D1 binding is not configured: ${dbName}`)
       const { database, sql } = openCloudflareDatabase(d1)
 
       const storage = createCloudflareStorage({
@@ -84,7 +84,10 @@ export function cloudflare(config: CloudflareConfig = {}): CloudflarePlatformFac
           binding: env[config.queue ?? "JOBS"] as Queue | undefined,
         }),
         scheduler,
-        mailer: createCloudflareMailer({ binding: mailBinding }),
+        mailer: createCloudflareMailer({
+          binding: mailBinding,
+          from: env.EMAIL_FROM as string | undefined,
+        }),
         images: createCloudflareImages({ binding: imagesBinding }),
         ai: aiBinding ? { run: (model, input) => aiBinding.run(model, input) } : undefined,
         realtime: createCloudflareRealtime(),

@@ -15,12 +15,12 @@ import { createLocalStorage, type LocalStorageOptions } from "./storage-local.ts
 import { createS3Storage, type S3StorageOptions } from "./storage-s3.ts"
 
 export interface NodeConfig {
-  /** `file:` veya `libsql://` URL'i. */
+  /** `file:` or `libsql://` URL. */
   db: { url: string; authToken?: string }
   storage: LocalStorageOptions | S3StorageOptions
   cache?: { kind: "memory"; maxEntries?: number } | { kind: "sqlite" }
   rateLimit?: { kind: "memory" } | { kind: "sqlite" }
-  /** `false` disables mail; SMTP settings are read from `EMAIL_SMTP_*` variables. */
+  /** `false` disables mail; SMTP settings are read from `EMAIL_SMTP_*` environment variables. */
   mail?: { kind: "smtp"; from?: string } | false
   images?: boolean
   sandbox?: "workerd" | false
@@ -35,7 +35,7 @@ export interface NodePlatformFactory {
   create(): Promise<Platform>
 }
 
-/** Node/Bun/Docker profili: libSQL + yerel disk/S3 + SQLite. */
+/** Node/Bun/Docker profile: libSQL + local disk/S3 + SQLite. */
 export function node(config: NodeConfig): NodePlatformFactory {
   return {
     kind: "node",
@@ -64,7 +64,7 @@ export function node(config: NodeConfig): NodePlatformFactory {
       const smtp = {
         host: env.EMAIL_SMTP_HOST,
         port: env.EMAIL_SMTP_PORT ? Number(env.EMAIL_SMTP_PORT) : undefined,
-        secure: env.EMAIL_SMTP_SECURE === "true",
+        secure: env.EMAIL_SMTP_SECURE === undefined ? undefined : env.EMAIL_SMTP_SECURE === "true",
         user: env.EMAIL_SMTP_USER,
         pass: env.EMAIL_SMTP_PASS,
         from: config.mail === false ? env.EMAIL_FROM : (config.mail?.from ?? env.EMAIL_FROM),
