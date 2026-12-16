@@ -6,10 +6,14 @@ const mailAddressSchema = z.union([
   z.object({ email: z.string().min(1), name: z.string().optional() }),
 ])
 
-/** Same shape as the platform `MailMessage` (packages/platform/src/types/mailer.ts). */
+/** Same shape as the platform `MailMessage` (packages/platform/src/types/mailer.ts), plus cc/bcc. */
+const recipientSchema = z.union([mailAddressSchema, z.array(mailAddressSchema).min(1)])
+
 export const mailMessageSchema = z.object({
   from: mailAddressSchema.optional(),
-  to: z.union([mailAddressSchema, z.array(mailAddressSchema).min(1)]),
+  to: recipientSchema,
+  cc: recipientSchema.optional(),
+  bcc: recipientSchema.optional(),
   subject: z.string().min(1),
   text: z.string().optional(),
   html: z.string().optional(),

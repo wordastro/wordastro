@@ -38,7 +38,7 @@ describe("provider services", () => {
         mode: "exclusive",
         failMode: "closed",
         operations: ["send"],
-        providers: ["core-mailer"],
+        providers: ["core-mailer", "core-log-mailer"],
         active: "core-mailer",
       },
     ])
@@ -47,7 +47,7 @@ describe("provider services", () => {
   it("describes operation input and output JSON schemas", async () => {
     const description = await describeProvider(fakeContext(), "email@1")
     expect(description.ref).toBe("email@1")
-    expect(description.providers).toEqual(["core-mailer"])
+    expect(description.providers).toEqual(["core-mailer", "core-log-mailer"])
     expect(description.operations.send?.input.type).toBe("object")
     expect(description.operations.send?.output).toMatchObject({
       type: "object",
@@ -76,7 +76,7 @@ describe("provider services", () => {
         mode: "exclusive",
         failMode: "closed",
         operations: ["send"],
-        providers: ["core-mailer"],
+        providers: ["core-mailer", "core-log-mailer"],
         active: "core-mailer",
       },
     ])

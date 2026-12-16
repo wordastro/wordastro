@@ -4,6 +4,7 @@ import { eq } from "drizzle-orm"
 import { emailContract } from "../contracts/email.ts"
 import { CORE_CONTRACTS, type Providers } from "../contracts/index.ts"
 import { type ContractDefinition, type ContractRef, ProviderError } from "../contracts/types.ts"
+import { CORE_LOG_MAILER_ID, createLogMailer } from "./log-mailer.ts"
 import type { RemoteCallOptions } from "./remote.ts"
 import { loadRemoteProviders } from "./remote-register.ts"
 
@@ -129,11 +130,15 @@ export function createProviderRegistry(options: ProviderRegistryOptions = {}): P
     providerId: string,
     platform?: Platform,
   ): ProviderImpl | undefined {
-    if (!platform || providerId !== CORE_MAILER_ID) return undefined
+    if (!platform) return undefined
     if (contract.id !== emailContract.id || contract.version !== emailContract.version) {
       return undefined
     }
-    return { send: (input: unknown) => platform.mailer.send(input as MailMessage) }
+    if (providerId === CORE_MAILER_ID) {
+      return { send: (input: unknown) => platform.mailer.send(input as MailMessage) }
+    }
+    if (providerId === CORE_LOG_MAILER_ID) return createLogMailer(platform)
+    return undefined
   }
 
   const registry: ProviderRegistry = {
@@ -155,6 +160,7 @@ export function createProviderRegistry(options: ProviderRegistryOptions = {}): P
       const ids = new Set(impls.get(refOf(contract))?.keys() ?? [])
       if (contract.id === emailContract.id && contract.version === emailContract.version) {
         ids.add(CORE_MAILER_ID)
+        ids.add(CORE_LOG_MAILER_ID)
       }
       return [...ids]
     },

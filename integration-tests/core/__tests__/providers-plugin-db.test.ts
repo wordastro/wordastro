@@ -54,7 +54,7 @@ await describeEachTarget("plugin provider registration", (open) => {
 
     await unregisterPluginProviders(registry, client, "smtp")
 
-    expect(registry.providerIds("email@1")).toEqual(["core-mailer"])
+    expect(registry.providerIds("email@1")).toEqual(["core-mailer", "core-log-mailer"])
     const disabled = await db.all("SELECT status FROM providers WHERE plugin_id = ?", ["smtp"])
     expect(disabled).toEqual([{ status: "disabled" }])
     const optionRows = await db.all("SELECT key FROM options WHERE key = ?", ["provider:email@1"])
@@ -82,7 +82,7 @@ await describeEachTarget("plugin provider registration", (open) => {
     }).catch((reason) => reason)
 
     expect(error).toMatchObject({ code: "CONTRACT_CONFORMANCE_FAILED" })
-    expect(registry.providerIds("email@1")).toEqual(["core-mailer"])
+    expect(registry.providerIds("email@1")).toEqual(["core-mailer", "core-log-mailer"])
     const rows = await db.all("SELECT id FROM providers")
     expect(rows).toEqual([])
   })

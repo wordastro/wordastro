@@ -99,7 +99,7 @@ describe("registerPluginProviders", () => {
     expect(error).toBeInstanceOf(ProviderError)
     expect((error as ProviderError).code).toBe("CONTRACT_CONFORMANCE_FAILED")
     expect((error as ProviderError).message).toContain("valid message returns {id}")
-    expect(registry.providerIds("email@1")).toEqual(["core-mailer"])
+    expect(registry.providerIds("email@1")).toEqual(["core-mailer", "core-log-mailer"])
   })
 
   it("rejects unknown contracts before touching the database", async () => {

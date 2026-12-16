@@ -4,12 +4,13 @@ import { Hono } from "hono"
 import { z } from "zod"
 import { requireCapability } from "../auth/guard.ts"
 import type { AuthEnv } from "../auth/runtime.ts"
+import { proposeChangeset } from "../changesets/propose.ts"
 import { ProviderError } from "../contracts/types.ts"
 import type { HookEngine } from "../hooks/engine.ts"
 import { verifyCallbackToken } from "../providers/callback-token.ts"
 import { listProviderOutbox, providerOutboxListSchema } from "../providers/outbox-list.ts"
 import { fail, ok } from "../responses.ts"
-import { listProviders, selectProvider } from "../services/providers.ts"
+import { listProviders } from "../services/providers.ts"
 import { invalidInput, serviceContext } from "./service-context.ts"
 
 const selectBody = z.object({ providerId: z.string().trim().min(1).max(100) })
@@ -86,7 +87,15 @@ export function providerRoutes(hooks: HookEngine) {
         const ctx = await serviceContext(c, hooks)
         const { contract } = c.req.valid("param")
         const { providerId } = c.req.valid("json")
-        return ok(c, await selectProvider(ctx, contract, providerId))
+        return ok(
+          c,
+          await proposeChangeset(ctx, {
+            kind: "provider_select",
+            target: contract,
+            payload: { contract, providerId },
+            source: "user",
+          }),
+        )
       },
     )
 }

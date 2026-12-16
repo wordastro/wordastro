@@ -26,6 +26,10 @@ export {
   releaseHold,
 } from "./holds.ts"
 export {
+  CORE_LOG_MAILER_ID,
+  createLogMailer,
+} from "./log-mailer.ts"
+export {
   backoffMinutes,
   dispatchSoon,
   drainOutbox,

@@ -175,6 +175,6 @@ describe("provider registry", () => {
   it("lists registered provider ids including the built-in default", () => {
     const registry: ProviderRegistry = createProviderRegistry({ log: silent })
     registry.register("email@1", "acme-mail", { send: async () => ({ id: "1" }) })
-    expect(registry.providerIds("email@1")).toEqual(["acme-mail", "core-mailer"])
+    expect(registry.providerIds("email@1")).toEqual(["acme-mail", "core-mailer", "core-log-mailer"])
   })
 })
