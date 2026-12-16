@@ -22,6 +22,8 @@ export interface ServiceContext {
   providers: Providers
   /** Where the change comes from; `api` by default. */
   origin?: Origin
+  /** True when the caller is an AI tool or MCP request; AI cannot merge changesets. */
+  ai?: boolean
 }
 
 /** A business rule failure; routes turn it into the error envelope with `status`. */

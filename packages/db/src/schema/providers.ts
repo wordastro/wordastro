@@ -109,6 +109,29 @@ export const definitionRecords = sqliteTable(
   ],
 )
 
+/** Changeset Inbox rows: pending proposals awaiting a human merge/reject/revert (docs/03 §11.2). */
+export const changesets = sqliteTable(
+  "changesets",
+  {
+    id: text("id").primaryKey(),
+    kind: text("kind").notNull(),
+    target: text("target").notNull(),
+    diff: jsonText<Record<string, unknown>>("diff"),
+    capabilities: jsonText<string[]>("capabilities"),
+    allowedHosts: jsonText<string[]>("allowed_hosts"),
+    status: text("status").notNull().default("pending"),
+    source: text("source").notNull().default("user"),
+    authorId: text("author_id"),
+    decidedBy: text("decided_by"),
+    decidedAt: text("decided_at"),
+    createdAt: text("created_at").notNull(),
+  },
+  (table) => [index("changesets_status_created_idx").on(table.status, table.createdAt)],
+)
+
+export type Changeset = typeof changesets.$inferSelect
+export type NewChangeset = typeof changesets.$inferInsert
+
 export type Definition = typeof definitions.$inferSelect
 export type NewDefinition = typeof definitions.$inferInsert
 export type DefinitionRecord = typeof definitionRecords.$inferSelect

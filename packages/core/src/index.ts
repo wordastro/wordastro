@@ -6,6 +6,7 @@ export {
   type ProfileName,
 } from "./app.ts"
 export * from "./auth/index.ts"
+export * from "./changesets/service.ts"
 export { defineConfig, type WaConfig, type WaConfigInput, waConfigSchema } from "./config.ts"
 export * from "./contracts/index.ts"
 export * from "./definitions/index.ts"

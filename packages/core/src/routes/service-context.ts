@@ -22,6 +22,8 @@ export async function serviceContext(
     hooks,
     providers: providerRegistryFor(platform).bind(platform).providers,
     origin: { source: "api" },
+    // Bearer tokens are automation (AI/MCP); humans act through cookie sessions.
+    ai: state?.via === "token",
   }
 }
 

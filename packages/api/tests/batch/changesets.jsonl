@@ -1,0 +1,6 @@
+{"path":"/wa-api/changesets","headers":{"Authorization":"Basic !"},"expect":{"status":401,"body":{"success":false,"error":{"code":"UNAUTHENTICATED"}}}}
+{"method":"POST","path":"/wa-api/changesets","headers":{"Authorization":"Basic !"},"body":{},"expect":{"status":401,"body":{"success":false,"error":{"code":"UNAUTHENTICATED"}}}}
+{"method":"POST","path":"/wa-api/changesets/abc/merge","headers":{"Authorization":"Basic !"},"body":{},"expect":{"status":401,"body":{"success":false,"error":{"code":"UNAUTHENTICATED"}}}}
+{"method":"POST","path":"/wa-api/changesets/abc/reject","headers":{"Authorization":"Basic !"},"body":{},"expect":{"status":401,"body":{"success":false,"error":{"code":"UNAUTHENTICATED"}}}}
+{"method":"POST","path":"/wa-api/changesets/abc/revert","headers":{"Authorization":"Basic !"},"body":{},"expect":{"status":401,"body":{"success":false,"error":{"code":"UNAUTHENTICATED"}}}}
+{"method":"PUT","path":"/wa-api/changesets","expect":{"status":405,"body":{"success":false,"error":{"code":"METHOD_NOT_ALLOWED"}}}}

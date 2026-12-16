@@ -4,7 +4,6 @@ import { z } from "zod"
 import { requireCapability } from "../auth/guard.ts"
 import type { AuthEnv } from "../auth/runtime.ts"
 import {
-  activateDefinition,
   createDefinition,
   listDefinitions,
   runPublicDefinitionAction,
@@ -14,10 +13,6 @@ import { msg } from "../msg.ts"
 import { fail, ok } from "../responses.ts"
 import { invalidInput, serviceContext } from "./service-context.ts"
 
-const versionParam = z.object({
-  pluginId: z.string().min(1).max(64),
-  version: z.coerce.number().int().min(1),
-})
 const actionParam = z.object({
   pluginId: z.string().min(1).max(64),
   action: z.string().min(1).max(64),
@@ -26,7 +21,8 @@ const actionBody = z.record(z.string(), z.unknown())
 
 const ACTION_RATE_LIMIT = { limit: 20, windowMs: 60_000 }
 
-/** Tanım definition routes (docs/10 provider.md §3.1, §11, §16); public action route included. */
+/** Tanım definition routes (docs/10 provider.md §3.1, §11, §16); public action route included.
+ * The direct version-activate route was removed: admins merge a definition changeset instead. */
 export function definitionRoutes(hooks: HookEngine) {
   const admin = requireCapability("settings:manage")
   return new Hono<AuthEnv>()
@@ -40,16 +36,6 @@ export function definitionRoutes(hooks: HookEngine) {
       async (c) => {
         const ctx = await serviceContext(c, hooks)
         return ok(c, await createDefinition(ctx, c.req.valid("json")), 201)
-      },
-    )
-    .post(
-      "/definitions/:pluginId/versions/:version/activate",
-      admin,
-      zValidator("param", versionParam, invalidInput),
-      async (c) => {
-        const ctx = await serviceContext(c, hooks)
-        const { pluginId, version } = c.req.valid("param")
-        return ok(c, await activateDefinition(ctx, pluginId, version))
       },
     )
     .post(

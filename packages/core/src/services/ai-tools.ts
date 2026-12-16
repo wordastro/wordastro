@@ -3,6 +3,7 @@
 import type { BlockNode } from "@wa/blocks"
 import { z } from "zod"
 import { can } from "../auth/capabilities.ts"
+import { listChangesets, proposeChangeset } from "../changesets/service.ts"
 import { msg } from "../msg.ts"
 import { builderBriefSchema, builderBuildSchema, buildSite, planSite } from "./ai-builder.ts"
 import { editImage, generateImage, imageEditSchema, imageGenerateSchema } from "./ai-image.ts"
@@ -516,6 +517,38 @@ export const AI_TOOLS: AiTool[] = [
     run: async (ctx, input) => describeProvider(ctx, (input as { contract: string }).contract),
   },
   {
+    name: "definitions.draft",
+    description:
+      "Propose a definition body as a pending changeset; it is never activated automatically.",
+    capability: "settings:manage",
+    input: z.record(z.string(), z.unknown()),
+    run: async (ctx, input) => {
+      const value = input as Record<string, unknown>
+      const wrapped =
+        value.body &&
+        typeof value.body === "object" &&
+        !("id" in value) &&
+        !("collections" in value)
+      const payload = wrapped ? (value.body as Record<string, unknown>) : value
+      const target = wrapped && typeof value.target === "string" ? value.target : undefined
+      return proposeChangeset(
+        { ...ctx, ai: true },
+        { kind: "definition", target, payload, source: "ai" },
+      )
+    },
+  },
+  {
+    name: "changesets.list",
+    description: "List pending and decided changesets in the Inbox.",
+    capability: "settings:manage",
+    input: z.object({
+      status: z.enum(["pending", "merged", "rejected", "reverted"]).optional(),
+      page: z.coerce.number().int().min(1).default(1),
+    }),
+    run: async (ctx, input) =>
+      listChangesets({ ...ctx, ai: true }, input as { status?: string; page?: number }),
+  },
+  {
     name: "seo.get",
     description: "Read the search metadata saved on an entry.",
     capability: "content:read",
@@ -598,5 +631,6 @@ export async function callTool(ctx: ServiceContext, name: string, args: unknown)
   if (!tool) throw new ServiceError(404, "TOOL_NOT_FOUND", `Unknown tool: ${name}`)
   requireCan(ctx, tool.capability)
   const parsed = parseInput(tool.input, args ?? {})
-  return await tool.run(ctx, parsed as never)
+  const aiContext = { ...ctx, ai: true }
+  return await tool.run(aiContext, parsed as never)
 }

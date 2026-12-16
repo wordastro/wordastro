@@ -89,7 +89,8 @@ function fieldZod(field: DefinitionField): z.ZodType {
 }
 
 function collectionSchema(fields: DefinitionField[]): z.ZodObject<Record<string, z.ZodType>> {
-  return z.object(Object.fromEntries(fields.map((field) => [field.name, fieldZod(field)])))
+  const visible = fields.filter((field) => field.hidden !== true)
+  return z.object(Object.fromEntries(visible.map((field) => [field.name, fieldZod(field)])))
 }
 
 function parseCollectionInput(
@@ -103,7 +104,8 @@ function parseCollectionInput(
       validate: `Unknown collection: ${collectionName}`,
     })
   }
-  const parsed = collectionSchema(collection.fields).safeParse(input ?? {})
+  const fields = collection.hidden ? [] : collection.fields
+  const parsed = collectionSchema(fields).safeParse(input ?? {})
   if (!parsed.success) {
     const fields: Record<string, string> = {}
     for (const issue of parsed.error.issues) {

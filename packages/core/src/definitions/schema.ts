@@ -30,6 +30,7 @@ const fieldSchema = z
     max: z.number().optional(),
     pattern: z.string().max(200, "Pattern is too long").optional(),
     options: z.array(z.string().max(200)).max(200).optional(),
+    hidden: z.boolean().optional(),
   })
   .strict()
   .superRefine((field, ctx) => {
@@ -57,7 +58,9 @@ const fieldSchema = z
     }
   })
 
-const collectionSchema = z.object({ fields: z.array(fieldSchema).max(200) }).strict()
+const collectionSchema = z
+  .object({ fields: z.array(fieldSchema).max(200), hidden: z.boolean().optional() })
+  .strict()
 
 const pathSchema = z
   .string()

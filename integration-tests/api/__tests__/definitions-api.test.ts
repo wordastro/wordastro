@@ -22,6 +22,11 @@ interface VersionView {
   status: string
 }
 
+interface CreateView {
+  changeset: { id: string; status: string; kind: string }
+  definition: VersionView
+}
+
 interface RunView {
   response: Record<string, unknown>
   events: string[]
@@ -64,8 +69,13 @@ await describeEachTarget("definitions API", (openDb) => {
 
     const created = await call(app, "/wa-api/definitions", { body: fixture, cookie: admin })
     expect(created.status).toBe(201)
-    const draft = (await json<Envelope<VersionView>>(created)).data
-    expect(draft).toMatchObject({ pluginId: "contact-form", version: 1, status: "draft" })
+    const draft = (await json<Envelope<CreateView>>(created)).data
+    expect(draft.definition).toMatchObject({
+      pluginId: "contact-form",
+      version: 1,
+      status: "draft",
+    })
+    expect(draft.changeset).toMatchObject({ kind: "definition", status: "pending" })
 
     const listed = await call(app, "/wa-api/definitions", { cookie: admin })
     expect(listed.status).toBe(200)
@@ -74,12 +84,12 @@ await describeEachTarget("definitions API", (openDb) => {
     expect(groups[0]?.pluginId).toBe("contact-form")
     expect(groups[0]?.versions.map((item) => item.version)).toEqual([1])
 
-    const activated = await call(app, "/wa-api/definitions/contact-form/versions/1/activate", {
+    const activated = await call(app, `/wa-api/changesets/${draft.changeset.id}/merge`, {
       method: "POST",
       cookie: admin,
     })
     expect(activated.status).toBe(200)
-    expect((await json<Envelope<VersionView>>(activated)).data.status).toBe("active")
+    expect((await json<Envelope<{ status: string }>>(activated)).data.status).toBe("merged")
 
     const submitted = await call(app, "/wa-api/definitions/contact-form/actions/submit", {
       body: {
@@ -168,8 +178,9 @@ await describeEachTarget("definitions API", (openDb) => {
     }
     const second = await call(app, "/wa-api/definitions", { body: v2Body, cookie: admin })
     expect(second.status).toBe(201)
-    expect((await json<Envelope<VersionView>>(second)).data.version).toBe(2)
-    const activatedV2 = await call(app, "/wa-api/definitions/contact-form/versions/2/activate", {
+    const secondData = (await json<Envelope<CreateView>>(second)).data
+    expect(secondData.definition.version).toBe(2)
+    const activatedV2 = await call(app, `/wa-api/changesets/${secondData.changeset.id}/merge`, {
       method: "POST",
       cookie: admin,
     })

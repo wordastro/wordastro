@@ -22,6 +22,7 @@ const READ_TOOLS = new Set([
   "menus.get",
   "providers.list",
   "providers.describe",
+  "changesets.list",
 ])
 
 /** MCP Streamable HTTP endpoint (docs/09 §4): OAuth 2.1 tokens or Bearer API tokens. */
@@ -53,7 +54,11 @@ export function mcpRoutes(hooks: HookEngine) {
     .post("/mcp", requireUser(), zValidator("json", mcpRequestSchema, invalidInput), async (c) => {
       const request = c.req.valid("json")
       if (request.id === undefined) return c.body(null, 202)
-      const ctx = await serviceContext(c, hooks)
+      const ctx = {
+        ...(await serviceContext(c, hooks)),
+        origin: { source: "mcp" as const },
+        ai: true,
+      }
       if (request.method === "tools/call" && ctx.user) {
         const state = c.get("waAuthState")
         const params =

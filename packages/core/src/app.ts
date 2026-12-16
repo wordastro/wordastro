@@ -7,6 +7,7 @@ import { fail, ok } from "./responses.ts"
 import { aiRoutes } from "./routes/ai.ts"
 import { apiTokenRoutes } from "./routes/api-tokens.ts"
 import { authRoutes } from "./routes/auth.ts"
+import { changesetRoutes } from "./routes/changesets.ts"
 import { collectionRoutes } from "./routes/collections.ts"
 import { commentRoutes } from "./routes/comments.ts"
 import { componentRoutes } from "./routes/components.ts"
@@ -55,6 +56,7 @@ const routeTable: Record<string, ReadonlySet<string>> = {
   "/wa-api/options": new Set(["GET", "HEAD", "PATCH"]),
   "/wa-api/providers": new Set(["GET", "HEAD"]),
   "/wa-api/definitions": new Set(["GET", "HEAD", "POST"]),
+  "/wa-api/changesets": new Set(["GET", "HEAD", "POST"]),
   "/wa-api/providers/callback": new Set(["POST"]),
   "/wa-api/providers/outbox": new Set(["GET", "HEAD"]),
   "/wa-api/media": new Set(["GET", "HEAD", "POST"]),
@@ -139,6 +141,7 @@ function typedRoutes(
     .route("/", optionsRoutes(hooks))
     .route("/", providerRoutes(hooks))
     .route("/", definitionRoutes(hooks))
+    .route("/", changesetRoutes(hooks))
     .route("/", mediaRoutes(hooks))
     .route("/", commentRoutes(hooks))
     .route("/", componentRoutes(hooks))

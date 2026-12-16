@@ -2,6 +2,7 @@
 import { auditLog, definitions, nowIso, ulid } from "@wa/db"
 import { and, asc, eq } from "drizzle-orm"
 import { z } from "zod"
+import { proposeChangeset } from "../changesets/service.ts"
 import {
   notFound,
   parseInput,
@@ -78,33 +79,22 @@ function unwrapCreateInput(input: Record<string, unknown>): CreateEnvelope {
   return { body: input, source: "user" }
 }
 
-/** Creates the next draft version of a definition body; `body.id` is the plugin id. */
+/** Proposes a definition changeset; POST /definitions returns both the changeset and draft. */
 export async function createDefinition(
   ctx: ServiceContext,
   input: Record<string, unknown>,
-): Promise<DefinitionVersionView> {
-  const user = requireCan(ctx, "settings:manage")
-  const { body: rawBody, source } = unwrapCreateInput(input)
-  const parsed = parseInput(definitionBodySchema, rawBody)
-  const db = ctx.platform.db.client
-  const existing = await db
-    .select({ version: definitions.version })
-    .from(definitions)
-    .where(eq(definitions.pluginId, parsed.id))
-  const nextVersion = Math.max(0, ...existing.map((row) => row.version)) + 1
-  const body: DefinitionBody = { ...parsed, version: nextVersion }
-  const row = {
-    id: ulid(),
-    pluginId: parsed.id,
-    version: nextVersion,
-    body,
-    status: "draft",
+): Promise<{
+  changeset: Awaited<ReturnType<typeof proposeChangeset>>["changeset"]
+  definition: DefinitionVersionView
+}> {
+  const { body, source } = unwrapCreateInput(input)
+  const result = await proposeChangeset(ctx, {
+    kind: "definition",
+    payload: body,
     source,
-    createdBy: user.id,
-    createdAt: nowIso(),
-  }
-  await db.insert(definitions).values(row)
-  return { ...row, body }
+  })
+  const definition = result.definition as DefinitionVersionView
+  return { changeset: result.changeset, definition }
 }
 
 /** Activates one version, archiving the previous active one in the same batch, plus audit. */
