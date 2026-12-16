@@ -74,7 +74,7 @@ export async function verifyCallbackToken(
   const body = token.slice(0, separator)
   const signature = token.slice(separator + 1)
   const provided = base64UrlDecode(signature)
-  if (!provided) throw invalidToken()
+  if (!provided || base64UrlEncode(provided) !== signature) throw invalidToken()
   const expected = await hmacSha256(signingKey(key), body)
   if (!constantTimeEqual(expected, provided)) throw invalidToken()
 

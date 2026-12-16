@@ -56,10 +56,31 @@ describe("callback token", () => {
     await expect(verifyCallbackToken(key, `${body}x.${signature}`)).rejects.toMatchObject({
       code: "PROVIDER_SIGNATURE_INVALID",
     })
-    await expect(
-      verifyCallbackToken(key, `${body}.${signature?.slice(0, -1)}x`),
-    ).rejects.toMatchObject({ code: "PROVIDER_SIGNATURE_INVALID" })
+    const sig = signature ?? ""
+    const middle = Math.floor(sig.length / 2)
+    const replacement = sig[middle] === "A" ? "B" : "A"
+    const tampered = `${sig.slice(0, middle)}${replacement}${sig.slice(middle + 1)}`
+    await expect(verifyCallbackToken(key, `${body}.${tampered}`)).rejects.toMatchObject({
+      code: "PROVIDER_SIGNATURE_INVALID",
+    })
     await expect(verifyCallbackToken("another-key", token)).rejects.toMatchObject({
+      code: "PROVIDER_SIGNATURE_INVALID",
+    })
+  })
+
+  it("rejects a non-canonical base64url signature that decodes to the right bytes", async () => {
+    const token = await issueCallbackToken(key, {
+      providerId: "acme-rental",
+      permissions: ["log"],
+    })
+    const [body, signature = ""] = token.split(".")
+    const alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_"
+    const last = signature.at(-1) ?? ""
+    const lastIndex = alphabet.indexOf(last)
+    const alternateIndex = (lastIndex & 0b110000) | ((lastIndex + 1) & 0b1111)
+    const nonCanonical = `${signature.slice(0, -1)}${alphabet[alternateIndex]}`
+    expect(nonCanonical).not.toBe(signature)
+    await expect(verifyCallbackToken(key, `${body}.${nonCanonical}`)).rejects.toMatchObject({
       code: "PROVIDER_SIGNATURE_INVALID",
     })
   })
