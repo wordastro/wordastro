@@ -5116,3 +5116,145 @@ msgstr "Sağlayıcılar"
 #: ../../apps/web/src/components/admin/providers/ProviderCard.astro
 msgid "Registered providers"
 msgstr "Kayıtlı sağlayıcılar"
+
+#: ../../apps/web/src/components/admin/inbox/ChangesetCard.astro
+msgid "Added"
+msgstr "Eklendi"
+
+#: ../../apps/web/src/components/admin/inbox/AttentionJobs.astro
+msgid "Attempts"
+msgstr "Denemeler"
+
+#: ../../apps/web/src/components/admin/inbox/ChangesetCard.astro
+msgid "Hidden"
+msgstr "Gizlendi"
+
+#: ../../apps/web/src/pages/wa-admin/settings/inbox.astro
+msgid "Inbox"
+msgstr "Gelen Kutusu"
+
+#: ../../apps/web/src/pages/wa-admin/settings/inbox.astro
+msgid "Invalid request"
+msgstr "Geçersiz istek"
+
+#: ../../apps/web/src/components/admin/inbox/ChangesetCard.astro
+msgid "Kind"
+msgstr "Tür"
+
+#: ../../apps/web/src/components/admin/inbox/AttentionJobs.astro
+msgid "Last error"
+msgstr "Son hata"
+
+#: ../../apps/web/src/components/admin/inbox/ChangesetCard.astro
+msgid "Merge"
+msgstr "Birleştir"
+
+#: ../../apps/web/src/pages/wa-admin/settings/inbox.astro
+msgid "Merged."
+msgstr "Birleştirildi."
+
+#: ../../apps/web/src/pages/wa-admin/settings/inbox.astro
+msgid "No pending changes."
+msgstr "Bekleyen değişiklik yok."
+
+#: ../../apps/web/src/components/admin/inbox/AttentionFlows.astro
+#: ../../apps/web/src/components/admin/inbox/AttentionJobs.astro
+msgid "Nothing needs attention."
+msgstr "İlgi bekleyen bir şey yok."
+
+#: ../../apps/web/src/pages/wa-admin/settings/inbox.astro
+msgid "Outbox jobs"
+msgstr "Giden kutusu işleri"
+
+#: ../../apps/web/src/pages/wa-admin/settings/inbox.astro
+msgid "Pending changes"
+msgstr "Bekleyen değişiklikler"
+
+#: ../../apps/web/src/components/admin/inbox/AttentionFlows.astro
+#: ../../apps/web/src/pages/wa-admin/settings/inbox.astro
+msgid "Provider flows"
+msgstr "Sağlayıcı akışları"
+
+#: ../../apps/web/src/components/admin/inbox/ChangesetCard.astro
+msgid "Reject"
+msgstr "Reddet"
+
+#: ../../apps/web/src/pages/wa-admin/settings/inbox.astro
+msgid "Rejected."
+msgstr "Reddedildi."
+
+#: ../../apps/web/src/components/admin/inbox/ChangesetCard.astro
+msgid "Revert"
+msgstr "Geri al"
+
+#: ../../apps/web/src/pages/wa-admin/settings/inbox.astro
+msgid "Reverted."
+msgstr "Geri alındı."
+
+#: ../../apps/web/src/pages/wa-admin/settings/inbox.astro
+msgid "Review proposed changes and items that need attention."
+msgstr "Önerilen değişiklikleri ve ilgi bekleyen öğeleri inceleyin."
+
+#: ../../apps/web/src/components/admin/inbox/ChangesetCard.astro
+msgid "Source"
+msgstr "Kaynak"
+
+#: ../../apps/web/src/components/admin/inbox/AttentionFlows.astro
+msgid "Step"
+msgstr "Adım"
+
+#: ../../apps/web/src/components/admin/inbox/AttentionFlows.astro
+msgid "Trigger"
+msgstr "Tetikleyici"
+
+#: ../../apps/web/src/components/admin/inbox/ChangesetCard.astro
+msgid "ai"
+msgstr "Yapay zeka"
+
+#: ../../apps/web/src/components/admin/inbox/ChangesetCard.astro
+msgid "definition"
+msgstr "Tanım"
+
+#: ../../apps/web/src/components/admin/inbox/AttentionJobs.astro
+msgid "done"
+msgstr "Tamamlandı"
+
+#: ../../apps/web/src/components/admin/inbox/AttentionJobs.astro
+msgid "failed"
+msgstr "Başarısız"
+
+#: ../../apps/web/src/components/admin/inbox/ChangesetCard.astro
+msgid "mcp"
+msgstr "MCP"
+
+#: ../../apps/web/src/components/admin/inbox/ChangesetCard.astro
+msgid "merged"
+msgstr "Birleştirildi"
+
+#: ../../apps/web/src/components/admin/inbox/AttentionFlows.astro
+msgid "needs_attention"
+msgstr "İlgi bekliyor"
+
+#: ../../apps/web/src/components/admin/inbox/ChangesetCard.astro
+msgid "pending"
+msgstr "Bekliyor"
+
+#: ../../apps/web/src/components/admin/inbox/ChangesetCard.astro
+msgid "provider_select"
+msgstr "Sağlayıcı seçimi"
+
+#: ../../apps/web/src/components/admin/inbox/AttentionJobs.astro
+msgid "queued"
+msgstr "Kuyrukta"
+
+#: ../../apps/web/src/components/admin/inbox/ChangesetCard.astro
+msgid "rejected"
+msgstr "Reddedildi"
+
+#: ../../apps/web/src/components/admin/inbox/ChangesetCard.astro
+msgid "reverted"
+msgstr "Geri alındı"
+
+#: ../../apps/web/src/components/admin/inbox/ChangesetCard.astro
+msgid "user"
+msgstr "Kullanıcı"

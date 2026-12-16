@@ -16,6 +16,10 @@ export {
   startFlow,
 } from "./flows.ts"
 export {
+  type AttentionFlowView,
+  listAttentionFlows,
+} from "./flows-list.ts"
+export {
   type AcquireHoldInput,
   acquireHold,
   purgeExpiredHolds,

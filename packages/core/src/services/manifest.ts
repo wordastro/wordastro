@@ -283,6 +283,7 @@ const coreTail: MenuDef[] = [
       "Privacy",
       "Security",
       "SEO",
+      "Inbox",
       "Providers",
       "Site",
     ].map((label) => ({

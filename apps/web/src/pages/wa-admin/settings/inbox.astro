@@ -1,0 +1,78 @@
+---
+import AdminLayout from "@wa/admin/AdminLayout.astro"
+import * as core from "@wa/core"
+import { Alert, AlertDescription } from "@wa/ui"
+import AttentionFlows from "@/components/admin/inbox/AttentionFlows.astro"
+import AttentionJobs from "@/components/admin/inbox/AttentionJobs.astro"
+import ChangesetCard from "@/components/admin/inbox/ChangesetCard.astro"
+import { requireAdmin } from "@/lib/admin"
+
+export const prerender = false
+
+const admin = await requireAdmin(Astro, "settings:manage")
+if (admin instanceof Response) return admin
+const { ctx, manifest, i18n } = admin
+const { t } = i18n
+const BASE = "/wa-admin/settings/inbox"
+const { mergeChangeset: merge, rejectChangeset: reject, revertChangeset: revert } = core
+const ACTIONS = { merge, reject, revert }
+const NOTE: Record<string, string> = { merge: "Merged.", reject: "Rejected.", revert: "Reverted." }
+let notice: { kind: "success" | "error"; message: string } | null = null
+const updated = Astro.url.searchParams.get("updated") ?? ""
+if (NOTE[updated]) notice = { kind: "success", message: t(NOTE[updated]) }
+
+if (Astro.request.method === "POST") {
+  const form = await Astro.request.formData()
+  const intent = String(form.get("intent") ?? "").trim()
+  const id = String(form.get("id") ?? "").trim()
+  const action = ACTIONS[intent as keyof typeof ACTIONS]
+  if (!action) {
+    notice = { kind: "error", message: t("Invalid request") }
+    Astro.response.status = 400
+  } else {
+    try {
+      await action(ctx, id)
+      return Astro.redirect(`${BASE}?updated=${intent}`, 303)
+    } catch (error) {
+      if (!(error instanceof core.ServiceError)) throw error
+      notice = { kind: "error", message: error.message }
+      Astro.response.status = error.status
+    }
+  }
+}
+
+const pending = await core.listChangesets(ctx, { status: "pending" })
+const merged = await core.listChangesets(ctx, { status: "merged" })
+const mergedDefinitions = merged.items.filter((item) => item.kind === "definition")
+const outbox = await core.listProviderOutbox(ctx, { perPage: 100 })
+const attentionJobs = outbox.items.filter((job) => job.needsAttention)
+const flows = await core.listAttentionFlows(ctx)
+---
+
+<AdminLayout manifest={manifest} title="Inbox">
+  <h1 class="pt-[9px] pb-1 me-[5px] text-admin-title font-normal text-wa-heading">{t("Inbox")}</h1>
+  <p class="mb-4 text-admin text-muted-foreground">{t("Review proposed changes and items that need attention.")}</p>
+  {notice && (
+    <Alert variant={notice.kind === "success" ? "success" : "destructive"} role="status" class="mb-4 px-3 py-2">
+      <AlertDescription>{t(notice.message)}</AlertDescription>
+    </Alert>
+  )}
+  <section class="mb-6 flex flex-col gap-3">
+    <h2 class="text-admin-xl font-normal text-wa-heading">{t("Pending changes")}</h2>
+    <div class="flex flex-col gap-3" data-pending-changes>
+      {pending.items.length === 0
+        ? <p class="text-admin text-muted-foreground">{t("No pending changes.")}</p>
+        : pending.items.map((changeset) => <ChangesetCard changeset={changeset} />)}
+    </div>
+    {mergedDefinitions.length > 0 &&
+      mergedDefinitions.map((changeset) => <ChangesetCard changeset={changeset} />)}
+  </section>
+  <section class="mb-6 flex flex-col gap-3">
+    <h2 class="text-admin-xl font-normal text-wa-heading">{t("Outbox jobs")}</h2>
+    <AttentionJobs jobs={attentionJobs} />
+  </section>
+  <section class="flex flex-col gap-3">
+    <h2 class="text-admin-xl font-normal text-wa-heading">{t("Provider flows")}</h2>
+    <AttentionFlows flows={flows} />
+  </section>
+</AdminLayout>

@@ -1,0 +1,43 @@
+---
+import type { ProviderOutboxJobView } from "@wa/core"
+import { i18nOf } from "@wa/i18n"
+import { Badge, Card, CardContent, CardHeader, CardTitle } from "@wa/ui"
+import { formatDate } from "@/lib/admin"
+
+interface Props {
+  jobs: ProviderOutboxJobView[]
+}
+
+const { jobs } = Astro.props
+const { t, dateLocale } = i18nOf(Astro.locals)
+---
+
+{jobs.length === 0 ? (
+  <p class="text-admin text-muted-foreground">{t("Nothing needs attention.")}</p>
+) : (
+  <div class="flex flex-col gap-3" data-attention-jobs>
+    {jobs.map((job) => (
+      <Card data-outbox-job={job.id}>
+        <CardHeader class="gap-2">
+          <div class="flex flex-wrap items-center gap-2">
+            <CardTitle class="font-mono text-admin-lg text-wa-heading">{job.hook}</CardTitle>
+            <Badge variant="destructive">{t(job.status)}</Badge>
+          </div>
+          <p class="text-admin text-muted-foreground">
+            {formatDate(job.scheduledAt, dateLocale, true)}
+          </p>
+        </CardHeader>
+        <CardContent class="flex flex-col gap-1 text-admin">
+          <p>
+            <span class="text-wa-heading">{t("Attempts")}:</span> {job.attempts}
+          </p>
+          {job.lastError && (
+            <p class="break-words">
+              <span class="text-wa-heading">{t("Last error")}:</span> {job.lastError}
+            </p>
+          )}
+        </CardContent>
+      </Card>
+    ))}
+  </div>
+)}

@@ -1,0 +1,80 @@
+---
+import type { ChangesetView } from "@wa/core"
+import { i18nOf } from "@wa/i18n"
+import { Badge, Button, Card, CardContent, CardHeader, CardTitle } from "@wa/ui"
+import { formatDate } from "@/lib/admin"
+
+interface Props {
+  changeset: ChangesetView
+}
+
+const { changeset } = Astro.props
+const { t, dateLocale } = i18nOf(Astro.locals)
+const pending = changeset.status === "pending"
+const diff = changeset.diff ?? {}
+const strings = (value: unknown): string[] =>
+  Array.isArray(value) ? value.filter((item): item is string => typeof item === "string") : []
+const added = strings(diff.added)
+const hidden = strings(diff.hidden)
+const labels = "text-wa-heading"
+---
+
+<Card data-changeset-card={changeset.id} data-changeset-status={changeset.status}>
+  <CardHeader class="gap-2">
+    <div class="flex flex-wrap items-center gap-2">
+      <CardTitle class="font-mono text-admin-lg text-wa-heading">{changeset.target}</CardTitle>
+      <Badge variant="outline">{t(changeset.kind)}</Badge>
+      <Badge variant={pending ? "secondary" : "outline"}>{t(changeset.status)}</Badge>
+    </div>
+    <dl class="grid gap-1 text-admin text-muted-foreground sm:grid-cols-3">
+      <div class="flex gap-1.5">
+        <dt class={labels}>{t("Source")}</dt>
+        <dd>{t(changeset.source)}</dd>
+      </div>
+      <div class="flex gap-1.5">
+        <dt class={labels}>{t("Created")}</dt>
+        <dd>{formatDate(changeset.createdAt, dateLocale)}</dd>
+      </div>
+      <div class="flex gap-1.5">
+        <dt class={labels}>{t("Kind")}</dt>
+        <dd>{t(changeset.kind)}</dd>
+      </div>
+    </dl>
+  </CardHeader>
+  <CardContent class="flex flex-col gap-3">
+    {(added.length > 0 || hidden.length > 0) && (
+      <div class="flex flex-col gap-1 text-admin">
+        {added.length > 0 && (
+          <p>
+            <span class={labels}>{t("Added")}:</span> {added.join(", ")}
+          </p>
+        )}
+        {hidden.length > 0 && (
+          <p>
+            <span class={labels}>{t("Hidden")}:</span> {hidden.join(", ")}
+          </p>
+        )}
+      </div>
+    )}
+    {pending ? (
+      <div class="flex flex-wrap gap-2">
+        <form method="post">
+          <input type="hidden" name="intent" value="merge" />
+          <input type="hidden" name="id" value={changeset.id} />
+          <Button type="submit">{t("Merge")}</Button>
+        </form>
+        <form method="post">
+          <input type="hidden" name="intent" value="reject" />
+          <input type="hidden" name="id" value={changeset.id} />
+          <Button type="submit" variant="outline">{t("Reject")}</Button>
+        </form>
+      </div>
+    ) : (
+      <form method="post">
+        <input type="hidden" name="intent" value="revert" />
+        <input type="hidden" name="id" value={changeset.id} />
+        <Button type="submit" variant="outline">{t("Revert")}</Button>
+      </form>
+    )}
+  </CardContent>
+</Card>

@@ -5116,3 +5116,145 @@ msgstr "Providers"
 #: ../../apps/web/src/components/admin/providers/ProviderCard.astro
 msgid "Registered providers"
 msgstr "Registered providers"
+
+#: ../../apps/web/src/components/admin/inbox/ChangesetCard.astro
+msgid "Added"
+msgstr "Added"
+
+#: ../../apps/web/src/components/admin/inbox/AttentionJobs.astro
+msgid "Attempts"
+msgstr "Attempts"
+
+#: ../../apps/web/src/components/admin/inbox/ChangesetCard.astro
+msgid "Hidden"
+msgstr "Hidden"
+
+#: ../../apps/web/src/pages/wa-admin/settings/inbox.astro
+msgid "Inbox"
+msgstr "Inbox"
+
+#: ../../apps/web/src/pages/wa-admin/settings/inbox.astro
+msgid "Invalid request"
+msgstr "Invalid request"
+
+#: ../../apps/web/src/components/admin/inbox/ChangesetCard.astro
+msgid "Kind"
+msgstr "Kind"
+
+#: ../../apps/web/src/components/admin/inbox/AttentionJobs.astro
+msgid "Last error"
+msgstr "Last error"
+
+#: ../../apps/web/src/components/admin/inbox/ChangesetCard.astro
+msgid "Merge"
+msgstr "Merge"
+
+#: ../../apps/web/src/pages/wa-admin/settings/inbox.astro
+msgid "Merged."
+msgstr "Merged."
+
+#: ../../apps/web/src/pages/wa-admin/settings/inbox.astro
+msgid "No pending changes."
+msgstr "No pending changes."
+
+#: ../../apps/web/src/components/admin/inbox/AttentionFlows.astro
+#: ../../apps/web/src/components/admin/inbox/AttentionJobs.astro
+msgid "Nothing needs attention."
+msgstr "Nothing needs attention."
+
+#: ../../apps/web/src/pages/wa-admin/settings/inbox.astro
+msgid "Outbox jobs"
+msgstr "Outbox jobs"
+
+#: ../../apps/web/src/pages/wa-admin/settings/inbox.astro
+msgid "Pending changes"
+msgstr "Pending changes"
+
+#: ../../apps/web/src/components/admin/inbox/AttentionFlows.astro
+#: ../../apps/web/src/pages/wa-admin/settings/inbox.astro
+msgid "Provider flows"
+msgstr "Provider flows"
+
+#: ../../apps/web/src/components/admin/inbox/ChangesetCard.astro
+msgid "Reject"
+msgstr "Reject"
+
+#: ../../apps/web/src/pages/wa-admin/settings/inbox.astro
+msgid "Rejected."
+msgstr "Rejected."
+
+#: ../../apps/web/src/components/admin/inbox/ChangesetCard.astro
+msgid "Revert"
+msgstr "Revert"
+
+#: ../../apps/web/src/pages/wa-admin/settings/inbox.astro
+msgid "Reverted."
+msgstr "Reverted."
+
+#: ../../apps/web/src/pages/wa-admin/settings/inbox.astro
+msgid "Review proposed changes and items that need attention."
+msgstr "Review proposed changes and items that need attention."
+
+#: ../../apps/web/src/components/admin/inbox/ChangesetCard.astro
+msgid "Source"
+msgstr "Source"
+
+#: ../../apps/web/src/components/admin/inbox/AttentionFlows.astro
+msgid "Step"
+msgstr "Step"
+
+#: ../../apps/web/src/components/admin/inbox/AttentionFlows.astro
+msgid "Trigger"
+msgstr "Trigger"
+
+#: ../../apps/web/src/components/admin/inbox/ChangesetCard.astro
+msgid "ai"
+msgstr "ai"
+
+#: ../../apps/web/src/components/admin/inbox/ChangesetCard.astro
+msgid "definition"
+msgstr "definition"
+
+#: ../../apps/web/src/components/admin/inbox/AttentionJobs.astro
+msgid "done"
+msgstr "done"
+
+#: ../../apps/web/src/components/admin/inbox/AttentionJobs.astro
+msgid "failed"
+msgstr "failed"
+
+#: ../../apps/web/src/components/admin/inbox/ChangesetCard.astro
+msgid "mcp"
+msgstr "mcp"
+
+#: ../../apps/web/src/components/admin/inbox/ChangesetCard.astro
+msgid "merged"
+msgstr "merged"
+
+#: ../../apps/web/src/components/admin/inbox/AttentionFlows.astro
+msgid "needs_attention"
+msgstr "needs_attention"
+
+#: ../../apps/web/src/components/admin/inbox/ChangesetCard.astro
+msgid "pending"
+msgstr "pending"
+
+#: ../../apps/web/src/components/admin/inbox/ChangesetCard.astro
+msgid "provider_select"
+msgstr "provider_select"
+
+#: ../../apps/web/src/components/admin/inbox/AttentionJobs.astro
+msgid "queued"
+msgstr "queued"
+
+#: ../../apps/web/src/components/admin/inbox/ChangesetCard.astro
+msgid "rejected"
+msgstr "rejected"
+
+#: ../../apps/web/src/components/admin/inbox/ChangesetCard.astro
+msgid "reverted"
+msgstr "reverted"
+
+#: ../../apps/web/src/components/admin/inbox/ChangesetCard.astro
+msgid "user"
+msgstr "user"
