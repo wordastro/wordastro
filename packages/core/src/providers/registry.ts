@@ -4,6 +4,7 @@ import { eq } from "drizzle-orm"
 import { emailContract } from "../contracts/email.ts"
 import { CORE_CONTRACTS, type Providers } from "../contracts/index.ts"
 import { type ContractDefinition, type ContractRef, ProviderError } from "../contracts/types.ts"
+import { loadRemoteProviders } from "./remote-register.ts"
 
 export const PROVIDER_CALL_LIMIT = 10
 export const CORE_MAILER_ID = "core-mailer"
@@ -18,6 +19,8 @@ export interface ProviderLogger {
 export interface ProviderRegistryOptions {
   contracts?: readonly ContractDefinition[]
   log?: ProviderLogger
+  /** Runs once lazily at bind time (remote provider rows loaded from the database). */
+  prepare?: (registry: ProviderRegistry) => Promise<void>
 }
 
 /** One request's view of the registry: its own call counter and selection cache. */
@@ -66,6 +69,21 @@ export function createProviderRegistry(options: ProviderRegistryOptions = {}): P
   const impls = new Map<string, Map<string, ProviderImpl>>()
   const defaults = new Map<string, string>()
   const log = options.log ?? console
+  let prepared: Promise<void> | null = null
+
+  function ensurePrepared(): Promise<void> {
+    const prepare = options.prepare
+    if (!prepare) return Promise.resolve()
+    if (!prepared) {
+      prepared = Promise.resolve()
+        .then(() => prepare(registry))
+        .catch((error: unknown) => {
+          const message = error instanceof Error ? error.message : String(error)
+          log.warn(`[providers] prepare failed: ${message}`)
+        })
+    }
+    return prepared
+  }
 
   for (const contract of definitions.values()) {
     if (contract.id === emailContract.id && contract.version === emailContract.version) {
@@ -142,12 +160,14 @@ export function createProviderRegistry(options: ProviderRegistryOptions = {}): P
     bind(platform?: Platform): ProviderBinding {
       let calls = 0
       const selections = new Map<string, Promise<string | null>>()
+      if (options.prepare) void ensurePrepared()
 
       function readSelection(contract: ContractDefinition): Promise<string | null> {
         const ref = refOf(contract)
         const cached = selections.get(ref)
         if (cached) return cached
         const pending = (async () => {
+          await ensurePrepared()
           if (platform) {
             const [row] = await platform.db.client
               .select({ value: optionsTable.value })
@@ -249,7 +269,12 @@ const appRegistries = new WeakMap<object, ProviderRegistry>()
 export function providerRegistryFor(platform: Platform): ProviderRegistry {
   let registry = appRegistries.get(platform)
   if (!registry) {
-    registry = createProviderRegistry()
+    registry = createProviderRegistry({
+      prepare: (current) =>
+        platform.secrets
+          ? loadRemoteProviders(current, platform.db.client, platform.secrets)
+          : Promise.resolve(),
+    })
     appRegistries.set(platform, registry)
   }
   return registry

@@ -1,19 +1,71 @@
 import { zValidator } from "@hono/zod-validator"
+import { auditLog, nowIso, ulid } from "@wa/db"
 import { Hono } from "hono"
 import { z } from "zod"
 import { requireCapability } from "../auth/guard.ts"
 import type { AuthEnv } from "../auth/runtime.ts"
+import { ProviderError } from "../contracts/types.ts"
 import type { HookEngine } from "../hooks/engine.ts"
-import { ok } from "../responses.ts"
+import { verifyCallbackToken } from "../providers/callback-token.ts"
+import { fail, ok } from "../responses.ts"
 import { listProviders, selectProvider } from "../services/providers.ts"
 import { invalidInput, serviceContext } from "./service-context.ts"
 
 const selectBody = z.object({ providerId: z.string().trim().min(1).max(100) })
 const contractParam = z.object({ contract: z.string().min(1).max(100) })
+const callbackBody = z.object({
+  action: z.string().trim().min(1).max(100),
+  data: z.unknown().optional(),
+})
 
-/** Provider registry routes (docs/10 provider.md §16); admin only. */
+function bearerToken(header: string | undefined): string | null {
+  if (!header) return null
+  const match = /^Bearer\s+(.+)$/i.exec(header.trim())
+  return match?.[1]?.trim() || null
+}
+
+/** Provider registry routes (docs/10 provider.md §16); admin only, plus remote callback. */
 export function providerRoutes(hooks: HookEngine) {
   return new Hono<AuthEnv>()
+    .post("/providers/callback", zValidator("json", callbackBody, invalidInput), async (c) => {
+      const token = bearerToken(c.req.header("authorization"))
+      if (!token) {
+        return fail(c, 401, { code: "UNAUTHENTICATED", message: "Sign in required" })
+      }
+      const platform = c.get("waAuth").platform
+      let payload: Awaited<ReturnType<typeof verifyCallbackToken>>
+      try {
+        const key = await platform.secrets.activeEncryptionKey()
+        payload = await verifyCallbackToken(key, token)
+      } catch (error) {
+        if (error instanceof ProviderError) {
+          return fail(c, 401, { code: error.code, message: error.message })
+        }
+        return fail(c, 401, {
+          code: "PROVIDER_SIGNATURE_INVALID",
+          message: "Invalid callback token",
+        })
+      }
+      const { action, data } = c.req.valid("json")
+      if (action !== "log") {
+        return fail(c, 400, { code: "VALIDATION_ERROR", message: `Unknown action: ${action}` })
+      }
+      if (!payload.permissions.includes(action)) {
+        return fail(c, 403, { code: "FORBIDDEN", message: `Missing permission: ${action}` })
+      }
+      const now = nowIso()
+      await platform.db.client.insert(auditLog).values({
+        id: ulid(),
+        action: "provider.callback.log",
+        objectKind: "provider",
+        objectId: payload.pid,
+        meta: { action, data: data ?? null },
+        at: now,
+        createdAt: now,
+        updatedAt: now,
+      })
+      return ok(c, { logged: true })
+    })
     .get("/providers", requireCapability("settings:manage"), async (c) =>
       ok(c, await listProviders(await serviceContext(c, hooks))),
     )
