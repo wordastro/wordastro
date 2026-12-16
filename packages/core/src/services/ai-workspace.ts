@@ -1,7 +1,11 @@
 // Agent workspace: shared form/auth block extraction, selected page context for the system
 // prompt, and the listing of definitions and form/auth pages offered to the AI builder.
 import { actionAccess, type DefinitionAction } from "../definitions/schema.ts"
-import { listDefinitions } from "../definitions/service.ts"
+import {
+  type DefinitionPluginView,
+  type DefinitionVersionView,
+  listDefinitions,
+} from "../definitions/service.ts"
 import { requireCan, type ServiceContext } from "./context.ts"
 import { listEntries } from "./entries.ts"
 import type { EntryView } from "./entry-access.ts"
@@ -58,13 +62,29 @@ export function entryBlockSummary(entry: Pick<EntryView, "content">): EntryBlock
 }
 
 const MAX_PAGE_CONTEXT_CHARS = 4000
+const MAX_DEFINITION_CONTEXT_CHARS = 6000
 
-/** Short selected-page context appended to the agent system prompt. */
-export function pagePromptContext(entry: EntryView): string {
+/** Latest active or draft version per plugin id. */
+export function latestPluginDefinitions(
+  plugins: DefinitionPluginView[],
+): Map<string, DefinitionVersionView> {
+  const latest = new Map<string, DefinitionVersionView>()
+  for (const plugin of plugins) {
+    const versions = plugin.versions.filter(
+      (version) => version.status === "active" || version.status === "draft",
+    )
+    const current = versions.at(-1)
+    if (current) latest.set(plugin.pluginId, current)
+  }
+  return latest
+}
+
+/** Selected-page context appended to the agent system prompt, including form definitions. */
+export async function pagePromptContext(ctx: ServiceContext, entry: EntryView): Promise<string> {
   const summary = entryBlockSummary(entry)
   const raw =
     typeof entry.content === "string" ? entry.content : JSON.stringify(entry.content ?? "")
-  return [
+  const lines = [
     "The user selected this page; edit it with content.update (id given) and change its form with definitions.draft using the same definition id and version+1.",
     "Selected page:",
     `id: ${entry.id}`,
@@ -75,7 +95,28 @@ export function pagePromptContext(entry: EntryView): string {
     `form definitions: ${summary.forms.join(", ") || "none"}`,
     "Content:",
     raw.slice(0, MAX_PAGE_CONTEXT_CHARS),
-  ].join("\n")
+  ]
+  if (summary.forms.length > 0) {
+    const latest = latestPluginDefinitions(await listDefinitions(ctx))
+    lines.push(
+      "To change a form, call definitions.draft with the full current definition below, version set to next version, and only the requested changes.",
+    )
+    let remaining = MAX_DEFINITION_CONTEXT_CHARS
+    for (const id of summary.forms) {
+      const definition = latest.get(id)
+      if (!definition) {
+        lines.push(`Form definition ${id}: not found`)
+        continue
+      }
+      lines.push(`Form definition ${id}:`, `next version: ${definition.version + 1}`)
+      if (remaining <= 0) continue
+      const json = JSON.stringify(definition.body)
+      const chunk = json.slice(0, remaining)
+      remaining -= chunk.length
+      lines.push(chunk)
+    }
+  }
+  return lines.join("\n")
 }
 
 export interface AgentWorkspaceDefinition {
@@ -117,11 +158,9 @@ export async function agentWorkspace(ctx: ServiceContext): Promise<AgentWorkspac
   requireCan(ctx, "ai:build")
   const plugins = await listDefinitions(ctx)
   const definitions: AgentWorkspaceDefinition[] = []
+  const latestById = latestPluginDefinitions(plugins)
   for (const plugin of plugins) {
-    const versions = plugin.versions.filter(
-      (version) => version.status === "active" || version.status === "draft",
-    )
-    const latest = versions.at(-1)
+    const latest = latestById.get(plugin.pluginId)
     if (!latest) continue
     definitions.push({
       id: plugin.pluginId,

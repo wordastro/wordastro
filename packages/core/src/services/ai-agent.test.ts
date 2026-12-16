@@ -1,7 +1,7 @@
 import { mkdtempSync, rmSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
-import { changesets, ensureCoreContent, entries, migrate } from "@wa/db"
+import { changesets, definitions, ensureCoreContent, entries, migrate, nowIso, ulid } from "@wa/db"
 import type { Platform } from "@wa/platform"
 import { node } from "@wa/platform/node"
 import { eq } from "drizzle-orm"
@@ -84,6 +84,15 @@ describe("AI agent loop", () => {
     expect(result.message).toContain("Settings > Inbox")
     expect(requests[0]?.system).toContain("contact-form")
     expect(requests[0]?.system).toContain("Settings > Inbox")
+    expect(requests[0]?.system).toContain(
+      "If any tool call failed, do not say it succeeded; say what failed in one sentence and retry with fixed arguments.",
+    )
+    expect(requests[0]?.system).toContain(
+      "If the request is vague (no page selected and it is unclear which form or what change), ask one short question instead of creating anything.",
+    )
+    expect(requests[0]?.system).toContain(
+      "When a page is selected, never create a new page or a new definition id; edit the selected page and its existing definitions.",
+    )
     expect(requests[0]?.tools.map((tool) => tool.name).sort()).toEqual([
       "changesets.list",
       "content.create",
@@ -417,6 +426,49 @@ describe("AI agent loop", () => {
       "x".repeat(5000),
       "END_MARKER",
     ].join("\n")
+    const now = nowIso()
+    const baseBody = {
+      id: "appointment-request",
+      name: "Appointment Request",
+      version: 1,
+      collections: {
+        requests: { fields: [{ name: "name", type: "text", required: true }] },
+      },
+      actions: { submit: { public: true, steps: [{ respond: { ok: true } }] } },
+    }
+    const latestBody = {
+      ...baseBody,
+      version: 2,
+      name: "Appointment Request v2",
+      collections: {
+        requests: {
+          fields: [
+            { name: "name", type: "text", required: true },
+            { name: "phone", type: "tel" },
+          ],
+        },
+      },
+    }
+    await db.db.client.insert(definitions).values([
+      {
+        id: ulid(),
+        pluginId: "appointment-request",
+        version: 1,
+        status: "active",
+        source: "user",
+        createdAt: now,
+        body: baseBody,
+      },
+      {
+        id: ulid(),
+        pluginId: "appointment-request",
+        version: 2,
+        status: "draft",
+        source: "ai",
+        createdAt: now,
+        body: latestBody,
+      },
+    ])
     const page = await createEntry(ctx, {
       collection: "pages",
       title: "Appointments",
@@ -443,6 +495,201 @@ describe("AI agent loop", () => {
     expect(system).toContain("contentFormat: markdown")
     expect(system).toContain("appointment-request")
     expect(system).not.toContain("END_MARKER")
+    expect(system).toContain(
+      "To change a form, call definitions.draft with the full current definition below, version set to next version, and only the requested changes.",
+    )
+    expect(system).toContain("next version: 3")
+    expect(system).toContain(JSON.stringify(latestBody))
+  })
+
+  it("normalizes string booleans in definition fields", async () => {
+    const db = await openPlatform()
+    let call = 0
+    const transport = async () => {
+      if (call === 0) {
+        call += 1
+        return {
+          message: "",
+          model: "fake-model",
+          toolCalls: [
+            {
+              id: "c1",
+              name: "definitions.draft",
+              arguments: {
+                id: "bool-test",
+                name: "Bool Test",
+                version: 1,
+                collections: {
+                  entries: {
+                    fields: [
+                      {
+                        name: "name",
+                        type: "text",
+                        required: "true",
+                        hidden: "false",
+                        maxLength: "100",
+                      },
+                    ],
+                  },
+                },
+                actions: { submit: { public: "true", steps: [{ respond: { ok: true } }] } },
+              },
+            },
+          ],
+        }
+      }
+      return { message: "done", model: "fake-model", toolCalls: [] }
+    }
+    const result = await agentChatWithTransport(
+      context(db, caps),
+      { messages: [{ role: "user", content: "make a bool form" }] },
+      transport,
+    )
+    expect(result.toolCalls).toEqual([{ name: "definitions.draft", ok: true }])
+    const [row] = await db.db.client
+      .select()
+      .from(definitions)
+      .where(eq(definitions.pluginId, "bool-test"))
+    const stored = row?.body as unknown as {
+      collections: { entries: { fields: { required: unknown; hidden: unknown }[] } }
+      actions: { submit: { public: unknown } }
+    }
+    expect(stored.collections.entries.fields[0]).toMatchObject({ required: true, hidden: false })
+    expect(stored.actions.submit.public).toBe(true)
+  })
+
+  it("normalizes numeric strings in definition field constraints", async () => {
+    const db = await openPlatform()
+    let call = 0
+    const transport = async () => {
+      if (call === 0) {
+        call += 1
+        return {
+          message: "",
+          model: "fake-model",
+          toolCalls: [
+            {
+              id: "c1",
+              name: "definitions.draft",
+              arguments: {
+                id: "number-test",
+                name: "Number Test",
+                version: 1,
+                collections: {
+                  entries: {
+                    fields: [
+                      {
+                        name: "name",
+                        type: "text",
+                        minLength: "3",
+                        maxLength: "120",
+                        min: "0",
+                        max: "100",
+                      },
+                    ],
+                  },
+                },
+                actions: { submit: { public: true, steps: [{ respond: { ok: true } }] } },
+              },
+            },
+          ],
+        }
+      }
+      return { message: "done", model: "fake-model", toolCalls: [] }
+    }
+    const result = await agentChatWithTransport(
+      context(db, caps),
+      { messages: [{ role: "user", content: "make a number form" }] },
+      transport,
+    )
+    expect(result.toolCalls).toEqual([{ name: "definitions.draft", ok: true }])
+    const [row] = await db.db.client
+      .select()
+      .from(definitions)
+      .where(eq(definitions.pluginId, "number-test"))
+    const stored = row?.body as unknown as {
+      collections: { entries: { fields: Record<string, unknown>[] } }
+    }
+    expect(stored.collections.entries.fields[0]).toMatchObject({
+      minLength: 3,
+      maxLength: 120,
+      min: 0,
+      max: 100,
+    })
+  })
+
+  it("fills missing version and name from existing definitions or a new id", async () => {
+    const db = await openPlatform()
+    const now = nowIso()
+    const existingBody = {
+      id: "appointment-request",
+      name: "Appointment Request",
+      version: 1,
+      collections: { requests: { fields: [{ name: "name", type: "text" }] } },
+      actions: { submit: { public: true, steps: [{ respond: { ok: true } }] } },
+    }
+    await db.db.client.insert(definitions).values({
+      id: ulid(),
+      pluginId: "appointment-request",
+      version: 1,
+      status: "active",
+      source: "user",
+      createdAt: now,
+      body: existingBody,
+    })
+    let call = 0
+    const transport = async () => {
+      if (call === 0) {
+        call += 1
+        return {
+          message: "",
+          model: "fake-model",
+          toolCalls: [
+            {
+              id: "c1",
+              name: "definitions.draft",
+              arguments: {
+                id: "appointment-request",
+                collections: { requests: { fields: [{ name: "name", type: "text" }] } },
+                actions: { submit: { public: true, steps: [{ respond: { ok: true } }] } },
+              },
+            },
+            {
+              id: "c2",
+              name: "definitions.draft",
+              arguments: {
+                id: "randevu-talep",
+                collections: { requests: { fields: [{ name: "name", type: "text" }] } },
+                actions: { submit: { public: true, steps: [{ respond: { ok: true } }] } },
+              },
+            },
+          ],
+        }
+      }
+      return { message: "done", model: "fake-model", toolCalls: [] }
+    }
+    const result = await agentChatWithTransport(
+      context(db, caps),
+      { messages: [{ role: "user", content: "edit the form" }] },
+      transport,
+    )
+    expect(result.toolCalls).toEqual([
+      { name: "definitions.draft", ok: true },
+      { name: "definitions.draft", ok: true },
+    ])
+    const existingRows = await db.db.client
+      .select()
+      .from(definitions)
+      .where(eq(definitions.pluginId, "appointment-request"))
+    expect(existingRows).toHaveLength(2)
+    expect(
+      existingRows.some((row) => row.version === 2 && row.body.name === "Appointment Request"),
+    ).toBe(true)
+    const [newRow] = await db.db.client
+      .select()
+      .from(definitions)
+      .where(eq(definitions.pluginId, "randevu-talep"))
+    expect(newRow).toMatchObject({ version: 1, body: { name: "Randevu talep", version: 1 } })
   })
 
   it("stops after the round limit with a clear message", async () => {

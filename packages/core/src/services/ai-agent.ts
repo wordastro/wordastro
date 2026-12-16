@@ -1,6 +1,7 @@
 // AI agent loop: offers the allowlisted registry tools over an OpenAI-compatible or
 // Workers AI transport, runs tool calls with `ctx.ai` guards, and reports created changesets.
 import { z } from "zod"
+import { listDefinitions } from "../definitions/service.ts"
 import { systemPrompt } from "./ai-agent-prompt.ts"
 import { availableTools, callTool, toolSchema } from "./ai-tools.ts"
 import {
@@ -10,7 +11,7 @@ import {
   type AgentTransport,
   completeAgentTurn,
 } from "./ai-transport.ts"
-import { pagePromptContext } from "./ai-workspace.ts"
+import { latestPluginDefinitions, pagePromptContext } from "./ai-workspace.ts"
 import { parseInput, requireCan, type ServiceContext, ServiceError } from "./context.ts"
 import { getEntry } from "./entries.ts"
 
@@ -136,6 +137,79 @@ function objectArgs(value: unknown): Record<string, unknown> | null {
     : null
 }
 
+function toBoolean(value: unknown): unknown {
+  if (typeof value !== "string") return value
+  const normalized = value.trim().toLowerCase()
+  if (normalized === "true") return true
+  if (normalized === "false") return false
+  return value
+}
+
+function toNumber(value: unknown): unknown {
+  if (typeof value !== "string") return value
+  const trimmed = value.trim()
+  if (!trimmed) return value
+  const parsed = Number(trimmed)
+  return Number.isFinite(parsed) ? parsed : value
+}
+
+function normalizeField(value: unknown): unknown {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return value
+  const field = { ...(value as Record<string, unknown>) }
+  for (const key of ["required", "hidden"]) {
+    if (key in field) field[key] = toBoolean(field[key])
+  }
+  for (const key of ["minLength", "maxLength", "min", "max"]) {
+    if (key in field) field[key] = toNumber(field[key])
+  }
+  return field
+}
+
+function normalizeDefinitionBody(input: Record<string, unknown>): Record<string, unknown> {
+  const body = { ...input }
+  if ("version" in body) body.version = toNumber(body.version)
+  const collections = objectArgs(body.collections)
+  if (collections) {
+    const normalized: Record<string, unknown> = {}
+    for (const [name, value] of Object.entries(collections)) {
+      const collection = objectArgs(value)
+      if (!collection) {
+        normalized[name] = value
+        continue
+      }
+      if ("hidden" in collection) collection.hidden = toBoolean(collection.hidden)
+      if (Array.isArray(collection.fields))
+        collection.fields = collection.fields.map(normalizeField)
+      normalized[name] = collection
+    }
+    body.collections = normalized
+  }
+  const actions = objectArgs(body.actions)
+  if (actions) {
+    const normalized: Record<string, unknown> = {}
+    for (const [name, value] of Object.entries(actions)) {
+      const action = objectArgs(value)
+      if (!action) {
+        normalized[name] = value
+        continue
+      }
+      if ("public" in action) action.public = toBoolean(action.public)
+      normalized[name] = action
+    }
+    body.actions = normalized
+  }
+  return body
+}
+
+function titleFromId(id: string): string {
+  const text = id.replace(/[-_]+/g, " ").trim()
+  return text ? text.charAt(0).toUpperCase() + text.slice(1) : id
+}
+
+function isMissing(value: unknown): boolean {
+  return value === undefined || value === null || value === ""
+}
+
 async function prepareToolArgs(ctx: ServiceContext, call: AgentToolCall): Promise<unknown> {
   if (call.name === "content.create") {
     const args = objectArgs(call.arguments)
@@ -150,6 +224,27 @@ async function prepareToolArgs(ctx: ServiceContext, call: AgentToolCall): Promis
     }
     const patch = objectArgs(args.patch) ?? {}
     return { ...args, patch: { ...patch, status: "draft" } }
+  }
+  if (call.name === "definitions.draft") {
+    const args = objectArgs(call.arguments)
+    const wrappedBody = args ? objectArgs(args.body) : null
+    const wrapped = Boolean(args && wrappedBody && !("id" in args) && !("collections" in args))
+    const rawBody = wrapped ? wrappedBody : args
+    if (!rawBody) return call.arguments
+    const body = normalizeDefinitionBody(rawBody)
+    if (typeof body.id === "string" && body.id) {
+      const latest = latestPluginDefinitions(await listDefinitions(ctx)).get(body.id)
+      if (latest) {
+        if (isMissing(body.version)) body.version = latest.version + 1
+        if (isMissing(body.name) && typeof latest.body?.name === "string") {
+          body.name = latest.body.name
+        }
+      } else {
+        if (isMissing(body.name)) body.name = titleFromId(body.id)
+        if (isMissing(body.version)) body.version = 1
+      }
+    }
+    return wrapped && args ? { ...args, body } : body
   }
   return call.arguments
 }
@@ -198,7 +293,9 @@ export async function agentChatWithTransport(
   const toolCalls: AgentToolResult[] = []
   const changesets = new Map<string, AgentChangesetRef>()
   const entries = new Map<string, AgentEntryRef>()
-  const pageContext = data.pageId ? pagePromptContext(await getEntry(ctx, data.pageId)) : undefined
+  const pageContext = data.pageId
+    ? await pagePromptContext(ctx, await getEntry(ctx, data.pageId))
+    : undefined
   let model = ""
   const result = (message: string): AgentChatResult => ({
     message,
