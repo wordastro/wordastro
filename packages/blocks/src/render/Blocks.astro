@@ -1,8 +1,10 @@
 ---
 // Renders a validated block tree (validateDocument output). Containers get their children as a slot.
 import { type StyleObject, toClasses } from "@wa/style"
+import Auth from "../auth/Render.astro"
 import Cover from "../cover/Render.astro"
 import type { BlockNode } from "../document.ts"
+import Form from "../form/Render.astro"
 import Group from "../group/Render.astro"
 import Heading from "../heading/Render.astro"
 import Html from "../html/Render.astro"
@@ -19,9 +21,11 @@ interface Props {
   blocks: BlockNode[]
   /** Site editor canvas: wraps every block in a layout-neutral marker carrying its key. */
   editable?: boolean
+  /** Current page path for form return fields. */
+  returnPath?: string
 }
 
-const { blocks, editable = false } = Astro.props
+const { blocks, editable = false, returnPath } = Astro.props
 // `core/missing` has no renderer: a disabled plugin's block stays stored but invisible.
 const renderers: Record<string, typeof Paragraph> = {
   "core/paragraph": Paragraph,
@@ -34,6 +38,8 @@ const renderers: Record<string, typeof Paragraph> = {
   "core/group": Group,
   "core/cover": Cover,
   "core/html": Html,
+  "core/form": Form,
+  "core/auth": Auth,
   "core/ref": Ref,
 }
 // `style` compiles through `@wa/style` (docs/08 §3); `className` was validated with the document.
@@ -64,11 +70,11 @@ const classesOf = (block: BlockNode) =>
       ))}
     </TemplateBlock>
   ) : Render && block.children?.length ? (
-    <Render block={block} class={classes}>
+    <Render block={block} class={classes} returnPath={returnPath}>
       <Astro.self blocks={block.children} editable={editable} />
     </Render>
   ) : Render ? (
-    <Render block={block} class={classes} />
+    <Render block={block} class={classes} returnPath={returnPath} />
   ) : null
   return editable ? (
     <div class="contents" data-wa-block={block._key} data-wa-type={block._type}>{rendered}</div>

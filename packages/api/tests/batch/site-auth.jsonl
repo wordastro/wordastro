@@ -1,0 +1,8 @@
+{"method":"POST","path":"/wa-api/site-auth/register","headers":{"Origin":"http://evil.test"},"body":"name=Guest&email=guest@example.com&password=correct-horse-battery","expect":{"status":403,"body":{"success":false,"error":{"code":"CSRF_REJECTED"}}}}
+{"method":"POST","path":"/wa-api/site-auth/login","headers":{"Origin":"http://evil.test"},"body":"email=admin@example.com&password=correct-horse-battery","expect":{"status":403,"body":{"success":false,"error":{"code":"CSRF_REJECTED"}}}}
+{"method":"POST","path":"/wa-api/site-auth/logout","headers":{"Origin":"http://evil.test"},"body":"_return=/","expect":{"status":403,"body":{"success":false,"error":{"code":"CSRF_REJECTED"}}}}
+{"path":"/wa-api/site-auth/register","expect":{"status":405,"body":{"success":false,"error":{"code":"METHOD_NOT_ALLOWED"}}}}
+{"path":"/wa-api/site-auth/login","expect":{"status":405,"body":{"success":false,"error":{"code":"METHOD_NOT_ALLOWED"}}}}
+{"path":"/wa-api/site-auth/logout","expect":{"status":405,"body":{"success":false,"error":{"code":"METHOD_NOT_ALLOWED"}}}}
+{"method":"POST","path":"/wa-api/site-auth/register","headers":{"Origin":"http://localhost"},"body":"name=Guest&email=guest@example.com","expect":{"status":303}}
+{"method":"POST","path":"/wa-api/site-auth/login","headers":{"Origin":"http://localhost"},"body":"email=admin@example.com","expect":{"status":303}}

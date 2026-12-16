@@ -7,6 +7,13 @@ export {
 export { coreBlocks, createCoreRegistry } from "./core.ts"
 export * from "./define.ts"
 export * from "./document.ts"
+export {
+  configureDefinitionForms,
+  type DefinitionFormAction,
+  type DefinitionFormBody,
+  type DefinitionFormField,
+  type DefinitionFormResolver,
+} from "./form/definition.ts"
 export { sanitizeHtml } from "./html/sanitize.ts"
 export { KEY_PATTERN, newKey } from "./key.ts"
 export * from "./markdown/index.ts"

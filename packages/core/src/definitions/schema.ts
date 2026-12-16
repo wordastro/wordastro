@@ -133,6 +133,7 @@ export const definitionBodySchema = z
       z
         .object({
           public: z.boolean().optional(),
+          access: z.enum(["public", "member"]).optional(),
           steps: z.array(stepSchema).min(1),
         })
         .strict(),
@@ -167,4 +168,10 @@ export const definitionBodySchema = z
 export type DefinitionField = z.infer<typeof fieldSchema>
 export type DefinitionStep = z.infer<typeof stepSchema>
 export type DefinitionAction = z.infer<typeof definitionBodySchema>["actions"][string]
+
+/** Effective action access: explicit `access` wins, then legacy `public: true`, else admin only. */
+export function actionAccess(action: DefinitionAction): "public" | "member" | "admin" {
+  if (action.access) return action.access
+  return action.public === true ? "public" : "admin"
+}
 export type DefinitionBody = z.infer<typeof definitionBodySchema>

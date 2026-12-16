@@ -1,0 +1,73 @@
+---
+import { i18nOf } from "@wa/i18n"
+import { Alert } from "@wa/ui/components/alert"
+import { Button } from "@wa/ui/components/button"
+import { Field, FieldGroup, FieldLabel } from "@wa/ui/components/field"
+import { Input } from "@wa/ui/components/input"
+import type { RenderProps } from "../render/props.ts"
+import { AUTH_STATUSES, type AuthMode, authFields, authSubmitText } from "./view.ts"
+
+interface Props extends RenderProps {
+  returnPath?: string
+}
+
+const { block, class: className, returnPath } = Astro.props as Props
+const attrs = block.attrs as {
+  mode: AuthMode
+  nameLabel?: string
+  emailLabel?: string
+  passwordLabel?: string
+  submitLabel?: string
+}
+const { t } = i18nOf(Astro.locals ?? {})
+const mode = attrs.mode
+const fields = authFields(mode)
+const path = returnPath || (Astro.url ? `${Astro.url.pathname}${Astro.url.search}` : "/") || "/"
+const labels: Record<string, string | undefined> = {
+  name: attrs.nameLabel ? t(attrs.nameLabel) : t("Name"),
+  email: attrs.emailLabel ? t(attrs.emailLabel) : t("Email"),
+  password: attrs.passwordLabel ? t(attrs.passwordLabel) : t("Password"),
+}
+const submit = attrs.submitLabel ? t(attrs.submitLabel) : t(authSubmitText(mode))
+---
+
+<form
+  method="post"
+  action={`/wa-api/site-auth/${mode}`}
+  class:list={["flex flex-col gap-4", className]}
+  data-wa-auth={mode}
+>
+  <input type="hidden" name="_return" value={path} />
+  {fields.length > 0 && (
+    <FieldGroup>
+      {fields.map((field) => {
+        const id = `wa-auth-${mode}-${field.name}`
+        return (
+          <Field>
+            <FieldLabel for={id}>{labels[field.label] ?? field.label}</FieldLabel>
+            <Input
+              id={id}
+              name={field.name}
+              type={field.type}
+              required={field.required}
+              minlength={field.minlength}
+              autocomplete={field.autocomplete}
+            />
+          </Field>
+        )
+      })}
+    </FieldGroup>
+  )}
+  <div>
+    <Button type="submit">{submit}</Button>
+  </div>
+  {AUTH_STATUSES.map((alert) => (
+    <Alert
+      id={`wa-auth-${alert.status}`}
+      variant={alert.variant}
+      class="hidden target:block scroll-mt-24"
+    >
+      {t(alert.text)}
+    </Alert>
+  ))}
+</form>

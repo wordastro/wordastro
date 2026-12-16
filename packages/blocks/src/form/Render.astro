@@ -1,0 +1,96 @@
+---
+import { i18nOf } from "@wa/i18n"
+import { Alert } from "@wa/ui/components/alert"
+import { Button } from "@wa/ui/components/button"
+import { Checkbox } from "@wa/ui/components/checkbox"
+import { Field, FieldGroup, FieldLabel } from "@wa/ui/components/field"
+import { Input } from "@wa/ui/components/input"
+import { NativeSelect, NativeSelectOption } from "@wa/ui/components/native-select"
+import { Textarea } from "@wa/ui/components/textarea"
+import type { RenderProps } from "../render/props.ts"
+import { resolveDefinitionForm } from "./definition.ts"
+import { FORM_STATUSES, fieldAttrs, formFields } from "./view.ts"
+
+interface Props extends RenderProps {
+  returnPath?: string
+}
+
+const { block, class: className, returnPath } = Astro.props as Props
+const attrs = block.attrs as {
+  definition: string
+  action: string
+  submitLabel?: string
+  successMessage?: string
+}
+const { t } = i18nOf(Astro.locals ?? {})
+const form = await resolveDefinitionForm(attrs.definition, attrs.action)
+const views = form ? formFields(attrs.definition, form.fields) : []
+const path = returnPath || (Astro.url ? `${Astro.url.pathname}${Astro.url.search}` : "/") || "/"
+const alerts = FORM_STATUSES.map((item) => ({
+  ...item,
+  text: item.status === "ok" && attrs.successMessage ? attrs.successMessage : t(item.text),
+}))
+---
+
+{form && (
+  <form
+    method="post"
+    action={`/wa-api/definitions/${encodeURIComponent(attrs.definition)}/actions/${encodeURIComponent(form.action)}/form`}
+    class:list={["flex flex-col gap-4", className]}
+    data-wa-form={attrs.definition}
+  >
+    <input type="hidden" name="_return" value={path} />
+    <FieldGroup>
+      {views.map((view) => {
+        const control = fieldAttrs(view.field)
+        if (view.control === "checkbox") {
+          return (
+            <Field>
+              <Checkbox id={view.id} name={view.field.name} required={control.required}>
+                {view.label}
+              </Checkbox>
+            </Field>
+          )
+        }
+        return (
+          <Field>
+            <FieldLabel for={view.id}>{view.label}</FieldLabel>
+            {view.control === "textarea" ? (
+              <Textarea id={view.id} name={view.field.name} {...control} />
+            ) : view.control === "select" ? (
+              <NativeSelect
+                id={view.id}
+                name={view.field.name}
+                required={control.required}
+                class="w-full"
+              >
+                {(view.field.options ?? []).map((option) => (
+                  <NativeSelectOption value={option}>{option}</NativeSelectOption>
+                ))}
+              </NativeSelect>
+            ) : (
+              <Input
+                id={view.id}
+                name={view.field.name}
+                type={view.inputType ?? "text"}
+                {...control}
+              />
+            )}
+          </Field>
+        )
+      })}
+    </FieldGroup>
+    <div>
+      <Button type="submit">{attrs.submitLabel || t("Submit")}</Button>
+    </div>
+    {alerts.map((alert) => (
+      <Alert
+        id={`wa-form-${attrs.definition}-${alert.status}`}
+        variant={alert.variant}
+        class="hidden target:block scroll-mt-24"
+      >
+        {alert.text}
+      </Alert>
+    ))}
+  </form>
+)}

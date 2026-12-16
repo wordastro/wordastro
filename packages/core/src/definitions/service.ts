@@ -11,7 +11,7 @@ import {
   ServiceError,
 } from "../services/context.ts"
 import { type DefinitionRunResult, runDefinitionAction } from "./interpreter.ts"
-import { type DefinitionBody, definitionBodySchema } from "./schema.ts"
+import { actionAccess, type DefinitionBody, definitionBodySchema } from "./schema.ts"
 
 type BatchClient = { batch(items: readonly unknown[]): Promise<unknown[]> }
 
@@ -141,6 +141,7 @@ export async function runPublicDefinitionAction(
   pluginId: string,
   actionName: string,
   input: Record<string, unknown>,
+  options: { form?: boolean } = {},
 ): Promise<DefinitionRunResult> {
   const db = ctx.platform.db.client
   const [row] = await db
@@ -154,11 +155,35 @@ export async function runPublicDefinitionAction(
     throw new ServiceError(422, "VALIDATION_ERROR", "Invalid stored definition")
   }
   const action = parsed.data.actions[actionName]
-  if (!action || action.public !== true) {
-    throw new ServiceError(403, "FORBIDDEN", "Action is not public")
+  if (!action) throw new ServiceError(403, "FORBIDDEN", "Action is not public")
+  const access = actionAccess(action)
+  if (access === "admin") throw new ServiceError(403, "FORBIDDEN", "Action is not public")
+  if (access === "member" && !ctx.user) {
+    throw new ServiceError(401, "AUTH_REQUIRED", "Sign in required")
   }
-  return runDefinitionAction(ctx.platform, parsed.data, actionName, input, {
+  const actionInput = options.form ? formInput(parsed.data, input) : input
+  return runDefinitionAction(ctx.platform, parsed.data, actionName, actionInput, {
     pluginId,
     waitUntil: ctx.waitUntil,
+    user: ctx.user
+      ? { id: ctx.user.id, email: ctx.user.email ?? "", name: ctx.user.name ?? "" }
+      : null,
   })
+}
+
+function formInput(body: DefinitionBody, input: Record<string, unknown>): Record<string, unknown> {
+  const types = new Map<string, string>()
+  for (const collection of Object.values(body.collections)) {
+    for (const field of collection.fields) types.set(field.name, field.type)
+  }
+  return Object.fromEntries(
+    Object.entries(input).map(([name, value]) => {
+      const type = types.get(name)
+      if (type === "checkbox" && value === "on") return [name, true]
+      if (type === "number" && typeof value === "string") {
+        return [name, value.trim() === "" ? undefined : Number(value)]
+      }
+      return [name, value]
+    }),
+  )
 }

@@ -11,6 +11,8 @@ export interface ServiceUser {
   id: string
   role: string
   capabilities: ReadonlySet<string>
+  name?: string
+  email?: string
 }
 
 /** Every service call gets this context (docs/13 §7). */

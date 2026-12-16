@@ -157,8 +157,24 @@ function payload(node: ContainerDirective, ctx: ParseContext): Raw {
     }
   }
   const out: Raw = { _type: node.attributes?.type }
-  for (const key of ["_version", "attrs", "style", "className"]) {
+  for (const key of ["_version", "style", "className"]) {
     if (data[key] !== undefined) out[key] = data[key]
+  }
+  // Inline directive attributes (e.g. `:::wa{type="core/form" definition="x"}`) are string attrs;
+  // the JSON fence's `attrs` object takes precedence.
+  const inlineAttrs: Raw = {}
+  for (const [key, value] of Object.entries(node.attributes ?? {})) {
+    if (key === "type" || typeof value !== "string") continue
+    inlineAttrs[key] = value
+  }
+  const jsonAttrs = data.attrs
+  if (Object.keys(inlineAttrs).length > 0 || jsonAttrs !== undefined) {
+    out.attrs =
+      typeof jsonAttrs === "object" && jsonAttrs !== null && !Array.isArray(jsonAttrs)
+        ? { ...inlineAttrs, ...(jsonAttrs as Raw) }
+        : jsonAttrs !== undefined && Object.keys(inlineAttrs).length === 0
+          ? jsonAttrs
+          : inlineAttrs
   }
   if (rest.length > 0) out.children = flow(rest, ctx)
   return out

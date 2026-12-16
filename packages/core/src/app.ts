@@ -29,6 +29,7 @@ import { profileRoutes } from "./routes/profile.ts"
 import { providerRoutes } from "./routes/providers.ts"
 import { redirectRoutes } from "./routes/redirects.ts"
 import { searchRoutes } from "./routes/search.ts"
+import { siteAuthRoutes } from "./routes/site-auth.ts"
 import { siteDesignRevisionRoutes } from "./routes/site-design-revisions.ts"
 import { toolRoutes } from "./routes/tools.ts"
 import { userRoutes } from "./routes/users.ts"
@@ -68,6 +69,9 @@ const routeTable: Record<string, ReadonlySet<string>> = {
   "/wa-api/ai/builder/build": new Set(["POST"]),
   "/wa-api/collections": new Set(["GET", "HEAD", "POST"]),
   "/wa-api/search": new Set(["GET", "HEAD"]),
+  "/wa-api/site-auth/register": new Set(["POST"]),
+  "/wa-api/site-auth/login": new Set(["POST"]),
+  "/wa-api/site-auth/logout": new Set(["POST"]),
   "/wa-api/manifest": new Set(["GET", "HEAD"]),
   "/wa-api/options": new Set(["GET", "HEAD", "PATCH"]),
   "/wa-api/providers": new Set(["GET", "HEAD"]),
@@ -154,6 +158,7 @@ function typedRoutes(
     .route("/", entryRoutes(hooks))
     .route("/", previewRoutes(hooks))
     .route("/", searchRoutes(hooks))
+    .route("/", siteAuthRoutes())
     .route("/", manifestRoutes(hooks))
     .route("/", optionsRoutes(hooks))
     .route("/", providerRoutes(hooks))

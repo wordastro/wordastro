@@ -53,4 +53,8 @@ export const migrations: Migration[] = [
     id: "0010_changesets",
     sql: "-- Changeset Inbox for definition and provider selection proposals (docs/10 provider.md §11, §16; docs/03 §11.2).\nCREATE TABLE `changesets` (\n\t`id` text PRIMARY KEY NOT NULL,\n\t`kind` text NOT NULL,\n\t`target` text NOT NULL,\n\t`diff` text,\n\t`capabilities` text,\n\t`allowed_hosts` text,\n\t`status` text DEFAULT 'pending' NOT NULL,\n\t`source` text DEFAULT 'user' NOT NULL,\n\t`author_id` text,\n\t`decided_by` text,\n\t`decided_at` text,\n\t`created_at` text NOT NULL\n);\n--> statement-breakpoint\nCREATE INDEX `changesets_status_created_idx` ON `changesets` (`status`,`created_at`);\n",
   },
+  {
+    id: "0011_definition_record_user",
+    sql: "-- Stamp the signed-in site user on definition records (docs/10 provider.md §3.1).\nALTER TABLE `definition_records` ADD COLUMN `user_id` text;\n",
+  },
 ]

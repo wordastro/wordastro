@@ -212,6 +212,59 @@ describe("runDefinitionAction", () => {
     }
   })
 
+  it("requires a user for member actions and exposes user data", async () => {
+    const { platform, inserted } = fakePlatform()
+    const body = definitionBodySchema.parse({
+      id: "test-plugin",
+      name: "Test",
+      version: 1,
+      collections: { entries: { fields: [{ name: "name", type: "text", required: true }] } },
+      actions: {
+        run: {
+          access: "member",
+          steps: [
+            { validate: "entries" },
+            { insert: "entries", data: "$.input" },
+            { respond: { email: "$.user.email", greeting: "Hello {{user.name}}" } },
+          ],
+        },
+      },
+    })
+    await expect(
+      runDefinitionAction(platform, body, "run", { name: "Ada" }, { pluginId: "test-plugin" }),
+    ).rejects.toMatchObject({ status: 401, code: "AUTH_REQUIRED" })
+    const result = await runDefinitionAction(
+      platform,
+      body,
+      "run",
+      { name: "Ada" },
+      {
+        pluginId: "test-plugin",
+        user: { id: "u1", email: "ada@example.com", name: "Ada" },
+      },
+    )
+    expect(result.response).toEqual({ email: "ada@example.com", greeting: "Hello Ada" })
+    expect(inserted[0]).toMatchObject({ userId: "u1" })
+  })
+
+  it("does not expose user data to public actions", async () => {
+    const { platform, inserted } = fakePlatform()
+    const body = parse([
+      { validate: "entries" },
+      { insert: "entries", data: "$.input" },
+      { respond: { name: "{{user.name}}" } },
+    ])
+    const result = await runDefinitionAction(
+      platform,
+      body,
+      "run",
+      { name: "Ada" },
+      { pluginId: "test-plugin", user: { id: "u1", email: "a@b.c", name: "Ada" } },
+    )
+    expect(result.response).toEqual({ name: "" })
+    expect(inserted[0]).toMatchObject({ userId: "u1" })
+  })
+
   it("returns 422 VALIDATION_ERROR with field messages", async () => {
     const { platform } = fakePlatform()
     const body = parse([{ validate: "entries" }])

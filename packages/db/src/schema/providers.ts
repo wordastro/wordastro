@@ -98,6 +98,7 @@ export const definitionRecords = sqliteTable(
     pluginId: text("plugin_id").notNull(),
     collection: text("collection").notNull(),
     data: jsonText<unknown>("data").notNull(),
+    userId: text("user_id"),
     createdAt: text("created_at").notNull(),
   },
   (table) => [

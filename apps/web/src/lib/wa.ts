@@ -1,22 +1,29 @@
 // The one platform, hook engine and API app per process (or isolate), shared by
 // the Astro pages and the `/wa-api` Hono app so both see the same cache.
 
-import { configureNavigation, configurePatterns, configureTemplateComponents } from "@wa/blocks"
+import {
+  configureDefinitionForms,
+  configureNavigation,
+  configurePatterns,
+  configureTemplateComponents,
+} from "@wa/blocks"
 import { configureContent, registerCachePurge, resolveMenuRef } from "@wa/content"
 import {
   configureDesignComponents,
   createApp,
   createAuthRuntime,
   createLazyApp,
+  definitionBodySchema,
   HookEngine,
   loadActiveComponents,
   loadPatternBlocks,
   registerProviderOutbox,
   seedSiteDesign,
 } from "@wa/core"
-import { ensureCoreContent, entries, migrate, type SeedInput, seed } from "@wa/db"
+import { definitions, ensureCoreContent, entries, migrate, type SeedInput, seed } from "@wa/db"
 import example from "@wa/db/seeds/example.json"
 import type { Platform } from "@wa/platform"
+import { and, eq } from "drizzle-orm"
 import config from "../../wa.config"
 import { deployedComponent, deployedComponentBlocks } from "./deployed-components"
 import { renderEntryMarkdown } from "./markdown"
@@ -100,6 +107,17 @@ export const getWa = createLazyApp(build)
 
 configureContent(async () => (await getWa()).platform, { renderMarkdown: renderEntryMarkdown })
 configureNavigation((ref) => resolveMenuRef(ref))
+configureDefinitionForms(async (id) => {
+  const { platform } = await getWa()
+  const [row] = await platform.db.client
+    .select({ body: definitions.body })
+    .from(definitions)
+    .where(and(eq(definitions.pluginId, id), eq(definitions.status, "active")))
+    .limit(1)
+  if (!row) return null
+  const parsed = definitionBodySchema.safeParse(row.body)
+  return parsed.success ? parsed.data : null
+})
 configurePatterns(async (id) => {
   const { platform } = await getWa()
   return await loadPatternBlocks(platform.db, id)

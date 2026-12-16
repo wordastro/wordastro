@@ -1,6 +1,9 @@
 [
   "/wa-api/health",
   "/wa-api/auth/*",
+  "/wa-api/site-auth/register",
+  "/wa-api/site-auth/login",
+  "/wa-api/site-auth/logout",
   "/wa-api/search",
   "/wa-api/entries/:id/comments",
   "/wa-api/privacy/confirm",
@@ -9,5 +12,6 @@
   "/wa-api/oauth/register",
   "/wa-api/oauth/token",
   "/wa-api/oauth/device/code",
-  "/wa-api/definitions/:pluginId/actions/:action"
+  "/wa-api/definitions/:pluginId/actions/:action",
+  "/wa-api/definitions/:pluginId/actions/:action/form"
 ]

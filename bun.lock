@@ -118,6 +118,7 @@
       "name": "@wa/blocks",
       "version": "0.0.0",
       "dependencies": {
+        "@wa/i18n": "workspace:*",
         "@wa/style": "workspace:*",
         "@wa/ui": "workspace:*",
         "mdast-util-directive": "^3.2.1",
@@ -129,8 +130,10 @@
         "zod": "^4.0.0",
       },
       "devDependencies": {
+        "@astrojs/compiler-rs": "0.5.3",
         "@types/mdast": "^4.0.4",
         "@types/node": "^26.6.12",
+        "astro": "^7.3.4",
         "typescript": "^6.0.3",
       },
     },

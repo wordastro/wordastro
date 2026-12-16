@@ -14,5 +14,6 @@ export async function renderBlocks(
     import("astro/container"),
   ])
   const container = await AstroContainer.create()
-  return container.renderToString(Blocks, { props: { blocks: bound } })
+  const returnPath = typeof data.url === "string" && data.url.startsWith("/") ? data.url : "/"
+  return container.renderToString(Blocks, { props: { blocks: bound, returnPath } })
 }

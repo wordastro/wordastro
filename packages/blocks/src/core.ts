@@ -1,7 +1,9 @@
 // The core blocks (docs/07 §5) and a registry preloaded with them.
 
+import auth from "./auth/schema.ts"
 import cover from "./cover/schema.ts"
 import { type BlockDefinition, createRegistry } from "./define.ts"
+import form from "./form/schema.ts"
 import group from "./group/schema.ts"
 import heading from "./heading/schema.ts"
 import html from "./html/schema.ts"
@@ -25,6 +27,8 @@ export const coreBlocks: BlockDefinition[] = [
   group,
   cover,
   html,
+  form,
+  auth,
   ref,
   missing,
 ]

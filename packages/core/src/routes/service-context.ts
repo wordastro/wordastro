@@ -26,7 +26,13 @@ export async function serviceContext(
   return {
     platform,
     user: state
-      ? { id: state.user.id, role: state.user.role, capabilities: state.capabilities }
+      ? {
+          id: state.user.id,
+          role: state.user.role,
+          name: state.user.name,
+          email: state.user.email,
+          capabilities: state.capabilities,
+        }
       : null,
     hooks,
     providers: providerRegistryFor(platform).bind(platform).providers,

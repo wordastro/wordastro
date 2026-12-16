@@ -122,6 +122,25 @@ describe("definition body schema", () => {
     }
   })
 
+  it("accepts public/member access and keeps legacy public: true", () => {
+    expect(definitionBodySchema.safeParse(body()).success).toBe(true)
+    expect(
+      definitionBodySchema.safeParse(
+        body({ actions: { submit: { access: "public", steps: [{ respond: { ok: true } }] } } }),
+      ).success,
+    ).toBe(true)
+    expect(
+      definitionBodySchema.safeParse(
+        body({ actions: { submit: { access: "member", steps: [{ respond: { ok: true } }] } } }),
+      ).success,
+    ).toBe(true)
+    expect(
+      definitionBodySchema.safeParse(
+        body({ actions: { submit: { access: "admin", steps: [{ respond: { ok: true } }] } } }),
+      ).success,
+    ).toBe(false)
+  })
+
   it("rejects query limits over 50", () => {
     const result = definitionBodySchema.safeParse(
       body({ actions: { submit: { steps: [{ query: "entries", limit: 51 }] } } }),

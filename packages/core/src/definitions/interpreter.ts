@@ -5,7 +5,7 @@ import { and, desc, eq } from "drizzle-orm"
 import { providerRegistryFor } from "../providers/registry.ts"
 import { ServiceError } from "../services/context.ts"
 import { triggerDefinitionFlows } from "./flow-trigger.ts"
-import type { DefinitionBody, DefinitionStep } from "./schema.ts"
+import { actionAccess, type DefinitionBody, type DefinitionStep } from "./schema.ts"
 import { resolveTemplate } from "./template.ts"
 import { parseCollectionInput } from "./validation.ts"
 
@@ -17,6 +17,7 @@ export const MAX_DEFINITION_QUERIES = 20
 export interface DefinitionRunOptions {
   pluginId: string
   waitUntil?: (promise: Promise<unknown>) => void
+  user?: { id: string; email: string; name: string } | null
 }
 
 export interface DefinitionRunResult {
@@ -50,7 +51,14 @@ export async function runDefinitionAction(
   const action = body.actions[actionName]
   if (!action) throw new ServiceError(404, "NOT_FOUND", `Action not found: ${actionName}`)
 
+  const memberOnly = actionAccess(action) === "member"
+  if (memberOnly && !options.user) {
+    throw new ServiceError(401, "AUTH_REQUIRED", "Sign in required")
+  }
   const data: Record<string, unknown> = { input: { ...input }, results: [] as unknown[] }
+  if (memberOnly && options.user) {
+    data.user = { id: options.user.id, email: options.user.email, name: options.user.name }
+  }
   const events: string[] = []
   const db = platform.db.client
   let steps = 0
@@ -100,6 +108,7 @@ export async function runDefinitionAction(
         pluginId: options.pluginId,
         collection: step.insert,
         data: value,
+        userId: options.user?.id ?? null,
         createdAt: nowIso(),
       })
       return

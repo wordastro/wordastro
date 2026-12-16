@@ -4,3 +4,4 @@
 {"method":"PUT","path":"/wa-api/definitions","expect":{"status":405,"body":{"success":false,"error":{"code":"METHOD_NOT_ALLOWED"}}}}
 {"method":"POST","path":"/wa-api/auth/sign-in/email","body":{"email":"ada@example.com","password":"x"},"expect":{"status":403,"body":{"success":false,"error":{"code":"CSRF_REJECTED"}}}}
 {"path":"/wa-api/definitions/contact-form/actions/submit","expect":{"status":404,"body":{"success":false,"error":{"code":"NOT_FOUND"}}}}
+{"method":"POST","path":"/wa-api/definitions/contact-form/actions/submit/form","headers":{"Origin":"http://evil.test"},"expect":{"status":403,"body":{"success":false,"error":{"code":"CSRF_REJECTED"}}}}
