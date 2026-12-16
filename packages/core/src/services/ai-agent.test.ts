@@ -824,6 +824,145 @@ describe("agent transport parsing and Workers AI binding", () => {
     ])
   })
 
+  it("rejects content.create and content.update when a form definition is missing", async () => {
+    const db = await openPlatform()
+    await ensureCoreContent(db.db)
+    const editCaps = [
+      "ai:build",
+      "settings:manage",
+      "content:read",
+      "content:read_drafts",
+      "content:create",
+      "content:edit_own",
+    ]
+    const ctx = context(db, editCaps)
+    const draft = await createEntry(ctx, {
+      collection: "pages",
+      title: "Draft",
+      status: "draft",
+      contentFormat: "markdown",
+      content: "draft body",
+    })
+    const pageBody = ':::wa{type="core/form" definition="randevu-formu" action="submit"}\n:::'
+    let call = 0
+    const transport = async () => {
+      call += 1
+      if (call === 1) {
+        return {
+          message: "",
+          model: "fake-model",
+          toolCalls: [
+            {
+              id: "c1",
+              name: "content.create",
+              arguments: {
+                collection: "pages",
+                title: "Appointments",
+                status: "draft",
+                contentFormat: "markdown",
+                content: pageBody,
+              },
+            },
+            {
+              id: "c2",
+              name: "content.update",
+              arguments: { id: draft.id, patch: { content: pageBody } },
+            },
+          ],
+        }
+      }
+      return { message: "done", model: "fake-model", toolCalls: [] }
+    }
+    const result = await agentChatWithTransport(
+      ctx,
+      { messages: [{ role: "user", content: "make a booking page" }] },
+      transport,
+    )
+    expect(result.toolCalls).toEqual([
+      {
+        name: "content.create",
+        ok: false,
+        error:
+          'Form "randevu-formu" does not exist yet; create it with definitions.draft first (it may have failed).',
+      },
+      {
+        name: "content.update",
+        ok: false,
+        error:
+          'Form "randevu-formu" does not exist yet; create it with definitions.draft first (it may have failed).',
+      },
+    ])
+    const rows = await db.db.client.select().from(entries).where(eq(entries.collection, "pages"))
+    expect(rows).toHaveLength(1)
+    expect(rows[0]?.content).toBe("draft body")
+  })
+
+  it("allows content.create and content.update for a drafted form definition", async () => {
+    const db = await openPlatform()
+    await ensureCoreContent(db.db)
+    const editCaps = [
+      "ai:build",
+      "settings:manage",
+      "content:read",
+      "content:read_drafts",
+      "content:create",
+      "content:edit_own",
+    ]
+    const ctx = context(db, editCaps)
+    const draft = await createEntry(ctx, {
+      collection: "pages",
+      title: "Draft",
+      status: "draft",
+      contentFormat: "markdown",
+      content: "draft body",
+    })
+    const pageBody = ':::wa{type="core/form" definition="randevu-formu" action="submit"}\n:::'
+    let call = 0
+    const transport = async () => {
+      call += 1
+      if (call === 1) {
+        return {
+          message: "",
+          model: "fake-model",
+          toolCalls: [
+            {
+              id: "c1",
+              name: "definitions.draft",
+              arguments: { ...contactForm, id: "randevu-formu", name: "Randevu Formu" },
+            },
+            {
+              id: "c2",
+              name: "content.create",
+              arguments: {
+                collection: "pages",
+                title: "Appointments",
+                status: "draft",
+                contentFormat: "markdown",
+                content: pageBody,
+              },
+            },
+            {
+              id: "c3",
+              name: "content.update",
+              arguments: { id: draft.id, patch: { content: pageBody } },
+            },
+          ],
+        }
+      }
+      return { message: "done", model: "fake-model", toolCalls: [] }
+    }
+    const result = await agentChatWithTransport(
+      ctx,
+      { messages: [{ role: "user", content: "make a booking page" }] },
+      transport,
+    )
+    expect(result.toolCalls).toEqual([
+      { name: "definitions.draft", ok: true },
+      { name: "content.create", ok: true },
+      { name: "content.update", ok: true },
+    ])
+  })
+
   it("honors WA_AI_PROVIDER=workers-ai and WA_AI_MODEL, and needs a binding or key", async () => {
     const db = await openPlatform({ WA_AI_PROVIDER: "workers-ai", WA_AI_MODEL: "custom-model" })
     await expect(

@@ -11,9 +11,10 @@ import {
   type AgentTransport,
   completeAgentTurn,
 } from "./ai-transport.ts"
-import { latestPluginDefinitions, pagePromptContext } from "./ai-workspace.ts"
+import { entryBlockSummary, latestPluginDefinitions, pagePromptContext } from "./ai-workspace.ts"
 import { parseInput, requireCan, type ServiceContext, ServiceError } from "./context.ts"
 import { getEntry } from "./entries.ts"
+import type { EntryView } from "./entry-access.ts"
 
 export const MAX_AGENT_ROUNDS = 6
 export const MAX_AGENT_TOOL_CALLS = 10
@@ -210,10 +211,28 @@ function isMissing(value: unknown): boolean {
   return value === undefined || value === null || value === ""
 }
 
+async function assertFormDefinitions(ctx: ServiceContext, content: unknown): Promise<void> {
+  if (content === undefined || content === null) return
+  const forms = entryBlockSummary({ content } as Pick<EntryView, "content">).forms
+  if (forms.length === 0) return
+  const known = new Set((await listDefinitions(ctx)).map((plugin) => plugin.pluginId))
+  for (const id of forms) {
+    if (!known.has(id)) {
+      throw new ServiceError(
+        400,
+        "FORM_DEFINITION_NOT_FOUND",
+        `Form "${id}" does not exist yet; create it with definitions.draft first (it may have failed).`,
+      )
+    }
+  }
+}
+
 async function prepareToolArgs(ctx: ServiceContext, call: AgentToolCall): Promise<unknown> {
   if (call.name === "content.create") {
     const args = objectArgs(call.arguments)
-    return args ? { ...args, status: "draft" } : call.arguments
+    if (!args) return call.arguments
+    await assertFormDefinitions(ctx, args.content)
+    return { ...args, status: "draft" }
   }
   if (call.name === "content.update") {
     const args = objectArgs(call.arguments)
@@ -223,6 +242,7 @@ async function prepareToolArgs(ctx: ServiceContext, call: AgentToolCall): Promis
       throw new ServiceError(409, "ENTRY_PUBLISHED", PUBLISHED_EDIT_ERROR)
     }
     const patch = objectArgs(args.patch) ?? {}
+    await assertFormDefinitions(ctx, patch.content)
     return { ...args, patch: { ...patch, status: "draft" } }
   }
   if (call.name === "definitions.draft") {
