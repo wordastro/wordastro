@@ -4,9 +4,10 @@ import { and, eq } from "drizzle-orm"
 import { activateDefinition } from "../definitions/service.ts"
 import { notFound, requireCan, type ServiceContext, ServiceError } from "../services/context.ts"
 import { selectProvider } from "../services/providers.ts"
+import { mergeProviderRegister, revertProviderRegister } from "./provider-register.ts"
 import { type ChangesetRow, type ChangesetView, textField, view } from "./view.ts"
 
-const SUPPORTED_KINDS = new Set(["definition", "provider_select"])
+const SUPPORTED_KINDS = new Set(["definition", "provider_select", "provider_register"])
 
 function requireHuman(ctx: ServiceContext, action: string): { id: string } {
   const user = requireCan(ctx, "settings:manage")
@@ -75,6 +76,8 @@ export async function mergeChangeset(ctx: ServiceContext, id: string): Promise<C
       throw new ServiceError(422, "VALIDATION_ERROR", "Changeset is missing definition target")
     }
     await activateDefinition(ctx, pluginId, version)
+  } else if (row.kind === "provider_register") {
+    await mergeProviderRegister(ctx, diff)
   } else {
     const contract = textField(diff.contract) ?? row.target
     const providerId = textField(diff.providerId)
@@ -139,23 +142,26 @@ export async function revertChangeset(ctx: ServiceContext, id: string): Promise<
   if (row.status !== "merged") {
     throw new ServiceError(409, "CHANGESET_NOT_PENDING", "Changeset is not merged")
   }
-  if (row.kind !== "definition") {
-    throw new ServiceError(400, "CHANGESET_KIND_UNSUPPORTED", `Cannot revert kind: ${row.kind}`)
-  }
   const diff = diffOf(row)
-  const pluginId = textField(diff.pluginId)
-  if (!pluginId) {
-    throw new ServiceError(422, "VALIDATION_ERROR", "Changeset is missing definition target")
-  }
-  const previousActive = typeof diff.previousActive === "number" ? diff.previousActive : null
   const db = ctx.platform.db.client
-  if (previousActive !== null) {
-    await activateDefinition(ctx, pluginId, previousActive)
+  if (row.kind === "provider_register") {
+    await revertProviderRegister(ctx, diff)
+  } else if (row.kind === "definition") {
+    const pluginId = textField(diff.pluginId)
+    if (!pluginId) {
+      throw new ServiceError(422, "VALIDATION_ERROR", "Changeset is missing definition target")
+    }
+    const previousActive = typeof diff.previousActive === "number" ? diff.previousActive : null
+    if (previousActive !== null) {
+      await activateDefinition(ctx, pluginId, previousActive)
+    } else {
+      await db
+        .update(definitions)
+        .set({ status: "archived" })
+        .where(and(eq(definitions.pluginId, pluginId), eq(definitions.status, "active")))
+    }
   } else {
-    await db
-      .update(definitions)
-      .set({ status: "archived" })
-      .where(and(eq(definitions.pluginId, pluginId), eq(definitions.status, "active")))
+    throw new ServiceError(400, "CHANGESET_KIND_UNSUPPORTED", `Cannot revert kind: ${row.kind}`)
   }
   const now = nowIso()
   await db

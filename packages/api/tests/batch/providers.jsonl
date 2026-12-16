@@ -8,3 +8,5 @@
 {"method":"POST","path":"/wa-api/providers/callback","headers":{"Authorization":"Bearer invalid"},"body":{"action":"log","data":{}},"expect":{"status":401,"body":{"success":false,"error":{"code":"PROVIDER_SIGNATURE_INVALID"}}}}
 {"path":"/wa-api/providers/outbox","headers":{"Authorization":"Basic !"},"expect":{"status":401,"body":{"success":false,"error":{"code":"UNAUTHENTICATED"}}}}
 {"method":"POST","path":"/wa-api/providers/outbox","expect":{"status":405,"body":{"success":false,"error":{"code":"METHOD_NOT_ALLOWED"}}}}
+{"method":"POST","path":"/wa-api/providers/remote","headers":{"Authorization":"Basic !"},"body":{"pluginId":"acme-mail","contract":"email@1","endpoint":"https://provider.example.com","secretRef":"REMOTE_PROVIDER_SECRET"},"expect":{"status":401,"body":{"success":false,"error":{"code":"UNAUTHENTICATED"}}}}
+{"method":"POST","path":"/wa-api/providers/remote","body":{},"expect":{"status":422,"body":{"success":false,"error":{"code":"VALIDATION_ERROR"}}}}

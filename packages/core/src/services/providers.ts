@@ -46,6 +46,7 @@ export async function listProviders(ctx: ServiceContext): Promise<ProviderSummar
   requireCan(ctx, "settings:manage")
   const registry = providerRegistryFor(ctx.platform)
   const binding = registry.bind(ctx.platform)
+  await registry.ready()
   return await Promise.all(
     registry.contracts().map(async (contract) => {
       const ref = refOf(contract)
@@ -68,6 +69,7 @@ export async function describeProvider(
 ): Promise<ProviderDescription> {
   requireCan(ctx, "settings:manage")
   const registry = providerRegistryFor(ctx.platform)
+  await registry.ready()
   const contract = contractOf(registry, ref)
   if (!contract) {
     throw new ServiceError(404, "CONTRACT_VERSION_UNSUPPORTED", `Unsupported contract: ${ref}`)
@@ -97,12 +99,17 @@ export async function selectProvider(
 ): Promise<ProviderSummary> {
   const user = requireCan(ctx, "settings:manage")
   const registry = providerRegistryFor(ctx.platform)
+  await registry.ready()
   const contract = contractOf(registry, ref)
   if (!contract) {
     throw new ServiceError(404, "CONTRACT_VERSION_UNSUPPORTED", `Unsupported contract: ${ref}`)
   }
   const value = parseInput(providerSelectSchema, { providerId }).providerId
-  const providers = registry.providerIds(ref)
+  let providers = registry.providerIds(ref)
+  if (!providers.includes(value)) {
+    await registry.refresh()
+    providers = registry.providerIds(ref)
+  }
   if (!providers.includes(value)) {
     throw new ServiceError(
       422,

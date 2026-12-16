@@ -1,5 +1,5 @@
 import { readFileSync } from "node:fs"
-import { providerRegistryFor } from "@wa/core"
+import { providerRegistryFor, verifySignature } from "@wa/core"
 import { afterEach, expect, it } from "vitest"
 import {
   call,
@@ -41,8 +41,11 @@ const fixture = JSON.parse(
   ),
 ) as Record<string, unknown>
 
-async function open(db: TestDb) {
-  const { app, platform, sent } = await openAuthApp(db, { mail: true })
+async function open(db: TestDb, secrets?: Record<string, string>) {
+  const { app, platform, sent } = await openAuthApp(db, {
+    mail: true,
+    ...(secrets ? { secrets } : {}),
+  })
   const admin = await signUp(app, "admin@example.com")
   await openRegistration(db, "editor")
   const editor = await signUp(app, "editor@example.com", "203.0.113.2")
@@ -197,5 +200,97 @@ await describeEachTarget("providers API", (openDb) => {
       "contact-form",
     ])
     expect(records).toHaveLength(1)
+  })
+
+  it("registers a remote provider through changesets, selects it and delivers Contact Form mail remotely", async () => {
+    db = await openDb()
+    const secret = "remote-provider-secret"
+    const { app, sent, admin } = await open(db, {
+      WA_ENCRYPTION_KEY: "callback-key",
+      REMOTE_PROVIDER_SECRET: secret,
+    })
+    const originalFetch = globalThis.fetch
+    const calls: { url: string; body: string }[] = []
+    globalThis.fetch = (async (input, init) => {
+      const url = String(input)
+      const body = String(init?.body ?? "")
+      const signature = new Headers(init?.headers).get("X-WA-Signature") ?? ""
+      await verifySignature(secret, signature, body, Math.floor(Date.now() / 1000))
+      calls.push({ url, body })
+      return new Response(JSON.stringify({ id: "remote-1" }), {
+        status: 200,
+        headers: { "content-type": "application/json" },
+      })
+    }) as typeof fetch
+    try {
+      await call(app, "/wa-api/options", {
+        method: "PATCH",
+        body: { "site:admin_email": "owner@example.com" },
+        cookie: admin,
+      })
+
+      const registered = await call(app, "/wa-api/providers/remote", {
+        body: {
+          pluginId: "acme-mail",
+          contract: "email@1",
+          endpoint: "https://provider.example.com",
+          secretRef: "REMOTE_PROVIDER_SECRET",
+        },
+        cookie: admin,
+      })
+      expect(registered.status).toBe(201)
+      const registerChangeset = (await json<Envelope<{ changeset: ChangesetView }>>(registered))
+        .data.changeset
+      expect(registerChangeset).toMatchObject({
+        kind: "provider_register",
+        target: "acme-mail:email@1",
+        status: "pending",
+      })
+      expect(calls).toHaveLength(0)
+
+      const mergedRegister = await call(app, `/wa-api/changesets/${registerChangeset.id}/merge`, {
+        method: "POST",
+        cookie: admin,
+      })
+      expect(mergedRegister.status).toBe(200)
+      expect(calls).toHaveLength(3)
+
+      const listed = await call(app, "/wa-api/providers", { cookie: admin })
+      const list = (await json<Envelope<ProviderSummary[]>>(listed)).data
+      expect(list[0]?.providers).toContain("acme-mail")
+
+      const selected = await call(app, "/wa-api/providers/email@1/select", {
+        body: { providerId: "acme-mail" },
+        cookie: admin,
+      })
+      expect(selected.status).toBe(200)
+      const selectChangeset = (await json<Envelope<{ changeset: ChangesetView }>>(selected)).data
+        .changeset
+      const mergedSelect = await call(app, `/wa-api/changesets/${selectChangeset.id}/merge`, {
+        method: "POST",
+        cookie: admin,
+      })
+      expect(mergedSelect.status).toBe(200)
+
+      const created = await call(app, "/wa-api/definitions", { body: fixture, cookie: admin })
+      expect(created.status).toBe(201)
+      const draft = (await json<Envelope<{ changeset: ChangesetView }>>(created)).data
+      const mergedDefinition = await call(app, `/wa-api/changesets/${draft.changeset.id}/merge`, {
+        method: "POST",
+        cookie: admin,
+      })
+      expect(mergedDefinition.status).toBe(200)
+
+      const submitted = await call(app, "/wa-api/definitions/contact-form/actions/submit", {
+        body: { name: "Ada", email: "ada@example.com", message: "Hello remote" },
+      })
+      expect(submitted.status).toBe(200)
+      expect(sent).toHaveLength(0)
+      expect(calls).toHaveLength(4)
+      expect(calls[3]?.url).toBe("https://provider.example.com/send")
+      expect(calls[3]?.body).toContain("Hello remote")
+    } finally {
+      globalThis.fetch = originalFetch
+    }
   })
 })

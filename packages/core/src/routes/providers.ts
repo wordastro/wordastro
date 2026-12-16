@@ -5,6 +5,7 @@ import { z } from "zod"
 import { requireCapability } from "../auth/guard.ts"
 import type { AuthEnv } from "../auth/runtime.ts"
 import { proposeChangeset } from "../changesets/propose.ts"
+import { providerRegisterPayloadSchema } from "../changesets/provider-register.ts"
 import { ProviderError } from "../contracts/types.ts"
 import type { HookEngine } from "../hooks/engine.ts"
 import { verifyCallbackToken } from "../providers/callback-token.ts"
@@ -61,13 +62,30 @@ export function providerRoutes(hooks: HookEngine) {
         action: "provider.callback.log",
         objectKind: "provider",
         objectId: payload.pid,
-        meta: { action, data: data ?? null },
+        meta: { action, pid: payload.pid, data: data ?? null },
         at: now,
         createdAt: now,
         updatedAt: now,
       })
       return ok(c, { logged: true })
     })
+    .post(
+      "/providers/remote",
+      zValidator("json", providerRegisterPayloadSchema, invalidInput),
+      requireCapability("settings:manage"),
+      async (c) => {
+        const ctx = await serviceContext(c, hooks)
+        return ok(
+          c,
+          await proposeChangeset(ctx, {
+            kind: "provider_register",
+            payload: c.req.valid("json"),
+            source: ctx.ai ? "ai" : "user",
+          }),
+          201,
+        )
+      },
+    )
     .get("/providers", requireCapability("settings:manage"), async (c) =>
       ok(c, await listProviders(await serviceContext(c, hooks))),
     )
@@ -93,7 +111,7 @@ export function providerRoutes(hooks: HookEngine) {
             kind: "provider_select",
             target: contract,
             payload: { contract, providerId },
-            source: "user",
+            source: ctx.ai ? "ai" : "user",
           }),
         )
       },

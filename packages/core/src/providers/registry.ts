@@ -43,6 +43,10 @@ export interface ProviderRegistry {
   contract(id: string): ContractDefinition | undefined
   /** Provider ids registered for a contract reference, including the built-in default. */
   providerIds(contractRef: string): string[]
+  /** Resolves once the lazy prepare hook (remote provider rows) has run. */
+  ready(): Promise<void>
+  /** Re-runs the prepare hook to pick up remote providers merged by another isolate. */
+  refresh(): Promise<void>
   /** Binds the registry to one request; each bind has its own counter and selection cache. */
   bind(platform?: Platform): ProviderBinding
 }
@@ -71,20 +75,31 @@ export function createProviderRegistry(options: ProviderRegistryOptions = {}): P
   const impls = new Map<string, Map<string, ProviderImpl>>()
   const defaults = new Map<string, string>()
   const log = options.log ?? console
+  const canRefresh = Boolean(options.prepare)
   let prepared: Promise<void> | null = null
 
-  function ensurePrepared(): Promise<void> {
+  function runPrepare(): Promise<void> {
     const prepare = options.prepare
     if (!prepare) return Promise.resolve()
-    if (!prepared) {
-      prepared = Promise.resolve()
-        .then(() => prepare(registry))
-        .catch((error: unknown) => {
-          const message = error instanceof Error ? error.message : String(error)
-          log.warn(`[providers] prepare failed: ${message}`)
-        })
-    }
+    return Promise.resolve()
+      .then(() => prepare(registry))
+      .catch((error: unknown) => {
+        const message = error instanceof Error ? error.message : String(error)
+        log.warn(`[providers] prepare failed: ${message}`)
+      })
+  }
+
+  function ensurePrepared(): Promise<void> {
+    if (!options.prepare) return Promise.resolve()
+    if (!prepared) prepared = runPrepare()
     return prepared
+  }
+
+  async function refresh(): Promise<void> {
+    if (!options.prepare) return
+    const next = (prepared ?? Promise.resolve()).then(() => runPrepare())
+    prepared = next
+    await next
   }
 
   for (const contract of definitions.values()) {
@@ -155,6 +170,8 @@ export function createProviderRegistry(options: ProviderRegistryOptions = {}): P
     },
     contracts: () => [...definitions.values()],
     contract: (id) => definitions.get(id),
+    ready: () => ensurePrepared(),
+    refresh,
     providerIds(contractRef) {
       const contract = resolveRef(contractRef)
       const ids = new Set(impls.get(refOf(contract))?.keys() ?? [])
@@ -202,11 +219,18 @@ export function createProviderRegistry(options: ProviderRegistryOptions = {}): P
         if (!parsedInput.success) throw parsedInput.error
 
         const providerId = await readSelection(contract)
-        const impl =
+        let impl =
           (providerId
             ? (impls.get(refOf(contract))?.get(providerId) ??
               builtinImpl(contract, providerId, platform))
             : undefined) ?? undefined
+        if (providerId && !impl && canRefresh) {
+          await refresh()
+          impl =
+            impls.get(refOf(contract))?.get(providerId) ??
+            builtinImpl(contract, providerId, platform) ??
+            undefined
+        }
         if (!providerId || !impl) {
           if (contract.failMode === "open") {
             log.warn(`[providers] No provider for ${refOf(contract)}; skipping (failMode: open)`)

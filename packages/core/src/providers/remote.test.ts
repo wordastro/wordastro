@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest"
 import { emailContract } from "../contracts/email.ts"
+import { verifyCallbackToken } from "./callback-token.ts"
 import { remoteImpl } from "./remote.ts"
 import { verifySignature } from "./signing.ts"
 
@@ -49,6 +50,44 @@ describe("remote provider implementation", () => {
     const impl = remoteImpl(emailContract, { endpoint, secret, fetch: fakeFetch })
     await impl.send(input)
     expect(seenKey).toMatch(/^[0-9a-f-]{36}$/)
+  })
+
+  it("sends a scoped callback token header when configured", async () => {
+    let token: string | null = null
+    let body = ""
+    const fakeFetch: typeof fetch = async (_request, init) => {
+      const headers = new Headers(init?.headers)
+      token = headers.get("X-WA-Callback-Token")
+      body = String(init?.body ?? "")
+      const signature = headers.get("X-WA-Signature") ?? ""
+      await expect(
+        verifySignature(secret, signature, body, Math.floor(Date.now() / 1000)),
+      ).resolves.toBe(true)
+      return jsonResponse({ id: "remote-1" })
+    }
+    const impl = remoteImpl(emailContract, {
+      endpoint,
+      secret,
+      fetch: fakeFetch,
+      callbackKey: "active-key",
+      providerId: "acme-mail",
+    })
+    await impl.send(input)
+    expect(token).toBeTruthy()
+    const payload = await verifyCallbackToken("active-key", token ?? "")
+    expect(payload.pid).toBe("acme-mail")
+    expect(payload.permissions).toEqual(["log"])
+    expect(body).not.toContain(token ?? "")
+  })
+
+  it("omits the callback token header when the key is absent", async () => {
+    let token: string | null = "unset"
+    const fakeFetch: typeof fetch = async (_request, init) => {
+      token = new Headers(init?.headers).get("X-WA-Callback-Token")
+      return jsonResponse({ id: "remote-1" })
+    }
+    await remoteImpl(emailContract, { endpoint, secret, fetch: fakeFetch }).send(input)
+    expect(token).toBeNull()
   })
 
   it("maps timeout to PROVIDER_TIMEOUT", async () => {

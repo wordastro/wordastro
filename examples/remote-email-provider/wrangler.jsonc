@@ -1,0 +1,7 @@
+{
+  // Example remote provider worker; deploy with `wrangler deploy` after setting WA_PROVIDER_SECRET.
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "wordastro-test-remote",
+  "main": "worker.ts",
+  "compatibility_date": "2026-12-16"
+}

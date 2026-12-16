@@ -2,6 +2,7 @@
 // strict timeout, contract-validated output, and a scoped callback token.
 import { type ContractDefinition, ProviderError } from "../contracts/types.ts"
 import { privateHost } from "../lib/url-guard.ts"
+import { issueCallbackToken } from "./callback-token.ts"
 import { signBody } from "./signing.ts"
 
 export const REMOTE_TIMEOUT_MS = 3000
@@ -22,6 +23,10 @@ export interface RemoteImplOptions {
   secret: string
   fetch?: typeof fetch
   allowInsecureLocal?: boolean
+  /** Active encryption key used to issue the scoped callback token when present. */
+  callbackKey?: string
+  /** Provider id placed in the callback token when present. */
+  providerId?: string
 }
 
 function isLocalHostname(hostname: string): boolean {
@@ -124,6 +129,18 @@ export function remoteImpl<C extends ContractDefinition>(
       const timestamp = Math.floor(Date.now() / 1000)
       const signature = await signBody(options.secret, timestamp, body)
       const idempotencyKey = callOptions?.idempotencyKey ?? crypto.randomUUID()
+      const headers: Record<string, string> = {
+        "content-type": "application/json",
+        "X-WA-Signature": `t=${timestamp},v1=${signature}`,
+        "X-WA-Idempotency-Key": idempotencyKey,
+      }
+      if (options.callbackKey && options.providerId) {
+        headers["X-WA-Callback-Token"] = await issueCallbackToken(options.callbackKey, {
+          providerId: options.providerId,
+          permissions: ["log"],
+          ttl: 300,
+        })
+      }
       const signal = AbortSignal.timeout(REMOTE_TIMEOUT_MS)
       let response: Response
       try {
@@ -131,11 +148,7 @@ export function remoteImpl<C extends ContractDefinition>(
           method: "POST",
           redirect: "manual",
           signal,
-          headers: {
-            "content-type": "application/json",
-            "X-WA-Signature": `t=${timestamp},v1=${signature}`,
-            "X-WA-Idempotency-Key": idempotencyKey,
-          },
+          headers,
           body,
         })
       } catch (error) {

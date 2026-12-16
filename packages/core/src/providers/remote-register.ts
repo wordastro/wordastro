@@ -18,6 +18,14 @@ export interface RegisterRemoteProviderOptions {
   allowInsecureLocal?: boolean
 }
 
+async function callbackKeyOf(secrets: Secrets): Promise<string | undefined> {
+  try {
+    return await secrets.activeEncryptionKey()
+  } catch {
+    return undefined
+  }
+}
+
 /** Conformance-tests and persists a remote provider, then registers it (all-or-nothing). */
 export async function registerRemoteProvider(
   registry: ProviderRegistry,
@@ -35,11 +43,14 @@ export async function registerRemoteProvider(
   if (!resolved) {
     throw new ProviderError("CONTRACT_VERSION_UNSUPPORTED", `Unknown contract: ${options.ref}`)
   }
+  const callbackKey = await callbackKeyOf(secrets)
   const impl = remoteImpl(resolved.contract, {
     endpoint,
     secret,
     fetch: options.fetch,
     allowInsecureLocal: options.allowInsecureLocal,
+    callbackKey,
+    providerId: options.pluginId,
   })
   const result = await runConformance(resolved.contract, impl)
   const failures: ConformanceFailure[] = [...result.failures]
@@ -91,6 +102,7 @@ export async function loadRemoteProviders(
   secrets: Secrets,
   options: { fetch?: typeof fetch; allowInsecureLocal?: boolean } = {},
 ): Promise<void> {
+  const callbackKey = await callbackKeyOf(secrets)
   const rows = await db
     .select({
       pluginId: providers.pluginId,
@@ -126,6 +138,8 @@ export async function loadRemoteProviders(
         secret,
         fetch: options.fetch,
         allowInsecureLocal: options.allowInsecureLocal,
+        callbackKey,
+        providerId: row.pluginId,
       })
       registry.register(ref, row.pluginId, impl)
     } catch {}

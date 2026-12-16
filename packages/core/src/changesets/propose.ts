@@ -7,6 +7,7 @@ import { providerRegistryFor } from "../providers/registry.ts"
 import { parseInput, requireCan, type ServiceContext, ServiceError } from "../services/context.ts"
 import { providerSelectSchema } from "../services/providers.ts"
 import { growOnlyDiff } from "./grow-only.ts"
+import { proposeProviderRegister } from "./provider-register.ts"
 import { type ChangesetView, view } from "./view.ts"
 
 const SOURCES = ["user", "ai", "mcp"] as const
@@ -116,11 +117,15 @@ async function proposeProviderSelect(
   const contract = parseInput(contractRefSchema, { contract: payload.contract }).contract
   const ref = CONTRACT_REF.exec(contract)
   const registry = providerRegistryFor(ctx.platform)
+  await registry.ready()
   const definition = ref ? registry.contract(ref[1] ?? "") : undefined
   if (!ref || !definition || definition.version !== Number(ref[2])) {
     throw new ServiceError(404, "CONTRACT_VERSION_UNSUPPORTED", `Unsupported contract: ${contract}`)
   }
   const providerId = parseInput(providerSelectSchema, { providerId: payload.providerId }).providerId
+  if (!registry.providerIds(contract).includes(providerId)) {
+    await registry.refresh()
+  }
   if (!registry.providerIds(contract).includes(providerId)) {
     throw new ServiceError(
       422,
@@ -155,6 +160,9 @@ export async function proposeChangeset(
   const source = SOURCES.includes(input.source) ? input.source : "user"
   if (input.kind === "definition") return proposeDefinition(ctx, { ...input, source })
   if (input.kind === "provider_select") return proposeProviderSelect(ctx, { ...input, source })
+  if (input.kind === "provider_register") {
+    return proposeProviderRegister(ctx, input.payload, source)
+  }
   throw new ServiceError(
     400,
     "CHANGESET_KIND_UNSUPPORTED",
