@@ -1,0 +1,81 @@
+---
+import type { ProviderSummary } from "@wa/core"
+import { i18nOf } from "@wa/i18n"
+import { Button, Label, NativeSelect, NativeSelectOption } from "@wa/ui"
+
+interface Props {
+  contract: ProviderSummary
+}
+
+const { contract } = Astro.props
+const { t } = i18nOf(Astro.locals)
+const selectId = `provider-${contract.ref.replace(/[^a-z0-9]+/gi, "-")}`
+const current = contract.active ?? contract.providers[0] ?? ""
+const single = contract.providers.length <= 1
+const modeLabel = contract.mode === "fanout" ? t("Fanout") : t("Exclusive")
+const failLabel =
+  contract.failMode === "open"
+    ? t("If this provider fails, the action continues without it.")
+    : t("If this provider fails, the action stops.")
+const chip =
+  "rounded-xs border border-wa-nav-tab px-1.5 py-0.5 font-mono text-admin-xs text-wa-control"
+---
+
+<article
+  class="flex flex-col gap-3 rounded-md border border-wa-nav-tab bg-card p-4"
+  data-provider-card={contract.ref}
+>
+  <header class="flex flex-wrap items-center gap-2">
+    <h2 class="font-mono text-admin-lg font-semibold text-wa-heading">{contract.ref}</h2>
+    <span class="rounded-full border border-wa-nav-tab px-2 py-0.5 text-admin-xs text-wa-table-cell">
+      {modeLabel}
+    </span>
+  </header>
+  <p class="text-admin text-muted-foreground" data-fail-mode={contract.failMode}>{failLabel}</p>
+  <dl class="flex flex-col gap-1.5 text-admin">
+    <div class="flex flex-wrap items-center gap-2">
+      <dt class="w-[160px] shrink-0 text-wa-heading">{t("Operations")}</dt>
+      <dd class="flex flex-wrap gap-1.5">
+        {contract.operations.map((operation) => <code class={chip}>{operation}</code>)}
+      </dd>
+    </div>
+    <div class="flex flex-wrap items-center gap-2">
+      <dt class="w-[160px] shrink-0 text-wa-heading">{t("Registered providers")}</dt>
+      <dd class="flex flex-wrap gap-1.5">
+        {contract.providers.length === 0
+          ? <span class="text-muted-foreground">{t("None")}</span>
+          : contract.providers.map((provider) => <code class={chip}>{provider}</code>)}
+      </dd>
+    </div>
+  </dl>
+  {single ? (
+    <div class="flex flex-wrap items-center gap-2">
+      <Label for={selectId}>{t("Active provider")}</Label>
+      <NativeSelect id={selectId} value={current} disabled class="w-[220px]">
+        {contract.providers.map((provider) => (
+          <NativeSelectOption value={provider} selected={provider === current}>
+            {provider}
+          </NativeSelectOption>
+        ))}
+      </NativeSelect>
+      <span class="rounded-full border border-wa-nav-tab px-2 py-0.5 text-admin-xs text-wa-table-cell">
+        {t("Built-in")}
+      </span>
+    </div>
+  ) : (
+    <form method="post" class="flex flex-wrap items-end gap-2">
+      <input type="hidden" name="ref" value={contract.ref} />
+      <div class="flex flex-col gap-1">
+        <Label for={selectId}>{t("Active provider")}</Label>
+        <NativeSelect id={selectId} name="providerId" value={current} class="w-[220px]">
+          {contract.providers.map((provider) => (
+            <NativeSelectOption value={provider} selected={provider === current}>
+              {provider}
+            </NativeSelectOption>
+          ))}
+        </NativeSelect>
+      </div>
+      <Button type="submit">{t("Save")}</Button>
+    </form>
+  )}
+</article>

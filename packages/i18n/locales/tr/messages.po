@@ -5071,3 +5071,48 @@ msgstr "Siteniz hazır! Şimdi ne yapmak istersiniz?"
 #: ../core/src/services/site-health.ts
 msgid "Your website does not use HTTPS."
 msgstr "Web siteniz HTTPS kullanmıyor."
+
+#: ../../apps/web/src/components/admin/providers/ProviderCard.astro
+#: ../../apps/web/src/pages/wa-admin/settings/providers.astro
+msgid "Active provider"
+msgstr "Etkin sağlayıcı"
+
+#: ../../apps/web/src/components/admin/providers/ProviderCard.astro
+msgid "Built-in"
+msgstr "Yerleşik"
+
+#: ../../apps/web/src/pages/wa-admin/settings/providers.astro
+msgid "Choose the active provider for each contract."
+msgstr "Her sözleşme için etkin sağlayıcıyı seçin."
+
+#: ../../apps/web/src/components/admin/providers/ProviderCard.astro
+msgid "Exclusive"
+msgstr "Tek sağlayıcı"
+
+#: ../../apps/web/src/components/admin/providers/ProviderCard.astro
+msgid "Fanout"
+msgstr "Dağıtık"
+
+#: ../../apps/web/src/components/admin/providers/ProviderCard.astro
+msgid "If this provider fails, the action continues without it."
+msgstr "Bu sağlayıcı başarısız olursa işlem onu atlayarak devam eder."
+
+#: ../../apps/web/src/components/admin/providers/ProviderCard.astro
+msgid "If this provider fails, the action stops."
+msgstr "Bu sağlayıcı başarısız olursa işlem durur."
+
+#: ../../apps/web/src/components/admin/providers/ProviderCard.astro
+msgid "Operations"
+msgstr "İşlemler"
+
+#: ../../apps/web/src/pages/wa-admin/settings/providers.astro
+msgid "Provider selection saved."
+msgstr "Sağlayıcı seçimi kaydedildi."
+
+#: ../../apps/web/src/pages/wa-admin/settings/providers.astro
+msgid "Providers"
+msgstr "Sağlayıcılar"
+
+#: ../../apps/web/src/components/admin/providers/ProviderCard.astro
+msgid "Registered providers"
+msgstr "Kayıtlı sağlayıcılar"

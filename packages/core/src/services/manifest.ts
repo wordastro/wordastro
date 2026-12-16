@@ -283,6 +283,7 @@ const coreTail: MenuDef[] = [
       "Privacy",
       "Security",
       "SEO",
+      "Providers",
       "Site",
     ].map((label) => ({
       id: `settings-${label.toLowerCase()}`,
