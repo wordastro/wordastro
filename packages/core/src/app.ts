@@ -1,6 +1,7 @@
 import { type Platform, PlatformFeatureError } from "@wa/platform"
 import { Hono } from "hono"
 import { type AuthEnv, type AuthRuntime, createAuthRuntime } from "./auth/runtime.ts"
+import { ProviderError } from "./contracts/types.ts"
 import { HookEngine } from "./hooks/engine.ts"
 import { msg } from "./msg.ts"
 import { fail, ok } from "./responses.ts"
@@ -32,6 +33,20 @@ import { siteDesignRevisionRoutes } from "./routes/site-design-revisions.ts"
 import { toolRoutes } from "./routes/tools.ts"
 import { userRoutes } from "./routes/users.ts"
 import { ServiceError } from "./services/context.ts"
+
+const PROVIDER_STATUS: Record<ProviderError["code"], number> = {
+  PROVIDER_UNAVAILABLE: 503,
+  PROVIDER_TIMEOUT: 504,
+  PROVIDER_BAD_RESPONSE: 502,
+  PROVIDER_CALL_LIMIT: 429,
+  CONTRACT_VERSION_UNSUPPORTED: 400,
+  CONTRACT_CONFORMANCE_FAILED: 422,
+  DEFINITION_STEP_LIMIT: 422,
+  PROVIDER_SIGNATURE_INVALID: 401,
+  PROVIDER_HOLD_CONFLICT: 409,
+  PROVIDER_QUOTA_EXCEEDED: 429,
+  CHANGESET_NOT_PENDING: 409,
+}
 
 export type ProfileName = "node" | "cloudflare" | "bun" | "docker"
 
@@ -199,6 +214,10 @@ export function createApp(
     }
     if (error instanceof PlatformFeatureError) {
       return fail(c, 503, { code: "FEATURE_DISABLED", message: error.message })
+    }
+    if (error instanceof ProviderError) {
+      const status = PROVIDER_STATUS[error.code] ?? 500
+      return fail(c, status, { code: error.code, message: error.message })
     }
     const message = error instanceof Error ? error.message : String(error)
     console.error(`wa-api error: ${message}`)

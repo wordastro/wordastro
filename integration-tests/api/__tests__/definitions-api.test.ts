@@ -205,4 +205,34 @@ await describeEachTarget("definitions API", (openDb) => {
     expect(nonPublic.status).toBe(403)
     expect((await json<Envelope>(nonPublic)).error?.code).toBe("FORBIDDEN")
   })
+
+  it("returns 503 PROVIDER_UNAVAILABLE and stores nothing when email send fails", async () => {
+    db = await openDb()
+    const { app } = await openAuthApp(db, { mail: false })
+    const admin = await signUp(app, "admin@example.com")
+    await call(app, "/wa-api/options", {
+      method: "PATCH",
+      body: { "site:admin_email": "owner@example.com" },
+      cookie: admin,
+    })
+    const created = await call(app, "/wa-api/definitions", { body: fixture, cookie: admin })
+    expect(created.status).toBe(201)
+    const draft = (await json<Envelope<CreateView>>(created)).data
+    const activated = await call(app, `/wa-api/changesets/${draft.changeset.id}/merge`, {
+      method: "POST",
+      cookie: admin,
+    })
+    expect(activated.status).toBe(200)
+
+    const failed = await call(app, "/wa-api/definitions/contact-form/actions/submit", {
+      body: { name: "Ada", email: "ada@example.com", message: "Hello" },
+    })
+    expect(failed.status).toBe(503)
+    expect((await json<Envelope>(failed)).error?.code).toBe("PROVIDER_UNAVAILABLE")
+
+    const records = await db.all("SELECT id FROM definition_records WHERE plugin_id = ?", [
+      "contact-form",
+    ])
+    expect(records).toHaveLength(0)
+  })
 })

@@ -147,6 +147,7 @@ export async function runDefinitionAction(
   let queries = 0
   let resultIndex = 0
   let response: unknown = null
+  const pendingInserts: (typeof definitionRecords.$inferInsert)[] = []
   const binding = providerRegistryFor(platform).bind(platform)
 
   const countQuery = () => {
@@ -163,6 +164,8 @@ export async function runDefinitionAction(
     }
     await executeStep(step)
   }
+  // Writes happen only after every step succeeds, so a failed call stores nothing.
+  for (const row of pendingInserts) await db.insert(definitionRecords).values(row)
 
   async function executeStep(step: DefinitionStep): Promise<void> {
     if ("validate" in step) {
@@ -172,7 +175,8 @@ export async function runDefinitionAction(
     if ("insert" in step) {
       const value = resolveTemplate(step.data, data)
       countQuery()
-      await db.insert(definitionRecords).values({
+      // Buffered until action success; a later `query` step does not see it yet.
+      pendingInserts.push({
         id: ulid(),
         pluginId: options.pluginId,
         collection: step.insert,

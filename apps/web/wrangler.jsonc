@@ -16,8 +16,7 @@
   "r2_buckets": [{ "binding": "MEDIA", "bucket_name": "wordastro-media" }],
   "kv_namespaces": [{ "binding": "CACHE", "id": "00000000000000000000000000000000" }],
   "queues": {
-    "producers": [{ "binding": "JOBS", "queue": "wordastro-jobs" }],
-    "consumers": [{ "queue": "wordastro-jobs", "max_batch_size": 10 }]
+    "producers": [{ "binding": "JOBS", "queue": "wordastro-jobs" }]
   },
   "triggers": { "crons": ["* * * * *"] }
   // Workers Paid features, enable on a paid plan:
