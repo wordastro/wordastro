@@ -7,6 +7,46 @@ msgstr ""
 "X-Generator: @lingui/cli\n"
 "Language: tr\n"
 
+#: ../editor/src/ai/FeatureChat.svelte
+msgid "A step failed: {error}"
+msgstr "Bir adım başarısız oldu: {error}"
+
+#: ../editor/src/ai/texts.ts
+msgid "Add a booking request form"
+msgstr "Randevu talep formu ekle"
+
+#: ../editor/src/ai/texts.ts
+msgid "Add a contact form"
+msgstr "İletişim formu ekle"
+
+#: ../editor/src/ai/BuilderStart.svelte
+msgid "Add a feature"
+msgstr "Bir özellik ekle"
+
+#: ../editor/src/ai/texts.ts
+msgid "Add a newsletter signup"
+msgstr "Bülten kaydı ekle"
+
+#: ../editor/src/ai/BuilderStart.svelte
+msgid "AI mode"
+msgstr "Yapay zekâ kipi"
+
+#: ../editor/src/ai/BuilderStart.svelte
+msgid "Build a site"
+msgstr "Bir site oluştur"
+
+#: ../editor/src/ai/FeatureChat.svelte
+msgid "Review in Inbox"
+msgstr "Gelen Kutusu'nda incele"
+
+#: ../editor/src/ai/FeatureChat.svelte
+msgid "Waiting for your approval"
+msgstr "Onayınız bekleniyor"
+
+#: ../editor/src/ai/BuilderStart.svelte
+msgid "What should your site do?"
+msgstr "Siteniz ne yapmalı?"
+
 #: ../../apps/web/src/components/admin/MenuLocations.astro
 msgid "— Select a Menu —"
 msgstr "— Menü seçin —"

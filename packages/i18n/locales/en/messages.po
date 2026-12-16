@@ -7,6 +7,46 @@ msgstr ""
 "X-Generator: @lingui/cli\n"
 "Language: en\n"
 
+#: ../editor/src/ai/FeatureChat.svelte
+msgid "A step failed: {error}"
+msgstr "A step failed: {error}"
+
+#: ../editor/src/ai/texts.ts
+msgid "Add a booking request form"
+msgstr "Add a booking request form"
+
+#: ../editor/src/ai/texts.ts
+msgid "Add a contact form"
+msgstr "Add a contact form"
+
+#: ../editor/src/ai/BuilderStart.svelte
+msgid "Add a feature"
+msgstr "Add a feature"
+
+#: ../editor/src/ai/texts.ts
+msgid "Add a newsletter signup"
+msgstr "Add a newsletter signup"
+
+#: ../editor/src/ai/BuilderStart.svelte
+msgid "AI mode"
+msgstr "AI mode"
+
+#: ../editor/src/ai/BuilderStart.svelte
+msgid "Build a site"
+msgstr "Build a site"
+
+#: ../editor/src/ai/FeatureChat.svelte
+msgid "Review in Inbox"
+msgstr "Review in Inbox"
+
+#: ../editor/src/ai/FeatureChat.svelte
+msgid "Waiting for your approval"
+msgstr "Waiting for your approval"
+
+#: ../editor/src/ai/BuilderStart.svelte
+msgid "What should your site do?"
+msgstr "What should your site do?"
+
 #: ../../apps/web/src/components/admin/MenuLocations.astro
 msgid "— Select a Menu —"
 msgstr "— Select a Menu —"

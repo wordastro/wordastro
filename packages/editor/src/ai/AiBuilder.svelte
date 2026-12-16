@@ -5,10 +5,11 @@ import { createI18n } from "@wa/i18n"
 import { onDestroy } from "svelte"
 import AiPanel from "./AiPanel.svelte"
 import BuilderChat from "./BuilderChat.svelte"
+import BuilderStart from "./BuilderStart.svelte"
 import { type BuilderPlan, requestBuilderBuild, requestBuilderPlan } from "./builder.ts"
 import { chatErrorText, requestChat } from "./chat.ts"
-import PromptBox from "./PromptBox.svelte"
-import { type BuilderView, type ChatMessage, SAMPLE_CHAT, STARTERS } from "./texts.ts"
+import FeatureChat from "./FeatureChat.svelte"
+import { type BuilderView, type ChatMessage, SAMPLE_CHAT, SAMPLE_FEATURE_CHAT } from "./texts.ts"
 
 interface Props {
   locale: string
@@ -23,7 +24,7 @@ let { locale, canvasUrl, view: initial = "start" }: Props = $props()
 const { t } = createI18n(locale)
 // svelte-ignore state_referenced_locally
 let view = $state<BuilderView>(initial)
-let prompt = $state("")
+let featureStart = $state("")
 let chat = $state<ChatMessage[]>([])
 let loading = $state(false)
 let plan = $state<BuilderPlan | null>(null)
@@ -56,8 +57,12 @@ async function ask(history: ChatMessage[], text: string) {
   }
 }
 
-function start(text: string) {
-  prompt = ""
+function start(text: string, mode: "build" | "feature") {
+  if (mode === "feature") {
+    featureStart = text
+    view = "feature"
+    return
+  }
   view = "chat"
   void ask([], text)
 }
@@ -69,7 +74,7 @@ function reply(text: string) {
 function extractBrief(): string {
   const history = chat.length ? chat : shown
   const user = history.filter((message) => message.from === "user").map((message) => message.text)
-  return user.join("\n").trim() || prompt.trim()
+  return user.join("\n").trim()
 }
 
 async function planFromChat() {
@@ -123,19 +128,9 @@ async function startBuild() {
     <AiPanel {t} {progress} {locale} />
   </div>
 {:else if view === "start"}
-  <section class="flex flex-1 flex-col items-center overflow-y-auto bg-card px-6 pt-20 pb-12 text-wa-control">
-    <p class="text-admin tracking-[0.08em] uppercase">{t("AI website builder")}</p>
-    <h1 class="mt-8 max-w-[600px] text-center font-serif text-[64px] leading-[1.25]">{t("Build your site in minutes with AI")}</h1>
-    <p class="mt-10 text-[21px]">{t("Create a WordAstro website by chatting with AI")}</p>
-    <div class="mt-12 w-full max-w-[686px]">
-      <PromptBox {t} tone="light" bind:value={prompt} placeholder={t("What's your site about?")} onsend={start} />
-    </div>
-    <div class="mt-12 flex max-w-[700px] flex-wrap justify-center gap-3">
-      {#each STARTERS as starter}
-        <button type="button" class="h-10 rounded-lg bg-primary px-3.5 text-[15px] text-primary-foreground hover:bg-wa-primary-hover focus-visible:shadow-wa-focus" onclick={() => (prompt = t(starter))}>{t(starter)}</button>
-      {/each}
-    </div>
-  </section>
+  <BuilderStart {t} onsend={start} />
+{:else if view === "feature"}
+  <FeatureChat {t} {locale} start={featureStart} initial={initial === "feature" ? SAMPLE_FEATURE_CHAT : []} />
 {:else if view === "summary"}
   <BuilderChat
     {t}

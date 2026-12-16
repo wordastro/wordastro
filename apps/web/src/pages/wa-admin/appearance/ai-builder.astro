@@ -1,5 +1,5 @@
 ---
-// Appearance → AI Builder (docs/09 AIB1–AIB5). `?view=chat|summary|generating` opens a view
+// Appearance → AI Builder (docs/09 AIB1–AIB5). `?view=chat|feature|summary|generating` opens a view
 // with the reference sample conversation, for layout checks until an AI provider exists.
 import AdminLayout from "@wa/admin/AdminLayout.astro"
 import AiBuilder from "@wa/editor/AiBuilder.svelte"
@@ -10,7 +10,7 @@ export const prerender = false
 
 const admin = await requireAdmin(Astro, "ai:build")
 if (admin instanceof Response) return admin
-const VIEWS = ["start", "chat", "summary", "generating"] as const
+const VIEWS = ["start", "chat", "feature", "summary", "generating"] as const
 const view = VIEWS.find((name) => name === Astro.url.searchParams.get("view")) ?? "start"
 ---
 

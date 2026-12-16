@@ -32,12 +32,36 @@ export const STARTERS = [
   msg("Launch a coaching business site"),
 ]
 
+export const FEATURE_STARTERS = [
+  msg("Add a contact form"),
+  msg("Add a newsletter signup"),
+  msg("Add a booking request form"),
+]
+
 export interface ChatMessage {
   from: "user" | "assistant"
   text: string
 }
 
-export type BuilderView = "start" | "chat" | "summary" | "generating"
+export interface AgentToolCall {
+  name: string
+  ok: boolean
+  error?: string
+}
+
+export interface AgentChangeset {
+  id: string
+  kind: string
+  target: string
+  status: string
+}
+
+export interface FeatureMessage extends ChatMessage {
+  toolCalls?: AgentToolCall[]
+  changesets?: AgentChangeset[]
+}
+
+export type BuilderView = "start" | "chat" | "summary" | "generating" | "feature"
 
 /** Reference sample conversation shown for `?view=chat` and `?view=summary` (layout preview). */
 export const SAMPLE_CHAT: ChatMessage[] = [
@@ -50,4 +74,14 @@ export const SAMPLE_CHAT: ChatMessage[] = [
     text: "What site title should appear in your website's browser tab and search results: “Ridgeline Breakfast Burritos” or another title?",
   },
   { from: "user", text: "you nailed it, let's go" },
+]
+
+/** Reference feature conversation shown for `?view=feature` (layout preview). */
+export const SAMPLE_FEATURE_CHAT: FeatureMessage[] = [
+  { from: "user", text: "Add a contact form" },
+  {
+    from: "assistant",
+    text: "I drafted a contact form definition for your site. Approve it in Settings > Inbox to make it active.",
+    changesets: [{ id: "sample", kind: "definition", target: "contact-form", status: "pending" }],
+  },
 ]
