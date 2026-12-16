@@ -197,7 +197,13 @@ describe("AI agent loop", () => {
       },
     ])
     expect(result.entries).toEqual([
-      { id: expect.any(String), title: "Appointments", status: "draft", collection: "pages" },
+      {
+        id: expect.any(String),
+        title: "Appointments",
+        status: "draft",
+        collection: "pages",
+        slug: "appointments",
+      },
     ])
     const rows = await db.db.client.select().from(entries)
     expect(rows).toHaveLength(1)
@@ -386,7 +392,7 @@ describe("AI agent loop", () => {
     const [savedDraft] = await db.db.client.select().from(entries).where(eq(entries.id, draft.id))
     expect(savedDraft).toMatchObject({ title: "Updated", status: "draft" })
     expect(result.entries).toEqual([
-      { id: draft.id, title: "Updated", status: "draft", collection: "pages" },
+      { id: draft.id, title: "Updated", status: "draft", collection: "pages", slug: "draft" },
     ])
   })
 

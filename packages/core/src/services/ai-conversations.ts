@@ -1,6 +1,6 @@
 // AI agent conversation history stored in ai_conversations and ai_messages.
-import { aiConversations, aiMessages, nowIso, ulid } from "@wa/db"
-import { and, asc, desc, eq, sql } from "drizzle-orm"
+import { aiConversations, aiMessages, changesets, entries, nowIso, ulid } from "@wa/db"
+import { and, asc, desc, eq, inArray, sql } from "drizzle-orm"
 import { z } from "zod"
 import type { AgentChangesetRef, AgentEntryRef, AgentToolResult } from "./ai-agent.ts"
 import { notFound, parseInput, requireCan, type ServiceContext } from "./context.ts"
@@ -152,16 +152,92 @@ export async function getAgentConversation(
     .from(aiMessages)
     .where(eq(aiMessages.conversationId, id))
     .orderBy(asc(aiMessages.createdAt), asc(sql`rowid`))
-  const messages = rows.map((row) => {
-    const content = contentRecord(row.content)
+  const records = rows.map((row) => ({ row, content: contentRecord(row.content) }))
+  const changesetIds = new Set<string>()
+  const entryIds = new Set<string>()
+  const collectIds = (value: unknown, target: Set<string>) => {
+    if (!Array.isArray(value)) return
+    for (const item of value) {
+      if (!item || typeof item !== "object") continue
+      const id = (item as Record<string, unknown>).id
+      if (typeof id === "string" && id) target.add(id)
+    }
+  }
+  for (const { content } of records) {
+    collectIds(content.changesets, changesetIds)
+    collectIds(content.entries, entryIds)
+  }
+  const liveChangesets = new Map<string, string>()
+  if (changesetIds.size > 0) {
+    const found = await db
+      .select({ id: changesets.id, status: changesets.status })
+      .from(changesets)
+      .where(inArray(changesets.id, [...changesetIds]))
+    for (const row of found) liveChangesets.set(row.id, row.status)
+  }
+  const liveEntries = new Map<string, { status: string; title: string; slug: string }>()
+  if (entryIds.size > 0) {
+    const found = await db
+      .select({
+        id: entries.id,
+        status: entries.status,
+        title: entries.title,
+        slug: entries.slug,
+        deletedAt: entries.deletedAt,
+      })
+      .from(entries)
+      .where(inArray(entries.id, [...entryIds]))
+    for (const row of found) {
+      liveEntries.set(row.id, {
+        status: row.deletedAt ? "deleted" : row.status,
+        title: row.title ?? "",
+        slug: row.slug,
+      })
+    }
+  }
+  const refreshChangesets = (value: unknown[]): AgentChangesetRef[] =>
+    value.flatMap((item) => {
+      if (!item || typeof item !== "object") return []
+      const record = item as Record<string, unknown>
+      const { id, kind, target, status } = record
+      if (
+        typeof id !== "string" ||
+        typeof kind !== "string" ||
+        typeof target !== "string" ||
+        typeof status !== "string"
+      )
+        return []
+      const live = liveChangesets.get(id)
+      return [{ id, kind, target, status: live === undefined ? status : live }]
+    })
+  const refreshEntries = (value: unknown[]): AgentEntryRef[] =>
+    value.flatMap((item) => {
+      if (!item || typeof item !== "object") return []
+      const record = item as Record<string, unknown>
+      const id = typeof record.id === "string" ? record.id : undefined
+      const live = id ? liveEntries.get(id) : undefined
+      if (!id) return []
+      if (!live) return [{ ...record, id, status: "deleted" } as AgentEntryRef]
+      return [
+        {
+          ...record,
+          id,
+          status: live.status,
+          title: live.title || (typeof record.title === "string" ? record.title : ""),
+          slug: live.slug,
+        } as AgentEntryRef,
+      ]
+    })
+  const messages = records.map(({ row, content }) => {
     const message: AgentConversationMessage = {
       role: row.role,
       text: typeof content.text === "string" ? content.text : "",
       createdAt: row.createdAt,
     }
     if (Array.isArray(content.toolCalls)) message.toolCalls = content.toolCalls
-    if (Array.isArray(content.changesets)) message.changesets = content.changesets
-    if (Array.isArray(content.entries)) message.entries = content.entries
+    if (Array.isArray(content.changesets))
+      message.changesets = refreshChangesets(content.changesets)
+    if (Array.isArray(content.entries)) message.entries = refreshEntries(content.entries)
     return message
   })
   return { id: conversation.id, title: conversation.title ?? "", messages }

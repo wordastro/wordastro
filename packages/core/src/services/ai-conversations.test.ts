@@ -1,9 +1,10 @@
 import { mkdtempSync, rmSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
-import { migrate } from "@wa/db"
+import { changesets, ensureCoreContent, entries, migrate } from "@wa/db"
 import type { Platform } from "@wa/platform"
 import { node } from "@wa/platform/node"
+import { eq } from "drizzle-orm"
 import { afterEach, describe, expect, it } from "vitest"
 import { HookEngine } from "../hooks/engine.ts"
 import { getAgentConversation, listAgentConversations, saveAgentTurn } from "./ai-conversations.ts"
@@ -52,6 +53,25 @@ const reply = (text: string) => ({
 describe("AI agent conversations", () => {
   it("saves a turn, lists the conversation and returns its messages in order", async () => {
     const db = await openPlatform()
+    await ensureCoreContent(db.db)
+    const now = new Date().toISOString()
+    await db.db.client.insert(changesets).values({
+      id: "cs1",
+      kind: "definition",
+      target: "contact-form",
+      status: "pending",
+      createdAt: now,
+    })
+    await db.db.client.insert(entries).values({
+      id: "e1",
+      collection: "pages",
+      slug: "contact",
+      status: "draft",
+      title: "Contact",
+      translationGroup: "tg1",
+      createdAt: now,
+      updatedAt: now,
+    })
     const ctx = context(db)
     const id = await saveAgentTurn(ctx, {
       userText: "make me a contact form",
@@ -111,6 +131,73 @@ describe("AI agent conversations", () => {
     await expect(
       saveAgentTurn(other, { conversationId: id, userText: "hijack", reply: reply("no") }),
     ).rejects.toMatchObject({ status: 404, code: "NOT_FOUND" })
+  })
+
+  it("refreshes changeset and entry status from the database", async () => {
+    const db = await openPlatform()
+    await ensureCoreContent(db.db)
+    const ctx = context(db)
+    const now = new Date().toISOString()
+    await db.db.client.insert(changesets).values({
+      id: "cs1",
+      kind: "definition",
+      target: "contact-form",
+      status: "pending",
+      createdAt: now,
+    })
+    await db.db.client.insert(entries).values({
+      id: "e1",
+      collection: "pages",
+      slug: "contact",
+      status: "draft",
+      title: "Contact",
+      translationGroup: "tg1",
+      createdAt: now,
+      updatedAt: now,
+    })
+    const id = await saveAgentTurn(ctx, {
+      userText: "make me a contact form",
+      reply: {
+        ...reply("Proposed."),
+        entries: [
+          { id: "e1", title: "Contact", status: "draft", collection: "pages" },
+          { id: "gone", title: "Gone", status: "draft", collection: "pages" },
+        ],
+      },
+    })
+    await expect(getAgentConversation(ctx, id)).resolves.toMatchObject({
+      messages: [
+        {},
+        {
+          changesets: [{ id: "cs1", status: "pending" }],
+          entries: [
+            { id: "e1", title: "Contact", status: "draft", slug: "contact" },
+            { id: "gone", status: "deleted" },
+          ],
+        },
+      ],
+    })
+    await db.db.client.update(changesets).set({ status: "merged" }).where(eq(changesets.id, "cs1"))
+    await db.db.client
+      .update(entries)
+      .set({ status: "published", title: "Contact Us", slug: "contact-us" })
+      .where(eq(entries.id, "e1"))
+    const detail = await getAgentConversation(ctx, id)
+    expect(detail.messages[1]).toMatchObject({
+      changesets: [{ id: "cs1", status: "merged" }],
+      entries: [
+        { id: "e1", title: "Contact Us", status: "published", slug: "contact-us" },
+        { id: "gone", status: "deleted" },
+      ],
+    })
+    await db.db.client.update(entries).set({ deletedAt: now }).where(eq(entries.id, "e1"))
+    const afterDelete = await getAgentConversation(ctx, id)
+    expect(afterDelete.messages[1]).toMatchObject({
+      entries: [
+        { id: "e1", status: "deleted" },
+        { id: "gone", status: "deleted" },
+      ],
+    })
   })
 
   it("truncates the title to the first 80 characters of the user message", async () => {

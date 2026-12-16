@@ -63,6 +63,7 @@ export interface AgentEntryRef {
   title: string
   status: string
   collection: string
+  slug?: string
 }
 
 export interface AgentChatResult {
@@ -101,6 +102,7 @@ function collectEntry(target: Map<string, AgentEntryRef>, value: unknown): void 
       title: typeof item.title === "string" ? item.title : "",
       status: item.status,
       collection: item.collection,
+      ...(typeof item.slug === "string" ? { slug: item.slug } : {}),
     })
   }
 }

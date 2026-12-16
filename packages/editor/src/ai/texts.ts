@@ -61,6 +61,7 @@ export interface AgentEntry {
   title: string
   status: string
   collection: string
+  slug?: string
 }
 
 export interface FeatureMessage extends ChatMessage {
