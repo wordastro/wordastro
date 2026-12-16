@@ -5,6 +5,7 @@ import type { AuthEnv } from "../auth/runtime.ts"
 import type { HookEngine } from "../hooks/engine.ts"
 import { ok } from "../responses.ts"
 import { aiChatSchema, chatWithAi } from "../services/ai.ts"
+import { agentChat, agentChatSchema } from "../services/ai-agent.ts"
 import {
   builderBriefSchema,
   builderBuildSchema,
@@ -21,6 +22,12 @@ export function aiRoutes(hooks: HookEngine) {
       requireCapability("ai:use"),
       zValidator("json", aiChatSchema, invalidInput),
       async (c) => ok(c, await chatWithAi(await serviceContext(c, hooks), c.req.valid("json"))),
+    )
+    .post(
+      "/ai/agent",
+      requireCapability("ai:build"),
+      zValidator("json", agentChatSchema, invalidInput),
+      async (c) => ok(c, await agentChat(await serviceContext(c, hooks), c.req.valid("json"))),
     )
     .post(
       "/ai/builder/plan",

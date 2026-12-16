@@ -6,6 +6,7 @@ export {
   type UploadTokenPayload,
   verifyUploadToken,
 } from "./shared/upload-token.ts"
+export type { AiRunner } from "./types/ai.ts"
 export type { Cache, CachePutOptions } from "./types/cache.ts"
 export type { ClientIp } from "./types/client-ip.ts"
 export type { Database, WaDatabaseClient } from "./types/database.ts"

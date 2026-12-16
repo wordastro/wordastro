@@ -1,3 +1,4 @@
+import type { AiRunner } from "./ai.ts"
 import type { Cache } from "./cache.ts"
 import type { ClientIp } from "./client-ip.ts"
 import type { Database } from "./database.ts"
@@ -34,6 +35,8 @@ export interface Platform {
   clientIp: ClientIp
   rateLimiter: RateLimiter
   features: PlatformFeatures
+  /** Workers AI binding when the platform provides one. */
+  ai?: AiRunner
   /** Releases open resources (test and shutdown path). */
   dispose?(): Promise<void>
 }

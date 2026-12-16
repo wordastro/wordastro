@@ -18,6 +18,8 @@
   "queues": {
     "producers": [{ "binding": "JOBS", "queue": "wordastro-jobs" }]
   },
+  // Workers AI is available on the free plan.
+  "ai": { "binding": "AI" },
   "triggers": { "crons": ["* * * * *"] }
   // Workers Paid features, enable on a paid plan:
   // "worker_loaders": [{ "binding": "LOADER" }],

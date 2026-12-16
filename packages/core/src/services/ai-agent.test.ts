@@ -1,0 +1,246 @@
+import { mkdtempSync, rmSync } from "node:fs"
+import { tmpdir } from "node:os"
+import { join } from "node:path"
+import { changesets, migrate } from "@wa/db"
+import type { Platform } from "@wa/platform"
+import { node } from "@wa/platform/node"
+import { afterEach, describe, expect, it, vi } from "vitest"
+import contactForm from "../definitions/fixtures/contact-form.json" with { type: "json" }
+import { agentChatWithTransport, MAX_AGENT_ROUNDS } from "./ai-agent.ts"
+import { completeAgentTurn, parseAgentReply, WORKERS_AI_MODEL } from "./ai-transport.ts"
+import type { ServiceContext } from "./context.ts"
+
+const context = (platform: Platform, capabilities: string[] = []): ServiceContext =>
+  ({
+    platform,
+    user: { id: "u1", role: "administrator", capabilities: new Set(capabilities) },
+    hooks: {},
+    origin: { source: "api" },
+  }) as unknown as ServiceContext
+
+let platform: Platform | null = null
+let dir = ""
+
+async function openPlatform(env: Record<string, string> = {}): Promise<Platform> {
+  dir = mkdtempSync(join(tmpdir(), "wa-agent-"))
+  const created = await node({
+    db: { url: `file:${join(dir, "test.db")}` },
+    storage: { kind: "local", dir: join(dir, "media") },
+    images: false,
+    mail: false,
+    env,
+  }).create()
+  await migrate(created.db)
+  platform = created
+  return created
+}
+
+afterEach(async () => {
+  await platform?.dispose?.()
+  platform = null
+  if (dir) rmSync(dir, { recursive: true, force: true })
+  dir = ""
+})
+
+const caps = ["ai:build", "settings:manage"]
+
+describe("AI agent loop", () => {
+  it("runs definitions.draft through the fake transport and opens a pending changeset", async () => {
+    const db = await openPlatform()
+    const requests: { system: string; tools: { name: string }[] }[] = []
+    let call = 0
+    const transport = async (
+      _ctx: ServiceContext,
+      request: Parameters<typeof completeAgentTurn>[1],
+    ) => {
+      requests.push({ system: request.system, tools: request.tools })
+      call += 1
+      if (call === 1) {
+        return {
+          message: "",
+          model: "fake-model",
+          toolCalls: [{ id: "c1", name: "definitions.draft", arguments: contactForm }],
+        }
+      }
+      return {
+        message: "Proposed the Contact Form definition; approve it in Settings > Inbox.",
+        model: "fake-model",
+        toolCalls: [],
+      }
+    }
+    const result = await agentChatWithTransport(
+      context(db, caps),
+      { messages: [{ role: "user", content: "make me a contact form" }] },
+      transport,
+    )
+    expect(result).toMatchObject({
+      model: "fake-model",
+      toolCalls: [{ name: "definitions.draft", ok: true }],
+      changesets: [{ kind: "definition", target: "contact-form", status: "pending" }],
+    })
+    expect(result.message).toContain("Settings > Inbox")
+    expect(requests[0]?.system).toContain("contact-form")
+    expect(requests[0]?.system).toContain("Settings > Inbox")
+    expect(requests[0]?.tools.map((tool) => tool.name).sort()).toEqual([
+      "changesets.list",
+      "definitions.draft",
+      "providers.describe",
+      "providers.list",
+    ])
+    const rows = await db.db.client.select().from(changesets)
+    expect(rows).toHaveLength(1)
+    expect(rows[0]).toMatchObject({ kind: "definition", target: "contact-form", status: "pending" })
+  })
+
+  it("returns a tool error for a non-allowlisted tool and merges nothing", async () => {
+    const db = await openPlatform()
+    let call = 0
+    const transport = async () => {
+      call += 1
+      if (call === 1) {
+        return {
+          message: "",
+          model: "fake-model",
+          toolCalls: [{ id: "c1", name: "changesets.merge", arguments: { id: "x" } }],
+        }
+      }
+      return { message: "I cannot merge changesets.", model: "fake-model", toolCalls: [] }
+    }
+    const result = await agentChatWithTransport(
+      context(db, caps),
+      { messages: [{ role: "user", content: "merge it" }] },
+      transport,
+    )
+    expect(result.toolCalls).toEqual([
+      { name: "changesets.merge", ok: false, error: expect.stringContaining("not available") },
+    ])
+    expect(result.changesets).toEqual([])
+    expect(await db.db.client.select().from(changesets)).toEqual([])
+  })
+
+  it("stops after the round limit with a clear message", async () => {
+    const db = await openPlatform()
+    const transport = vi.fn(async () => ({
+      message: "",
+      model: "fake-model",
+      toolCalls: [{ id: "c1", name: "definitions.draft", arguments: contactForm }],
+    }))
+    const result = await agentChatWithTransport(
+      context(db, caps),
+      { messages: [{ role: "user", content: "loop" }] },
+      transport,
+    )
+    expect(transport).toHaveBeenCalledTimes(MAX_AGENT_ROUNDS)
+    expect(result.message).toContain(`Stopped after ${MAX_AGENT_ROUNDS} rounds`)
+    expect(result.toolCalls).toHaveLength(MAX_AGENT_ROUNDS)
+  })
+
+  it("stops before exceeding the total tool call limit", async () => {
+    const db = await openPlatform()
+    const transport = vi.fn(async () => ({
+      message: "Hold on",
+      model: "fake-model",
+      toolCalls: Array.from({ length: 11 }, (_, index) => ({
+        id: `c${index}`,
+        name: "changesets.list",
+        arguments: {},
+      })),
+    }))
+    const result = await agentChatWithTransport(
+      context(db, caps),
+      { messages: [{ role: "user", content: "many" }] },
+      transport,
+    )
+    expect(result.message).toContain("more than 10 tool calls")
+    expect(result.toolCalls).toEqual([])
+  })
+})
+
+describe("agent transport parsing and Workers AI binding", () => {
+  it("parses OpenAI and Workers AI tool-call shapes", () => {
+    const openAi = parseAgentReply(
+      {
+        model: "gpt",
+        choices: [
+          {
+            message: {
+              content: "",
+              tool_calls: [
+                {
+                  id: "call_1",
+                  type: "function",
+                  function: { name: "definitions.draft", arguments: JSON.stringify(contactForm) },
+                },
+              ],
+            },
+          },
+        ],
+      },
+      "fallback",
+    )
+    expect(openAi).toMatchObject({
+      model: "gpt",
+      toolCalls: [{ id: "call_1", name: "definitions.draft", arguments: contactForm }],
+    })
+    const workers = parseAgentReply(
+      { response: "Doing it", tool_calls: [{ name: "changesets.list", arguments: { page: 1 } }] },
+      "fallback",
+    )
+    expect(workers).toMatchObject({
+      model: "fallback",
+      message: "Doing it",
+      toolCalls: [{ id: "call_1", name: "changesets.list", arguments: { page: 1 } }],
+    })
+    expect(parseAgentReply("not json", "m")).toBeNull()
+  })
+
+  it("uses the platform Workers AI binding when no API key is configured", async () => {
+    const db = await openPlatform()
+    const run = vi.fn(async () => ({
+      response: "Hi",
+      tool_calls: [{ name: "changesets.list", arguments: {} }],
+    }))
+    const ctx = context({ ...db, ai: { run } } as Platform, caps)
+    const turn = await completeAgentTurn(ctx, {
+      system: "System",
+      messages: [{ role: "user", content: "Hi" }],
+      tools: [{ name: "changesets.list", description: "List", parameters: { type: "object" } }],
+    })
+    expect(turn).toMatchObject({
+      model: WORKERS_AI_MODEL,
+      message: "Hi",
+      toolCalls: [{ name: "changesets.list", arguments: {} }],
+    })
+    const [model, input] = run.mock.calls[0] as unknown as [string, Record<string, unknown>]
+    expect(model).toBe(WORKERS_AI_MODEL)
+    expect(input.messages).toEqual([
+      { role: "system", content: "System" },
+      { role: "user", content: "Hi" },
+    ])
+    expect(input.tools).toEqual([
+      {
+        type: "function",
+        function: { name: "changesets.list", description: "List", parameters: { type: "object" } },
+      },
+    ])
+  })
+
+  it("honors WA_AI_PROVIDER=workers-ai and WA_AI_MODEL, and needs a binding or key", async () => {
+    const db = await openPlatform({ WA_AI_PROVIDER: "workers-ai", WA_AI_MODEL: "custom-model" })
+    await expect(
+      completeAgentTurn(context(db, caps), {
+        system: "S",
+        messages: [{ role: "user", content: "Hi" }],
+        tools: [],
+      }),
+    ).rejects.toMatchObject({ status: 503, code: "AI_NOT_CONFIGURED" })
+    const run = vi.fn(async () => ({ response: "ok" }))
+    const ctx = context({ ...db, ai: { run } } as Platform, caps)
+    await completeAgentTurn(ctx, {
+      system: "S",
+      messages: [{ role: "user", content: "Hi" }],
+      tools: [],
+    })
+    expect((run.mock.calls[0] as unknown as [string])[0]).toBe("custom-model")
+  })
+})

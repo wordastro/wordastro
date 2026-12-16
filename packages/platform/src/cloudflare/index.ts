@@ -1,3 +1,4 @@
+import type { AiRunner } from "../types/ai.ts"
 import type { Platform, PlatformFeatures } from "../types/platform.ts"
 import type { CloudflareBindings } from "./bindings.ts"
 import { createCloudflareCache } from "./cache.ts"
@@ -22,6 +23,8 @@ export interface CloudflareConfig {
   /** `false` disables the mail feature. */
   email?: string | false
   images?: boolean
+  /** Workers AI binding name (default `AI`); `false` disables it. */
+  ai?: string | false
   rateLimit?: string
   baseUrl?: string
   uploadSecret?: string
@@ -56,6 +59,8 @@ export function cloudflare(config: CloudflareConfig = {}): CloudflarePlatformFac
       const mailBinding =
         config.email === false ? undefined : (env[config.email ?? "EMAIL"] as SendEmail | undefined)
       const imagesBinding = env.IMAGES as ImagesBinding | undefined
+      const aiBinding =
+        config.ai === false ? undefined : (env[config.ai ?? "AI"] as AiRunner | undefined)
       const rateLimitBinding = env[config.rateLimit ?? "RATE_LIMIT"] as RateLimit | undefined
 
       const features: PlatformFeatures = {
@@ -81,6 +86,7 @@ export function cloudflare(config: CloudflareConfig = {}): CloudflarePlatformFac
         scheduler,
         mailer: createCloudflareMailer({ binding: mailBinding }),
         images: createCloudflareImages({ binding: imagesBinding }),
+        ai: aiBinding ? { run: (model, input) => aiBinding.run(model, input) } : undefined,
         realtime: createCloudflareRealtime(),
         secrets: createCloudflareSecrets(env),
         clientIp: createCloudflareClientIp(),

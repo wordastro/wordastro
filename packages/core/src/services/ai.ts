@@ -31,6 +31,8 @@ export interface AiProviderConfig {
   provider: string
   baseUrl: string
   model: string
+  /** Raw `WA_AI_MODEL` value when set (Workers AI uses its own default otherwise). */
+  modelOverride: string | undefined
   key: string | undefined
 }
 
@@ -53,10 +55,12 @@ export async function aiProviderConfig(ctx: ServiceContext): Promise<AiProviderC
   const read = async (name: string) => (await secrets.get(name))?.trim() || undefined
   const provider = (await read("WA_AI_PROVIDER")) ?? "9router"
   const keyName = aiKeyName(provider)
+  const modelOverride = await read("WA_AI_MODEL")
   return {
     provider,
     baseUrl: (await read("WA_AI_BASE_URL")) ?? DEFAULT_BASE_URL,
-    model: (await read("WA_AI_MODEL")) ?? DEFAULT_MODEL,
+    model: modelOverride ?? DEFAULT_MODEL,
+    modelOverride,
     key: (await read(keyName)) ?? (await read("WA_AI_API_KEY")),
   }
 }
