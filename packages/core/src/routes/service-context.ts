@@ -7,6 +7,15 @@ import { providerRegistryFor } from "../providers/registry.ts"
 import { fail } from "../responses.ts"
 import type { ServiceContext } from "../services/context.ts"
 
+function requestWaitUntil(c: Context<AuthEnv>): ((promise: Promise<unknown>) => void) | undefined {
+  try {
+    const execution = c.executionCtx
+    return (promise) => execution.waitUntil(promise)
+  } catch {
+    return undefined
+  }
+}
+
 /** Builds the HTTP-free service context from the request (docs/13 §7). */
 export async function serviceContext(
   c: Context<AuthEnv>,
@@ -24,6 +33,7 @@ export async function serviceContext(
     origin: { source: "api" },
     // Bearer tokens are automation (AI/MCP); humans act through cookie sessions.
     ai: state?.via === "token",
+    waitUntil: requestWaitUntil(c),
   }
 }
 

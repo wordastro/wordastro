@@ -1,0 +1,42 @@
+{
+  "id": "contact-form-flow",
+  "name": "Contact Form Flow",
+  "version": 1,
+  "collections": {
+    "entries": {
+      "fields": [
+        { "name": "name", "type": "text", "required": true, "maxLength": 100 },
+        { "name": "email", "type": "email", "required": true },
+        { "name": "message", "type": "textarea", "required": true, "maxLength": 5000 }
+      ]
+    }
+  },
+  "actions": {
+    "submit": {
+      "public": true,
+      "steps": [
+        { "validate": "entries" },
+        { "insert": "entries", "data": "$.input" },
+        { "emit": "contact.received" },
+        { "respond": { "ok": true } }
+      ]
+    }
+  },
+  "flows": [
+    {
+      "flow": "contact.notify-admin@1",
+      "on": "contact.received",
+      "steps": [
+        {
+          "call": "email.send",
+          "input": {
+            "to": "owner@example.com",
+            "replyTo": "$.record.email",
+            "subject": "New contact form message",
+            "text": "$.record.message"
+          }
+        }
+      ]
+    }
+  ]
+}

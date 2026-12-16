@@ -2,17 +2,21 @@
 import { definitionRecords, nowIso, options as optionsTable, ulid } from "@wa/db"
 import type { Platform } from "@wa/platform"
 import { and, desc, eq } from "drizzle-orm"
-import { z } from "zod"
-import { resolvePath } from "../providers/flow-definition.ts"
 import { providerRegistryFor } from "../providers/registry.ts"
 import { ServiceError } from "../services/context.ts"
-import type { DefinitionBody, DefinitionField, DefinitionStep } from "./schema.ts"
+import { triggerDefinitionFlows } from "./flow-trigger.ts"
+import type { DefinitionBody, DefinitionStep } from "./schema.ts"
+import { resolveTemplate } from "./template.ts"
+import { parseCollectionInput } from "./validation.ts"
+
+export { resolveTemplate } from "./template.ts"
 
 export const MAX_DEFINITION_STEPS = 200
 export const MAX_DEFINITION_QUERIES = 20
 
 export interface DefinitionRunOptions {
   pluginId: string
+  waitUntil?: (promise: Promise<unknown>) => void
 }
 
 export interface DefinitionRunResult {
@@ -21,100 +25,6 @@ export interface DefinitionRunResult {
 }
 
 const limitError = (message: string) => new ServiceError(422, "DEFINITION_STEP_LIMIT", message)
-
-/** Replaces `{{path}}` templates and exact `$.` paths without evaluating code. */
-export function resolveTemplate(value: unknown, data: Record<string, unknown>): unknown {
-  return resolveTemplateValue(value, data)
-}
-
-function resolveTemplateValue(value: unknown, data: Record<string, unknown>): unknown {
-  if (typeof value === "string") {
-    if (value.startsWith("$.")) return resolvePath(value.slice(2), data)
-    if (!value.includes("{{")) return value
-    return value.replace(/\{\{\s*([^{}]+?)\s*\}\}/g, (_match, rawPath: string) => {
-      const path = rawPath.startsWith("$.") ? rawPath.slice(2) : rawPath
-      const resolved = resolvePath(path, data)
-      if (resolved === undefined || resolved === null) return ""
-      return typeof resolved === "string" ? resolved : JSON.stringify(resolved)
-    })
-  }
-  if (Array.isArray(value)) return value.map((item) => resolveTemplateValue(item, data))
-  if (value && typeof value === "object") {
-    return Object.fromEntries(
-      Object.entries(value as Record<string, unknown>).map(([key, item]) => [
-        key,
-        resolveTemplateValue(item, data),
-      ]),
-    )
-  }
-  return value
-}
-
-function fieldZod(field: DefinitionField): z.ZodType {
-  if (field.type === "number") {
-    let numberSchema = z.number()
-    if (field.min !== undefined) numberSchema = numberSchema.min(field.min)
-    if (field.max !== undefined) numberSchema = numberSchema.max(field.max)
-    return field.required ? numberSchema : numberSchema.optional()
-  }
-  if (field.type === "checkbox") {
-    const bool = z.boolean()
-    return field.required ? bool : bool.optional()
-  }
-  let stringSchema = z.string()
-  if (field.type === "email") {
-    stringSchema = stringSchema.refine(
-      (value) => z.email().safeParse(value).success,
-      "Invalid email address",
-    )
-  } else if (field.type === "url") {
-    stringSchema = stringSchema.refine((value) => z.url().safeParse(value).success, "Invalid URL")
-  }
-  if (field.minLength !== undefined) stringSchema = stringSchema.min(field.minLength)
-  if (field.maxLength !== undefined) stringSchema = stringSchema.max(field.maxLength)
-  if (field.pattern !== undefined) {
-    try {
-      stringSchema = stringSchema.regex(new RegExp(field.pattern))
-    } catch {
-      throw new ServiceError(422, "VALIDATION_ERROR", "Invalid field pattern", {
-        [field.name]: "Invalid regular expression pattern",
-      })
-    }
-  }
-  if (field.options && field.options.length > 0) {
-    const allowed = field.options
-    stringSchema = stringSchema.refine((value) => allowed.includes(value), "Invalid option")
-  }
-  return field.required ? stringSchema : stringSchema.optional()
-}
-
-function collectionSchema(fields: DefinitionField[]): z.ZodObject<Record<string, z.ZodType>> {
-  const visible = fields.filter((field) => field.hidden !== true)
-  return z.object(Object.fromEntries(visible.map((field) => [field.name, fieldZod(field)])))
-}
-
-function parseCollectionInput(
-  body: DefinitionBody,
-  collectionName: string,
-  input: unknown,
-): Record<string, unknown> {
-  const collection = body.collections[collectionName]
-  if (!collection) {
-    throw new ServiceError(422, "VALIDATION_ERROR", `Unknown collection: ${collectionName}`, {
-      validate: `Unknown collection: ${collectionName}`,
-    })
-  }
-  const fields = collection.hidden ? [] : collection.fields
-  const parsed = collectionSchema(fields).safeParse(input ?? {})
-  if (!parsed.success) {
-    const fields: Record<string, string> = {}
-    for (const issue of parsed.error.issues) {
-      fields[issue.path.map(String).join(".") || "_"] = issue.message
-    }
-    throw new ServiceError(422, "VALIDATION_ERROR", "Invalid input", fields)
-  }
-  return parsed.data
-}
 
 async function adminEmail(platform: Platform, countQuery: () => void): Promise<string | null> {
   countQuery()
@@ -166,6 +76,15 @@ export async function runDefinitionAction(
   }
   // Writes happen only after every step succeeds, so a failed call stores nothing.
   for (const row of pendingInserts) await db.insert(definitionRecords).values(row)
+  const lastInserted = pendingInserts[pendingInserts.length - 1]
+  await triggerDefinitionFlows({
+    platform,
+    body,
+    events,
+    input,
+    record: lastInserted?.id ? { id: lastInserted.id, data: lastInserted.data } : null,
+    waitUntil: options.waitUntil,
+  })
 
   async function executeStep(step: DefinitionStep): Promise<void> {
     if ("validate" in step) {

@@ -24,6 +24,8 @@ export interface ServiceContext {
   origin?: Origin
   /** True when the caller is an AI tool or MCP request; AI cannot merge changesets. */
   ai?: boolean
+  /** Platform background continuation for this request (Cloudflare `waitUntil`). */
+  waitUntil?: (promise: Promise<unknown>) => void
 }
 
 /** A business rule failure; routes turn it into the error envelope with `status`. */

@@ -1,5 +1,7 @@
 // Definition body schema: versioned JSON data, no executable code (docs/10 provider.md §3.1).
 import { z } from "zod"
+import { CORE_CONTRACTS } from "../contracts/index.ts"
+import { flowDefinitionSchema, parseFlowCall } from "../providers/flow-definition.ts"
 
 export const MAX_DEFINITION_BYTES = 256 * 1024
 const SLUG = /^[a-z][a-z0-9-]*$/
@@ -67,6 +69,16 @@ const pathSchema = z
   .max(200)
   .regex(/^\$\.[A-Za-z0-9_.-]+$/, "Invalid path")
 
+function isCoreOperation(call: string): boolean {
+  const parsed = parseFlowCall(call)
+  if (!parsed) return false
+  const separator = parsed.ref.lastIndexOf("@")
+  const id = parsed.ref.slice(0, separator)
+  const version = Number(parsed.ref.slice(separator + 1))
+  const contract = CORE_CONTRACTS.find((item) => item.id === id && item.version === version)
+  return Boolean(contract && Object.hasOwn(contract.operations, parsed.op))
+}
+
 const stepSchema = z.union([
   z.object({ validate: z.string().max(64).regex(COLLECTION_NAME) }).strict(),
   z
@@ -125,9 +137,23 @@ export const definitionBodySchema = z
         })
         .strict(),
     ),
+    flows: z.array(flowDefinitionSchema).max(5).optional(),
   })
   .strict()
   .superRefine((body, ctx) => {
+    body.flows?.forEach((flow, flowIndex) => {
+      flow.steps.forEach((step, stepIndex) => {
+        for (const key of ["call", "compensate"] as const) {
+          const call = step[key]
+          if (!call || isCoreOperation(call)) continue
+          ctx.addIssue({
+            code: "custom",
+            path: ["flows", flowIndex, "steps", stepIndex, key],
+            message: `Unknown core provider operation: ${call}`,
+          })
+        }
+      })
+    })
     const bytes = new TextEncoder().encode(JSON.stringify(body)).length
     if (bytes > MAX_DEFINITION_BYTES) {
       ctx.addIssue({

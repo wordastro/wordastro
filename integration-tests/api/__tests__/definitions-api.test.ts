@@ -1,4 +1,5 @@
 import { readFileSync } from "node:fs"
+import { drainOutbox } from "@wa/core"
 import { afterEach, expect, it } from "vitest"
 import {
   call,
@@ -35,6 +36,16 @@ interface RunView {
 const fixture = JSON.parse(
   readFileSync(
     new URL("../../../packages/core/src/definitions/fixtures/contact-form.json", import.meta.url),
+    "utf8",
+  ),
+) as Record<string, unknown>
+
+const flowFixture = JSON.parse(
+  readFileSync(
+    new URL(
+      "../../../packages/core/src/definitions/fixtures/contact-form-flow.json",
+      import.meta.url,
+    ),
     "utf8",
   ),
 ) as Record<string, unknown>
@@ -204,6 +215,93 @@ await describeEachTarget("definitions API", (openDb) => {
     })
     expect(nonPublic.status).toBe(403)
     expect((await json<Envelope>(nonPublic)).error?.code).toBe("FORBIDDEN")
+  })
+
+  it("starts a definition flow on emit and drains its email job to done", async () => {
+    db = await openDb()
+    const { app, platform, admin } = await open(db)
+
+    const providerSelected = await call(app, "/wa-api/providers/email@1/select", {
+      body: { providerId: "core-log-mailer" },
+      cookie: admin,
+    })
+    expect(providerSelected.status).toBe(200)
+    const providerChangeset = (
+      await json<Envelope<{ changeset: { id: string } }>>(providerSelected)
+    ).data.changeset
+    const providerMerged = await call(app, `/wa-api/changesets/${providerChangeset.id}/merge`, {
+      method: "POST",
+      cookie: admin,
+    })
+    expect(providerMerged.status).toBe(200)
+
+    const created = await call(app, "/wa-api/definitions", {
+      body: flowFixture,
+      cookie: admin,
+    })
+    expect(created.status).toBe(201)
+    const draft = (await json<Envelope<CreateView>>(created)).data
+    expect(draft.definition).toMatchObject({
+      pluginId: "contact-form-flow",
+      version: 1,
+      status: "draft",
+    })
+    const merged = await call(app, `/wa-api/changesets/${draft.changeset.id}/merge`, {
+      method: "POST",
+      cookie: admin,
+    })
+    expect(merged.status).toBe(200)
+
+    const submitted = await call(app, "/wa-api/definitions/contact-form-flow/actions/submit", {
+      body: { name: "Ada", email: "ada@example.com", message: "Hello there" },
+    })
+    expect(submitted.status).toBe(200)
+    expect((await json<Envelope<RunView>>(submitted)).data).toEqual({
+      response: { ok: true },
+      events: ["contact.received"],
+    })
+
+    const records = await db.all("SELECT id FROM definition_records WHERE plugin_id = ?", [
+      "contact-form-flow",
+    ])
+    expect(records).toHaveLength(1)
+    const recordId = String(records[0]?.id)
+    const flows = await db.all(
+      "SELECT id, flow, trigger_event, status FROM provider_flows WHERE id = ?",
+      [`contact.notify-admin@1:${recordId}`],
+    )
+    expect(flows).toEqual([
+      {
+        id: `contact.notify-admin@1:${recordId}`,
+        flow: "contact.notify-admin@1",
+        trigger_event: "contact.received",
+        status: "running",
+      },
+    ])
+    const jobs = await db.all("SELECT hook, flow_id, status FROM jobs WHERE flow_id = ?", [
+      flows[0]?.id,
+    ])
+    expect(jobs).toEqual([
+      { hook: "provider:email@1.send", flow_id: flows[0]?.id, status: "queued" },
+    ])
+
+    const drained = await drainOutbox(platform, {
+      now: new Date(Date.now() + 60_000),
+      workerId: "test",
+    })
+    expect(drained).toEqual({ done: 1, retried: 0, failed: 0 })
+    const after = await db.all("SELECT status FROM provider_flows WHERE id = ?", [flows[0]?.id])
+    expect(after).toEqual([{ status: "done" }])
+    const audit = await db.all(
+      "SELECT object_kind, object_id, meta FROM audit_log WHERE action = ?",
+      ["mail.logged"],
+    )
+    expect(audit).toHaveLength(1)
+    expect(audit[0]?.object_kind).toBe("mail")
+    expect(audit[0]?.object_id).toBe("owner@example.com")
+    const meta =
+      typeof audit[0]?.meta === "string" ? JSON.parse(audit[0].meta as string) : audit[0]?.meta
+    expect(meta).toMatchObject({ to: ["owner@example.com"], subject: "New contact form message" })
   })
 
   it("returns 503 PROVIDER_UNAVAILABLE and stores nothing when email send fails", async () => {

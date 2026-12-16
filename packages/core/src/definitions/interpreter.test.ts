@@ -1,4 +1,9 @@
+import { mkdtempSync, rmSync } from "node:fs"
+import { tmpdir } from "node:os"
+import { join } from "node:path"
+import { definitionRecords, jobs, migrate, providerFlows } from "@wa/db"
 import type { Platform } from "@wa/platform"
+import { node } from "@wa/platform/node"
 import { describe, expect, it } from "vitest"
 import { MAX_DEFINITION_QUERIES, resolveTemplate, runDefinitionAction } from "./interpreter.ts"
 import { type DefinitionBody, definitionBodySchema } from "./schema.ts"
@@ -143,6 +148,68 @@ describe("runDefinitionAction", () => {
     await expect(
       runDefinitionAction(noAdmin.platform, literal, "run", {}, { pluginId: "test-plugin" }),
     ).rejects.toMatchObject({ status: 500, code: "PROVIDER_UNAVAILABLE" })
+  })
+
+  it("starts matching definition flows and queues their first step after inserts", async () => {
+    const dir = mkdtempSync(join(tmpdir(), "wa-def-flow-"))
+    const platform = await node({
+      db: { url: `file:${join(dir, "test.db")}` },
+      storage: { kind: "local", dir: join(dir, "media") },
+      images: false,
+      mail: false,
+    }).create()
+    try {
+      await migrate(platform.db)
+      const flowBody: DefinitionBody = {
+        ...parse([
+          { validate: "entries" },
+          { insert: "entries", data: "$.input" },
+          { emit: "contact.received" },
+        ]),
+        flows: [
+          {
+            flow: "contact.notify-admin@1",
+            on: "contact.received",
+            steps: [{ call: "email.send", input: { to: "owner@example.com", subject: "New" } }],
+          },
+        ],
+      }
+      await runDefinitionAction(
+        platform,
+        flowBody,
+        "run",
+        { name: "Ada" },
+        { pluginId: "test-plugin" },
+      )
+      const flows = await platform.db.client.select().from(providerFlows)
+      const queued = await platform.db.client.select().from(jobs)
+      expect(flows).toHaveLength(1)
+      expect(flows[0]).toMatchObject({
+        flow: "contact.notify-admin@1",
+        triggerEvent: "contact.received",
+        step: 0,
+        status: "running",
+      })
+      expect(queued).toHaveLength(1)
+      expect(queued[0]).toMatchObject({
+        hook: "provider:email@1.send",
+        flowId: flows[0]?.id,
+        idempotencyKey: `${flows[0]?.id}:0`,
+        status: "queued",
+      })
+      const [record] = await platform.db.client.select().from(definitionRecords)
+      const stored = flows[0]?.data as Record<string, unknown>
+      expect(stored).toMatchObject({
+        input: { name: "Ada" },
+        record: { name: "Ada" },
+        recordId: record?.id,
+        eventId: record?.id,
+      })
+      expect(flows[0]?.id).toBe(`contact.notify-admin@1:${record?.id ?? ""}`)
+    } finally {
+      await platform.dispose?.()
+      rmSync(dir, { recursive: true, force: true })
+    }
   })
 
   it("returns 422 VALIDATION_ERROR with field messages", async () => {

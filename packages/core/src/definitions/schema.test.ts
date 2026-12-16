@@ -128,4 +128,32 @@ describe("definition body schema", () => {
     )
     expect(result.success).toBe(false)
   })
+
+  it("accepts up to five flows whose steps call known core operations", () => {
+    const flow = {
+      flow: "notify.admin@1",
+      on: "record.created",
+      steps: [{ call: "email.send", input: { to: "owner@example.com", subject: "Hi" } }],
+    }
+    expect(definitionBodySchema.safeParse(body({ flows: [flow] })).success).toBe(true)
+    expect(definitionBodySchema.safeParse(body({ flows: Array(5).fill(flow) })).success).toBe(true)
+    expect(definitionBodySchema.safeParse(body({ flows: Array(6).fill(flow) })).success).toBe(false)
+  })
+
+  it("rejects flow steps that do not name a core contract operation", () => {
+    for (const call of ["fake.send", "email.unknown", "email@2.send"]) {
+      const result = definitionBodySchema.safeParse(
+        body({
+          flows: [
+            {
+              flow: "notify.admin@1",
+              on: "record.created",
+              steps: [{ call, input: {} }],
+            },
+          ],
+        }),
+      )
+      expect(result.success).toBe(false)
+    }
+  })
 })

@@ -157,5 +157,8 @@ export async function runPublicDefinitionAction(
   if (!action || action.public !== true) {
     throw new ServiceError(403, "FORBIDDEN", "Action is not public")
   }
-  return runDefinitionAction(ctx.platform, parsed.data, actionName, input, { pluginId })
+  return runDefinitionAction(ctx.platform, parsed.data, actionName, input, {
+    pluginId,
+    waitUntil: ctx.waitUntil,
+  })
 }
