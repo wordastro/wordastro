@@ -7,8 +7,10 @@ import Layout from "@/layouts/Layout.astro"
 import { designStylesheet, siteHomeDesign } from "@/lib/site-design"
 import { entryStyleBlocks, entryStylesheet, siteBlocks } from "@/lib/style"
 import { getWa } from "@/lib/wa"
+import { hasWidgets, tagWidgetArea } from "@/lib/widgets"
 import EntryArticle from "./EntryArticle.astro"
 import PostList from "./PostList.astro"
+import WaWidgetArea from "./WaWidgetArea.astro"
 
 interface Props {
   resolved: Resolved
@@ -208,6 +210,8 @@ const jsonLd =
         ],
       }).replaceAll("<", "\\u003c")
     : null
+const footerWidgets = await hasWidgets("footer")
+Astro.locals.waCacheTags = tagWidgetArea(Astro.locals.waCacheTags, "footer")
 ---
 
 <Layout
@@ -269,8 +273,9 @@ const jsonLd =
       </section>
     )}
   </main>
-  {(logoUrl || socialLinks.length > 0) && (
+  {(logoUrl || socialLinks.length > 0 || footerWidgets) && (
     <footer class="mx-auto max-w-2xl px-6 pb-12 text-sm text-muted-foreground" data-site-footer>
+      <WaWidgetArea id="footer" itemClass="space-y-2" />
       {logoUrl && (
         <img src={logoUrl} alt={siteName} class="mb-4 h-8 w-auto" data-site-logo />
       )}

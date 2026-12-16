@@ -5362,3 +5362,60 @@ msgstr "Forms & pages"
 #: ../editor/src/ai/BuilderStart.svelte
 msgid "Recent chats"
 msgstr "Recent chats"
+
+msgid "Blocks: {count}"
+msgstr "Blocks: {count}"
+
+msgid "Could not save widgets."
+msgstr "Could not save widgets."
+
+msgid "Footer"
+msgstr "Footer"
+
+msgid "Inactive widgets"
+msgstr "Inactive widgets"
+
+msgid "Overwrite"
+msgstr "Overwrite"
+
+msgid "Reload"
+msgstr "Reload"
+
+msgid "Side column of posts and archive pages"
+msgstr "Side column of posts and archive pages"
+
+msgid "Sidebar"
+msgstr "Sidebar"
+
+msgid "Site footer widgets"
+msgstr "Site footer widgets"
+
+msgid "The active theme does not declare any widget areas."
+msgstr "The active theme does not declare any widget areas."
+
+msgid "Updating…"
+msgstr "Updating…"
+
+msgid "Widget Areas"
+msgstr "Widget Areas"
+
+msgid "Widget Areas are global parts in your site's layout that can accept blocks. These vary by theme, but are typically parts like your Sidebar or Footer."
+msgstr "Widget Areas are global parts in your site's layout that can accept blocks. These vary by theme, but are typically parts like your Sidebar or Footer."
+
+msgid "Widgets and blocks"
+msgstr "Widgets and blocks"
+
+msgid "Widgets footer"
+msgstr "Widgets footer"
+
+msgid "Widgets saved."
+msgstr "Widgets saved."
+
+msgid "Widgets settings"
+msgstr "Widgets settings"
+
+msgid "Widgets top bar"
+msgstr "Widgets top bar"
+
+msgid "Widgets were changed elsewhere."
+msgstr "Widgets were changed elsewhere."

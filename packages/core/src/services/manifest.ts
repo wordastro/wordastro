@@ -128,7 +128,6 @@ const coreTail: MenuDef[] = [
   {
     id: "appearance",
     label: "Appearance",
-    // Themes, Widgets and Plugins screens are not built yet; their menu items come back with those pages.
     href: "/wa-admin/appearance/editor",
     icon: "Palette",
     children: [
@@ -137,6 +136,12 @@ const coreTail: MenuDef[] = [
         label: "Themes",
         href: "/wa-admin/appearance/themes",
         capability: "themes:manage",
+      },
+      {
+        id: "widgets",
+        label: "Widgets",
+        href: "/wa-admin/appearance/widgets",
+        capability: "widgets:manage",
       },
       {
         id: "editor",

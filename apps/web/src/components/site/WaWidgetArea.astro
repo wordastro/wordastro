@@ -1,0 +1,33 @@
+---
+// Renders a public widget area's widgets, one top-level block each (docs/18 §8, docs/12 §4).
+import Blocks from "@wa/blocks/Blocks.astro"
+import { getWidgetArea, tagWidgetArea } from "@/lib/widgets"
+
+interface Props {
+  id: string
+  class?: string
+  itemClass?: string
+  titleClass?: string
+}
+
+const { id, class: className, itemClass, titleClass } = Astro.props
+const area = await getWidgetArea(id)
+if (area) Astro.locals.waCacheTags = tagWidgetArea(Astro.locals.waCacheTags, id)
+const widgets = (area?.widgets ?? []).flatMap((widget) =>
+  widget.content ? [{ widget, block: widget.content }] : [],
+)
+---
+
+{widgets.length > 0 && (
+  <div class={className} data-widget-area={id}>
+    {widgets.map(({ widget, block }) => (
+      <section
+        class={["wa-widget", itemClass].filter(Boolean).join(" ") || undefined}
+        data-widget-id={widget.id}
+      >
+        {widget.title && <h2 class={titleClass}>{widget.title}</h2>}
+        <Blocks blocks={[block]} />
+      </section>
+    ))}
+  </div>
+)}

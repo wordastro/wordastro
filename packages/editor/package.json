@@ -9,7 +9,20 @@
     "./MarkdownEditor.svelte": "./src/MarkdownEditor.svelte",
     "./SiteEditor.svelte": "./src/site/SiteEditor.svelte",
     "./DesignCanvas.svelte": "./src/site/DesignCanvas.svelte",
-    "./AiBuilder.svelte": "./src/ai/AiBuilder.svelte"
+    "./AiBuilder.svelte": "./src/ai/AiBuilder.svelte",
+    "./context.ts": "./src/context.ts",
+    "./state/editor.svelte.ts": "./src/state/editor.svelte.ts",
+    "./state/load.ts": "./src/state/load.ts",
+    "./state/prefs.svelte.ts": "./src/state/prefs.svelte.ts",
+    "./state/keys.ts": "./src/state/keys.ts",
+    "./canvas/BlockList.svelte": "./src/canvas/BlockList.svelte",
+    "./canvas/BlockToolbar.svelte": "./src/canvas/BlockToolbar.svelte",
+    "./canvas/Menu.svelte": "./src/canvas/Menu.svelte",
+    "./canvas/slash.svelte.ts": "./src/canvas/slash.svelte.ts",
+    "./panels/Inserter.svelte": "./src/panels/Inserter.svelte",
+    "./panels/ListView.svelte": "./src/panels/ListView.svelte",
+    "./panels/ShortcutsDialog.svelte": "./src/panels/ShortcutsDialog.svelte",
+    "./inspector/Inspector.svelte": "./src/inspector/Inspector.svelte"
   },
   "scripts": {
     "check-types": "tsc -p tsconfig.json --noEmit",

@@ -1,0 +1,28 @@
+{
+  "name": "@wa/theme-twentyfive",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "wa": {
+    "theme": {
+      "name": "twentyfive",
+      "title": "Twenty Five",
+      "description": "Starter theme",
+      "version": "0.0.0",
+      "widgetAreas": [
+        {
+          "id": "sidebar",
+          "label": "Sidebar",
+          "description": "Side column of posts and archive pages",
+          "width": "sm"
+        },
+        {
+          "id": "footer",
+          "label": "Footer",
+          "description": "Site footer widgets",
+          "width": "full"
+        }
+      ]
+    }
+  }
+}

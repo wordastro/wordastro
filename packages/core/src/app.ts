@@ -33,6 +33,7 @@ import { siteAuthRoutes } from "./routes/site-auth.ts"
 import { siteDesignRevisionRoutes } from "./routes/site-design-revisions.ts"
 import { toolRoutes } from "./routes/tools.ts"
 import { userRoutes } from "./routes/users.ts"
+import { widgetRoutes } from "./routes/widgets.ts"
 import { ServiceError } from "./services/context.ts"
 
 const PROVIDER_STATUS: Record<ProviderError["code"], number> = {
@@ -90,6 +91,7 @@ const routeTable: Record<string, ReadonlySet<string>> = {
   "/wa-api/redirects/import": new Set(["POST"]),
   "/wa-api/components": new Set(["GET", "HEAD", "POST"]),
   "/wa-api/patterns": new Set(["GET", "HEAD", "POST"]),
+  "/wa-api/widget-areas": new Set(["GET", "HEAD", "PUT"]),
   "/wa-api/site-design/revisions": new Set(["GET", "HEAD"]),
   "/wa-api/site-design/autosave": new Set(["GET", "HEAD", "PUT", "DELETE"]),
   "/wa-api/plugins/custom-fields/field-groups": new Set(["GET", "HEAD", "POST"]),
@@ -173,6 +175,7 @@ function typedRoutes(
     .route("/", patternRoutes(hooks))
     .route("/", siteDesignRevisionRoutes(hooks))
     .route("/", menuRoutes(hooks))
+    .route("/", widgetRoutes(hooks))
     .route("/", redirectRoutes(hooks))
     .route("/", userRoutes(hooks))
     .route("/", profileRoutes(hooks))

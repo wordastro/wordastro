@@ -1,0 +1,5 @@
+{"path":"/wa-api/widget-areas","headers":{"Authorization":"Basic !"},"expect":{"status":401,"body":{"success":false,"error":{"code":"UNAUTHENTICATED"}}}}
+{"path":"/wa-api/widget-areas/sidebar","headers":{"Authorization":"Basic !"},"expect":{"status":401,"body":{"success":false,"error":{"code":"UNAUTHENTICATED"}}}}
+{"method":"PUT","path":"/wa-api/widget-areas/sidebar","headers":{"Authorization":"Basic !"},"body":{"widgets":[]},"expect":{"status":401,"body":{"success":false,"error":{"code":"UNAUTHENTICATED"}}}}
+{"method":"PUT","path":"/wa-api/widget-areas","headers":{"Authorization":"Basic !"},"body":{"areas":{"sidebar":[]},"revisions":{"sidebar":1}},"expect":{"status":401,"body":{"success":false,"error":{"code":"UNAUTHENTICATED"}}}}
+{"method":"POST","path":"/wa-api/widget-areas","expect":{"status":405,"body":{"success":false,"error":{"code":"METHOD_NOT_ALLOWED"}}}}

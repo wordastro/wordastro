@@ -4965,7 +4965,7 @@ msgstr "Tüm site"
 #: ../editor/src/labels.ts
 #: src/labels.ts
 msgid "Widgets"
-msgstr "Bileşenler"
+msgstr "Widget'lar"
 
 #: ../editor/src/inspector/StylePanel.svelte
 #: ../editor/src/labels.ts
@@ -5362,3 +5362,60 @@ msgstr "Formlar ve sayfalar"
 #: ../editor/src/ai/BuilderStart.svelte
 msgid "Recent chats"
 msgstr "Son sohbetler"
+
+msgid "Blocks: {count}"
+msgstr "Bloklar: {count}"
+
+msgid "Could not save widgets."
+msgstr "Widget'lar kaydedilemedi."
+
+msgid "Footer"
+msgstr "Alt bilgi"
+
+msgid "Inactive widgets"
+msgstr "Etkin olmayan widget'lar"
+
+msgid "Overwrite"
+msgstr "Üzerine yaz"
+
+msgid "Reload"
+msgstr "Yeniden yükle"
+
+msgid "Side column of posts and archive pages"
+msgstr "Yazı ve arşiv sayfalarının yan sütunu"
+
+msgid "Sidebar"
+msgstr "Kenar çubuğu"
+
+msgid "Site footer widgets"
+msgstr "Site alt bilgi widget'ları"
+
+msgid "The active theme does not declare any widget areas."
+msgstr "Etkin tema hiçbir widget alanı tanımlamıyor."
+
+msgid "Updating…"
+msgstr "Güncelleniyor…"
+
+msgid "Widget Areas"
+msgstr "Widget Alanları"
+
+msgid "Widget Areas are global parts in your site's layout that can accept blocks. These vary by theme, but are typically parts like your Sidebar or Footer."
+msgstr "Widget Alanları, sitenizin düzeninde blok kabul edebilen genel parçalardır. Temaya göre değişirler ama genellikle Kenar Çubuğu veya Alt Bilgi gibi parçalar olurlar."
+
+msgid "Widgets and blocks"
+msgstr "Widget'lar ve bloklar"
+
+msgid "Widgets footer"
+msgstr "Widget'lar alt çubuğu"
+
+msgid "Widgets saved."
+msgstr "Widget'lar kaydedildi."
+
+msgid "Widgets settings"
+msgstr "Widget ayarları"
+
+msgid "Widgets top bar"
+msgstr "Widget üst çubuğu"
+
+msgid "Widgets were changed elsewhere."
+msgstr "Widget'lar başka bir yerde değiştirildi."

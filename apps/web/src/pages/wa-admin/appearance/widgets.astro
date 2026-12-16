@@ -1,0 +1,34 @@
+---
+// Appearance → Widgets (docs/18): block-based widget editor over the theme's widget areas.
+// Data loads here; the Svelte island edits every area and saves them together.
+import AdminLayout from "@wa/admin/AdminLayout.astro"
+import { loadWidgetsScreen } from "@/components/admin/widgets/server"
+import WidgetsEditor from "@/components/admin/widgets/WidgetsEditor.svelte"
+import { requireAdmin } from "@/lib/admin"
+
+export const prerender = false
+
+const admin = await requireAdmin(Astro, "widgets:manage")
+if (admin instanceof Response) return admin
+const screen = await loadWidgetsScreen(admin)
+const { t, locale } = admin.i18n
+const declared = screen.areas.some((area) => area.name !== "_inactive")
+---
+
+<AdminLayout
+  manifest={admin.manifest}
+  title="Widgets"
+  current="/wa-admin/appearance/widgets"
+>
+  <h1 class="sr-only">{t("Widgets")}</h1>
+  {declared && (
+    <div class="-ms-[22px] -me-5 -mt-2.5 flex h-[calc(100dvh-2rem)] min-h-0 flex-col [&>astro-island]:contents">
+      <WidgetsEditor client:only="svelte" areas={screen.areas} locale={locale} />
+    </div>
+  )}
+  {!declared && (
+    <p class="p-6 text-admin text-wa-table-cell">
+      {t("The active theme does not declare any widget areas.")}
+    </p>
+  )}
+</AdminLayout>
