@@ -138,6 +138,33 @@ function objectArgs(value: unknown): Record<string, unknown> | null {
     : null
 }
 
+function parseJsonContainer(value: unknown): unknown {
+  if (typeof value === "string") {
+    const trimmed = value.trim()
+    if (!trimmed.startsWith("{") && !trimmed.startsWith("[")) return value
+    try {
+      const parsed: unknown = JSON.parse(trimmed)
+      if (parsed && typeof parsed === "object") return deepParseJsonContainers(parsed)
+    } catch {
+      return value
+    }
+    return value
+  }
+  return deepParseJsonContainers(value)
+}
+
+function deepParseJsonContainers(value: unknown): unknown {
+  if (Array.isArray(value)) return value.map((item) => parseJsonContainer(item))
+  if (value && typeof value === "object") {
+    const result: Record<string, unknown> = {}
+    for (const [key, item] of Object.entries(value as Record<string, unknown>)) {
+      result[key] = parseJsonContainer(item)
+    }
+    return result
+  }
+  return value
+}
+
 function toBoolean(value: unknown): unknown {
   if (typeof value !== "string") return value
   const normalized = value.trim().toLowerCase()
@@ -246,7 +273,7 @@ async function prepareToolArgs(ctx: ServiceContext, call: AgentToolCall): Promis
     return { ...args, patch: { ...patch, status: "draft" } }
   }
   if (call.name === "definitions.draft") {
-    const args = objectArgs(call.arguments)
+    const args = objectArgs(deepParseJsonContainers(call.arguments))
     const wrappedBody = args ? objectArgs(args.body) : null
     const wrapped = Boolean(args && wrappedBody && !("id" in args) && !("collections" in args))
     const rawBody = wrapped ? wrappedBody : args
@@ -326,11 +353,13 @@ export async function agentChatWithTransport(
     ...(data.conversationId ? { conversationId: data.conversationId } : {}),
   })
 
+  const sessionId = data.conversationId ?? crypto.randomUUID()
   for (let round = 0; round < MAX_AGENT_ROUNDS; round++) {
     const turn = await transport(ctx, {
       system: systemPrompt(data.locale, pageContext),
       messages: history,
       tools: specs,
+      sessionId,
     })
     model = turn.model || model
     if (turn.toolCalls.length === 0) {
@@ -341,7 +370,12 @@ export async function agentChatWithTransport(
         `Stopped: the assistant requested more than ${MAX_AGENT_TOOL_CALLS} tool calls. Approve any proposed changes in Settings > Inbox.`,
       )
     }
-    history.push({ role: "assistant", content: turn.message || null, toolCalls: turn.toolCalls })
+    history.push({
+      role: "assistant",
+      content: turn.message || null,
+      toolCalls: turn.toolCalls,
+      ...(turn.reasoning ? { reasoning: turn.reasoning } : {}),
+    })
     for (const call of turn.toolCalls) {
       const outcome = await runTool(ctx, offered, call)
       if (outcome.ok) {

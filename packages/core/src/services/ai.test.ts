@@ -46,6 +46,34 @@ describe("AI chat provider", () => {
     expect(body.messages[1]).toEqual({ role: "user", content: "Hi" })
   })
 
+  it("sends x-opencode-session only for the opencode-go provider", async () => {
+    const fetchMock = vi.fn(
+      async () =>
+        new Response(JSON.stringify({ choices: [{ message: { content: "Hi" } }] }), {
+          status: 200,
+        }),
+    )
+    vi.stubGlobal("fetch", fetchMock)
+    await chatWithAi(
+      context({
+        WA_AI_PROVIDER: "opencode-go",
+        WA_AI_BASE_URL: "https://opencode.ai/inference/go/openai/v1",
+        WA_AI_MODEL: "deepseek-v4.1-flash",
+        WA_AI_OPENCODE_GO_KEY: "go-key",
+      }),
+      { messages: [{ role: "user", content: "Hi" }] },
+    )
+    const [, goInit] = fetchMock.mock.calls[0] as unknown as [string, RequestInit]
+    const goHeaders = goInit.headers as Record<string, string>
+    expect(goHeaders.authorization).toBe("Bearer go-key")
+    expect(goHeaders["x-opencode-session"]).toBeTruthy()
+    await chatWithAi(context({ WA_AI_9ROUTER_KEY: "test-key" }), {
+      messages: [{ role: "user", content: "Hi" }],
+    })
+    const [, routerInit] = fetchMock.mock.calls[1] as unknown as [string, RequestInit]
+    expect((routerInit.headers as Record<string, string>)["x-opencode-session"]).toBeUndefined()
+  })
+
   it("uses WA_AI_* overrides and reports provider failures", async () => {
     const urls: string[] = []
     const fetchMock = vi.fn(async (input: RequestInfo | URL) => {

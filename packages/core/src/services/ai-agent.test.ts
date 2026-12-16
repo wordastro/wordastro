@@ -963,6 +963,162 @@ describe("agent transport parsing and Workers AI binding", () => {
     ])
   })
 
+  it("sends x-opencode-session and round-trips reasoning_content into the next request", async () => {
+    const db = await openPlatform({
+      WA_AI_PROVIDER: "opencode-go",
+      WA_AI_BASE_URL: "https://opencode.ai/inference/go/openai/v1",
+      WA_AI_MODEL: "deepseek-v4.1-flash",
+      WA_AI_OPENCODE_GO_KEY: "go-key",
+    })
+    const headers: Record<string, string>[] = []
+    const bodies: Record<string, unknown>[] = []
+    const fetchMock = vi.fn(async (_input: RequestInfo | URL, init?: RequestInit) => {
+      headers.push(init?.headers as Record<string, string>)
+      bodies.push(JSON.parse(String(init?.body)) as Record<string, unknown>)
+      if (bodies.length === 1) {
+        return new Response(
+          JSON.stringify({
+            model: "deepseek-v4.1-flash",
+            choices: [
+              {
+                message: {
+                  content: null,
+                  reasoning_content: "need to list providers",
+                  tool_calls: [
+                    {
+                      id: "call_1",
+                      type: "function",
+                      function: { name: "providers.list", arguments: "{}" },
+                    },
+                  ],
+                },
+              },
+            ],
+          }),
+          { status: 200 },
+        )
+      }
+      return new Response(JSON.stringify({ choices: [{ message: { content: "Done" } }] }), {
+        status: 200,
+      })
+    })
+    vi.stubGlobal("fetch", fetchMock)
+    try {
+      const result = await agentChatWithTransport(
+        context(db, caps),
+        { messages: [{ role: "user", content: "list providers" }], conversationId: "conv-1" },
+        completeAgentTurn,
+      )
+      expect(result.message).toBe("Done")
+      expect(headers[0]?.authorization).toBe("Bearer go-key")
+      expect(headers[0]?.["x-opencode-session"]).toBe("conv-1")
+      expect(headers[1]?.["x-opencode-session"]).toBe("conv-1")
+      const messages = bodies[1]?.messages as { role: string; reasoning_content?: string }[]
+      const assistant = messages.find((message) => message.role === "assistant")
+      expect(assistant?.reasoning_content).toBe("need to list providers")
+    } finally {
+      vi.unstubAllGlobals()
+    }
+  })
+
+  it("parses JSON-string collections, actions and wrapped body in definitions.draft", async () => {
+    const db = await openPlatform()
+    let call = 0
+    const transport = async () => {
+      call += 1
+      if (call === 1) {
+        return {
+          message: "",
+          model: "fake-model",
+          toolCalls: [
+            {
+              id: "c1",
+              name: "definitions.draft",
+              arguments: {
+                id: "json-strings",
+                name: "JSON Strings",
+                version: 1,
+                collections: JSON.stringify(contactForm.collections),
+                actions: JSON.stringify(contactForm.actions),
+              },
+            },
+            {
+              id: "c2",
+              name: "definitions.draft",
+              arguments: {
+                body: JSON.stringify({
+                  id: "wrapped-json",
+                  name: "Wrapped JSON",
+                  version: 1,
+                  collections: contactForm.collections,
+                  actions: contactForm.actions,
+                }),
+              },
+            },
+          ],
+        }
+      }
+      return { message: "done", model: "fake-model", toolCalls: [] }
+    }
+    const result = await agentChatWithTransport(
+      context(db, caps),
+      { messages: [{ role: "user", content: "make json forms" }] },
+      transport,
+    )
+    expect(result.toolCalls).toEqual([
+      { name: "definitions.draft", ok: true },
+      { name: "definitions.draft", ok: true },
+    ])
+    const rows = await db.db.client.select().from(definitions)
+    const direct = rows.find((row) => row.pluginId === "json-strings")
+    expect(direct?.body).toMatchObject({
+      collections: contactForm.collections,
+      actions: contactForm.actions,
+    })
+    const wrapped = rows.find((row) => row.pluginId === "wrapped-json")
+    expect(wrapped?.body).toMatchObject({
+      collections: contactForm.collections,
+      actions: contactForm.actions,
+    })
+  })
+
+  it("leaves invalid JSON strings untouched so validation rejects them", async () => {
+    const db = await openPlatform()
+    let call = 0
+    const transport = async () => {
+      call += 1
+      if (call === 1) {
+        return {
+          message: "",
+          model: "fake-model",
+          toolCalls: [
+            {
+              id: "c1",
+              name: "definitions.draft",
+              arguments: {
+                id: "bad-json",
+                name: "Bad JSON",
+                version: 1,
+                collections: "{not json",
+                actions: {},
+              },
+            },
+          ],
+        }
+      }
+      return { message: "done", model: "fake-model", toolCalls: [] }
+    }
+    const result = await agentChatWithTransport(
+      context(db, caps),
+      { messages: [{ role: "user", content: "make a bad form" }] },
+      transport,
+    )
+    expect(result.toolCalls).toEqual([
+      { name: "definitions.draft", ok: false, error: expect.any(String) },
+    ])
+    expect(await db.db.client.select().from(definitions)).toEqual([])
+  })
+
   it("honors WA_AI_PROVIDER=workers-ai and WA_AI_MODEL, and needs a binding or key", async () => {
     const db = await openPlatform({ WA_AI_PROVIDER: "workers-ai", WA_AI_MODEL: "custom-model" })
     await expect(

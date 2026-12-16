@@ -50,6 +50,21 @@ export function aiKeyName(provider: string): string {
   return `WA_AI_${provider.toUpperCase().replace(/[^A-Z0-9]+/g, "_")}_KEY`
 }
 
+/** Shared request headers for OpenAI-compatible calls; OpenCode Go requires a session id. */
+export function aiRequestHeaders(
+  config: Pick<AiProviderConfig, "provider" | "key">,
+  sessionId?: string,
+): Record<string, string> {
+  const headers: Record<string, string> = {
+    "content-type": "application/json",
+    authorization: `Bearer ${config.key}`,
+  }
+  if (config.provider === "opencode-go") {
+    headers["x-opencode-session"] = sessionId || crypto.randomUUID()
+  }
+  return headers
+}
+
 export async function aiProviderConfig(ctx: ServiceContext): Promise<AiProviderConfig> {
   const secrets = ctx.platform.secrets
   const read = async (name: string) => (await secrets.get(name))?.trim() || undefined
@@ -155,10 +170,7 @@ export async function completeChat(
   try {
     response = await fetch(`${config.baseUrl.replace(/\/+$/, "")}/chat/completions`, {
       method: "POST",
-      headers: {
-        "content-type": "application/json",
-        authorization: `Bearer ${config.key}`,
-      },
+      headers: aiRequestHeaders(config),
       body: JSON.stringify({
         model: config.model,
         messages,

@@ -1,7 +1,7 @@
 // Agent model transport: OpenAI-compatible `/chat/completions` with tool calls, or the
 // Cloudflare Workers AI binding exposed on the platform (`platform.ai`).
 import { msg } from "../msg.ts"
-import { type AiProviderConfig, aiProviderConfig } from "./ai.ts"
+import { type AiProviderConfig, aiProviderConfig, aiRequestHeaders } from "./ai.ts"
 import { type ServiceContext, ServiceError } from "./context.ts"
 
 export const WORKERS_AI_MODEL = "@cf/meta/llama-3.3-70b-instruct-fp8-fast"
@@ -21,19 +21,27 @@ export interface AgentToolSpec {
 
 export type AgentMessage =
   | { role: "user" | "assistant"; content: string }
-  | { role: "assistant"; content: string | null; toolCalls: AgentToolCall[] }
+  | {
+      role: "assistant"
+      content: string | null
+      toolCalls: AgentToolCall[]
+      reasoning?: string
+    }
   | { role: "tool"; toolCallId: string; name: string; content: string }
 
 export interface AgentTurnRequest {
   system: string
   messages: AgentMessage[]
   tools: AgentToolSpec[]
+  /** Stable identifier for the whole agent run (used by OpenCode Go session header). */
+  sessionId?: string
 }
 
 export interface AgentTurn {
   message: string
   toolCalls: AgentToolCall[]
   model: string
+  reasoning?: string
 }
 
 export type AgentTransport = (ctx: ServiceContext, request: AgentTurnRequest) => Promise<AgentTurn>
@@ -119,11 +127,15 @@ export function parseAgentReply(
         : {}
     const content = typeof message.content === "string" ? message.content.trim() : ""
     const toolCalls = toolCallsFrom(message.tool_calls)
+    const reasoning =
+      typeof message.reasoning_content === "string" && message.reasoning_content
+        ? message.reasoning_content
+        : undefined
     if (!toolCalls.length) {
       const call = textToolCall(content, toolNames)
       if (call) return { message: "", toolCalls: [call], model }
     }
-    return { message: content, toolCalls, model }
+    return { message: content, toolCalls, model, ...(reasoning ? { reasoning } : {}) }
   }
   const content =
     typeof record.response === "string"
@@ -162,6 +174,7 @@ function wireMessages(system: string, messages: AgentMessage[]) {
         return {
           role: "assistant",
           content: message.content ?? "",
+          ...(message.reasoning ? { reasoning_content: message.reasoning } : {}),
           tool_calls: message.toolCalls.map((call) => ({
             id: call.id,
             type: "function",
@@ -189,7 +202,7 @@ async function openAiTurn(request: AgentTurnRequest, config: AiProviderConfig): 
   try {
     response = await fetch(`${config.baseUrl.replace(/\/+$/, "")}/chat/completions`, {
       method: "POST",
-      headers: { "content-type": "application/json", authorization: `Bearer ${config.key}` },
+      headers: aiRequestHeaders(config, request.sessionId),
       body: JSON.stringify({
         model: config.model,
         messages: wireMessages(request.system, request.messages),
