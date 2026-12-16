@@ -4,7 +4,9 @@
 import { jobs, type NewJob, nowIso, ulid } from "@wa/db"
 import type { Platform, WaDatabaseClient } from "@wa/platform"
 import { and, asc, eq, isNull, like, lt, lte, or } from "drizzle-orm"
-import { providerRegistryFor } from "./registry.ts"
+import { onFlowJobDone, onFlowJobFailed } from "./flows.ts"
+import { purgeExpiredHolds } from "./holds.ts"
+import { type ProviderRegistry, providerRegistryFor } from "./registry.ts"
 import type { RemoteCallOptions } from "./remote.ts"
 
 export const PROVIDER_BACKOFF_MINUTES = [1, 5, 15, 60, 240] as const
@@ -89,10 +91,14 @@ function parseProviderHook(hook: string): { contract: string; op: string } | nul
   return { contract: match[1] ?? "", op: match[3] ?? "" }
 }
 
-async function callProvider(platform: Platform, row: typeof jobs.$inferSelect): Promise<unknown> {
+async function callProvider(
+  platform: Platform,
+  row: typeof jobs.$inferSelect,
+  registry?: ProviderRegistry,
+): Promise<unknown> {
   const parsed = parseProviderHook(row.hook)
   if (!parsed) throw new Error(`Invalid provider hook: ${row.hook}`)
-  const providers = providerRegistryFor(platform).bind(platform)
+  const providers = (registry ?? providerRegistryFor(platform)).bind(platform)
     .providers as unknown as CallableProviders
   const operation = providers[parsed.contract]?.[parsed.op]
   if (typeof operation !== "function") {
@@ -124,25 +130,14 @@ async function executeRow(
   platform: Platform,
   row: typeof jobs.$inferSelect,
   nowMs: number,
+  registry?: ProviderRegistry,
 ): Promise<RunOutcome> {
   const db = platform.db.client
   const nowText = new Date(nowMs).toISOString()
   const currentArgs = argsRecord(row.args)
+  let result: unknown
   try {
-    const result = await callProvider(platform, row)
-    // `jobs` has no result column; the result rides in the existing `args` JSON (no migration).
-    await db
-      .update(jobs)
-      .set({
-        status: "done",
-        args: { ...currentArgs, result },
-        lastError: null,
-        claimedBy: null,
-        claimedAt: null,
-        updatedAt: nowText,
-      })
-      .where(eq(jobs.id, row.id))
-    return "done"
+    result = await callProvider(platform, row, registry)
   } catch (error) {
     const attempts = row.attempts + 1
     const message = (error instanceof Error ? error.message : String(error)).slice(0, 1000)
@@ -163,14 +158,31 @@ async function executeRow(
         updatedAt: nowText,
       })
       .where(eq(jobs.id, row.id))
+    if (failed && row.flowId) await onFlowJobFailed(platform, row, nowText)
     return failed ? "failed" : "retried"
   }
+  // `jobs` has no result column; the result rides in the existing `args` JSON (no migration).
+  await db
+    .update(jobs)
+    .set({
+      status: "done",
+      args: { ...currentArgs, result },
+      lastError: null,
+      claimedBy: null,
+      claimedAt: null,
+      updatedAt: nowText,
+    })
+    .where(eq(jobs.id, row.id))
+  if (row.flowId) await onFlowJobDone(platform, row, result, nowText)
+  return "done"
 }
 
 export interface DrainOutboxOptions {
   now: Date
   limit?: number
   workerId?: string
+  /** Overrides the platform registry (tests with custom contracts). */
+  registry?: ProviderRegistry
 }
 
 export interface DrainOutboxResult {
@@ -211,7 +223,7 @@ export async function drainOutbox(
     .limit(limit)
   for (const row of rows) {
     if (!(await claimRow(platform, row, workerId, nowText))) continue
-    const outcome = await executeRow(platform, row, nowMs)
+    const outcome = await executeRow(platform, row, nowMs, options.registry)
     result[outcome] += 1
   }
   return result
@@ -253,7 +265,9 @@ export function registerProviderOutbox(platform: Platform): void {
       name: "provider-outbox",
       cron: "* * * * *",
       handler: async () => {
-        await drainOutbox(platform, { now: new Date(), workerId: "cron" })
+        const now = new Date()
+        await drainOutbox(platform, { now, workerId: "cron" })
+        await purgeExpiredHolds(platform.db.client, now)
       },
     })
   } catch {

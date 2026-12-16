@@ -1,4 +1,4 @@
-import { integer, sqliteTable, text, uniqueIndex } from "drizzle-orm/sqlite-core"
+import { index, integer, sqliteTable, text, uniqueIndex } from "drizzle-orm/sqlite-core"
 import { jsonText, timestamps } from "./shared.ts"
 
 /** Provider registry catalog (docs/10 provider.md §6, docs/03 §11.2). */
@@ -28,3 +28,42 @@ export const providers = sqliteTable(
 
 export type Provider = typeof providers.$inferSelect
 export type NewProvider = typeof providers.$inferInsert
+
+/** Multi-step provider flow instance (docs/10 provider.md §10, docs/03 §11.2). */
+export const providerFlows = sqliteTable("provider_flows", {
+  id: text("id").primaryKey(),
+  flow: text("flow").notNull(),
+  triggerEvent: text("trigger_event").notNull(),
+  step: integer("step").notNull().default(0),
+  status: text("status").notNull().default("running"),
+  data: jsonText<Record<string, unknown>>("data"),
+  ...timestamps(),
+})
+
+/** Timed hold reserved by a provider flow to prevent overlapping bookings (docs/10 §10). */
+export const providerHolds = sqliteTable(
+  "provider_holds",
+  {
+    id: text("id").primaryKey(),
+    contract: text("contract").notNull(),
+    resourceKey: text("resource_key").notNull(),
+    startsAt: text("starts_at").notNull(),
+    endsAt: text("ends_at").notNull(),
+    expiresAt: text("expires_at").notNull(),
+    ref: text("ref").notNull(),
+    flowId: text("flow_id"),
+    createdAt: text("created_at").notNull(),
+  },
+  (table) => [
+    index("provider_holds_resource_expires_idx").on(
+      table.contract,
+      table.resourceKey,
+      table.expiresAt,
+    ),
+  ],
+)
+
+export type ProviderFlow = typeof providerFlows.$inferSelect
+export type NewProviderFlow = typeof providerFlows.$inferInsert
+export type ProviderHold = typeof providerHolds.$inferSelect
+export type NewProviderHold = typeof providerHolds.$inferInsert

@@ -5,6 +5,23 @@ export {
   verifyCallbackToken,
 } from "./callback-token.ts"
 export {
+  type FlowCall,
+  type FlowDefinition,
+  flowDefinitionSchema,
+  onFlowJobDone,
+  onFlowJobFailed,
+  parseFlowCall,
+  resolveFlowInput,
+  resolvePath,
+  startFlow,
+} from "./flows.ts"
+export {
+  type AcquireHoldInput,
+  acquireHold,
+  purgeExpiredHolds,
+  releaseHold,
+} from "./holds.ts"
+export {
   backoffMinutes,
   dispatchSoon,
   drainOutbox,
