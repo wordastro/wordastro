@@ -6,3 +6,6 @@
 {"method":"GET","path":"/wa-api/ai/builder/plan","expect":{"status":405,"body":{"success":false,"error":{"code":"METHOD_NOT_ALLOWED"}}}}
 {"method":"POST","path":"/wa-api/ai/agent","headers":{"Authorization":"Basic !"},"body":{"messages":[{"role":"user","content":"Make me a contact form"}]},"expect":{"status":401,"body":{"success":false,"error":{"code":"UNAUTHENTICATED"}}}}
 {"method":"GET","path":"/wa-api/ai/agent","expect":{"status":405,"body":{"success":false,"error":{"code":"METHOD_NOT_ALLOWED"}}}}
+{"path":"/wa-api/ai/conversations","headers":{"Authorization":"Basic !"},"expect":{"status":401,"body":{"success":false,"error":{"code":"UNAUTHENTICATED"}}}}
+{"path":"/wa-api/ai/conversations/01CONV","headers":{"Authorization":"Basic !"},"expect":{"status":401,"body":{"success":false,"error":{"code":"UNAUTHENTICATED"}}}}
+{"path":"/wa-api/ai/workspace","headers":{"Authorization":"Basic !"},"expect":{"status":401,"body":{"success":false,"error":{"code":"UNAUTHENTICATED"}}}}

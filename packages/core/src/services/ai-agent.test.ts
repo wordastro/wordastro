@@ -4,12 +4,14 @@ import { join } from "node:path"
 import { changesets, ensureCoreContent, entries, migrate } from "@wa/db"
 import type { Platform } from "@wa/platform"
 import { node } from "@wa/platform/node"
+import { eq } from "drizzle-orm"
 import { afterEach, describe, expect, it, vi } from "vitest"
 import contactForm from "../definitions/fixtures/contact-form.json" with { type: "json" }
 import { HookEngine } from "../hooks/engine.ts"
 import { agentChatWithTransport, MAX_AGENT_ROUNDS } from "./ai-agent.ts"
 import { completeAgentTurn, parseAgentReply, WORKERS_AI_MODEL } from "./ai-transport.ts"
 import type { ServiceContext } from "./context.ts"
+import { createEntry } from "./entries.ts"
 
 const context = (platform: Platform, capabilities: string[] = []): ServiceContext =>
   ({
@@ -194,6 +196,9 @@ describe("AI agent loop", () => {
         status: "pending",
       },
     ])
+    expect(result.entries).toEqual([
+      { id: expect.any(String), title: "Appointments", status: "draft", collection: "pages" },
+    ])
     const rows = await db.db.client.select().from(entries)
     expect(rows).toHaveLength(1)
     expect(rows[0]).toMatchObject({
@@ -310,6 +315,128 @@ describe("AI agent loop", () => {
     ])
     expect(result.changesets).toEqual([])
     expect(await db.db.client.select().from(changesets)).toEqual([])
+  })
+
+  it("rejects content.update on published entries and forces draft status", async () => {
+    const db = await openPlatform()
+    await ensureCoreContent(db.db)
+    const editCaps = [
+      "ai:build",
+      "settings:manage",
+      "content:read",
+      "content:read_drafts",
+      "content:create",
+      "content:edit_own",
+      "content:edit_published",
+    ]
+    const ctx = context(db, editCaps)
+    const live = await createEntry(ctx, {
+      collection: "pages",
+      title: "Live",
+      status: "draft",
+      contentFormat: "markdown",
+      content: "live body",
+    })
+    await db.db.client.update(entries).set({ status: "published" }).where(eq(entries.id, live.id))
+    const draft = await createEntry(ctx, {
+      collection: "pages",
+      title: "Draft",
+      status: "draft",
+      contentFormat: "markdown",
+      content: "draft body",
+    })
+    let call = 0
+    const transport = async () => {
+      call += 1
+      if (call === 1) {
+        return {
+          message: "",
+          model: "fake-model",
+          toolCalls: [
+            {
+              id: "c1",
+              name: "content.update",
+              arguments: { id: live.id, patch: { title: "Changed", status: "published" } },
+            },
+            {
+              id: "c2",
+              name: "content.update",
+              arguments: { id: draft.id, patch: { title: "Updated", status: "published" } },
+            },
+          ],
+        }
+      }
+      return { message: "done", model: "fake-model", toolCalls: [] }
+    }
+    const result = await agentChatWithTransport(
+      ctx,
+      { messages: [{ role: "user", content: "edit pages" }] },
+      transport,
+    )
+    expect(result.toolCalls).toEqual([
+      {
+        name: "content.update",
+        ok: false,
+        error: "Published pages are not edited by the AI; unpublish it or edit it in the editor.",
+      },
+      { name: "content.update", ok: true },
+    ])
+    const [savedLive] = await db.db.client.select().from(entries).where(eq(entries.id, live.id))
+    expect(savedLive).toMatchObject({ title: "Live", status: "published" })
+    const [savedDraft] = await db.db.client.select().from(entries).where(eq(entries.id, draft.id))
+    expect(savedDraft).toMatchObject({ title: "Updated", status: "draft" })
+    expect(result.entries).toEqual([
+      { id: draft.id, title: "Updated", status: "draft", collection: "pages" },
+    ])
+  })
+
+  it("adds selected page context to the system prompt and truncates content", async () => {
+    const db = await openPlatform()
+    await ensureCoreContent(db.db)
+    const editCaps = [
+      "ai:build",
+      "settings:manage",
+      "content:read",
+      "content:read_drafts",
+      "content:create",
+      "content:edit_own",
+    ]
+    const ctx = context(db, editCaps)
+    const body = [
+      "Book an appointment below.",
+      "",
+      ':::wa{type="core/form" definition="appointment-request" action="submit"}',
+      ":::",
+      "",
+      "x".repeat(5000),
+      "END_MARKER",
+    ].join("\n")
+    const page = await createEntry(ctx, {
+      collection: "pages",
+      title: "Appointments",
+      slug: "appointments",
+      status: "draft",
+      contentFormat: "markdown",
+      content: body,
+    })
+    let system = ""
+    const transport = async (_ctx: ServiceContext, request: { system: string }) => {
+      system = request.system
+      return { message: "ok", model: "fake-model", toolCalls: [] }
+    }
+    await agentChatWithTransport(
+      ctx,
+      { messages: [{ role: "user", content: "edit this page" }], pageId: page.id },
+      transport,
+    )
+    expect(system).toContain(
+      "The user selected this page; edit it with content.update (id given) and change its form with definitions.draft using the same definition id and version+1.",
+    )
+    expect(system).toContain("Appointments")
+    expect(system).toContain("appointments")
+    expect(system).toContain("contentFormat: markdown")
+    expect(system).toContain("appointment-request")
+    expect(system).not.toContain("END_MARKER")
   })
 
   it("stops after the round limit with a clear message", async () => {

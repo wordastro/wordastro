@@ -1,0 +1,168 @@
+// AI agent conversation history stored in ai_conversations and ai_messages.
+import { aiConversations, aiMessages, nowIso, ulid } from "@wa/db"
+import { and, asc, desc, eq, sql } from "drizzle-orm"
+import { z } from "zod"
+import type { AgentChangesetRef, AgentEntryRef, AgentToolResult } from "./ai-agent.ts"
+import { notFound, parseInput, requireCan, type ServiceContext } from "./context.ts"
+
+export interface AgentTurnReply {
+  message: string
+  toolCalls: AgentToolResult[]
+  changesets: AgentChangesetRef[]
+  entries: AgentEntryRef[]
+}
+
+export interface SaveAgentTurnInput {
+  conversationId?: string
+  userText: string
+  reply: AgentTurnReply
+}
+
+export interface AgentConversationSummary {
+  id: string
+  title: string
+  updatedAt: string
+}
+
+export interface AgentConversationMessage {
+  role: string
+  text: string
+  toolCalls?: AgentToolResult[]
+  changesets?: AgentChangesetRef[]
+  entries?: AgentEntryRef[]
+  createdAt: string
+}
+
+export interface AgentConversationDetail {
+  id: string
+  title: string
+  messages: AgentConversationMessage[]
+}
+
+const saveTurnSchema = z.object({
+  conversationId: z.string().min(1).max(64).optional(),
+  userText: z.string().trim().min(1).max(8000),
+})
+
+const MAX_TITLE_CHARS = 80
+
+function contentRecord(value: unknown): Record<string, unknown> {
+  return value && typeof value === "object" && !Array.isArray(value)
+    ? (value as Record<string, unknown>)
+    : {}
+}
+
+/** Verifies the conversation exists and belongs to the caller; foreign ids are 404. */
+export async function assertOwnConversation(ctx: ServiceContext, id: string): Promise<void> {
+  const user = requireCan(ctx, "ai:build")
+  const [conversation] = await ctx.platform.db.client
+    .select()
+    .from(aiConversations)
+    .where(and(eq(aiConversations.id, id), eq(aiConversations.userId, user.id)))
+  if (!conversation) throw notFound("Conversation")
+}
+
+/** Appends a user message and the assistant reply, creating the conversation when absent. */
+export async function saveAgentTurn(
+  ctx: ServiceContext,
+  input: SaveAgentTurnInput,
+): Promise<string> {
+  const user = requireCan(ctx, "ai:build")
+  const data = parseInput(saveTurnSchema, {
+    ...(input.conversationId ? { conversationId: input.conversationId } : {}),
+    userText: input.userText,
+  })
+  const db = ctx.platform.db.client
+  const now = nowIso()
+  let conversationId = data.conversationId
+  if (conversationId) {
+    await assertOwnConversation(ctx, conversationId)
+    await db
+      .update(aiConversations)
+      .set({ updatedAt: now })
+      .where(eq(aiConversations.id, conversationId))
+  } else {
+    conversationId = ulid()
+    await db.insert(aiConversations).values({
+      id: conversationId,
+      title: data.userText.slice(0, MAX_TITLE_CHARS),
+      userId: user.id,
+      createdAt: now,
+      updatedAt: now,
+    })
+  }
+  await db.insert(aiMessages).values([
+    {
+      id: ulid(),
+      conversationId,
+      role: "user",
+      content: { text: data.userText },
+      createdAt: now,
+      updatedAt: now,
+    },
+    {
+      id: ulid(),
+      conversationId,
+      role: "assistant",
+      content: {
+        text: input.reply.message,
+        toolCalls: input.reply.toolCalls,
+        changesets: input.reply.changesets,
+        entries: input.reply.entries,
+      },
+      createdAt: now,
+      updatedAt: now,
+    },
+  ])
+  return conversationId
+}
+
+/** Lists the signed-in user's conversations, most recently updated first (max 30). */
+export async function listAgentConversations(
+  ctx: ServiceContext,
+): Promise<AgentConversationSummary[]> {
+  const user = requireCan(ctx, "ai:build")
+  const rows = await ctx.platform.db.client
+    .select({
+      id: aiConversations.id,
+      title: aiConversations.title,
+      updatedAt: aiConversations.updatedAt,
+    })
+    .from(aiConversations)
+    .where(eq(aiConversations.userId, user.id))
+    .orderBy(desc(aiConversations.updatedAt), desc(aiConversations.id))
+    .limit(30)
+  return rows.map((row) => ({ id: row.id, title: row.title ?? "", updatedAt: row.updatedAt }))
+}
+
+/** Returns one conversation with its messages in creation order; foreign ids are 404. */
+export async function getAgentConversation(
+  ctx: ServiceContext,
+  id: string,
+): Promise<AgentConversationDetail> {
+  const user = requireCan(ctx, "ai:build")
+  const db = ctx.platform.db.client
+  const [conversation] = await db
+    .select()
+    .from(aiConversations)
+    .where(and(eq(aiConversations.id, id), eq(aiConversations.userId, user.id)))
+  if (!conversation) throw notFound("Conversation")
+  const rows = await db
+    .select()
+    .from(aiMessages)
+    .where(eq(aiMessages.conversationId, id))
+    .orderBy(asc(aiMessages.createdAt), asc(sql`rowid`))
+  const messages = rows.map((row) => {
+    const content = contentRecord(row.content)
+    const message: AgentConversationMessage = {
+      role: row.role,
+      text: typeof content.text === "string" ? content.text : "",
+      createdAt: row.createdAt,
+    }
+    if (Array.isArray(content.toolCalls)) message.toolCalls = content.toolCalls
+    if (Array.isArray(content.changesets)) message.changesets = content.changesets
+    if (Array.isArray(content.entries)) message.entries = content.entries
+    return message
+  })
+  return { id: conversation.id, title: conversation.title ?? "", messages }
+}

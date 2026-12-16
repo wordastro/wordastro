@@ -35,8 +35,8 @@ const memberAppointmentForm = {
   },
 }
 
-export function systemPrompt(locale: string | undefined): string {
-  return [
+export function systemPrompt(locale: string | undefined, pageContext?: string): string {
+  const lines = [
     "You are the WordAstro AI site assistant and can call the provided tools.",
     locale
       ? `Reply in the user's language (locale ${locale}); use plain text.`
@@ -69,5 +69,7 @@ export function systemPrompt(locale: string | undefined): string {
     JSON.stringify(contactForm),
     "Member-only appointment request example definition:",
     JSON.stringify(memberAppointmentForm),
-  ].join("\n")
+  ]
+  if (pageContext) lines.push(pageContext)
+  return lines.join("\n")
 }

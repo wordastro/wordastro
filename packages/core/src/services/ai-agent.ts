@@ -10,7 +10,9 @@ import {
   type AgentTransport,
   completeAgentTurn,
 } from "./ai-transport.ts"
+import { pagePromptContext } from "./ai-workspace.ts"
 import { parseInput, requireCan, type ServiceContext, ServiceError } from "./context.ts"
+import { getEntry } from "./entries.ts"
 
 export const MAX_AGENT_ROUNDS = 6
 export const MAX_AGENT_TOOL_CALLS = 10
@@ -21,6 +23,8 @@ export const AGENT_TOOL_ALLOWLIST = [
   "providers.describe",
   "definitions.draft",
   "content.create",
+  "content.get",
+  "content.update",
   "changesets.list",
 ] as const
 
@@ -35,6 +39,8 @@ export const agentChatSchema = z.object({
     .min(1)
     .max(40),
   locale: z.string().trim().min(2).max(35).optional(),
+  conversationId: z.string().min(1).max(64).optional(),
+  pageId: z.string().min(1).max(64).optional(),
 })
 
 export type AgentChatInput = z.infer<typeof agentChatSchema>
@@ -52,12 +58,24 @@ export interface AgentChangesetRef {
   status: string
 }
 
+export interface AgentEntryRef {
+  id: string
+  title: string
+  status: string
+  collection: string
+}
+
 export interface AgentChatResult {
   message: string
   model: string
   toolCalls: AgentToolResult[]
   changesets: AgentChangesetRef[]
+  entries: AgentEntryRef[]
+  conversationId?: string
 }
+
+const PUBLISHED_EDIT_ERROR =
+  "Published pages are not edited by the AI; unpublish it or edit it in the editor."
 
 function toolSpecs(tools: ReturnType<typeof availableTools>): AgentToolSpec[] {
   return tools.map((tool) => {
@@ -68,6 +86,23 @@ function toolSpecs(tools: ReturnType<typeof availableTools>): AgentToolSpec[] {
 
 function truncate(text: string): string {
   return text.length > MAX_TOOL_RESULT_CHARS ? text.slice(0, MAX_TOOL_RESULT_CHARS) : text
+}
+
+function collectEntry(target: Map<string, AgentEntryRef>, value: unknown): void {
+  if (!value || typeof value !== "object") return
+  const item = value as Record<string, unknown>
+  if (
+    typeof item.id === "string" &&
+    typeof item.status === "string" &&
+    typeof item.collection === "string"
+  ) {
+    target.set(item.id, {
+      id: item.id,
+      title: typeof item.title === "string" ? item.title : "",
+      status: item.status,
+      collection: item.collection,
+    })
+  }
 }
 
 function collectChangesets(target: Map<string, AgentChangesetRef>, value: unknown): void {
@@ -93,20 +128,38 @@ function collectChangesets(target: Map<string, AgentChangesetRef>, value: unknow
   }
 }
 
+function objectArgs(value: unknown): Record<string, unknown> | null {
+  return value && typeof value === "object" && !Array.isArray(value)
+    ? { ...(value as Record<string, unknown>) }
+    : null
+}
+
+async function prepareToolArgs(ctx: ServiceContext, call: AgentToolCall): Promise<unknown> {
+  if (call.name === "content.create") {
+    const args = objectArgs(call.arguments)
+    return args ? { ...args, status: "draft" } : call.arguments
+  }
+  if (call.name === "content.update") {
+    const args = objectArgs(call.arguments)
+    if (!args || typeof args.id !== "string") return call.arguments
+    const entry = await getEntry(ctx, args.id)
+    if (entry.status === "published") {
+      throw new ServiceError(409, "ENTRY_PUBLISHED", PUBLISHED_EDIT_ERROR)
+    }
+    const patch = objectArgs(args.patch) ?? {}
+    return { ...args, patch: { ...patch, status: "draft" } }
+  }
+  return call.arguments
+}
+
 async function runTool(
   ctx: ServiceContext,
   offered: Set<string>,
   call: AgentToolCall,
 ): Promise<{ ok: true; value: unknown } | { ok: false; error: string }> {
   if (!offered.has(call.name)) return { ok: false, error: `Tool not available: ${call.name}` }
-  const args =
-    call.name === "content.create" &&
-    call.arguments &&
-    typeof call.arguments === "object" &&
-    !Array.isArray(call.arguments)
-      ? { ...(call.arguments as Record<string, unknown>), status: "draft" }
-      : call.arguments
   try {
+    const args = await prepareToolArgs(ctx, call)
     return { ok: true, value: await callTool(ctx, call.name, args) }
   } catch (error) {
     if (error instanceof ServiceError) {
@@ -142,25 +195,32 @@ export async function agentChatWithTransport(
   }))
   const toolCalls: AgentToolResult[] = []
   const changesets = new Map<string, AgentChangesetRef>()
+  const entries = new Map<string, AgentEntryRef>()
+  const pageContext = data.pageId ? pagePromptContext(await getEntry(ctx, data.pageId)) : undefined
   let model = ""
+  const result = (message: string): AgentChatResult => ({
+    message,
+    model,
+    toolCalls,
+    changesets: [...changesets.values()],
+    entries: [...entries.values()],
+    ...(data.conversationId ? { conversationId: data.conversationId } : {}),
+  })
 
   for (let round = 0; round < MAX_AGENT_ROUNDS; round++) {
     const turn = await transport(ctx, {
-      system: systemPrompt(data.locale),
+      system: systemPrompt(data.locale, pageContext),
       messages: history,
       tools: specs,
     })
     model = turn.model || model
     if (turn.toolCalls.length === 0) {
-      return { message: turn.message, model, toolCalls, changesets: [...changesets.values()] }
+      return result(turn.message)
     }
     if (toolCalls.length + turn.toolCalls.length > MAX_AGENT_TOOL_CALLS) {
-      return {
-        message: `Stopped: the assistant requested more than ${MAX_AGENT_TOOL_CALLS} tool calls. Approve any proposed changes in Settings > Inbox.`,
-        model,
-        toolCalls,
-        changesets: [...changesets.values()],
-      }
+      return result(
+        `Stopped: the assistant requested more than ${MAX_AGENT_TOOL_CALLS} tool calls. Approve any proposed changes in Settings > Inbox.`,
+      )
     }
     history.push({ role: "assistant", content: turn.message || null, toolCalls: turn.toolCalls })
     for (const call of turn.toolCalls) {
@@ -168,6 +228,9 @@ export async function agentChatWithTransport(
       if (outcome.ok) {
         toolCalls.push({ name: call.name, ok: true })
         collectChangesets(changesets, outcome.value)
+        if (call.name === "content.create" || call.name === "content.update") {
+          collectEntry(entries, outcome.value)
+        }
       } else {
         toolCalls.push({ name: call.name, ok: false, error: outcome.error })
       }
@@ -182,12 +245,9 @@ export async function agentChatWithTransport(
       })
     }
   }
-  return {
-    message: `Stopped after ${MAX_AGENT_ROUNDS} rounds: the assistant kept requesting tools. Approve any proposed changes in Settings > Inbox.`,
-    model,
-    toolCalls,
-    changesets: [...changesets.values()],
-  }
+  return result(
+    `Stopped after ${MAX_AGENT_ROUNDS} rounds: the assistant kept requesting tools. Approve any proposed changes in Settings > Inbox.`,
+  )
 }
 
 export async function agentChat(
