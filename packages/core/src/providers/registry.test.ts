@@ -9,17 +9,24 @@ interface FakeOptions {
   optionValue?: unknown
 }
 
-function fakePlatform(options: FakeOptions): Platform {
+interface FakeState extends FakeOptions {
+  selects: number
+}
+
+function fakePlatform(options: FakeState): Platform {
   const row = options.optionValue === undefined ? [] : [{ value: options.optionValue }]
   const db = {
     client: {
-      select: () => ({
-        from: () => ({
-          where: () => ({
-            limit: async () => row,
+      select: () => {
+        options.selects += 1
+        return {
+          from: () => ({
+            where: () => ({
+              limit: async () => row,
+            }),
           }),
-        }),
-      }),
+        }
+      },
     },
   }
   return {
@@ -35,19 +42,25 @@ function fakePlatform(options: FakeOptions): Platform {
 
 const silent = { warn() {} }
 
+function state(optionValue?: unknown): FakeState {
+  return { sent: [], selects: 0, ...(optionValue === undefined ? {} : { optionValue }) }
+}
+
 describe("provider registry", () => {
   it("uses the built-in core-mailer by default", async () => {
-    const state: FakeOptions = { sent: [] }
-    const registry = createProviderRegistry({ platform: fakePlatform(state), log: silent })
-    const result = await registry.providers.email.send({ to: "a@example.com", subject: "Hi" })
+    const fake = state()
+    const registry = createProviderRegistry({ log: silent })
+    const binding = registry.bind(fakePlatform(fake))
+    const result = await binding.providers.email.send({ to: "a@example.com", subject: "Hi" })
     expect(result).toEqual({ id: "sent-1" })
-    expect(state.sent).toHaveLength(1)
-    expect(await registry.active("email")).toBe("core-mailer")
+    expect(fake.sent).toHaveLength(1)
+    expect(await binding.active("email")).toBe("core-mailer")
   })
 
-  it("selects the provider from the provider:<contract> option", async () => {
-    const state: FakeOptions = { sent: [], optionValue: "acme-mail" }
-    const registry = createProviderRegistry({ platform: fakePlatform(state), log: silent })
+  it("selects the provider from the provider:<contract>@<version> option", async () => {
+    const fake = state("acme-mail")
+    const registry = createProviderRegistry({ log: silent })
+    const binding = registry.bind(fakePlatform(fake))
     const seen: unknown[] = []
     registry.register("email@1", "acme-mail", {
       async send(input) {
@@ -55,16 +68,16 @@ describe("provider registry", () => {
         return { id: "acme-1" }
       },
     })
-    const result = await registry.providers.email.send({ to: "a@example.com", subject: "Hi" })
+    const result = await binding.providers.email.send({ to: "a@example.com", subject: "Hi" })
     expect(result).toEqual({ id: "acme-1" })
     expect(seen).toHaveLength(1)
-    expect(state.sent).toHaveLength(0)
+    expect(fake.sent).toHaveLength(0)
   })
 
   it("fails with PROVIDER_UNAVAILABLE when the selected provider is missing", async () => {
-    const state: FakeOptions = { sent: [], optionValue: "missing" }
-    const registry = createProviderRegistry({ platform: fakePlatform(state), log: silent })
-    const error = await registry.providers.email
+    const registry = createProviderRegistry({ log: silent })
+    const binding = registry.bind(fakePlatform(state("missing")))
+    const error = await binding.providers.email
       .send({ to: "a@example.com", subject: "Hi" })
       .catch((reason) => reason)
     expect(error).toBeInstanceOf(ProviderError)
@@ -72,26 +85,50 @@ describe("provider registry", () => {
   })
 
   it("accepts 10 calls per request and rejects the 11th", async () => {
-    const state: FakeOptions = { sent: [] }
-    const registry = createProviderRegistry({ platform: fakePlatform(state), log: silent })
+    const registry = createProviderRegistry({ log: silent })
+    const binding = registry.bind(fakePlatform(state()))
     for (let index = 0; index < 10; index += 1) {
-      await registry.providers.email.send({ to: "a@example.com", subject: `Hi ${index}` })
+      await binding.providers.email.send({ to: "a@example.com", subject: `Hi ${index}` })
     }
-    const error = await registry.providers.email
+    const error = await binding.providers.email
       .send({ to: "a@example.com", subject: "Hi 10" })
       .catch((reason) => reason)
     expect(error).toBeInstanceOf(ProviderError)
     expect((error as ProviderError).code).toBe("PROVIDER_CALL_LIMIT")
   })
 
+  it("gives two requests separate call counters", async () => {
+    const registry = createProviderRegistry({ log: silent })
+    const platform = fakePlatform(state())
+    const first = registry.bind(platform)
+    for (let index = 0; index < 10; index += 1) {
+      await first.providers.email.send({ to: "a@example.com", subject: `Hi ${index}` })
+    }
+    const second = registry.bind(platform)
+    const result = await second.providers.email.send({ to: "a@example.com", subject: "Next" })
+    expect(result).toEqual({ id: "sent-11" })
+  })
+
+  it("reads the selection option once per request and caches it", async () => {
+    const fake = state("acme-mail")
+    const registry = createProviderRegistry({ log: silent })
+    registry.register("email@1", "acme-mail", { send: async () => ({ id: "acme-1" }) })
+    const binding = registry.bind(fakePlatform(fake))
+    await binding.providers.email.send({ to: "a@example.com", subject: "One" })
+    await binding.providers.email.send({ to: "a@example.com", subject: "Two" })
+    expect(await binding.active("email")).toBe("acme-mail")
+    expect(fake.selects).toBe(1)
+
+    const next = registry.bind(fakePlatform(fake))
+    await next.providers.email.send({ to: "a@example.com", subject: "Three" })
+    expect(fake.selects).toBe(2)
+  })
+
   it("rejects an output that does not match the contract schema", async () => {
-    const state: FakeOptions = { sent: [], optionValue: "broken" }
-    const registry: ProviderRegistry = createProviderRegistry({
-      platform: fakePlatform(state),
-      log: silent,
-    })
+    const registry = createProviderRegistry({ log: silent })
+    const binding = registry.bind(fakePlatform(state("broken")))
     registry.register("email@1", "broken", { send: async () => ({ wrong: true }) })
-    const error = await registry.providers.email
+    const error = await binding.providers.email
       .send({ to: "a@example.com", subject: "Hi" })
       .catch((reason) => reason)
     expect(error).toBeInstanceOf(ProviderError)
@@ -99,10 +136,11 @@ describe("provider registry", () => {
   })
 
   it("validates input with zod before resolving a provider", async () => {
-    const state: FakeOptions = { sent: [] }
-    const registry = createProviderRegistry({ platform: fakePlatform(state), log: silent })
-    await expect(registry.providers.email.send({ to: "a@example.com" } as never)).rejects.toThrow()
-    expect(state.sent).toHaveLength(0)
+    const fake = state()
+    const registry = createProviderRegistry({ log: silent })
+    const binding = registry.bind(fakePlatform(fake))
+    await expect(binding.providers.email.send({ to: "a@example.com" } as never)).rejects.toThrow()
+    expect(fake.sent).toHaveLength(0)
   })
 
   it("rejects unknown contract versions with CONTRACT_VERSION_UNSUPPORTED", () => {
@@ -127,9 +165,16 @@ describe("provider registry", () => {
     })
     const registry = createProviderRegistry({ contracts: [open], log: silent })
     expect(registry.contract("analytics")?.failMode).toBe("open")
-    const providers = registry.providers as unknown as {
+    const binding = registry.bind()
+    const providers = binding.providers as unknown as {
       analytics: { ping(input: string): Promise<unknown> }
     }
     await expect(providers.analytics.ping("x")).resolves.toBeUndefined()
+  })
+
+  it("lists registered provider ids including the built-in default", () => {
+    const registry: ProviderRegistry = createProviderRegistry({ log: silent })
+    registry.register("email@1", "acme-mail", { send: async () => ({ id: "1" }) })
+    expect(registry.providerIds("email@1")).toEqual(["acme-mail", "core-mailer"])
   })
 })

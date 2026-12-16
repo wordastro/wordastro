@@ -40,7 +40,10 @@ test("shows navigation items inside the Design shell", async ({ page, request },
   }
 })
 
-test("creates a menu from the Navigation editor create form", async ({ page, request }, testInfo) => {
+test("creates a menu from the Navigation editor create form", async ({
+  page,
+  request,
+}, testInfo) => {
   test.setTimeout(120_000)
   const origin = testInfo.project.use.baseURL
   if (typeof origin !== "string") throw new Error("the project needs a baseURL")

@@ -34,7 +34,7 @@ export function searchRoutes(hooks: HookEngine) {
         platform,
         user: null,
         hooks,
-        providers: providerRegistryFor(platform).providers,
+        providers: providerRegistryFor(platform).bind(platform).providers,
       }
       return ok(c, await searchEntries(ctx, c.req.valid("query")))
     },

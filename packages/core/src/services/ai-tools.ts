@@ -27,6 +27,7 @@ import { getMenuLocations, setMenuLocations } from "./menu-locations.ts"
 import { createMenu, getMenu, listMenus, MENU_CAPABILITY, updateMenu } from "./menus.ts"
 import { getOptions, setOptions } from "./options.ts"
 import { createPattern, duplicatePattern, listPatterns, patternCreateSchema } from "./patterns.ts"
+import { describeProvider, listProviders } from "./providers.ts"
 import { createRedirect, listNotFound, listRedirects, redirectInputSchema } from "./redirects.ts"
 import { searchEntries, searchInputSchema } from "./search.ts"
 import { entrySeoSchema, seoOf } from "./seo.ts"
@@ -499,6 +500,21 @@ export const AI_TOOLS: AiTool[] = [
     run: async (ctx, input) => duplicatePattern(ctx, (input as { id: string }).id),
   },
 
+  {
+    name: "providers.list",
+    description:
+      "List provider contracts with their mode, operations, registered providers and active provider.",
+    capability: "settings:manage",
+    input: z.object({}),
+    run: async (ctx) => listProviders(ctx),
+  },
+  {
+    name: "providers.describe",
+    description: "Describe one provider contract's operation input and output JSON schemas.",
+    capability: "settings:manage",
+    input: z.object({ contract: z.string().min(1).max(100) }),
+    run: async (ctx, input) => describeProvider(ctx, (input as { contract: string }).contract),
+  },
   {
     name: "seo.get",
     description: "Read the search metadata saved on an entry.",

@@ -20,6 +20,8 @@ const READ_TOOLS = new Set([
   "taxonomies.list",
   "taxonomies.listTerms",
   "menus.get",
+  "providers.list",
+  "providers.describe",
 ])
 
 /** MCP Streamable HTTP endpoint (docs/09 §4): OAuth 2.1 tokens or Bearer API tokens. */

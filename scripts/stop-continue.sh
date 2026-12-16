@@ -14,7 +14,9 @@ if [ "$now" -ge "$end" ]; then
   exit 0
 fi
 # Background work wakes the session on completion, so let it idle meanwhile.
-pgrep -f "devret.sh --yaz" >/dev/null && exit 0
+for p in $(pgrep -f "devret.sh --yaz"); do
+  [ "$(readlink /proc/$p/cwd)" = "$(pwd -P)" ] && exit 0
+done
 # Subagent marker; ignored once older than 60 minutes so a forgotten marker cannot stall the loop.
 if [ -f .orkestra/ajan-calisiyor ] && [ -n "$(find .orkestra/ajan-calisiyor -mmin -60 2>/dev/null)" ]; then exit 0; fi
 MAX=400

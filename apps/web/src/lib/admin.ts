@@ -55,7 +55,7 @@ export async function requireAdmin(
   const ctx: ServiceContext = {
     platform,
     hooks,
-    providers: providerRegistryFor(platform).providers,
+    providers: providerRegistryFor(platform).bind(platform).providers,
     user: { id: state.user.id, role: state.user.role, capabilities: state.capabilities },
     origin: { source: "api" },
   }

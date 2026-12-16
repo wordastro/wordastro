@@ -10,6 +10,6 @@ export { defineConfig, type WaConfig, type WaConfigInput, waConfigSchema } from 
 export * from "./contracts/index.ts"
 export * from "./hooks/index.ts"
 export { type AppFactory, createLazyApp } from "./lazy-app.ts"
-export { fail, ok } from "./responses.ts"
 export * from "./providers/index.ts"
+export { fail, ok } from "./responses.ts"
 export * from "./services/index.ts"

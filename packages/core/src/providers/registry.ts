@@ -16,9 +16,16 @@ export interface ProviderLogger {
 }
 
 export interface ProviderRegistryOptions {
-  platform?: Platform
   contracts?: readonly ContractDefinition[]
   log?: ProviderLogger
+}
+
+/** One request's view of the registry: its own call counter and selection cache. */
+export interface ProviderBinding {
+  /** `ctx.providers` facade. */
+  readonly providers: Providers
+  /** Active provider id for a contract id (option, else built-in default). */
+  active(contractId: string): Promise<string | null>
 }
 
 export interface ProviderRegistry {
@@ -27,10 +34,10 @@ export interface ProviderRegistry {
   /** Supported core contracts and their mode/failMode. */
   contracts(): readonly ContractDefinition[]
   contract(id: string): ContractDefinition | undefined
-  /** Active provider id for a contract (option, else built-in default). */
-  active(contractId: string): Promise<string | null>
-  /** `ctx.providers` facade. */
-  readonly providers: Providers
+  /** Provider ids registered for a contract reference, including the built-in default. */
+  providerIds(contractRef: string): string[]
+  /** Binds the registry to one request; each bind has its own counter and selection cache. */
+  bind(platform?: Platform): ProviderBinding
 }
 
 const REF = /^([a-z0-9_-]+)@(\d+)$/
@@ -56,8 +63,13 @@ export function createProviderRegistry(options: ProviderRegistryOptions = {}): P
   }
   const impls = new Map<string, Map<string, ProviderImpl>>()
   const defaults = new Map<string, string>()
-  let calls = 0
   const log = options.log ?? console
+
+  for (const contract of definitions.values()) {
+    if (contract.id === emailContract.id && contract.version === emailContract.version) {
+      defaults.set(emailContract.id, CORE_MAILER_ID)
+    }
+  }
 
   function resolveRef(contractRef: string): ContractDefinition {
     const match = REF.exec(contractRef)
@@ -91,84 +103,16 @@ export function createProviderRegistry(options: ProviderRegistryOptions = {}): P
     impls.set(ref, list)
   }
 
-  async function selected(contract: ContractDefinition): Promise<string | null> {
-    const ref = refOf(contract)
-    if (options.platform) {
-      const db = options.platform.db.client
-      for (const key of [`provider:${ref}`, `provider:${contract.id}`]) {
-        const [row] = await db
-          .select({ value: optionsTable.value })
-          .from(optionsTable)
-          .where(eq(optionsTable.key, key))
-          .limit(1)
-        const chosen = optionProvider(row?.value)
-        if (chosen) return chosen
-      }
-    }
-    return defaults.get(contract.id) ?? null
-  }
-
-  async function invoke(
+  function builtinImpl(
     contract: ContractDefinition,
-    operationName: string,
-    input: unknown,
-  ): Promise<unknown> {
-    const operation = contract.operations[operationName]
-    if (!operation) throw new Error(`Unknown operation: ${contract.id}.${operationName}`)
-    const parsedInput = operation.input.safeParse(input)
-    if (!parsedInput.success) throw parsedInput.error
-
-    const providerId = await selected(contract)
-    const impl = providerId ? impls.get(refOf(contract))?.get(providerId) : undefined
-    if (!providerId || !impl) {
-      if (contract.failMode === "open") {
-        log.warn(`[providers] No provider for ${refOf(contract)}; skipping (failMode: open)`)
-        return undefined
-      }
-      throw new ProviderError("PROVIDER_UNAVAILABLE", `No provider for ${refOf(contract)}`)
+    providerId: string,
+    platform?: Platform,
+  ): ProviderImpl | undefined {
+    if (!platform || providerId !== CORE_MAILER_ID) return undefined
+    if (contract.id !== emailContract.id || contract.version !== emailContract.version) {
+      return undefined
     }
-
-    calls += 1
-    if (calls > PROVIDER_CALL_LIMIT) {
-      throw new ProviderError(
-        "PROVIDER_CALL_LIMIT",
-        `Provider call limit exceeded (${PROVIDER_CALL_LIMIT})`,
-      )
-    }
-
-    let raw: unknown
-    try {
-      raw = await impl[operationName]?.(parsedInput.data)
-    } catch (error) {
-      if (error instanceof ProviderError) throw error
-      if (contract.failMode === "open") {
-        log.warn(`[providers] Provider "${providerId}" failed; skipping (failMode: open)`)
-        return undefined
-      }
-      throw new ProviderError("PROVIDER_UNAVAILABLE", `Provider "${providerId}" failed`, {
-        cause: error,
-      })
-    }
-
-    const parsedOutput = operation.output.safeParse(raw)
-    if (!parsedOutput.success) {
-      throw new ProviderError(
-        "PROVIDER_BAD_RESPONSE",
-        `Provider "${providerId}" returned an invalid ${contract.id}.${operationName} response`,
-        { cause: parsedOutput.error },
-      )
-    }
-    return parsedOutput.data
-  }
-
-  const facade: Record<string, Record<string, OperationImpl>> = {}
-  for (const contract of definitions.values()) {
-    facade[contract.id] = Object.fromEntries(
-      Object.keys(contract.operations).map((operation) => [
-        operation,
-        (input: unknown) => invoke(contract, operation, input),
-      ]),
-    )
+    return { send: (input: unknown) => platform.mailer.send(input as MailMessage) }
   }
 
   const registry: ProviderRegistry = {
@@ -177,25 +121,126 @@ export function createProviderRegistry(options: ProviderRegistryOptions = {}): P
     },
     contracts: () => [...definitions.values()],
     contract: (id) => definitions.get(id),
-    async active(contractId) {
-      const contract = definitions.get(contractId)
-      return contract ? await selected(contract) : null
+    providerIds(contractRef) {
+      const contract = resolveRef(contractRef)
+      const ids = new Set(impls.get(refOf(contract))?.keys() ?? [])
+      if (contract.id === emailContract.id && contract.version === emailContract.version) {
+        ids.add(CORE_MAILER_ID)
+      }
+      return [...ids]
     },
-    providers: facade as unknown as Providers,
-  }
+    bind(platform?: Platform): ProviderBinding {
+      let calls = 0
+      const selections = new Map<string, Promise<string | null>>()
 
-  if (options.platform) {
-    const platform = options.platform
-    put(emailContract, CORE_MAILER_ID, {
-      send: (input) => platform.mailer.send(input as MailMessage),
-    })
-    defaults.set(emailContract.id, CORE_MAILER_ID)
+      function readSelection(contract: ContractDefinition): Promise<string | null> {
+        const ref = refOf(contract)
+        const cached = selections.get(ref)
+        if (cached) return cached
+        const pending = (async () => {
+          if (platform) {
+            const [row] = await platform.db.client
+              .select({ value: optionsTable.value })
+              .from(optionsTable)
+              .where(eq(optionsTable.key, `provider:${ref}`))
+              .limit(1)
+            const chosen = optionProvider(row?.value)
+            if (chosen) return chosen
+          }
+          return defaults.get(contract.id) ?? null
+        })()
+        selections.set(ref, pending)
+        return pending
+      }
+
+      async function invoke(
+        contract: ContractDefinition,
+        operationName: string,
+        input: unknown,
+      ): Promise<unknown> {
+        const operation = contract.operations[operationName]
+        if (!operation) throw new Error(`Unknown operation: ${contract.id}.${operationName}`)
+        const parsedInput = operation.input.safeParse(input)
+        if (!parsedInput.success) throw parsedInput.error
+
+        const providerId = await readSelection(contract)
+        const impl =
+          (providerId
+            ? (impls.get(refOf(contract))?.get(providerId) ??
+              builtinImpl(contract, providerId, platform))
+            : undefined) ?? undefined
+        if (!providerId || !impl) {
+          if (contract.failMode === "open") {
+            log.warn(`[providers] No provider for ${refOf(contract)}; skipping (failMode: open)`)
+            return undefined
+          }
+          throw new ProviderError("PROVIDER_UNAVAILABLE", `No provider for ${refOf(contract)}`)
+        }
+
+        calls += 1
+        if (calls > PROVIDER_CALL_LIMIT) {
+          throw new ProviderError(
+            "PROVIDER_CALL_LIMIT",
+            `Provider call limit exceeded (${PROVIDER_CALL_LIMIT})`,
+          )
+        }
+
+        let raw: unknown
+        try {
+          raw = await impl[operationName]?.(parsedInput.data)
+        } catch (error) {
+          if (error instanceof ProviderError) throw error
+          if (contract.failMode === "open") {
+            log.warn(`[providers] Provider "${providerId}" failed; skipping (failMode: open)`)
+            return undefined
+          }
+          throw new ProviderError("PROVIDER_UNAVAILABLE", `Provider "${providerId}" failed`, {
+            cause: error,
+          })
+        }
+
+        const parsedOutput = operation.output.safeParse(raw)
+        if (!parsedOutput.success) {
+          throw new ProviderError(
+            "PROVIDER_BAD_RESPONSE",
+            `Provider "${providerId}" returned an invalid ${contract.id}.${operationName} response`,
+            { cause: parsedOutput.error },
+          )
+        }
+        return parsedOutput.data
+      }
+
+      const facade: Record<string, Record<string, OperationImpl>> = {}
+      for (const contract of definitions.values()) {
+        facade[contract.id] = Object.fromEntries(
+          Object.keys(contract.operations).map((operation) => [
+            operation,
+            (input: unknown) => invoke(contract, operation, input),
+          ]),
+        )
+      }
+
+      return {
+        providers: facade as unknown as Providers,
+        async active(contractId) {
+          const contract = definitions.get(contractId)
+          return contract ? await readSelection(contract) : null
+        },
+      }
+    },
   }
 
   return registry
 }
 
-/** Builds a per-request registry wired to the service context's platform. */
-export function providerRegistryFor(platform: Platform | undefined): ProviderRegistry {
-  return createProviderRegistry(platform ? { platform } : {})
+const appRegistries = new WeakMap<object, ProviderRegistry>()
+
+/** The application-level registry for one platform instance (built once per process/isolate). */
+export function providerRegistryFor(platform: Platform): ProviderRegistry {
+  let registry = appRegistries.get(platform)
+  if (!registry) {
+    registry = createProviderRegistry()
+    appRegistries.set(platform, registry)
+  }
+  return registry
 }

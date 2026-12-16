@@ -43,8 +43,7 @@ const flatten = (
     ])
 const items = menu ? flatten(menu.items) : []
 const selectedId = Astro.url.searchParams.get("item") ?? ""
-const editingMenu =
-  Astro.url.searchParams.has("menu") || Astro.request.method === "post"
+const editingMenu = Astro.url.searchParams.has("menu") || Astro.request.method === "POST"
 const editorScreen = await loadMenusScreen(Astro, "/wa-admin/appearance/navigation")
 if (editorScreen instanceof Response) return editorScreen
 ---

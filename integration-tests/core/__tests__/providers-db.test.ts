@@ -56,8 +56,10 @@ await describeEachTarget("provider storage", (open) => {
     db = await open()
     await migrate(db.database)
     const { platform, sent } = testPlatform(db, { mail: true })
-    const registry = createProviderRegistry({ platform, log: { warn() {} } })
-    const first = await registry.providers.email.send({ to: "a@example.com", subject: "One" })
+    const registry = createProviderRegistry({ log: { warn() {} } })
+    const first = await registry
+      .bind(platform)
+      .providers.email.send({ to: "a@example.com", subject: "One" })
     expect(first.id).toBe("test-1")
     expect(sent).toHaveLength(1)
 
@@ -71,12 +73,14 @@ await describeEachTarget("provider storage", (open) => {
     await db.database.client
       .insert(options)
       .values({ key: "provider:email@1", value: "custom", autoload: true })
-    const second = await registry.providers.email.send({ to: "a@example.com", subject: "Two" })
+    const second = await registry
+      .bind(platform)
+      .providers.email.send({ to: "a@example.com", subject: "Two" })
     expect(second.id).toBe("custom-1")
     expect(calls).toHaveLength(1)
     expect(sent).toHaveLength(1)
 
     const plain = providerRegistryFor(platform)
-    expect(await plain.active("email")).toBe("custom")
+    expect(await plain.bind(platform).active("email")).toBe("custom")
   })
 })

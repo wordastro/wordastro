@@ -1,6 +1,7 @@
 import { emailContract } from "./email.ts"
 import type { ContractApi, ContractDefinition } from "./types.ts"
 
+export * from "./conformance.ts"
 export * from "./email.ts"
 export * from "./types.ts"
 

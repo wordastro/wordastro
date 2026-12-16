@@ -23,6 +23,7 @@ import { patternRoutes } from "./routes/patterns.ts"
 import { previewRoutes } from "./routes/preview.ts"
 import { privacyRoutes } from "./routes/privacy.ts"
 import { profileRoutes } from "./routes/profile.ts"
+import { providerRoutes } from "./routes/providers.ts"
 import { redirectRoutes } from "./routes/redirects.ts"
 import { searchRoutes } from "./routes/search.ts"
 import { siteDesignRevisionRoutes } from "./routes/site-design-revisions.ts"
@@ -51,6 +52,7 @@ const routeTable: Record<string, ReadonlySet<string>> = {
   "/wa-api/search": new Set(["GET", "HEAD"]),
   "/wa-api/manifest": new Set(["GET", "HEAD"]),
   "/wa-api/options": new Set(["GET", "HEAD", "PATCH"]),
+  "/wa-api/providers": new Set(["GET", "HEAD"]),
   "/wa-api/media": new Set(["GET", "HEAD", "POST"]),
   "/wa-api/media/generate": new Set(["POST"]),
   "/wa-api/media/from-url": new Set(["POST"]),
@@ -131,6 +133,7 @@ function typedRoutes(
     .route("/", searchRoutes(hooks))
     .route("/", manifestRoutes(hooks))
     .route("/", optionsRoutes(hooks))
+    .route("/", providerRoutes(hooks))
     .route("/", mediaRoutes(hooks))
     .route("/", commentRoutes(hooks))
     .route("/", componentRoutes(hooks))

@@ -20,7 +20,7 @@ export async function serviceContext(
       ? { id: state.user.id, role: state.user.role, capabilities: state.capabilities }
       : null,
     hooks,
-    providers: providerRegistryFor(platform).providers,
+    providers: providerRegistryFor(platform).bind(platform).providers,
     origin: { source: "api" },
   }
 }
