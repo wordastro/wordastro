@@ -11,6 +11,7 @@ import {
   HookEngine,
   loadActiveComponents,
   loadPatternBlocks,
+  registerProviderOutbox,
   seedSiteDesign,
 } from "@wa/core"
 import { ensureCoreContent, entries, migrate, type SeedInput, seed } from "@wa/db"
@@ -42,6 +43,19 @@ async function seedIfRequested(platform: Platform, env: Record<string, unknown>)
   await seedSiteDesign(platform.db)
 }
 
+let nodeSchedulerStarted = false
+
+function startNodeScheduler(platform: Platform): void {
+  if (nodeSchedulerStarted || process.env.VITEST) return
+  nodeSchedulerStarted = true
+  const timer = setInterval(() => {
+    void platform.scheduler.tick(new Date()).catch((error: unknown) => {
+      console.error("wa scheduler tick failed:", error)
+    })
+  }, 60_000)
+  timer.unref?.()
+}
+
 async function build() {
   useBundledStylesheets()
   const factory = config.platform
@@ -61,6 +75,8 @@ async function build() {
   // One auth runtime shared by the API app and the admin pages' session checks.
   const auth = createAuthRuntime(platform, config.siteUrl)
   const app = createApp(platform, factory.kind, { siteUrl: config.siteUrl, hooks, auth })
+  registerProviderOutbox(platform)
+  if (factory.kind !== "cloudflare") startNodeScheduler(platform)
   configureMarkdownComponents(async () => {
     const active = await loadActiveComponents(platform.db.client).catch(() => [])
     return [

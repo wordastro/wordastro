@@ -4,12 +4,13 @@ import { eq } from "drizzle-orm"
 import { emailContract } from "../contracts/email.ts"
 import { CORE_CONTRACTS, type Providers } from "../contracts/index.ts"
 import { type ContractDefinition, type ContractRef, ProviderError } from "../contracts/types.ts"
+import type { RemoteCallOptions } from "./remote.ts"
 import { loadRemoteProviders } from "./remote-register.ts"
 
 export const PROVIDER_CALL_LIMIT = 10
 export const CORE_MAILER_ID = "core-mailer"
 
-type OperationImpl = (input: unknown) => Promise<unknown>
+type OperationImpl = (input: unknown, options?: RemoteCallOptions) => Promise<unknown>
 export type ProviderImpl = Record<string, OperationImpl>
 
 export interface ProviderLogger {
@@ -187,6 +188,7 @@ export function createProviderRegistry(options: ProviderRegistryOptions = {}): P
         contract: ContractDefinition,
         operationName: string,
         input: unknown,
+        options?: RemoteCallOptions,
       ): Promise<unknown> {
         const operation = contract.operations[operationName]
         if (!operation) throw new Error(`Unknown operation: ${contract.id}.${operationName}`)
@@ -217,7 +219,7 @@ export function createProviderRegistry(options: ProviderRegistryOptions = {}): P
 
         let raw: unknown
         try {
-          raw = await impl[operationName]?.(parsedInput.data)
+          raw = await impl[operationName]?.(parsedInput.data, options)
         } catch (error) {
           if (error instanceof ProviderError) throw error
           if (contract.failMode === "open") {
@@ -245,7 +247,8 @@ export function createProviderRegistry(options: ProviderRegistryOptions = {}): P
         facade[contract.id] = Object.fromEntries(
           Object.keys(contract.operations).map((operation) => [
             operation,
-            (input: unknown) => invoke(contract, operation, input),
+            (input: unknown, options?: RemoteCallOptions) =>
+              invoke(contract, operation, input, options),
           ]),
         )
       }

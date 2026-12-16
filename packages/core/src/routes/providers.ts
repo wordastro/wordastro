@@ -7,6 +7,7 @@ import type { AuthEnv } from "../auth/runtime.ts"
 import { ProviderError } from "../contracts/types.ts"
 import type { HookEngine } from "../hooks/engine.ts"
 import { verifyCallbackToken } from "../providers/callback-token.ts"
+import { listProviderOutbox, providerOutboxListSchema } from "../providers/outbox-list.ts"
 import { fail, ok } from "../responses.ts"
 import { listProviders, selectProvider } from "../services/providers.ts"
 import { invalidInput, serviceContext } from "./service-context.ts"
@@ -68,6 +69,13 @@ export function providerRoutes(hooks: HookEngine) {
     })
     .get("/providers", requireCapability("settings:manage"), async (c) =>
       ok(c, await listProviders(await serviceContext(c, hooks))),
+    )
+    .get(
+      "/providers/outbox",
+      requireCapability("settings:manage"),
+      zValidator("query", providerOutboxListSchema, invalidInput),
+      async (c) =>
+        ok(c, await listProviderOutbox(await serviceContext(c, hooks), c.req.valid("query"))),
     )
     .post(
       "/providers/:contract/select",

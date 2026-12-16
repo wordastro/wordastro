@@ -5,6 +5,27 @@ export {
   verifyCallbackToken,
 } from "./callback-token.ts"
 export {
+  backoffMinutes,
+  dispatchSoon,
+  drainOutbox,
+  enqueueProviderCall,
+  PROVIDER_BACKOFF_MINUTES,
+  PROVIDER_LOCK_MS,
+  PROVIDER_MAX_ATTEMPTS,
+  type ProviderCallInput,
+  type ProviderJobRow,
+  providerHook,
+  providerJobRow,
+  registerProviderOutbox,
+} from "./outbox.ts"
+export {
+  listProviderOutbox,
+  type ProviderOutboxJobView,
+  type ProviderOutboxListQuery,
+  type ProviderOutboxPage,
+  providerOutboxListSchema,
+} from "./outbox-list.ts"
+export {
   MAX_MANIFEST_PROVIDES,
   manifestProvidesSchema,
   type NativeProvides,

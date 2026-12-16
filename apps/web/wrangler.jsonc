@@ -2,6 +2,7 @@
   // Cloudflare profile bindings (docs/02 §4). `WA_PLATFORM=cloudflare` build only.
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "wordastro-web",
+  "main": "./src/worker.ts",
   "compatibility_date": "2025-01-01",
   "compatibility_flags": ["nodejs_compat"],
   "assets": { "directory": "./dist", "binding": "ASSETS" },

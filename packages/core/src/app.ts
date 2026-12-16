@@ -54,6 +54,7 @@ const routeTable: Record<string, ReadonlySet<string>> = {
   "/wa-api/options": new Set(["GET", "HEAD", "PATCH"]),
   "/wa-api/providers": new Set(["GET", "HEAD"]),
   "/wa-api/providers/callback": new Set(["POST"]),
+  "/wa-api/providers/outbox": new Set(["GET", "HEAD"]),
   "/wa-api/media": new Set(["GET", "HEAD", "POST"]),
   "/wa-api/media/generate": new Set(["POST"]),
   "/wa-api/media/from-url": new Set(["POST"]),

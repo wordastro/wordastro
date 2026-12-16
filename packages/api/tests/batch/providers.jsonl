@@ -6,3 +6,5 @@
 {"method":"POST","path":"/wa-api/providers/callback","headers":{"Authorization":"Basic !"},"body":{"action":"log","data":{}},"expect":{"status":401,"body":{"success":false,"error":{"code":"UNAUTHENTICATED"}}}}
 {"method":"POST","path":"/wa-api/providers/callback","body":{"action":"log","data":{}},"expect":{"status":401,"body":{"success":false,"error":{"code":"UNAUTHENTICATED"}}}}
 {"method":"POST","path":"/wa-api/providers/callback","headers":{"Authorization":"Bearer invalid"},"body":{"action":"log","data":{}},"expect":{"status":401,"body":{"success":false,"error":{"code":"PROVIDER_SIGNATURE_INVALID"}}}}
+{"path":"/wa-api/providers/outbox","headers":{"Authorization":"Basic !"},"expect":{"status":401,"body":{"success":false,"error":{"code":"UNAUTHENTICATED"}}}}
+{"method":"POST","path":"/wa-api/providers/outbox","expect":{"status":405,"body":{"success":false,"error":{"code":"METHOD_NOT_ALLOWED"}}}}
