@@ -197,3 +197,30 @@ test("links the Site Editor toolbar Styles button to the Styles screen", async (
     .getByRole("link", { name: "Styles", exact: true })
   await expect(link).toHaveAttribute("href", "/wa-admin/appearance/styles")
 })
+
+test("renders the fallback home design on the canvas when no template is stored", async ({
+  page,
+}) => {
+  test.setTimeout(120_000)
+  const errors: string[] = []
+  page.on("pageerror", (error) => errors.push(error.message))
+  const template = await page.goto("/wa-admin/appearance/templates/front-page")
+  if (template?.status() === 200) {
+    const remove = page.getByRole("button", { name: "Delete template" })
+    if (await remove.count()) {
+      await remove.click()
+      await page.waitForURL(/\/wa-admin\/appearance\/templates(\?reset=1)?$/)
+    }
+  }
+
+  const canvas = await page.goto("/wa-admin/appearance/editor/canvas")
+  expect(canvas?.status()).toBe(200)
+  const cover = page.locator('[data-wa-block="home-cover"][data-wa-type="core/cover"]')
+  await expect(cover).toBeVisible({ timeout: 15_000 })
+  await expect(cover.locator("h1")).toHaveText("Ridgeline Breakfast")
+  await expect(page.locator('[data-wa-block="home-services"]')).toBeVisible()
+  await expect(
+    page.locator('[data-wa-block="home-services"]').getByRole("heading", { name: "Services" }),
+  ).toBeVisible()
+  expect(errors).toEqual([])
+})

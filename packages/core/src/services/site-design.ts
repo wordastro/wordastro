@@ -85,8 +85,12 @@ export async function checkDesign(content: unknown, db?: Database): Promise<Bloc
 export async function getSiteDesign(ctx: ServiceContext): Promise<SiteDesign> {
   requireCan(ctx, DESIGN_CAPABILITY)
   const [row] = await ctx.platform.db.client.select().from(themeTemplates).where(home)
-  if (!row || !Array.isArray(row.content)) {
-    return { id: null, revision: 0, content: HOME_DESIGN_PATTERN }
+  if (!row || !Array.isArray(row.content) || row.content.length === 0) {
+    return {
+      id: null,
+      revision: 0,
+      content: await checkDesign(HOME_DESIGN_PATTERN, ctx.platform.db),
+    }
   }
   return {
     id: row.id,
@@ -101,7 +105,7 @@ export async function publishedDesign(db: Database): Promise<BlockNode[] | null>
     .select()
     .from(themeTemplates)
     .where(and(home, eq(themeTemplates.status, "publish")))
-  if (!row || !Array.isArray(row.content)) return null
+  if (!row || !Array.isArray(row.content) || row.content.length === 0) return null
   const result = validateDocument(row.content, await designRegistry(db), {
     isValidClass: await loadClassValidator(),
   })

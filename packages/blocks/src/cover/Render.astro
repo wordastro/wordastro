@@ -10,14 +10,14 @@ const attrs = block.attrs as {
   dimRatio: number
   tagName: string
 }
-const Tag = attrs.tagName as "div"
-const overlay = attrs.overlayColor.startsWith("#")
-  ? attrs.overlayColor
-  : `var(--color-${attrs.overlayColor})`
+const Tag = (attrs.tagName || "div") as "div"
+const overlayColor = attrs.overlayColor || "#000000"
+const overlay = overlayColor.startsWith("#") ? overlayColor : `var(--color-${overlayColor})`
+const dimRatio = attrs.dimRatio ?? 50
 // Data-bound values travel as --wa-* variables (docs/08 §5); the classes read them.
 const vars = toStyleAttribute({
   "--wa-overlay": ["color", overlay],
-  "--wa-dim": ["any", String(attrs.dimRatio / 100)],
+  "--wa-dim": ["any", String(dimRatio / 100)],
 })
 ---
 
