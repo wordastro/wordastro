@@ -1,5 +1,11 @@
 // Public search helper for themes (docs/05 §3); reads the shared FTS5 index.
-import { HookEngine, type SearchResult, type ServiceContext, searchEntries } from "@wa/core"
+import {
+  HookEngine,
+  providerRegistryFor,
+  type SearchResult,
+  type ServiceContext,
+  searchEntries,
+} from "@wa/core"
 import { contentPlatform } from "./runtime.ts"
 
 export type WaSearchResult = SearchResult
@@ -18,7 +24,12 @@ export async function search(
   options: SearchOptions = {},
 ): Promise<WaSearchResult[]> {
   const platform = await contentPlatform()
-  const ctx: ServiceContext = { platform, user: null, hooks }
+  const ctx: ServiceContext = {
+    platform,
+    user: null,
+    hooks,
+    providers: providerRegistryFor(platform).bind(platform).providers,
+  }
   return searchEntries(ctx, {
     q: query,
     collections: options.collections,

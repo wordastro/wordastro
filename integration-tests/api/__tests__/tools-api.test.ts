@@ -1,5 +1,12 @@
 import { randomBytes } from "node:crypto"
-import { createApp, enqueueJob, HookEngine, ROLE_CAPABILITIES, type ServiceContext } from "@wa/core"
+import {
+  createApp,
+  enqueueJob,
+  HookEngine,
+  providerRegistryFor,
+  ROLE_CAPABILITIES,
+  type ServiceContext,
+} from "@wa/core"
 import { ensureCoreContent, migrate } from "@wa/db"
 import type { Platform } from "@wa/platform"
 import { afterEach, expect, it, vi } from "vitest"
@@ -62,6 +69,7 @@ function adminCtx(platform: Platform): ServiceContext {
   return {
     platform,
     hooks: new HookEngine(),
+    providers: providerRegistryFor(platform).bind(platform).providers,
     user: { id: "admin", role: "administrator", capabilities },
   }
 }

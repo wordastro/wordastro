@@ -4,6 +4,7 @@ import {
   createEntry,
   HookEngine,
   type PluginHooks,
+  providerRegistryFor,
   publishEntry,
   ROLE_CAPABILITIES,
   type ServiceContext,
@@ -37,6 +38,7 @@ async function setup(db: TestDb, plugins: Omit<PluginHooks, "capabilities">[] = 
   const as = (id: string, role: BuiltinRole): ServiceContext => ({
     platform,
     hooks,
+    providers: providerRegistryFor(platform).bind(platform).providers,
     user: { id, role, capabilities: new Set(ROLE_CAPABILITIES[role]) },
   })
   await createCollection(as("admin", "administrator"), {

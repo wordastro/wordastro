@@ -3,6 +3,7 @@ import {
   createCollection,
   createEntry,
   HookEngine,
+  providerRegistryFor,
   publishEntry,
   ROLE_CAPABILITIES,
   type ServiceContext,
@@ -20,6 +21,7 @@ async function setup(db: TestDb) {
   const as = (role: BuiltinRole): ServiceContext => ({
     platform,
     hooks,
+    providers: providerRegistryFor(platform).bind(platform).providers,
     user: { id: "admin", role, capabilities: new Set(ROLE_CAPABILITIES[role]) },
   })
   const admin = as("administrator")

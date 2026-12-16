@@ -3,6 +3,7 @@ import {
   HookEngine,
   IMPORT_MAX_BYTES,
   planImport,
+  providerRegistryFor,
   ROLE_CAPABILITIES,
   runImport,
   type ServiceContext,
@@ -15,7 +16,12 @@ import { describeEachTarget, type TestDb, testPlatform } from "../../helpers"
 function ctxFor(db: TestDb, role: "administrator" | "editor"): ServiceContext {
   const { platform } = testPlatform(db)
   const capabilities = new Set(ROLE_CAPABILITIES[role])
-  return { platform, hooks: new HookEngine(), user: { id: `${role}-1`, role, capabilities } }
+  return {
+    platform,
+    hooks: new HookEngine(),
+    providers: providerRegistryFor(platform).bind(platform).providers,
+    user: { id: `${role}-1`, role, capabilities },
+  }
 }
 
 async function prepare(db: TestDb): Promise<void> {

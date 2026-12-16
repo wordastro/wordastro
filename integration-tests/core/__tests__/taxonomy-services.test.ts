@@ -8,6 +8,7 @@ import {
   HookEngine,
   listEntryTerms,
   listTerms,
+  providerRegistryFor,
   ROLE_CAPABILITIES,
   type ServiceContext,
   ServiceError,
@@ -42,6 +43,7 @@ async function setup(db: TestDb) {
   const as = (id: string, role: BuiltinRole): ServiceContext => ({
     platform,
     hooks,
+    providers: providerRegistryFor(platform).bind(platform).providers,
     user: { id, role, capabilities: new Set(ROLE_CAPABILITIES[role]) },
   })
   return { as, editor: as("ed", "editor"), author: as("au", "author") }

@@ -23,7 +23,7 @@ export async function contentSetup(db: TestDb, cache?: Cache) {
   const admin: ServiceContext = {
     platform,
     hooks,
-    providers: providerRegistryFor(platform).providers,
+    providers: providerRegistryFor(platform).bind(platform).providers,
     user: {
       id: "admin",
       role: "administrator",
