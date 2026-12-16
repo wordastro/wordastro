@@ -109,7 +109,16 @@ async function runTool(
   try {
     return { ok: true, value: await callTool(ctx, call.name, args) }
   } catch (error) {
-    if (error instanceof ServiceError) return { ok: false, error: error.message }
+    if (error instanceof ServiceError) {
+      const details = error.fields
+        ? Object.entries(error.fields)
+            .slice(0, 8)
+            .map(([path, message]) => `${path}: ${message}`)
+            .join("; ")
+        : ""
+      const text = details ? `${error.message} (${details})` : error.message
+      return { ok: false, error: text.slice(0, 1000) }
+    }
     console.error("AI tool call failed", error instanceof Error ? error.name : "error")
     return { ok: false, error: "Tool failed" }
   }

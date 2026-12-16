@@ -239,6 +239,48 @@ describe("AI agent loop", () => {
     expect(rows[0]).toMatchObject({ collection: "pages", status: "draft", title: "Live now" })
   })
 
+  it("returns validation field paths when definitions.draft receives an invalid definition", async () => {
+    const db = await openPlatform()
+    const invalid = {
+      ...contactForm,
+      actions: {
+        submit: {
+          ...contactForm.actions.submit,
+          steps: contactForm.actions.submit.steps.map((step, index) =>
+            index === 2
+              ? { call: "email.send", input: { to: "{{input.email}}", subject: "Hi", text: "Hi" } }
+              : step,
+          ),
+        },
+      },
+    }
+    let call = 0
+    const transport = async () => {
+      call += 1
+      if (call === 1) {
+        return {
+          message: "",
+          model: "fake-model",
+          toolCalls: [{ id: "c1", name: "definitions.draft", arguments: invalid }],
+        }
+      }
+      return { message: "fixing", model: "fake-model", toolCalls: [] }
+    }
+    const result = await agentChatWithTransport(
+      context(db, caps),
+      { messages: [{ role: "user", content: "make a contact form" }] },
+      transport,
+    )
+    expect(result.toolCalls).toEqual([
+      {
+        name: "definitions.draft",
+        ok: false,
+        error: expect.stringContaining("actions.submit.steps.2.input.to"),
+      },
+    ])
+    expect(result.changesets).toEqual([])
+  })
+
   it("returns a tool error for a non-allowlisted tool and merges nothing", async () => {
     const db = await openPlatform()
     let call = 0
