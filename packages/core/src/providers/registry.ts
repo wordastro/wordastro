@@ -31,6 +31,8 @@ export interface ProviderBinding {
 export interface ProviderRegistry {
   /** Registers an implementation for a contract reference such as `email@1`. */
   register(contractRef: string, providerId: string, impl: ProviderImpl): void
+  /** Removes a previously registered implementation for a contract reference. */
+  unregister(contractRef: string, providerId: string): void
   /** Supported core contracts and their mode/failMode. */
   contracts(): readonly ContractDefinition[]
   contract(id: string): ContractDefinition | undefined
@@ -118,6 +120,14 @@ export function createProviderRegistry(options: ProviderRegistryOptions = {}): P
   const registry: ProviderRegistry = {
     register(contractRef, providerId, impl) {
       put(resolveRef(contractRef), providerId, impl)
+    },
+    unregister(contractRef, providerId) {
+      const contract = resolveRef(contractRef)
+      const ref = refOf(contract)
+      const list = impls.get(ref)
+      if (!list) return
+      list.delete(providerId)
+      if (list.size === 0) impls.delete(ref)
     },
     contracts: () => [...definitions.values()],
     contract: (id) => definitions.get(id),
