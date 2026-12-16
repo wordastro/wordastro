@@ -194,6 +194,30 @@ describe("agent transport parsing and Workers AI binding", () => {
     expect(parseAgentReply("not json", "m")).toBeNull()
   })
 
+  it("turns a text-form tool call JSON into a tool call and ignores unknown or truncated JSON", () => {
+    const draft = { name: "definitions.draft", parameters: { slug: "booking-request" } }
+    const parsed = parseAgentReply({ response: JSON.stringify(draft) }, "fallback", [
+      "definitions.draft",
+    ])
+    expect(parsed).toMatchObject({
+      message: "",
+      toolCalls: [{ id: "call_1", name: "definitions.draft", arguments: draft.parameters }],
+    })
+    const unknown = parseAgentReply(
+      { response: '{"name":"changesets.merge","parameters":{"id":"x"}}' },
+      "fallback",
+      ["definitions.draft"],
+    )
+    expect(unknown).toMatchObject({
+      message: '{"name":"changesets.merge","parameters":{"id":"x"}}',
+      toolCalls: [],
+    })
+    const truncated = '{"name":"definitions.draft","parameters":{"slug":"book'
+    expect(
+      parseAgentReply({ response: truncated }, "fallback", ["definitions.draft"]),
+    ).toMatchObject({ message: truncated, toolCalls: [] })
+  })
+
   it("uses the platform Workers AI binding when no API key is configured", async () => {
     const db = await openPlatform()
     const run = vi.fn(async () => ({
@@ -217,6 +241,7 @@ describe("agent transport parsing and Workers AI binding", () => {
       { role: "system", content: "System" },
       { role: "user", content: "Hi" },
     ])
+    expect(input.max_tokens).toBe(4096)
     expect(input.tools).toEqual([
       {
         type: "function",

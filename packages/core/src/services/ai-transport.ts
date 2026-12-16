@@ -72,8 +72,30 @@ function toolCallsFrom(value: unknown): AgentToolCall[] {
   return calls
 }
 
+function textToolCall(content: string, toolNames?: string[]): AgentToolCall | null {
+  if (!content.startsWith("{")) return null
+  let parsed: unknown
+  try {
+    parsed = JSON.parse(content)
+  } catch {
+    return null
+  }
+  if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return null
+  const record = parsed as Record<string, unknown>
+  const name = record.name
+  const args = record.parameters ?? record.arguments
+  if (typeof name !== "string" || !name) return null
+  if (!args || typeof args !== "object" || Array.isArray(args)) return null
+  if (toolNames && !toolNames.includes(name)) return null
+  return { id: "call_1", name, arguments: args }
+}
+
 /** Parses both OpenAI `choices[0].message.tool_calls` and Workers AI `{response, tool_calls}`. */
-export function parseAgentReply(raw: unknown, fallbackModel: string): AgentTurn | null {
+export function parseAgentReply(
+  raw: unknown,
+  fallbackModel: string,
+  toolNames?: string[],
+): AgentTurn | null {
   let payload = raw
   if (typeof raw === "string") {
     try {
@@ -96,7 +118,12 @@ export function parseAgentReply(raw: unknown, fallbackModel: string): AgentTurn 
         ? (first.message as Record<string, unknown>)
         : {}
     const content = typeof message.content === "string" ? message.content.trim() : ""
-    return { message: content, toolCalls: toolCallsFrom(message.tool_calls), model }
+    const toolCalls = toolCallsFrom(message.tool_calls)
+    if (!toolCalls.length) {
+      const call = textToolCall(content, toolNames)
+      if (call) return { message: "", toolCalls: [call], model }
+    }
+    return { message: content, toolCalls, model }
   }
   const content =
     typeof record.response === "string"
@@ -104,7 +131,12 @@ export function parseAgentReply(raw: unknown, fallbackModel: string): AgentTurn 
       : typeof record.content === "string"
         ? record.content.trim()
         : ""
-  return { message: content, toolCalls: toolCallsFrom(record.tool_calls), model }
+  const toolCalls = toolCallsFrom(record.tool_calls)
+  if (!toolCalls.length) {
+    const call = textToolCall(content, toolNames)
+    if (call) return { message: "", toolCalls: [call], model }
+  }
+  return { message: content, toolCalls, model }
 }
 
 function toolDefinitions(tools: AgentToolSpec[]) {
@@ -177,7 +209,11 @@ async function openAiTurn(request: AgentTurnRequest, config: AiProviderConfig): 
     console.error(`AI provider returned HTTP ${response.status}`)
     throw new ServiceError(502, "AI_PROVIDER_ERROR", msg("The AI provider returned an error."))
   }
-  const turn = parseAgentReply(await response.text(), config.model)
+  const turn = parseAgentReply(
+    await response.text(),
+    config.model,
+    request.tools.map((tool) => tool.name),
+  )
   if (!turn || (!turn.message && turn.toolCalls.length === 0)) {
     throw new ServiceError(
       502,
@@ -203,12 +239,17 @@ async function workersAiTurn(
     result = await binding.run(model, {
       messages: wireMessages(request.system, request.messages),
       tools: toolDefinitions(request.tools),
+      max_tokens: 4096,
     })
   } catch (error) {
     console.error("Workers AI request failed", error instanceof Error ? error.name : "error")
     throw new ServiceError(502, "AI_PROVIDER_ERROR", msg("The AI provider could not be reached."))
   }
-  const turn = parseAgentReply(result, model)
+  const turn = parseAgentReply(
+    result,
+    model,
+    request.tools.map((tool) => tool.name),
+  )
   if (!turn || (!turn.message && turn.toolCalls.length === 0)) {
     throw new ServiceError(
       502,
