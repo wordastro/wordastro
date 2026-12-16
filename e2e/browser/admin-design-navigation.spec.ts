@@ -39,3 +39,32 @@ test("shows navigation items inside the Design shell", async ({ page, request },
     }
   }
 })
+
+test("creates a menu from the Navigation editor create form", async ({ page, request }, testInfo) => {
+  test.setTimeout(120_000)
+  const origin = testInfo.project.use.baseURL
+  if (typeof origin !== "string") throw new Error("the project needs a baseURL")
+  const headers = { "X-WA-Request": "1", Origin: origin }
+  const menuName = `Navigation ${Date.now()}`
+  let menuId: string | null = null
+  try {
+    await page.goto("/wa-admin/appearance/navigation?menu=new")
+    await expect(page.locator("[data-navigation-editor]")).toBeVisible()
+    await expect(page.getByRole("button", { name: "Create Menu" })).toBeVisible()
+    await page.getByLabel("Menu Name").fill(menuName)
+    await page.getByRole("button", { name: "Create Menu" }).click()
+    await expect(page.locator("[data-navigation-editor]").getByRole("status").first()).toBeVisible()
+    await expect(page.locator("form[data-menu-form]")).toBeVisible()
+    await expect(page.locator("#menu-name")).toHaveValue(menuName)
+    menuId = new URL(page.url()).searchParams.get("menu")
+  } finally {
+    if (menuId) {
+      const removed = await request.delete(`${origin}/wa-api/menus/${menuId}`, {
+        headers: { ...headers, "Content-Type": "application/json" },
+        data: {},
+      })
+      const body = await removed.text()
+      expect(removed.status(), body).toBe(200)
+    }
+  }
+})

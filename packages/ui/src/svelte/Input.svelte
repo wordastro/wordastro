@@ -22,7 +22,7 @@ const base =
 
 <input
   {type}
-  value={value ?? ""}
+  bind:value
   data-slot="input"
   data-size={size}
   class={cn(

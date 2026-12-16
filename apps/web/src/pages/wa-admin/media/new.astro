@@ -5,6 +5,7 @@ import { Alert, AlertDescription } from "@wa/ui"
 import MediaUploadForm from "@/components/admin/media/MediaUploadForm.svelte"
 import { requireAdmin } from "@/lib/admin"
 import { formatBytes, LIBRARY, readUploadForm, TOO_LARGE, uploadFiles } from "@/lib/media-screen"
+import { safeReturn } from "@/lib/safe-return"
 
 export const prerender = false
 
@@ -13,10 +14,7 @@ if (admin instanceof Response) return admin
 const { t, dateLocale, locale } = admin.i18n
 
 const rawReturn = Astro.url.searchParams.get("return") ?? ""
-const returnTo =
-  rawReturn.startsWith("/") && !rawReturn.startsWith("//") && !rawReturn.startsWith("/wa-api")
-    ? rawReturn
-    : ""
+const returnTo = safeReturn(rawReturn, Astro.url)
 const afterUpload = (fallback: string) => {
   if (!returnTo) return fallback
   const separator = returnTo.includes("?") ? "&" : "?"
