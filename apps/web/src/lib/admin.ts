@@ -5,11 +5,13 @@ import {
   type AuthState,
   getAdminLocalePrefs,
   getManifest,
+  providerRegistryFor,
   resolveSession,
   type ServiceContext,
 } from "@wa/core"
 import { createI18n, resolveLocale, type WaI18n } from "@wa/i18n"
 import type { AstroGlobal } from "astro"
+import { isSameOriginPath } from "./safe-return"
 import { getWa } from "./wa"
 
 export interface AdminContext {
@@ -53,6 +55,7 @@ export async function requireAdmin(
   const ctx: ServiceContext = {
     platform,
     hooks,
+    providers: providerRegistryFor(platform).providers,
     user: { id: state.user.id, role: state.user.role, capabilities: state.capabilities },
     origin: { source: "api" },
   }
@@ -99,7 +102,9 @@ export function redirectWithCookies(from: Response, location: string): Response 
 
 /** Only same-site admin paths are valid `redirect_to` targets. */
 export function safeRedirect(target: string | null): string {
-  return target?.startsWith("/wa-admin") && !target.startsWith("//") ? target : "/wa-admin"
+  return target?.startsWith("/wa-admin") && isSameOriginPath(target, "http://admin.local")
+    ? target
+    : "/wa-admin"
 }
 
 /** A stored UTC timestamp as a date (and time) in the admin language, e.g. `13 Ara 2026 16:39`. */

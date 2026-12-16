@@ -1,3 +1,4 @@
+import { sql } from "drizzle-orm"
 import { index, integer, sqliteTable, text, uniqueIndex } from "drizzle-orm/sqlite-core"
 import { jsonText, timestamps } from "./shared.ts"
 
@@ -15,9 +16,16 @@ export const jobs = sqliteTable(
     lastError: text("last_error"),
     claimedBy: text("claimed_by"),
     claimedAt: text("claimed_at"),
+    idempotencyKey: text("idempotency_key"),
+    flowId: text("flow_id"),
     ...timestamps(),
   },
-  (table) => [index("jobs_status_scheduled_idx").on(table.status, table.scheduledAt)],
+  (table) => [
+    index("jobs_status_scheduled_idx").on(table.status, table.scheduledAt),
+    uniqueIndex("jobs_idempotency_key_unique")
+      .on(table.idempotencyKey)
+      .where(sql`${table.idempotencyKey} IS NOT NULL`),
+  ],
 )
 
 export const redirects = sqliteTable(

@@ -1,3 +1,5 @@
+import type { Providers } from "../contracts/index.ts"
+
 // Hook names, event and result types (docs/10-eklenti-sistemi/sandbox/04-hooklar.md §5).
 
 /** Numeric role level (docs/04 §3); `source` names the surface that made the change. */
@@ -98,6 +100,8 @@ export type HookResult<N extends HookName> = N extends keyof HookResults
 /** Narrow `ctx` for now; the full `PluginContext` (storage, KV, settings) comes with plugins. */
 export interface HookContext {
   pluginId: string
+  /** Provider contracts for the current request; absent for bare engine runs. */
+  providers?: Providers
 }
 
 // biome-ignore lint/suspicious/noConfusingVoidType: a handler may return nothing

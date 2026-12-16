@@ -1,6 +1,7 @@
 import type { Platform } from "@wa/platform"
 import type { z } from "zod"
 import { can, type OwnedResource } from "../auth/capabilities.ts"
+import type { Providers } from "../contracts/index.ts"
 import type { HookEngine } from "../hooks/engine.ts"
 import type { Actor, Origin } from "../hooks/types.ts"
 import { msg } from "../msg.ts"
@@ -17,6 +18,8 @@ export interface ServiceContext {
   platform: Platform
   user: ServiceUser | null
   hooks: HookEngine
+  /** Provider contracts bound to this request (`email@1`, ...). */
+  providers: Providers
   /** Where the change comes from; `api` by default. */
   origin?: Origin
 }

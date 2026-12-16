@@ -45,6 +45,7 @@ const documentedTables = [
   "plugin_storage",
   "plugins",
   "privacy_requests",
+  "providers",
   "redirects",
   "relation_links",
   "relations",

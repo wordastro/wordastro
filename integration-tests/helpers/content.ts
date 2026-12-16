@@ -2,7 +2,7 @@
 // `@wa/content` pointed at the test platform.
 import { readFileSync } from "node:fs"
 import { configureContent, registerCachePurge } from "@wa/content"
-import { HookEngine, ROLE_CAPABILITIES, type ServiceContext } from "@wa/core"
+import { HookEngine, providerRegistryFor, ROLE_CAPABILITIES, type ServiceContext } from "@wa/core"
 import { migrate, type SeedInput, seed } from "@wa/db"
 import type { Cache } from "@wa/platform"
 import { testPlatform } from "./platform"
@@ -23,6 +23,7 @@ export async function contentSetup(db: TestDb, cache?: Cache) {
   const admin: ServiceContext = {
     platform,
     hooks,
+    providers: providerRegistryFor(platform).providers,
     user: {
       id: "admin",
       role: "administrator",

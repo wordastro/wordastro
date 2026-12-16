@@ -1,3 +1,4 @@
+import type { Providers } from "../contracts/index.ts"
 import { ContentSaveRejectedError } from "./results.ts"
 import {
   type ErrorPolicy,
@@ -41,6 +42,8 @@ export interface RunOptions<N extends HookName> {
   onResult?: (result: HookResult<N> | undefined, pluginId: string) => void
   /** Hook-specific rule that beats `errorPolicy` (e.g. `content:beforeDelete` always continues). */
   errorPolicy?: ErrorPolicy
+  /** Provider contracts passed to hook handlers as `ctx.providers`. */
+  providers?: Providers
   /** Logs only the error name, not its message (privacy hooks: the message may hold personal data). */
   redactErrors?: boolean
 }
@@ -125,7 +128,12 @@ export class HookEngine {
     for (const entry of this.handlers.get(name) ?? []) {
       let result: HookResult<N> | undefined
       try {
-        const work = Promise.resolve(entry.handler(event, { pluginId: entry.pluginId }))
+        const work = Promise.resolve(
+          entry.handler(event, {
+            pluginId: entry.pluginId,
+            ...(options.providers ? { providers: options.providers } : {}),
+          }),
+        )
         result = (await withTimeout(work, entry.timeout)) as HookResult<N> | undefined
       } catch (error) {
         if (error instanceof ContentSaveRejectedError) {

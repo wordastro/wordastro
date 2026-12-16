@@ -3,6 +3,7 @@ import { resolveAuth } from "../auth/resolve.ts"
 import type { AuthEnv } from "../auth/runtime.ts"
 import type { HookEngine } from "../hooks/engine.ts"
 import { msg } from "../msg.ts"
+import { providerRegistryFor } from "../providers/registry.ts"
 import { fail } from "../responses.ts"
 import type { ServiceContext } from "../services/context.ts"
 
@@ -12,12 +13,14 @@ export async function serviceContext(
   hooks: HookEngine,
 ): Promise<ServiceContext> {
   const state = await resolveAuth(c)
+  const platform = c.get("waAuth").platform
   return {
-    platform: c.get("waAuth").platform,
+    platform,
     user: state
       ? { id: state.user.id, role: state.user.role, capabilities: state.capabilities }
       : null,
     hooks,
+    providers: providerRegistryFor(platform).providers,
     origin: { source: "api" },
   }
 }

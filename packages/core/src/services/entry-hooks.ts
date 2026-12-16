@@ -25,6 +25,7 @@ export async function beforeSave(
 ): Promise<Record<string, unknown>> {
   try {
     await ctx.hooks.run("content:beforeSave", event, {
+      providers: ctx.providers,
       onResult(result, pluginId) {
         const outcome = readSaveResult(result)
         if (outcome.kind === "content") event.content = outcome.content
@@ -51,6 +52,7 @@ export async function policy(
 ): Promise<void> {
   try {
     await ctx.hooks.run(name, event, {
+      providers: ctx.providers,
       onResult(result, pluginId) {
         const outcome = readPolicyResult(result)
         if (outcome.kind === "cancel") throw new ServiceError(422, rejectCode, outcome.reason)
@@ -70,6 +72,7 @@ export async function beforeDelete(
   let allowed = true
   await ctx.hooks.run("content:beforeDelete", event, {
     errorPolicy: "continue",
+    providers: ctx.providers,
     onResult(result) {
       if (result === false) allowed = false
     },
@@ -90,5 +93,5 @@ export function after<N extends AfterHook>(
   name: N,
   event: HookEvents[N],
 ): Promise<void> {
-  return ctx.hooks.run(name, event, { errorPolicy: "continue" })
+  return ctx.hooks.run(name, event, { errorPolicy: "continue", providers: ctx.providers })
 }

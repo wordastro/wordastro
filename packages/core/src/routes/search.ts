@@ -3,6 +3,7 @@ import { type Context, Hono } from "hono"
 import type { AuthEnv } from "../auth/runtime.ts"
 import type { HookEngine } from "../hooks/engine.ts"
 import { msg } from "../msg.ts"
+import { providerRegistryFor } from "../providers/registry.ts"
 import { fail, ok } from "../responses.ts"
 import type { ServiceContext } from "../services/context.ts"
 import { searchEntries, searchInputSchema } from "../services/search.ts"
@@ -28,7 +29,13 @@ export function searchRoutes(hooks: HookEngine) {
     "/search",
     zValidator("query", querySchema, invalidSearch),
     async (c) => {
-      const ctx: ServiceContext = { platform: c.get("waAuth").platform, user: null, hooks }
+      const platform = c.get("waAuth").platform
+      const ctx: ServiceContext = {
+        platform,
+        user: null,
+        hooks,
+        providers: providerRegistryFor(platform).providers,
+      }
       return ok(c, await searchEntries(ctx, c.req.valid("query")))
     },
   )
