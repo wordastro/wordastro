@@ -55,9 +55,7 @@ await describeEachTarget("remote email example provider API", (openDb) => {
       fetch: workerFetch,
     })
     await Promise.all(waitUntil)
-    expect(callbackUrls).toHaveLength(3)
-    expect(callbackUrls.every((url) => url === `${SITE}/wa-api/providers/callback`)).toBe(true)
-    expect(callbackTokens.every((value) => value.startsWith("Bearer "))).toBe(true)
+    expect(callbackUrls).toHaveLength(0)
     expect(registry.providerIds("email@1")).toContain("acme-mail")
 
     await db.database.client
@@ -69,14 +67,16 @@ await describeEachTarget("remote email example provider API", (openDb) => {
       .providers.email.send({ to: "a@example.com", subject: "Hello", text: "Body" })
     expect((sent as { id: string }).id).toMatch(/^remote-/)
     await Promise.all(waitUntil)
-    expect(callbackUrls).toHaveLength(4)
+    expect(callbackUrls).toHaveLength(1)
+    expect(callbackUrls.every((url) => url === `${SITE}/wa-api/providers/callback`)).toBe(true)
+    expect(callbackTokens.every((value) => value.startsWith("Bearer "))).toBe(true)
 
     const logged = await db.all("SELECT action, object_id, meta FROM audit_log WHERE action = ?", [
       "provider.callback.log",
     ])
-    expect(logged).toHaveLength(4)
+    expect(logged).toHaveLength(1)
     expect(logged.every((row) => row.object_id === "acme-mail")).toBe(true)
-    expect(String(logged[3]?.meta)).toContain("Hello")
+    expect(String(logged[0]?.meta)).toContain("Hello")
 
     const key = await platform.secrets.activeEncryptionKey()
     const valid = await issueCallbackToken(key, {
@@ -93,8 +93,8 @@ await describeEachTarget("remote email example provider API", (openDb) => {
       "SELECT object_id, meta FROM audit_log WHERE action = ? ORDER BY created_at",
       ["provider.callback.log"],
     )
-    expect(audit).toHaveLength(5)
-    expect(String(audit[4]?.meta)).toContain('"pid":"acme-mail"')
+    expect(audit).toHaveLength(2)
+    expect(String(audit[1]?.meta)).toContain('"pid":"acme-mail"')
 
     const tampered = valid.slice(0, -1) + (valid.endsWith("0") ? "1" : "0")
     const rejected = await call(app, "/wa-api/providers/callback", {

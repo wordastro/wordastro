@@ -80,6 +80,31 @@ describe("remote provider implementation", () => {
     expect(body).not.toContain(token ?? "")
   })
 
+  it("sends X-WA-Conformance only in conformance calls and withholds the callback token", async () => {
+    const seen: { conformance: string | null; token: string | null }[] = []
+    const fakeFetch: typeof fetch = async (_request, init) => {
+      const headers = new Headers(init?.headers)
+      seen.push({
+        conformance: headers.get("X-WA-Conformance"),
+        token: headers.get("X-WA-Callback-Token"),
+      })
+      return jsonResponse({ id: "remote-1" })
+    }
+    const impl = remoteImpl(emailContract, {
+      endpoint,
+      secret,
+      fetch: fakeFetch,
+      callbackKey: "active-key",
+      providerId: "acme-mail",
+    })
+    await impl.send(input)
+    await impl.send(input, { conformance: true })
+    expect(seen[0]?.conformance).toBeNull()
+    expect(seen[0]?.token).toBeTruthy()
+    expect(seen[1]?.conformance).toBe("1")
+    expect(seen[1]?.token).toBeNull()
+  })
+
   it("omits the callback token header when the key is absent", async () => {
     let token: string | null = "unset"
     const fakeFetch: typeof fetch = async (_request, init) => {

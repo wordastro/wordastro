@@ -11,6 +11,12 @@ export const MAX_REMOTE_RESPONSE_BYTES = 256 * 1024
 export interface RemoteCallOptions {
   /** Caller-supplied idempotency key; otherwise a random UUID is generated per call. */
   idempotencyKey?: string
+  /**
+   * Marks a conformance probe (`X-WA-Conformance: 1`): providers must validate and return a
+   * valid output without side effects or callbacks. The header is not covered by the body
+   * signature; providers must still verify `X-WA-Signature` (the header alone grants nothing).
+   */
+  conformance?: boolean
 }
 
 export type RemoteOperationImpl = (input: unknown, options?: RemoteCallOptions) => Promise<unknown>
@@ -129,12 +135,14 @@ export function remoteImpl<C extends ContractDefinition>(
       const timestamp = Math.floor(Date.now() / 1000)
       const signature = await signBody(options.secret, timestamp, body)
       const idempotencyKey = callOptions?.idempotencyKey ?? crypto.randomUUID()
+      const conformance = callOptions?.conformance === true
       const headers: Record<string, string> = {
         "content-type": "application/json",
         "X-WA-Signature": `t=${timestamp},v1=${signature}`,
         "X-WA-Idempotency-Key": idempotencyKey,
       }
-      if (options.callbackKey && options.providerId) {
+      if (conformance) headers["X-WA-Conformance"] = "1"
+      if (!conformance && options.callbackKey && options.providerId) {
         headers["X-WA-Callback-Token"] = await issueCallbackToken(options.callbackKey, {
           providerId: options.providerId,
           permissions: ["log"],

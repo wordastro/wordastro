@@ -165,6 +165,10 @@ const worker = {
     const input = parseInput(parsedBody)
     if (!input) return jsonResponse({ error: "Invalid input" }, 400)
 
+    if (request.headers.get("X-WA-Conformance") === "1") {
+      return jsonResponse({ id: `conformance-${crypto.randomUUID()}` })
+    }
+
     const callbackToken = request.headers.get("X-WA-Callback-Token")
     if (callbackToken) {
       const pending = sendCallback(env, callbackToken, input)

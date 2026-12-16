@@ -12,7 +12,9 @@ the remote provider protocol.
 - `X-WA-Callback-Token: <token>` (optional scoped callback token)
 
 The worker rejects timestamps outside a 300 second window, invalid signatures and
-invalid input. Successful sends return `{ "id": "remote-<uuid>" }`.
+invalid input. Successful sends return `{ "id": "remote-<uuid>" }`. A verified request
+with `X-WA-Conformance: 1` validates input and returns `{ "id": "conformance-<uuid>" }`
+without sending mail or calling back.
 
 ## Configuration
 

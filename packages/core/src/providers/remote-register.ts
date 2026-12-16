@@ -52,7 +52,11 @@ export async function registerRemoteProvider(
     callbackKey,
     providerId: options.pluginId,
   })
-  const result = await runConformance(resolved.contract, impl)
+  const conformanceImpl: Record<string, (input: unknown) => Promise<unknown>> = {}
+  for (const [operationName, operation] of Object.entries(impl)) {
+    conformanceImpl[operationName] = (input) => operation(input, { conformance: true })
+  }
+  const result = await runConformance(resolved.contract, conformanceImpl)
   const failures: ConformanceFailure[] = [...result.failures]
   if (failures.length > 0) {
     throw new ProviderError(
