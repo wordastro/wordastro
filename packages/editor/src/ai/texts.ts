@@ -56,9 +56,17 @@ export interface AgentChangeset {
   status: string
 }
 
+export interface AgentEntry {
+  id: string
+  title: string
+  status: string
+  collection: string
+}
+
 export interface FeatureMessage extends ChatMessage {
   toolCalls?: AgentToolCall[]
   changesets?: AgentChangeset[]
+  entries?: AgentEntry[]
 }
 
 export type BuilderView = "start" | "chat" | "summary" | "generating" | "feature"

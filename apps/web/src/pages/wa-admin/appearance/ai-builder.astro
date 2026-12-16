@@ -11,11 +11,15 @@ export const prerender = false
 const admin = await requireAdmin(Astro, "ai:build")
 if (admin instanceof Response) return admin
 const VIEWS = ["start", "chat", "feature", "summary", "generating"] as const
-const view = VIEWS.find((name) => name === Astro.url.searchParams.get("view")) ?? "start"
+const rawConversation = Astro.url.searchParams.get("c") ?? ""
+const conversationId = /^[A-Za-z0-9_-]{1,64}$/.test(rawConversation) ? rawConversation : ""
+const view = conversationId
+  ? "feature"
+  : (VIEWS.find((name) => name === Astro.url.searchParams.get("view")) ?? "start")
 ---
 
 <AdminLayout manifest={admin.manifest} title="AI Builder" fullscreen>
   <div class="flex min-h-0 flex-1 flex-col [&>astro-island]:contents">
-    <AiBuilder client:only="svelte" locale={admin.i18n.locale} canvasUrl={DESIGN_CANVAS} view={view} />
+    <AiBuilder client:only="svelte" locale={admin.i18n.locale} canvasUrl={DESIGN_CANVAS} view={view} conversationId={conversationId} />
   </div>
 </AdminLayout>

@@ -5298,3 +5298,67 @@ msgstr "Geri alındı"
 #: ../../apps/web/src/components/admin/inbox/ChangesetCard.astro
 msgid "user"
 msgstr "Kullanıcı"
+
+#: ../editor/src/ai/agent/AgentCards.svelte
+msgid "Open in editor"
+msgstr "Düzenleyicide aç"
+
+#: ../editor/src/ai/agent/AgentCards.svelte
+msgid "View page"
+msgstr "Sayfayı görüntüle"
+
+#: ../editor/src/ai/agent/ConversationList.svelte
+msgid "New chat"
+msgstr "Yeni sohbet"
+
+#: ../editor/src/ai/agent/ConversationList.svelte
+msgid "No conversations yet."
+msgstr "Henüz konuşma yok."
+
+#: ../editor/src/ai/agent/WorkspaceList.svelte
+msgid "Forms and pages the AI builds will show up here."
+msgstr "Yapay zekanın oluşturduğu formlar ve sayfalar burada görünür."
+
+#: ../editor/src/ai/agent/WorkspaceList.svelte
+msgid "Forms"
+msgstr "Formlar"
+
+#: ../editor/src/ai/agent/WorkspaceList.svelte
+msgid "No forms yet."
+msgstr "Henüz form yok."
+
+#: ../editor/src/ai/agent/WorkspaceList.svelte
+msgid "Live"
+msgstr "Yayında"
+
+#: ../editor/src/ai/agent/WorkspaceList.svelte
+msgid "Members only"
+msgstr "Yalnızca üyeler"
+
+#: ../editor/src/ai/agent/WorkspaceList.svelte
+msgid "Pages with forms"
+msgstr "Form kullanan sayfalar"
+
+#: ../editor/src/ai/agent/WorkspaceList.svelte
+msgid "No pages with forms yet."
+msgstr "Henüz form kullanan sayfa yok."
+
+#: ../editor/src/ai/agent/WorkspaceList.svelte
+msgid "Sign-up/sign-in"
+msgstr "Kayıt/giriş"
+
+#: ../editor/src/ai/agent/WorkspaceList.svelte
+msgid "Selected"
+msgstr "Seçildi"
+
+#: ../editor/src/ai/FeatureChat.svelte
+msgid "Editing: {title}"
+msgstr "Düzenlenen: {title}"
+
+#: ../editor/src/ai/FeatureChat.svelte
+msgid "Forms & pages"
+msgstr "Formlar ve sayfalar"
+
+#: ../editor/src/ai/BuilderStart.svelte
+msgid "Recent chats"
+msgstr "Son sohbetler"

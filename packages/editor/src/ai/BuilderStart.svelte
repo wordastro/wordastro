@@ -1,19 +1,34 @@
 <script lang="ts">
 // AI Builder start screen: the segmented build/feature switch, the prompt box and starters.
 import type { WaI18n } from "@wa/i18n"
+import { onMount } from "svelte"
+import { type AgentConversationSummary, listConversations } from "./agent.ts"
 import PromptBox from "./PromptBox.svelte"
 import { FEATURE_STARTERS, STARTERS } from "./texts.ts"
 
 interface Props {
   t: WaI18n["t"]
   onsend: (text: string, mode: "build" | "feature") => void
+  /** Opens a past feature conversation in the feature view. */
+  onopenconversation?: (id: string) => void
 }
 
-let { t, onsend }: Props = $props()
+let { t, onsend, onopenconversation }: Props = $props()
 let mode = $state<"build" | "feature">("build")
 let prompt = $state("")
+let recent = $state<AgentConversationSummary[]>([])
 const feature = $derived(mode === "feature")
 const starters = $derived(feature ? FEATURE_STARTERS : STARTERS)
+
+onMount(() => {
+  void listConversations()
+    .then((items) => {
+      recent = items.slice(0, 5)
+    })
+    .catch(() => {
+      recent = []
+    })
+})
 
 function send(text: string) {
   onsend(text, mode)
@@ -50,6 +65,22 @@ function send(text: string) {
       onsend={send}
     />
   </div>
+  {#if feature && recent.length > 0}
+    <div class="mt-8 w-full max-w-[686px]">
+      <p class="text-admin font-medium tracking-[0.08em] uppercase">{t("Recent chats")}</p>
+      <div class="mt-3 flex flex-col gap-1">
+        {#each recent as conversation (conversation.id)}
+          <button
+            type="button"
+            class="flex flex-col items-start gap-0.5 rounded-md px-3 py-2 text-start hover:bg-primary/5 focus-visible:shadow-wa-focus"
+            onclick={() => onopenconversation?.(conversation.id)}
+          >
+            <span class="line-clamp-1 text-admin-lg">{conversation.title || conversation.id}</span>
+          </button>
+        {/each}
+      </div>
+    </div>
+  {/if}
   <div class="mt-12 flex max-w-[700px] flex-wrap justify-center gap-3">
     {#each starters as starter}
       <button type="button" class="h-10 rounded-lg bg-primary px-3.5 text-[15px] text-primary-foreground hover:bg-wa-primary-hover focus-visible:shadow-wa-focus" onclick={() => (prompt = t(starter))}>{t(starter)}</button>

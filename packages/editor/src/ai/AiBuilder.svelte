@@ -17,14 +17,23 @@ interface Props {
   canvasUrl: string
   /** A view to open with the reference sample conversation (layout preview, `?view=`). */
   view?: BuilderView
+  /** Conversation to resume (`?c=`). */
+  conversationId?: string
 }
 
-let { locale, canvasUrl, view: initial = "start" }: Props = $props()
+let {
+  locale,
+  canvasUrl,
+  view: initial = "start",
+  conversationId: initialConversation = "",
+}: Props = $props()
 // svelte-ignore state_referenced_locally
 const { t } = createI18n(locale)
 // svelte-ignore state_referenced_locally
 let view = $state<BuilderView>(initial)
 let featureStart = $state("")
+// svelte-ignore state_referenced_locally
+let featureConversation = $state(initialConversation)
 let chat = $state<ChatMessage[]>([])
 let loading = $state(false)
 let plan = $state<BuilderPlan | null>(null)
@@ -60,11 +69,18 @@ async function ask(history: ChatMessage[], text: string) {
 function start(text: string, mode: "build" | "feature") {
   if (mode === "feature") {
     featureStart = text
+    featureConversation = ""
     view = "feature"
     return
   }
   view = "chat"
   void ask([], text)
+}
+
+function openConversation(id: string) {
+  featureStart = ""
+  featureConversation = id
+  view = "feature"
 }
 
 function reply(text: string) {
@@ -128,9 +144,15 @@ async function startBuild() {
     <AiPanel {t} {progress} {locale} />
   </div>
 {:else if view === "start"}
-  <BuilderStart {t} onsend={start} />
+  <BuilderStart {t} onsend={start} onopenconversation={openConversation} />
 {:else if view === "feature"}
-  <FeatureChat {t} {locale} start={featureStart} initial={initial === "feature" ? SAMPLE_FEATURE_CHAT : []} />
+  <FeatureChat
+    {t}
+    {locale}
+    start={featureStart}
+    conversationId={featureConversation}
+    initial={initial === "feature" && !featureConversation ? SAMPLE_FEATURE_CHAT : []}
+  />
 {:else if view === "summary"}
   <BuilderChat
     {t}

@@ -5298,3 +5298,67 @@ msgstr "reverted"
 #: ../../apps/web/src/components/admin/inbox/ChangesetCard.astro
 msgid "user"
 msgstr "user"
+
+#: ../editor/src/ai/agent/AgentCards.svelte
+msgid "Open in editor"
+msgstr "Open in editor"
+
+#: ../editor/src/ai/agent/AgentCards.svelte
+msgid "View page"
+msgstr "View page"
+
+#: ../editor/src/ai/agent/ConversationList.svelte
+msgid "New chat"
+msgstr "New chat"
+
+#: ../editor/src/ai/agent/ConversationList.svelte
+msgid "No conversations yet."
+msgstr "No conversations yet."
+
+#: ../editor/src/ai/agent/WorkspaceList.svelte
+msgid "Forms and pages the AI builds will show up here."
+msgstr "Forms and pages the AI builds will show up here."
+
+#: ../editor/src/ai/agent/WorkspaceList.svelte
+msgid "Forms"
+msgstr "Forms"
+
+#: ../editor/src/ai/agent/WorkspaceList.svelte
+msgid "No forms yet."
+msgstr "No forms yet."
+
+#: ../editor/src/ai/agent/WorkspaceList.svelte
+msgid "Live"
+msgstr "Live"
+
+#: ../editor/src/ai/agent/WorkspaceList.svelte
+msgid "Members only"
+msgstr "Members only"
+
+#: ../editor/src/ai/agent/WorkspaceList.svelte
+msgid "Pages with forms"
+msgstr "Pages with forms"
+
+#: ../editor/src/ai/agent/WorkspaceList.svelte
+msgid "No pages with forms yet."
+msgstr "No pages with forms yet."
+
+#: ../editor/src/ai/agent/WorkspaceList.svelte
+msgid "Sign-up/sign-in"
+msgstr "Sign-up/sign-in"
+
+#: ../editor/src/ai/agent/WorkspaceList.svelte
+msgid "Selected"
+msgstr "Selected"
+
+#: ../editor/src/ai/FeatureChat.svelte
+msgid "Editing: {title}"
+msgstr "Editing: {title}"
+
+#: ../editor/src/ai/FeatureChat.svelte
+msgid "Forms & pages"
+msgstr "Forms & pages"
+
+#: ../editor/src/ai/BuilderStart.svelte
+msgid "Recent chats"
+msgstr "Recent chats"
