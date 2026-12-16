@@ -12,6 +12,7 @@ import {
   NativeSelect,
   NativeSelectOption,
 } from "@wa/ui"
+import PasswordField from "@/components/admin/users/PasswordField.svelte"
 import { requireAdmin } from "@/lib/admin"
 import { formErrors } from "@/lib/profile-screen"
 import { USERS } from "@/lib/users-screen"
@@ -93,18 +94,7 @@ const inputCell = "flex flex-col gap-1 px-2.5 py-3 text-admin-lg"
         </div>
       </div>
     ))}
-    <div class={row}>
-      <div class={labelCell}><Label for="pass1">{t("Password")}</Label></div>
-      <div class={inputCell}>
-        <div class="flex gap-1.5">
-          <Input id="pass1" name="pass1" type="password" required maxlength={128} autocomplete="new-password" aria-invalid={errors.pass1 ? "true" : undefined} class="w-[350px] max-w-full" />
-          <Button type="button" variant="outline" data-generate-password>{t("Generate password")}</Button>
-        </div>
-        <FieldDescription class={errors.pass1 ? "text-destructive" : undefined}>
-          {t(errors.pass1 ?? "At least 8 characters; under 16 characters, mix upper case, lower case, digits and symbols.")}
-        </FieldDescription>
-      </div>
-    </div>
+    <PasswordField client:only="svelte" locale={admin.i18n.locale} error={errors.pass1} />
     <div class={row}>
       <div class={labelCell}><Label for="role">{t("Role")}</Label></div>
       <div class={inputCell}>
@@ -120,16 +110,3 @@ const inputCell = "flex flex-col gap-1 px-2.5 py-3 text-admin-lg"
     </div>
   </form>
 </AdminLayout>
-
-<script>
-  // "Generate password" fills a strong random password in the browser and shows it.
-  const button = document.querySelector<HTMLButtonElement>("[data-generate-password]")
-  const input = document.querySelector<HTMLInputElement>("#pass1")
-  button?.addEventListener("click", () => {
-    if (!input) return
-    const alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789!@#$%^&*"
-    const bytes = crypto.getRandomValues(new Uint8Array(24))
-    input.value = Array.from(bytes, (byte) => alphabet[byte % alphabet.length]).join("")
-    input.type = "text"
-  })
-</script>

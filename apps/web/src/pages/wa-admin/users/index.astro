@@ -90,14 +90,3 @@ const canCreate = screen.admin.state.capabilities.has("users:create")
     <UserRows items={result.items} roles={roles} selfId={screen.admin.state.user.id} />
   </form>
 </AdminLayout>
-
-<script>
-  // Select-all toggles every row checkbox.
-  const root = document.querySelector<HTMLElement>("[data-wa-list-table]")
-  const all = root?.querySelector<HTMLInputElement>("[data-select-all]")
-  all?.addEventListener("change", () => {
-    for (const box of root?.querySelectorAll<HTMLInputElement>("[data-row-select]") ?? []) {
-      box.checked = all.checked
-    }
-  })
-</script>

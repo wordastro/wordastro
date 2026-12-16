@@ -9,7 +9,6 @@ import { i18nOf } from "@wa/i18n"
 import { ArrowDown } from "@wa/icons/astro"
 import {
   Button,
-  Checkbox,
   Input,
   NativeSelect,
   NativeSelectOption,
@@ -23,6 +22,8 @@ import {
 import { cn } from "@wa/ui/lib/utils"
 import { ariaSort, type ListState, sortHref } from "./list-query"
 import type { BulkAction, ListColumn, ListRow, ListTab } from "./list-types"
+import RowSelectCheckbox from "./svelte/RowSelectCheckbox.svelte"
+import SelectAllCheckbox from "./svelte/SelectAllCheckbox.svelte"
 import WaListPagination from "./WaListPagination.astro"
 import WaViewFilters from "./WaViewFilters.astro"
 
@@ -80,9 +81,7 @@ const { t } = i18nOf(Astro.locals)
       <TableHeader>
         <TableRow>
           <TableHead class="w-8">
-            <Checkbox id="select-all" data-select-all>
-              <span class="sr-only">{t("Select all")}</span>
-            </Checkbox>
+            <SelectAllCheckbox client:only="svelte" table={path} label={t("Select all")} />
           </TableHead>
           {[primary, ...rest].map((column) =>
             column ? (
@@ -118,9 +117,14 @@ const { t } = i18nOf(Astro.locals)
         {rows.map((row, index) => (
           <TableRow data-row-id={row.id} class={cn("group/row", index % 2 === 0 && "bg-muted")}>
             <TableCell class="align-top">
-              <Checkbox id={`row-${row.id}`} name="ids" value={row.id} data-row-select>
-                <span class="sr-only">{t("Select {title}", { title: row.title })}</span>
-              </Checkbox>
+              <RowSelectCheckbox
+                client:only="svelte"
+                table={path}
+                id={`row-${row.id}`}
+                name="ids"
+                value={row.id}
+                label={t("Select {title}", { title: row.title })}
+              />
             </TableCell>
             <TableCell class="align-top whitespace-normal">
               <strong class="text-admin-lg font-semibold">
@@ -156,14 +160,3 @@ const { t } = i18nOf(Astro.locals)
     </Table>
   </form>
 </div>
-
-<script>
-  // Select-all toggles every row checkbox of the same table.
-  for (const root of document.querySelectorAll<HTMLElement>("[data-wa-list-table]")) {
-    const all = root.querySelector<HTMLInputElement>("[data-select-all]")
-    const boxes = () => root.querySelectorAll<HTMLInputElement>("[data-row-select]")
-    all?.addEventListener("change", () => {
-      for (const box of boxes()) box.checked = all.checked
-    })
-  }
-</script>

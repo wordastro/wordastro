@@ -3,6 +3,7 @@ import { i18nOf } from "@wa/i18n"
 import { Button, Checkbox, Input, Label, NativeSelect, NativeSelectOption } from "@wa/ui"
 import MenuAddItems from "@/components/admin/MenuAddItems.astro"
 import MenuItemRow from "@/components/admin/MenuItemRow.astro"
+import DeleteMenuForm from "@/components/admin/menus/DeleteMenuForm.svelte"
 import { itemRows, itemType, type MenusScreen, NAV_MENUS } from "@/lib/menus-screen"
 
 interface Props {
@@ -12,7 +13,7 @@ interface Props {
 
 const { screen, base = NAV_MENUS } = Astro.props
 const { menu, menus, panels, locations } = screen
-const { t } = i18nOf(Astro.locals)
+const { t, locale } = i18nOf(Astro.locals)
 const action = menu ? `${base}?menu=${encodeURIComponent(menu.id)}` : base
 const searched = Astro.url.searchParams.get("source") ?? ""
 const open = panels.some((panel) => panel.key === searched) ? searched : (panels[0]?.key ?? "")
@@ -76,9 +77,7 @@ const rows = menu ? itemRows(menu.items) : []
         <Button type="submit" name="do" value="save">{t("Save Menu")}</Button>
       </div>
     </form>
-    <form id="delete-menu" method="post" action={action} data-confirm={t("You are about to permanently delete this menu.")}>
-      <input type="hidden" name="do" value="delete" />
-    </form>
+    <DeleteMenuForm client:load action={action} {locale} />
   </div>
 ) : (
   <form method="post" action={base} class="mt-4 flex max-w-xl flex-col gap-2 border border-border bg-card p-3 text-admin">
@@ -88,11 +87,3 @@ const rows = menu ? itemRows(menu.items) : []
     <Button type="submit" class="self-start">{t("Create Menu")}</Button>
   </form>
 )}
-
-<script>
-  // Delete Menu asks first; without JS the form posts directly.
-  const form = document.querySelector<HTMLFormElement>("form[data-confirm]")
-  form?.addEventListener("submit", (event) => {
-    if (!window.confirm(form.dataset.confirm ?? "")) event.preventDefault()
-  })
-</script>

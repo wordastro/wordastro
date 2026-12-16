@@ -1,4 +1,6 @@
 ---
+import RowSelectCheckbox from "@wa/admin/svelte/RowSelectCheckbox"
+import SelectAllCheckbox from "@wa/admin/svelte/SelectAllCheckbox"
 import type { CommentView } from "@wa/core"
 import { i18nOf } from "@wa/i18n"
 import {
@@ -6,7 +8,6 @@ import {
   AvatarFallback,
   Badge,
   Button,
-  Checkbox,
   Collapsible,
   CollapsibleContent,
   CollapsibleTrigger,
@@ -36,9 +37,7 @@ const destructive = "font-normal text-wa-link-delete hover:text-wa-link-delete-h
   <TableHeader>
     <TableRow>
       <TableHead class="w-8">
-        <Checkbox id="select-all" data-select-all>
-          <span class="sr-only">{t("Select all")}</span>
-        </Checkbox>
+        <SelectAllCheckbox client:only="svelte" table="comments" label={t("Select all")} />
       </TableHead>
       <TableHead class="w-56">{t("Author")}</TableHead>
       <TableHead>{t("Comment")}</TableHead>
@@ -63,9 +62,14 @@ const destructive = "font-normal text-wa-link-delete hover:text-wa-link-delete-h
           class={cn("group/row", row.status === "pending" ? "bg-wa-notice-warning" : index % 2 === 0 && "bg-muted")}
         >
           <TableCell class="align-top">
-            <Checkbox id={`row-${row.id}`} name="ids" value={row.id} data-row-select>
-              <span class="sr-only">{t("Select comment by {name}", { name: row.authorName ?? t("Anonymous") })}</span>
-            </Checkbox>
+            <RowSelectCheckbox
+              client:only="svelte"
+              table="comments"
+              id={`row-${row.id}`}
+              name="ids"
+              value={row.id}
+              label={t("Select comment by {name}", { name: row.authorName ?? t("Anonymous") })}
+            />
           </TableCell>
           <TableCell class="align-top whitespace-normal">
             <div class="flex items-start gap-2">

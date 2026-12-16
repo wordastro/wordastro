@@ -2,15 +2,15 @@
 import AdminLayout from "@wa/admin/AdminLayout.astro"
 import { maxUploadSize, ServiceError, uploadMediaFromUrl } from "@wa/core"
 import { Alert, AlertDescription } from "@wa/ui"
-import MediaUploadForm from "@/components/admin/MediaUploadForm.astro"
+import MediaUploadForm from "@/components/admin/media/MediaUploadForm.svelte"
 import { requireAdmin } from "@/lib/admin"
-import { LIBRARY, readUploadForm, TOO_LARGE, uploadFiles } from "@/lib/media-screen"
+import { formatBytes, LIBRARY, readUploadForm, TOO_LARGE, uploadFiles } from "@/lib/media-screen"
 
 export const prerender = false
 
 const admin = await requireAdmin(Astro, "media:upload")
 if (admin instanceof Response) return admin
-const { t } = admin.i18n
+const { t, dateLocale, locale } = admin.i18n
 
 const rawReturn = Astro.url.searchParams.get("return") ?? ""
 const returnTo =
@@ -63,8 +63,12 @@ const FIELD =
   )}
   <div class="mt-3 max-w-3xl">
     <MediaUploadForm
+      client:only="svelte"
       action={`${LIBRARY}/new${returnTo ? `?return=${encodeURIComponent(returnTo)}` : ""}`}
-      maxSize={maxSize}
+      locale={locale}
+      maxSizeLabel={t("Maximum upload file size: {size}.", {
+        size: formatBytes(maxSize, dateLocale),
+      })}
     />
   </div>
   <section class="mt-6 max-w-3xl border-t border-wa-nav-tab pt-4 text-admin">

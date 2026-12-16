@@ -9,6 +9,8 @@
     "./list-query": "./src/list-query.ts",
     "./list-types": "./src/list-types.ts",
     "./form-types": "./src/form-types.ts",
+    "./list-selection": "./src/list-selection.ts",
+    "./svelte/*": "./src/svelte/*.svelte",
     "./*.astro": "./src/*.astro"
   },
   "scripts": {
@@ -22,9 +24,11 @@
     "astro": "^7.3.4",
     "hono": "^5.0.0",
     "nanostores": "^1.5.5",
+    "svelte": "^5.57.3",
     "@wa/i18n": "workspace:*"
   },
   "devDependencies": {
+    "@astrojs/svelte": "^9.1.7",
     "typescript": "^6.0.3"
   }
 }

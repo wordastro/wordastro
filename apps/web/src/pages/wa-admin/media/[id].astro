@@ -4,6 +4,7 @@ import { can, deleteMedia, getMedia, type MediaDetail, ServiceError, updateMedia
 import { msg } from "@wa/i18n"
 import { FileText } from "@wa/icons/astro"
 import { Alert, AlertDescription, Button, Input, Label, Textarea } from "@wa/ui"
+import MediaCopyUrl from "@/components/admin/media/MediaCopyUrl.svelte"
 import { formatDate, requireAdmin } from "@/lib/admin"
 import { formatBytes, LIBRARY } from "@/lib/media-screen"
 
@@ -89,14 +90,7 @@ const fields = [
           </>
         ))}
       </dl>
-      <div class="flex flex-col gap-1">
-        <Label for="media-url">{t("File URL")}</Label>
-        <div class="flex gap-1">
-          <Input id="media-url" value={absoluteUrl} readonly class="flex-1" />
-          <Button type="button" variant="outline" size="sm" data-copy-url data-copied={t("Copied!")} data-failed={t("Press Ctrl+C to copy.")}>{t("Copy URL to clipboard")}</Button>
-        </div>
-        <span data-copy-status role="status" class="text-admin text-muted-foreground"></span>
-      </div>
+      <MediaCopyUrl client:only="svelte" locale={admin.i18n.locale} url={absoluteUrl} />
       {canEdit && (
         <form method="post" class="flex flex-col gap-3">
           <input type="hidden" name="do" value="update" />
@@ -128,19 +122,3 @@ const fields = [
     </div>
   </div>
 </AdminLayout>
-
-<script>
-  const button = document.querySelector<HTMLButtonElement>("[data-copy-url]")
-  const status = document.querySelector<HTMLElement>("[data-copy-status]")
-  button?.addEventListener("click", async () => {
-    const input = document.querySelector<HTMLInputElement>("#media-url")
-    if (!input || !status) return
-    try {
-      await navigator.clipboard.writeText(input.value)
-      status.textContent = button.dataset.copied ?? ""
-    } catch {
-      input.select()
-      status.textContent = button.dataset.failed ?? ""
-    }
-  })
-</script>

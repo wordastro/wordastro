@@ -4,7 +4,6 @@ import { siteHealth, siteHealthReport } from "@wa/core"
 import { msg } from "@wa/i18n"
 import {
   Badge,
-  Button,
   Table,
   TableBody,
   TableCell,
@@ -16,6 +15,7 @@ import {
   TabsList,
   TabsTrigger,
 } from "@wa/ui"
+import CopyReportButton from "@/components/admin/tools/CopyReportButton.svelte"
 import { requireAdmin } from "@/lib/admin"
 import { HEALTH_ENV, TOOLS } from "@/lib/tools-screen"
 
@@ -93,10 +93,7 @@ const describe = (text: string) => {
       </ul>
     </TabsContent>
     <TabsContent value="info" class="flex flex-col gap-2">
-      <div>
-        <Button type="button" variant="outline" data-copy-report data-report={report} data-copied={t("Copied.")} data-failed={t("Copy failed; select the table text instead.")}>{t("Copy report")}</Button>
-        <span class="ms-2 text-admin text-muted-foreground" data-copy-status role="status"></span>
-      </div>
+      <CopyReportButton client:only="svelte" locale={admin.i18n.locale} {report} />
       <Table>
         <TableHeader>
           <TableRow><TableHead>{t("Item")}</TableHead><TableHead>{t("Value")}</TableHead></TableRow>
@@ -110,17 +107,3 @@ const describe = (text: string) => {
     </TabsContent>
   </Tabs>
 </AdminLayout>
-
-<script>
-  // Copies the plain-text report; the clipboard needs a secure context, so report a failure.
-  const button = document.querySelector<HTMLButtonElement>("[data-copy-report]")
-  const status = document.querySelector<HTMLElement>("[data-copy-status]")
-  button?.addEventListener("click", async () => {
-    try {
-      await navigator.clipboard.writeText(button.dataset.report ?? "")
-      if (status) status.textContent = button.dataset.copied ?? ""
-    } catch {
-      if (status) status.textContent = button.dataset.failed ?? ""
-    }
-  })
-</script>

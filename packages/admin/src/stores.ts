@@ -7,10 +7,10 @@ export type AdminPrefs = {
 
 export const PREFS_PREFIX = "wa:prefs:"
 
-export const $prefs = persistentMap<AdminPrefs>(PREFS_PREFIX, { sidebarCollapsed: "false" })
+export const prefs = persistentMap<AdminPrefs>(PREFS_PREFIX, { sidebarCollapsed: "false" })
 
 export function toggleSidebar(): boolean {
-  const collapsed = $prefs.get().sidebarCollapsed !== "true"
-  $prefs.setKey("sidebarCollapsed", collapsed ? "true" : "false")
+  const collapsed = prefs.get().sidebarCollapsed !== "true"
+  prefs.setKey("sidebarCollapsed", collapsed ? "true" : "false")
   return collapsed
 }

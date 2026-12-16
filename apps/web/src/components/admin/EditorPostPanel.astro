@@ -1,19 +1,19 @@
 ---
 // The block editor's Post tab, as in the reference: a summary card (title, actions, featured image,
 // excerpt), summary rows that open pop-up editors, then collapsible term panels.
+import { POST_FORMATS } from "@wa/core"
 import { EllipsisVertical, Feather } from "@wa/icons/astro"
-import { Label, Textarea } from "@wa/ui"
 import { formatDate } from "@/lib/admin"
-import type { EntryEditScreen } from "@/lib/entry-edit"
+import { type EntryEditScreen, FORMAT_LABELS } from "@/lib/entry-edit"
 import { toLocalInput } from "@/lib/entry-form"
-import EntryFields from "./EntryFields.astro"
 import EntrySeo from "./EntrySeo.astro"
-import PostFeatured from "./PostFeatured.astro"
-import PostFields from "./PostFields.astro"
-import PostPopover from "./PostPopover.astro"
-import PostRow from "./PostRow.astro"
-import PostStatus from "./PostStatus.astro"
-import RevisionBox from "./RevisionBox.astro"
+import EntryFields from "./entry/EntryFields.svelte"
+import RevisionBox from "./entry/RevisionBox.svelte"
+import PostExcerpt from "./post/PostExcerpt.svelte"
+import PostFeatured from "./post/PostFeatured.svelte"
+import PostFields from "./post/PostFields.svelte"
+import PostPublishDate from "./post/PostPublishDate.svelte"
+import PostStatus from "./post/PostStatus.svelte"
 import TermBox from "./TermBox.astro"
 
 interface Props {
@@ -21,12 +21,26 @@ interface Props {
 }
 
 const { screen } = Astro.props
-const { entry } = screen
-const { t, dateLocale } = screen.admin.i18n
-const excerpt = entry?.excerpt ?? ""
-const LINK = "self-start text-primary underline hover:no-underline focus-visible:shadow-wa-focus"
+const { entry, collection } = screen
+const { t, dateLocale, locale } = screen.admin.i18n
 const ITEM =
   "flex h-8 w-full items-center rounded-xs px-3 text-start hover:text-primary focus-visible:shadow-wa-focus"
+const formats = collection.slug === "posts" ? [...POST_FORMATS] : null
+const fieldsEntry = entry
+  ? {
+      slug: entry.slug ?? null,
+      authorId: entry.authorId ?? null,
+      template: entry.template ?? null,
+      postFormat: entry.postFormat ?? null,
+      commentStatus: entry.commentStatus ?? null,
+      parentId: entry.parentId ?? null,
+      menuOrder: entry.menuOrder ?? 0,
+    }
+  : null
+const authorOptions =
+  screen.authors?.map((author) => ({ id: author.id, name: author.name })) ?? null
+const parentOptions =
+  screen.parents?.map((parent) => ({ id: parent.id, title: parent.title ?? null })) ?? null
 ---
 
 <div class="flex flex-col text-admin text-wa-control">
@@ -61,86 +75,59 @@ const ITEM =
       </div>
       )}
     </div>
-    <PostFeatured images={screen.images} selected={entry?.featuredMediaId ?? null} />
-    <div class="flex flex-col [anchor-name:--wa-post] [anchor-scope:--wa-post]">
-      <button type="button" popovertarget="post-excerpt" class={`${LINK} text-start`}>
-        <span data-value class="line-clamp-4">{excerpt || t("Add an excerpt…")}</span>
-      </button>
-    <PostPopover id="post-excerpt" title={t("Excerpt")}>
-      <Label for="entry-excerpt" class="sr-only">{t("Excerpt")}</Label>
-      <Textarea
-        id="entry-excerpt"
-        name="excerpt"
-        value={excerpt}
-        rows={4}
-        data-sync
-        data-empty={t("Add an excerpt…")}
-      />
-      <p class="text-wa-table-cell">{t("Write an excerpt (optional)")}</p>
-    </PostPopover>
-    </div>
+    <PostFeatured
+      client:only="svelte"
+      {locale}
+      images={screen.images}
+      selected={entry?.featuredMediaId ?? null}
+    />
+    <PostExcerpt client:only="svelte" {locale} initialExcerpt={entry?.excerpt ?? ""} />
     <p class="text-wa-table-cell" data-parity-mask>
       {entry ? t("Last edited {date}.", { date: formatDate(entry.updatedAt, dateLocale, true) }) : t("Not saved yet.")}
     </p>
     <div class="flex flex-col gap-1 [&>div:first-child]:mb-0.5">
-      <PostStatus screen={screen} />
-      <PostRow
-        name="date"
-        label={t("Publish")}
-        value={entry?.publishedAt ? formatDate(entry.publishedAt, dateLocale, true) : t("Immediately")}
-      >
-        <Label for="entry-date">{t("Publish date (UTC)")}</Label>
-        <input
-          id="entry-date"
-          name="published_at"
-          type="datetime-local"
-          value={toLocalInput(entry?.publishedAt)}
-          data-sync
-          data-empty={t("Immediately")}
-          aria-describedby="entry-date-help"
-          class="h-10 rounded-xs border border-wa-control px-3 focus-visible:border-primary focus-visible:shadow-wa-focus"
-        />
-        <p id="entry-date-help" class="text-wa-table-cell">{t("Leave empty to publish immediately.")}</p>
-      </PostRow>
-      <PostFields screen={screen} />
+      <PostStatus
+        client:only="svelte"
+        {locale}
+        initialStatus={entry?.status ?? "draft"}
+        canPublish={screen.canPublish}
+        initialHasPassword={entry?.hasPassword ?? false}
+      />
+      <PostPublishDate
+        client:only="svelte"
+        {locale}
+        initialLocal={toLocalInput(entry?.publishedAt)}
+        initialDisplay={entry?.publishedAt ? formatDate(entry.publishedAt, dateLocale, true) : t("Immediately")}
+      />
+      <PostFields
+        client:only="svelte"
+        {locale}
+        entry={fieldsEntry}
+        permalink={screen.permalink}
+        authors={authorOptions}
+        parents={parentOptions}
+        userId={screen.admin.state.user.id}
+        {formats}
+        formatLabels={FORMAT_LABELS}
+      />
     </div>
   </div>
-  <EntryFields screen={screen} />
+  <EntryFields
+    client:only="svelte"
+    {locale}
+    fields={collection.fields}
+    fieldGroups={screen.fieldGroups}
+    entryData={(entry?.data ?? {}) as Record<string, unknown>}
+    images={screen.images}
+  />
   <EntrySeo screen={screen} />
-  <RevisionBox screen={screen} />
+  <RevisionBox
+    client:only="svelte"
+    {locale}
+    {dateLocale}
+    entryId={entry?.id ?? null}
+    entryVersion={entry?.version ?? 0}
+    revisions={screen.revisionList}
+  />
   {screen.boxes.map((box) => <TermBox box={box} flat />)}
 </div>
-
-<script>
-  // Write a pop-up field's value back into its row button, and keep the password and featured
-  // image controls in step.
-  document.addEventListener("change", ({ target }) => {
-    if (!(target instanceof HTMLInputElement || target instanceof HTMLSelectElement || target instanceof HTMLTextAreaElement)) return
-    if (target.id === "entry-protect" && target instanceof HTMLInputElement) {
-      const password = document.querySelector<HTMLInputElement>("#entry-password")
-      if (password) password.disabled = !target.checked
-      const clear = document.querySelector<HTMLInputElement>("#entry-clear-password")
-      if (clear) clear.checked = !target.checked
-    }
-    if (target.name === "featured_media_id") {
-      const url = target.dataset.url
-      const preview = document.querySelector<HTMLImageElement>("[data-featured-preview]")
-      if (preview) {
-        preview.hidden = !url
-        if (url) preview.src = url
-      }
-      document.querySelector("[data-featured-label]")?.classList.toggle("sr-only", Boolean(url))
-    }
-    if (!("sync" in target.dataset)) return
-    const popover = target.closest("[popover]")
-    const value = popover && document.querySelector(`[popovertarget="${popover.id}"] [data-value]`)
-    if (!value) return
-    const text =
-      target instanceof HTMLSelectElement
-        ? target.selectedOptions[0]?.text
-        : target instanceof HTMLInputElement && target.type === "checkbox"
-          ? target.dataset[target.checked ? "on" : "off"]
-          : (target.dataset.show ?? (target.value || target.dataset.empty))
-    if (text !== undefined) value.textContent = text
-  })
-</script>

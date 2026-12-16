@@ -4,15 +4,15 @@ import { LayoutGrid, List } from "@wa/icons/astro"
 import { Alert, AlertDescription, Button, Input, NativeSelect, NativeSelectOption } from "@wa/ui"
 import { cn } from "@wa/ui/lib/utils"
 import MediaItems from "@/components/admin/MediaItems.astro"
-import MediaUploadForm from "@/components/admin/MediaUploadForm.astro"
-import { LIBRARY, libraryHref, loadLibrary, TYPE_FILTERS } from "@/lib/media-screen"
+import MediaUploadForm from "@/components/admin/media/MediaUploadForm.svelte"
+import { formatBytes, LIBRARY, libraryHref, loadLibrary, TYPE_FILTERS } from "@/lib/media-screen"
 
 export const prerender = false
 
 const screen = await loadLibrary(Astro)
 if (screen instanceof Response) return screen
 const { state, result, notice, errors } = screen
-const { t } = screen.admin.i18n
+const { t, dateLocale, locale } = screen.admin.i18n
 const views = [
   { mode: "grid" as const, label: t("Grid view"), Icon: LayoutGrid },
   { mode: "list" as const, label: t("List view"), Icon: List },
@@ -38,7 +38,14 @@ const views = [
     </Alert>
   )}
   <div class="mb-4">
-    <MediaUploadForm action={libraryHref(state)} maxSize={screen.maxSize} />
+    <MediaUploadForm
+      client:only="svelte"
+      action={libraryHref(state)}
+      locale={locale}
+      maxSizeLabel={t("Maximum upload file size: {size}.", {
+        size: formatBytes(screen.maxSize, dateLocale),
+      })}
+    />
   </div>
 
   <div class="flex flex-wrap items-center justify-between gap-2 border border-border bg-card px-3 py-2">

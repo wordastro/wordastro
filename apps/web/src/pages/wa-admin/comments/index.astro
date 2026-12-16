@@ -92,14 +92,3 @@ const live = result.items.filter((row) => row.status === "pending" || row.status
     </form>
   ))}
 </AdminLayout>
-
-<script>
-  // Select-all toggles every row checkbox.
-  const root = document.querySelector<HTMLElement>("[data-wa-list-table]")
-  const all = root?.querySelector<HTMLInputElement>("[data-select-all]")
-  all?.addEventListener("change", () => {
-    for (const box of root?.querySelectorAll<HTMLInputElement>("[data-row-select]") ?? []) {
-      box.checked = all.checked
-    }
-  })
-</script>

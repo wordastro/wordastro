@@ -84,15 +84,10 @@ test("edits the site identity with a logo from the media library", async ({
     await page.goto("/wa-admin/appearance/identity")
     await page.locator('input[name="blogname"]').fill(original["site:blogname"] ?? "WordAstro")
     await page.locator('input[name="blogdescription"]').fill(original["site:blogdescription"] ?? "")
-    await page.locator('[data-identity-input="logo"]').evaluate((node) => {
-      ;(node as HTMLInputElement).value = ""
-    })
-    await page.locator('[data-identity-input="site_icon"]').evaluate((node) => {
-      ;(node as HTMLInputElement).value = ""
-    })
-    await page
-      .locator("[data-identity-form]")
-      .evaluate((form) => form.dispatchEvent(new Event("input", { bubbles: true })))
+    for (const kind of ["logo", "site_icon"]) {
+      const clear = page.locator(`[data-clear-media="${kind}"]`)
+      if (await clear.count()) await clear.click()
+    }
     await expect
       .poll(
         async () => {
@@ -107,6 +102,8 @@ test("edits the site identity with a logo from the media library", async ({
       .toMatchObject({
         "site:blogname": original["site:blogname"] ?? "WordAstro",
         "site:blogdescription": original["site:blogdescription"] ?? "",
+        "site:logo": "",
+        "site:site_icon": "",
       })
     await page.goto("/wa-admin/media?mode=list")
     const row = page.getByRole("row").filter({ has: page.getByRole("link", { name: logoName }) })

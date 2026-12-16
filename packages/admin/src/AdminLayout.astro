@@ -8,7 +8,7 @@ import "@wa/ui/globals.css"
 import type { AdminManifest } from "@wa/core"
 import { i18nOf } from "@wa/i18n"
 import AdminBar from "./AdminBar.astro"
-import AdminMenu from "./AdminMenu.astro"
+import AdminMenu from "./AdminMenu.svelte"
 
 interface Props {
   manifest: AdminManifest
@@ -58,7 +58,7 @@ const { locale, dir, t } = i18nOf(Astro.locals)
         <AdminBar manifest={manifest} />
         <div class="flex min-h-0 flex-1">
           <div class="hidden overflow-y-auto group-data-[chrome]/shell:flex">
-            <AdminMenu menu={manifest.menu} current={current} />
+            <AdminMenu client:only="svelte" menu={manifest.menu} current={current} locale={locale} />
           </div>
           <main class="flex min-h-0 min-w-0 flex-1 flex-col"><slot /></main>
         </div>
@@ -66,14 +66,14 @@ const { locale, dir, t } = i18nOf(Astro.locals)
     ) : (
     <div data-wa-shell data-collapsed="false" class="group/shell flex min-h-screen flex-col">
       <script is:inline>
-        // Apply the stored collapse state before first paint (key from stores.ts `$prefs`).
+        // Apply the stored collapse state before first paint (key from stores.ts `prefs`).
         if (localStorage.getItem("wa:prefs:sidebarCollapsed") === "true") {
           document.currentScript.parentElement.dataset.collapsed = "true"
         }
       </script>
       <AdminBar manifest={manifest} />
       <div class="flex flex-1">
-        <AdminMenu menu={manifest.menu} current={current} />
+        <AdminMenu client:only="svelte" menu={manifest.menu} current={current} locale={locale} />
         <div class="flex min-w-0 flex-1 flex-col ps-5">
           <main class="wrap mt-2.5 me-5 ms-0.5 flex-1">
             <slot />

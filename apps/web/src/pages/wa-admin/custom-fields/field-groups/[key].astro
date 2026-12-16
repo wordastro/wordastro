@@ -1,6 +1,6 @@
 ---
 import AdminLayout from "@wa/admin/AdminLayout.astro"
-import FieldGroupEditor from "@/components/admin/FieldGroupEditor.astro"
+import FieldGroupEditor from "@/components/admin/field-groups/FieldGroupEditor.svelte"
 import { FIELD_GROUPS, loadFieldGroupEditor } from "@/lib/field-groups-screen"
 
 export const prerender = false
@@ -21,5 +21,14 @@ const { t } = screen.admin.i18n
       >{t("Delete")}</button>
     </form>
   </div>
-  <FieldGroupEditor {screen} />
+  <FieldGroupEditor
+    client:only="svelte"
+    locale={screen.admin.i18n.locale}
+    notice={screen.notice}
+    values={screen.values}
+    errors={screen.errors}
+    collections={screen.collections}
+    types={[...screen.types]}
+    locationParams={[...screen.locationParams]}
+  />
 </AdminLayout>

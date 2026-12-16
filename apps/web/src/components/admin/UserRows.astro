@@ -1,4 +1,6 @@
 ---
+import RowSelectCheckbox from "@wa/admin/svelte/RowSelectCheckbox"
+import SelectAllCheckbox from "@wa/admin/svelte/SelectAllCheckbox"
 // All Users table rows (docs/06 §9): Username, Name, Email, Role, Posts and row actions.
 import type { RoleInfo, UserListItem } from "@wa/core"
 import { i18nOf } from "@wa/i18n"
@@ -6,7 +8,6 @@ import {
   Avatar,
   AvatarFallback,
   Button,
-  Checkbox,
   Table,
   TableBody,
   TableCell,
@@ -34,9 +35,7 @@ const destructive = "font-normal text-wa-link-delete hover:text-wa-link-delete-h
   <TableHeader>
     <TableRow>
       <TableHead class="w-8">
-        <Checkbox id="select-all" data-select-all>
-          <span class="sr-only">{t("Select all")}</span>
-        </Checkbox>
+        <SelectAllCheckbox client:only="svelte" table="users" label={t("Select all")} />
       </TableHead>
       <TableHead>{t("Username")}</TableHead>
       <TableHead>{t("Name")}</TableHead>
@@ -58,9 +57,14 @@ const destructive = "font-normal text-wa-link-delete hover:text-wa-link-delete-h
         <TableRow data-user={row.username} class="group align-top">
           <TableCell>
             {!self && (
-              <Checkbox id={`user-${row.id}`} name="ids" value={row.id} data-row-select>
-                <span class="sr-only">{t("Select {title}", { title: row.username })}</span>
-              </Checkbox>
+              <RowSelectCheckbox
+                client:only="svelte"
+                table="users"
+                id={`user-${row.id}`}
+                name="ids"
+                value={row.id}
+                label={t("Select {title}", { title: row.username })}
+              />
             )}
           </TableCell>
           <TableCell>
