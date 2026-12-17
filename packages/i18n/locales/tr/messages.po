@@ -5419,3 +5419,11 @@ msgstr "Widget üst çubuğu"
 
 msgid "Widgets were changed elsewhere."
 msgstr "Widget'lar başka bir yerde değiştirildi."
+
+#: ../../apps/web/src/components/admin/widgets/PreviewDialog.svelte
+msgid "Live preview"
+msgstr "Canlı önizleme"
+
+#: ../../apps/web/src/components/admin/widgets/WidgetsSidebar.svelte
+msgid "Manage with live preview"
+msgstr "Canlı önizleme ile yönet"

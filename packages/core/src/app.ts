@@ -92,6 +92,7 @@ const routeTable: Record<string, ReadonlySet<string>> = {
   "/wa-api/components": new Set(["GET", "HEAD", "POST"]),
   "/wa-api/patterns": new Set(["GET", "HEAD", "POST"]),
   "/wa-api/widget-areas": new Set(["GET", "HEAD", "PUT"]),
+  "/wa-api/widget-areas/preview": new Set(["POST"]),
   "/wa-api/site-design/revisions": new Set(["GET", "HEAD"]),
   "/wa-api/site-design/autosave": new Set(["GET", "HEAD", "PUT", "DELETE"]),
   "/wa-api/plugins/custom-fields/field-groups": new Set(["GET", "HEAD", "POST"]),

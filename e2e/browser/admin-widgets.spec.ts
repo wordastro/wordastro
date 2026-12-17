@@ -38,6 +38,20 @@ test("adds a Paragraph block to Sidebar, saves and restores widgets", async ({
     const blocks = sidebar.locator('[data-type="core/paragraph"]')
     await expect(blocks).toHaveCount(before + 1)
     await expect(page.getByRole("region", { name: "Widgets footer" })).toContainText("Paragraph")
+    const text = `Live preview widget ${Date.now()}`
+    const added = blocks.last()
+    await added.getByRole("textbox", { name: "Paragraph" }).click()
+    await page.keyboard.type(text)
+    await expect(added).toContainText(text)
+
+    await page.getByRole("tab", { name: "Widget Areas" }).click()
+    await page.getByRole("button", { name: "Manage with live preview" }).click()
+    const preview = page.getByRole("dialog", { name: "Live preview" })
+    await expect(preview).toBeVisible()
+    const frame = preview.frameLocator("iframe[title='Live preview']")
+    await expect(frame.getByText(text)).toBeVisible({ timeout: 15_000 })
+    await preview.getByRole("button", { name: "Close" }).click()
+    await expect(preview).toBeHidden()
 
     const update = page.getByRole("button", { name: "Update", exact: true })
     await expect(update).toBeEnabled()

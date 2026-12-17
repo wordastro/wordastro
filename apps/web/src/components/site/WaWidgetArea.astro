@@ -11,7 +11,8 @@ interface Props {
 }
 
 const { id, class: className, itemClass, titleClass } = Astro.props
-const area = await getWidgetArea(id)
+const previewToken = Astro.url.searchParams.get("_preview")
+const area = await getWidgetArea(id, undefined, { previewToken })
 if (area) Astro.locals.waCacheTags = tagWidgetArea(Astro.locals.waCacheTags, id)
 const widgets = (area?.widgets ?? []).flatMap((widget) =>
   widget.content ? [{ widget, block: widget.content }] : [],

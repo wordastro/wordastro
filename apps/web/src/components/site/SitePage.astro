@@ -210,7 +210,14 @@ const jsonLd =
         ],
       }).replaceAll("<", "\\u003c")
     : null
-const footerWidgets = await hasWidgets("footer")
+const previewToken = Astro.url.searchParams.get("_preview")
+const widgetOptions = { previewToken }
+const showSidebar =
+  resolved.kind === "home" ||
+  (resolved.kind === "entry" && resolved.entry.data.collection === "posts")
+const sidebarWidgets = showSidebar ? await hasWidgets("sidebar", undefined, widgetOptions) : false
+if (sidebarWidgets) Astro.locals.waCacheTags = tagWidgetArea(Astro.locals.waCacheTags, "sidebar")
+const footerWidgets = await hasWidgets("footer", undefined, widgetOptions)
 Astro.locals.waCacheTags = tagWidgetArea(Astro.locals.waCacheTags, "footer")
 ---
 
@@ -262,17 +269,28 @@ Astro.locals.waCacheTags = tagWidgetArea(Astro.locals.waCacheTags, "footer")
   {stylesheet && <link slot="head" rel="stylesheet" href={stylesheet} />}
   {designSheet && <link slot="head" rel="stylesheet" href={designSheet} />}
   {design && <div data-wa-design><Blocks blocks={design} /></div>}
-  <main class="mx-auto max-w-2xl px-6 py-12">
-    {resolved.kind === "entry" && <EntryArticle entry={resolved.entry} preview={resolved.isPreview} blocks={blocks} />}
-    {resolved.kind === "home" && <PostList />}
-    {(resolved.kind === "404" || resolved.kind === "gone") && (
-      <section class="space-y-4">
-        <h1 class="text-3xl font-semibold tracking-tight">Page not found</h1>
-        <p class="text-muted-foreground">The page you are looking for does not exist.</p>
-        <a href="/" class="underline underline-offset-4">Back to the home page</a>
-      </section>
+  <div
+    class={sidebarWidgets
+      ? "mx-auto flex max-w-2xl flex-col px-6 py-12 lg:max-w-5xl lg:flex-row lg:gap-10"
+      : "mx-auto max-w-2xl px-6 py-12"}
+  >
+    <main class={sidebarWidgets ? "min-w-0 flex-1" : undefined}>
+      {resolved.kind === "entry" && <EntryArticle entry={resolved.entry} preview={resolved.isPreview} blocks={blocks} />}
+      {resolved.kind === "home" && <PostList />}
+      {(resolved.kind === "404" || resolved.kind === "gone") && (
+        <section class="space-y-4">
+          <h1 class="text-3xl font-semibold tracking-tight">Page not found</h1>
+          <p class="text-muted-foreground">The page you are looking for does not exist.</p>
+          <a href="/" class="underline underline-offset-4">Back to the home page</a>
+        </section>
+      )}
+    </main>
+    {sidebarWidgets && (
+      <aside class="mt-12 lg:mt-0 lg:w-72 lg:shrink-0" aria-label="Sidebar" data-site-sidebar>
+        <WaWidgetArea id="sidebar" class="space-y-6" itemClass="space-y-2" />
+      </aside>
     )}
-  </main>
+  </div>
   {(logoUrl || socialLinks.length > 0 || footerWidgets) && (
     <footer class="mx-auto max-w-2xl px-6 pb-12 text-sm text-muted-foreground" data-site-footer>
       <WaWidgetArea id="footer" itemClass="space-y-2" />

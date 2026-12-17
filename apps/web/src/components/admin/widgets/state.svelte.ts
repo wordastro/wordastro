@@ -31,6 +31,7 @@ export class WidgetsState {
   left = $state<"inserter" | "list" | null>(null)
   sidebar = $state(true)
   shortcuts = $state(false)
+  preview = $state(false)
   saving = $state(false)
   typing = $state(false)
   notice = $state<Notice | null>(null)

@@ -9,9 +9,10 @@ interface Props {
   tab: "areas" | "block"
   ontab: (tab: "areas" | "block") => void
   onclose: () => void
+  onpreview: () => void
 }
 
-let { tab, ontab, onclose }: Props = $props()
+let { tab, ontab, onclose, onpreview }: Props = $props()
 const { t } = getEditorContext()
 const tabClass =
   "-mb-px flex items-center border-b-2 border-transparent px-4 hover:text-primary aria-selected:border-primary aria-selected:font-medium focus-visible:shadow-wa-focus"
@@ -53,11 +54,18 @@ const tabClass =
   </div>
   <div class="min-h-0 flex-1 overflow-y-auto">
     {#if tab === "areas"}
-      <div role="tabpanel" class="flex items-start gap-3 p-4">
-        <LayoutTemplate size={18} strokeWidth={1.5} aria-hidden="true" class="mt-0.5 shrink-0" />
-        <p class="leading-5 text-wa-table-cell">
-          {t("Widget Areas are global parts in your site's layout that can accept blocks. These vary by theme, but are typically parts like your Sidebar or Footer.")}
-        </p>
+      <div role="tabpanel" class="flex flex-col gap-3 p-4">
+        <div class="flex items-start gap-3">
+          <LayoutTemplate size={18} strokeWidth={1.5} aria-hidden="true" class="mt-0.5 shrink-0" />
+          <p class="leading-5 text-wa-table-cell">
+            {t("Widget Areas are global parts in your site's layout that can accept blocks. These vary by theme, but are typically parts like your Sidebar or Footer.")}
+          </p>
+        </div>
+        <button
+          type="button"
+          class="w-fit text-admin text-primary underline-offset-4 hover:underline focus-visible:shadow-wa-focus"
+          onclick={onpreview}
+        >{t("Manage with live preview")}</button>
       </div>
     {:else}
       <div role="tabpanel"><Inspector /></div>

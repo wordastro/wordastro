@@ -5,6 +5,7 @@
   "/wa-api/site-auth/login",
   "/wa-api/site-auth/logout",
   "/wa-api/search",
+  "/wa-api/v1/public/widget-areas/:name",
   "/wa-api/entries/:id/comments",
   "/wa-api/privacy/confirm",
   "/wa-api/privacy/download",

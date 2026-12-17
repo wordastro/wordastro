@@ -5419,3 +5419,11 @@ msgstr "Widgets top bar"
 
 msgid "Widgets were changed elsewhere."
 msgstr "Widgets were changed elsewhere."
+
+#: ../../apps/web/src/components/admin/widgets/PreviewDialog.svelte
+msgid "Live preview"
+msgstr "Live preview"
+
+#: ../../apps/web/src/components/admin/widgets/WidgetsSidebar.svelte
+msgid "Manage with live preview"
+msgstr "Manage with live preview"

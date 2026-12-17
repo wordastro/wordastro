@@ -6,6 +6,7 @@ import Inserter from "@wa/editor/panels/Inserter.svelte"
 import ListView from "@wa/editor/panels/ListView.svelte"
 import ShortcutsDialog from "@wa/editor/panels/ShortcutsDialog.svelte"
 import { createI18n } from "@wa/i18n"
+import PreviewDialog from "./PreviewDialog.svelte"
 import { setWidgetsContext, WidgetsState } from "./state.svelte.ts"
 import type { WidgetAreaData } from "./types"
 import WidgetArea from "./WidgetArea.svelte"
@@ -109,6 +110,7 @@ setWidgetsContext(state)
         tab={state.tab}
         ontab={(value) => (state.tab = value)}
         onclose={() => (state.sidebar = false)}
+        onpreview={() => (state.preview = true)}
       />
     </aside>
   </div>
@@ -130,4 +132,7 @@ setWidgetsContext(state)
     {/if}
   </nav>
   <ShortcutsDialog bind:open={state.shortcuts} />
+  {#if state.preview}
+    <PreviewDialog editor={state} onclose={() => (state.preview = false)} />
+  {/if}
 </div>

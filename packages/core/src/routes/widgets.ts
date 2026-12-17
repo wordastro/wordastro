@@ -1,22 +1,31 @@
 import { zValidator } from "@hono/zod-validator"
 import { Hono } from "hono"
+import { z } from "zod"
 import { requireCapability } from "../auth/guard.ts"
 import type { AuthEnv } from "../auth/runtime.ts"
 import type { HookEngine } from "../hooks/engine.ts"
 import { ok } from "../responses.ts"
 import {
   areaParamSchema,
+  createWidgetAreasPreview,
+  getPublicWidgetAreaPayload,
   getWidgetArea,
   listWidgetAreas,
   replaceWidgetArea,
   replaceWidgetAreas,
   WIDGET_CAPABILITY,
   widgetAreaPutSchema,
+  widgetAreasPreviewSchema,
   widgetAreasPutSchema,
 } from "../services/widgets.ts"
 import { invalidInput, serviceContext } from "./service-context.ts"
 
 const guard = requireCapability(WIDGET_CAPABILITY)
+
+const publicQuerySchema = z.object({
+  locale: z.string().max(35).optional(),
+  context: z.string().max(200).optional(),
+})
 
 /** Appearance → Widgets RPC (docs/18 §6.3); capability is checked in the services. */
 export function widgetRoutes(hooks: HookEngine) {
@@ -58,6 +67,24 @@ export function widgetRoutes(hooks: HookEngine) {
             c.req.header("if-match"),
           ),
         )
+      },
+    )
+    .post(
+      "/widget-areas/preview",
+      guard,
+      zValidator("json", widgetAreasPreviewSchema, invalidInput),
+      async (c) => {
+        const ctx = await serviceContext(c, hooks)
+        return ok(c, await createWidgetAreasPreview(ctx, c.req.valid("json")))
+      },
+    )
+    .get(
+      "/v1/public/widget-areas/:name",
+      zValidator("param", areaParamSchema, invalidInput),
+      zValidator("query", publicQuerySchema, invalidInput),
+      async (c) => {
+        const platform = c.get("waAuth").platform
+        return ok(c, await getPublicWidgetAreaPayload(platform.db, c.req.valid("param").name))
       },
     )
 }

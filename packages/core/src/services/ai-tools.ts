@@ -34,6 +34,7 @@ import { searchEntries, searchInputSchema } from "./search.ts"
 import { entrySeoSchema, seoOf } from "./seo.ts"
 import { analyzeSeo } from "./seo-analysis.ts"
 import { createTerm, listTaxonomies, listTerms, termCreateSchema } from "./taxonomies.ts"
+import { listWidgetAreas, replaceWidgetArea, WIDGET_CAPABILITY } from "./widgets.ts"
 
 export interface AiTool {
   name: string
@@ -607,6 +608,34 @@ export const AI_TOOLS: AiTool[] = [
     capability: "settings:manage",
     input: z.object({}),
     run: async (ctx) => listNotFound(ctx),
+  },
+  {
+    name: "widgets.list",
+    description: "List widget areas with their width, revision and widget blocks.",
+    capability: WIDGET_CAPABILITY,
+    input: z.object({}),
+    run: async (ctx) => listWidgetAreas(ctx),
+  },
+  {
+    name: "widgets.set",
+    description: "Replace one widget area's blocks; revision must match the current area revision.",
+    capability: WIDGET_CAPABILITY,
+    input: z.object({
+      area: z
+        .string()
+        .regex(/^[a-z_][a-z0-9-]*$/)
+        .max(64),
+      widgets: z.array(z.unknown()).max(100),
+      revision: z.number().int().min(1),
+    }),
+    run: async (ctx, input) => {
+      const { area, widgets, revision } = input as {
+        area: string
+        widgets: unknown[]
+        revision: number
+      }
+      return replaceWidgetArea(ctx, area, { widgets }, String(revision))
+    },
   },
 ]
 

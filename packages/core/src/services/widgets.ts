@@ -1,7 +1,7 @@
 // Widget areas and their single-block widgets (docs/18 §4, §6).
 import type { BlockNode } from "@wa/blocks"
-import { nowIso, ulid, widgetAreas, widgets } from "@wa/db"
-import type { Database } from "@wa/platform"
+import { nowIso, options, ulid, widgetAreas, widgets } from "@wa/db"
+import type { Database, Platform } from "@wa/platform"
 import { and, asc, eq, sql } from "drizzle-orm"
 import { z } from "zod"
 import { msg } from "../msg.ts"
@@ -13,11 +13,18 @@ import {
   type ServiceContext,
   ServiceError,
 } from "./context.ts"
+import { signPreviewToken, verifyPreviewToken } from "./preview.ts"
 import { checkDesign } from "./site-design.ts"
-import { ACTIVE_THEME, ACTIVE_THEME_MANIFEST, type ThemeWidgetArea } from "./theme-manifest.ts"
+import {
+  ACTIVE_THEME,
+  ACTIVE_THEME_MANIFEST,
+  type ThemeWidgetArea,
+  type WIDGET_AREA_WIDTHS,
+} from "./theme-manifest.ts"
 
 export const WIDGET_CAPABILITY = "widgets:manage"
 export const INACTIVE_AREA = "_inactive"
+export const INACTIVE_AREA_WIDTH = "md"
 export const widgetsCacheTag = (name: string) => `wa:widgets:${name}`
 
 export const widgetAreaSchema = z.object({
@@ -40,6 +47,19 @@ export const widgetAreaPutSchema = z.object({
   widgets: z.array(z.unknown()).max(100),
 })
 export type WidgetAreaPutInput = z.input<typeof widgetAreaPutSchema>
+
+export const widgetAreasPreviewSchema = z.object({
+  areas: z.record(areaName, z.array(z.unknown()).max(100)),
+})
+export type WidgetAreasPreviewInput = z.input<typeof widgetAreasPreviewSchema>
+
+export const WIDGET_PREVIEW_CID_PREFIX = "widgets-preview:"
+const WIDGET_PREVIEW_SECONDS = 15 * 60
+// One options row per user (`wa:widgets_preview:<userId>`), upserted on each preview so
+// rapid edits never accumulate rows; an expired row is simply overwritten on the next preview.
+// Unsaved preview state lives in `options` (no cache adapter in tests/D1 bindings, and
+// options already holds the preview secret and design autosave); expired rows are removed on read.
+const WIDGET_PREVIEW_PREFIX = "wa:widgets_preview:"
 
 /** Bulk PUT: every submitted area needs its current revision (docs/18 §6.3). */
 export const widgetAreasPutSchema = z
@@ -90,6 +110,7 @@ export interface WidgetAreaView {
   name: string
   label: string
   description: string | null
+  width: (typeof WIDGET_AREA_WIDTHS)[number]
   theme: string | null
   sortOrder: number
   revision: number
@@ -119,11 +140,18 @@ function viewOfWidget(row: typeof widgets.$inferSelect): WidgetView {
   }
 }
 
+function widthOf(name: string): (typeof WIDGET_AREA_WIDTHS)[number] {
+  if (name === INACTIVE_AREA) return INACTIVE_AREA_WIDTH
+  const declared = (ACTIVE_THEME_MANIFEST.widgetAreas ?? []).find((item) => item.id === name)
+  return declared?.width ?? "sm"
+}
+
 function areaViewOf(area: typeof widgetAreas.$inferSelect, rows: WidgetView[]): WidgetAreaView {
   return {
     name: area.name,
     label: area.label,
     description: area.description,
+    width: widthOf(area.name),
     theme: area.theme,
     sortOrder: area.sortOrder,
     revision: area.revision,
@@ -452,4 +480,100 @@ export async function replaceWidgetAreas(
     byArea.set(row.area, list)
   }
   return areas.map((row) => areaViewOf(row, byArea.get(row.name) ?? []))
+}
+
+export interface PublicWidgetArea {
+  name: string
+  label: string
+  widgets: { id: string; title: string | null; html: string | null; block: BlockNode | null }[]
+}
+
+/** Public widget area (docs/18 §6.4); `_inactive` and unknown areas are 404. */
+export async function getPublicWidgetAreaPayload(
+  db: Database,
+  name: string,
+): Promise<PublicWidgetArea> {
+  const area = await getPublicWidgetArea(db, name)
+  return {
+    name: area.name,
+    label: area.label,
+    widgets: area.widgets.map((widget) => ({
+      id: widget.id,
+      title: widget.title,
+      // Core has no server-side block HTML renderer; the site renders `block` itself.
+      html: null,
+      block: widget.content,
+    })),
+  }
+}
+
+/** Signs a 15-minute preview URL and stores the validated unsaved areas under the token. */
+export async function createWidgetAreasPreview(
+  ctx: ServiceContext,
+  input: WidgetAreasPreviewInput,
+): Promise<{ url: string }> {
+  const user = requireCan(ctx, WIDGET_CAPABILITY)
+  await syncWidgetAreas(ctx)
+  const data = parseInput(widgetAreasPreviewSchema, input)
+  const db = ctx.platform.db.client
+  const current = await db.select({ name: widgetAreas.name }).from(widgetAreas)
+  const known = new Set(current.map((row) => row.name))
+  for (const name of Object.keys(data.areas)) {
+    if (!known.has(name)) {
+      throw new ServiceError(422, "VALIDATION_ERROR", msg("Invalid request"), {
+        [`areas.${name}`]: msg("Unknown widget area"),
+      })
+    }
+  }
+  const entries = await Promise.all(
+    Object.entries(data.areas).map(
+      async ([name, items]) => [name, await validateBlocks(items, ctx.platform.db)] as const,
+    ),
+  )
+  const token = await signPreviewToken(
+    ctx.platform,
+    `${WIDGET_PREVIEW_CID_PREFIX}${user.id}`,
+    WIDGET_PREVIEW_SECONDS,
+  )
+  const areas = Object.fromEntries(entries)
+  await db
+    .insert(options)
+    .values({
+      key: `${WIDGET_PREVIEW_PREFIX}${user.id}`,
+      value: { areas, exp: Math.floor(Date.now() / 1000) + WIDGET_PREVIEW_SECONDS },
+      autoload: false,
+    })
+    .onConflictDoUpdate({
+      target: options.key,
+      set: { value: { areas, exp: Math.floor(Date.now() / 1000) + WIDGET_PREVIEW_SECONDS } },
+    })
+  return { url: `/?_preview=${encodeURIComponent(token)}` }
+}
+
+/** Unsaved areas stored under a valid preview token; `null` when invalid or expired. */
+export async function previewWidgetAreas(
+  platform: Platform,
+  token: string,
+): Promise<Record<string, BlockNode[]> | null> {
+  const payload = await verifyPreviewToken(platform, token)
+  if (!payload || !payload.cid.startsWith(WIDGET_PREVIEW_CID_PREFIX)) return null
+  const userId = payload.cid.slice(WIDGET_PREVIEW_CID_PREFIX.length)
+  if (!userId) return null
+  const key = `${WIDGET_PREVIEW_PREFIX}${userId}`
+  const db = platform.db.client
+  const [row] = await db.select().from(options).where(eq(options.key, key))
+  const value = row?.value as { areas?: unknown; exp?: unknown } | null | undefined
+  if (!value?.areas || typeof value.areas !== "object" || Array.isArray(value.areas)) {
+    return null
+  }
+  if (typeof value.exp !== "number" || value.exp <= Math.floor(Date.now() / 1000)) {
+    await db.delete(options).where(eq(options.key, key))
+    return null
+  }
+  const areas: Record<string, BlockNode[]> = {}
+  for (const [name, list] of Object.entries(value.areas as Record<string, unknown>)) {
+    if (!Array.isArray(list)) return null
+    areas[name] = list as BlockNode[]
+  }
+  return areas
 }

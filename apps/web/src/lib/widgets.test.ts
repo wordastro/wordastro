@@ -1,7 +1,8 @@
 import { mkdtempSync, rmSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
-import { migrate, nowIso, widgetAreas, widgets } from "@wa/db"
+import { signPreviewToken } from "@wa/core"
+import { migrate, nowIso, options, widgetAreas, widgets } from "@wa/db"
 import type { Platform } from "@wa/platform"
 import { node } from "@wa/platform/node"
 import { afterEach, describe, expect, it } from "vitest"
@@ -102,6 +103,31 @@ describe("getWidgetArea", () => {
     expect(await getWidgetArea("_inactive", p.db)).toBeNull()
     expect(await hasWidgets("_inactive", p.db)).toBe(false)
     expect(await getWidgetArea("missing", p.db)).toBeNull()
+  })
+
+  it("returns unsaved preview widgets only for a valid preview token", async () => {
+    const p = await openPlatform()
+    await addArea(p.db, "sidebar")
+    await addWidget(p.db, { id: "w1", area: "sidebar", sortOrder: 0, text: "Saved" })
+    const token = await signPreviewToken(p, "widgets-preview:user1", 900)
+    await p.db.client.insert(options).values({
+      key: "wa:widgets_preview:user1",
+      value: {
+        areas: { sidebar: [block("Unsaved")] },
+        exp: Math.floor(Date.now() / 1000) + 900,
+      },
+      autoload: false,
+    })
+    const preview = await getWidgetArea("sidebar", p.db, { previewToken: token, platform: p })
+    expect(preview?.widgets).toHaveLength(1)
+    expect(preview?.widgets[0]?.content).toMatchObject({
+      attrs: { text: { spans: [{ text: "Unsaved" }] } },
+    })
+    const invalid = await getWidgetArea("sidebar", p.db, {
+      previewToken: "not-a-token",
+      platform: p,
+    })
+    expect(invalid?.widgets.map((widget) => widget.id)).toEqual(["w1"])
   })
 
   it("adds the widget area cache tag", () => {
