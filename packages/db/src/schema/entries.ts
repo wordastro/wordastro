@@ -25,6 +25,7 @@ export const entries = sqliteTable(
     content: jsonText<unknown>("content"),
     contentFormat: text("content_format").notNull().default("blocks"),
     data: jsonText<Record<string, unknown>>("data"),
+    styleCandidates: jsonText<string[]>("style_candidates"),
     authorId: text("author_id"),
     primaryBylineId: text("primary_byline_id").references(() => bylines.id, {
       onDelete: "set null",

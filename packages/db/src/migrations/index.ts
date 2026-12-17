@@ -57,4 +57,8 @@ export const migrations: Migration[] = [
     id: "0011_definition_record_user",
     sql: "-- Stamp the signed-in site user on definition records (docs/10 provider.md §3.1).\nALTER TABLE `definition_records` ADD COLUMN `user_id` text;\n",
   },
+  {
+    id: "0012_style_registry",
+    sql: "-- Style candidates per entry and the site-wide class registry (docs/08 §2.3 steps 1-2).\nCREATE TABLE `style_registry` (\n\t`candidate` text PRIMARY KEY NOT NULL,\n\t`first_seen` integer NOT NULL,\n\t`ref_count` integer DEFAULT 0 NOT NULL\n);\n--> statement-breakpoint\nALTER TABLE `entries` ADD `style_candidates` text;\n",
+  },
 ]

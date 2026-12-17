@@ -16,6 +16,7 @@ import {
 } from "./entry-access.ts"
 import { after, beforeDelete, policy } from "./entry-hooks.ts"
 import { autoAddPage } from "./menu-locations.ts"
+import { syncStyleRegistry } from "./style-registry.ts"
 
 function policyEvent(ctx: ServiceContext, row: Entry) {
   return {
@@ -87,13 +88,17 @@ export async function deleteEntryPermanently(ctx: ServiceContext, id: string): P
   const row = await loadEntry(ctx, id, true)
   requireCan(ctx, "content:delete_permanent")
   const db = ctx.platform.db.client
-  // Explicit, because foreign keys may be off on some connections.
-  await db
-    .update(entries)
-    .set({ liveRevisionId: null, draftRevisionId: null })
-    .where(eq(entries.id, id))
-  await db.delete(revisions).where(eq(revisions.entryId, id))
-  await db.delete(entries).where(eq(entries.id, id))
+  // Explicit, because foreign keys may be off on some connections; registry decrements commit
+  // with the delete in the same batch.
+  await (db as unknown as { batch(items: readonly unknown[]): Promise<unknown[]> }).batch([
+    db
+      .update(entries)
+      .set({ liveRevisionId: null, draftRevisionId: null })
+      .where(eq(entries.id, id)),
+    db.delete(revisions).where(eq(revisions.entryId, id)),
+    db.delete(entries).where(eq(entries.id, id)),
+    ...syncStyleRegistry(db, row.styleCandidates ?? [], []),
+  ])
   await after(ctx, "content:afterDelete", { id, collection: row.collection, permanent: true })
   await invalidateIfLive(ctx, row)
 }

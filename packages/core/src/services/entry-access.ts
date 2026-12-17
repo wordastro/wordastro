@@ -6,10 +6,11 @@ import { msg } from "../msg.ts"
 import { invalidate, notFound, requireCan, type ServiceContext, ServiceError } from "./context.ts"
 
 /** Entry as returned by services; the password hash never leaves the server. */
-export type EntryView = Omit<Entry, "password"> & { hasPassword: boolean }
+export type EntryView = Omit<Entry, "password" | "styleCandidates"> & { hasPassword: boolean }
 
 export function toView(row: Entry): EntryView {
-  const { password, ...rest } = row
+  const { password, styleCandidates, ...rest } = row
+  void styleCandidates
   return { ...rest, hasPassword: password !== null }
 }
 
@@ -82,6 +83,7 @@ export async function writeEntryWithRevision(
   changes: Partial<Entry>,
   kind: string,
   revisionId: string = ulid(),
+  extra: readonly unknown[] = [],
 ): Promise<Entry> {
   const db = ctx.platform.db.client
   const next = { ...row, ...changes }
@@ -135,6 +137,7 @@ export async function writeEntryWithRevision(
         }),
     )
   }
+  items.push(...extra)
   // shortcut: `batch` exists on every driver we use (libSQL, D1, sqlite-proxy) but not on the shared base type.
   const results = await (db as unknown as BatchClient).batch(items)
   const updated = (results[1] as Entry[])[0]

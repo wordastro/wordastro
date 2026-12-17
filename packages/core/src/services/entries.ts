@@ -1,5 +1,5 @@
-import { type Entry, entries, nowIso, ulid } from "@wa/db"
-import { and, desc, eq, isNull, lt, or, type SQL } from "drizzle-orm"
+import { type Entry, entries, nowIso, revisions, ulid } from "@wa/db"
+import { and, desc, eq, isNull, lt, or, type SQL, sql } from "drizzle-orm"
 import { can } from "../auth/capabilities.ts"
 import { msg } from "../msg.ts"
 import { loadCollection } from "./collections.ts"
@@ -39,7 +39,10 @@ import {
   submitted,
 } from "./entry-input.ts"
 import { assertNotLocked } from "./locks.ts"
+import { candidatesFor, syncStyleRegistry } from "./style-registry.ts"
 import { validateData } from "./validate-data.ts"
+
+type BatchClient = { batch(items: readonly unknown[]): Promise<unknown[]> }
 
 export async function listEntries(
   ctx: ServiceContext,
@@ -93,6 +96,8 @@ export async function createEntry(
   validateData(collection.fields, fields.data)
   const contentFormat = data.contentFormat ?? "blocks"
   const body = await checkContent(contentFormat, data.content)
+  const db = ctx.platform.db.client
+  const styleCandidates = await candidatesFor(body, contentFormat, db)
   const columns = await columnChanges(ctx, data, null, collection.slug)
   const now = nowIso()
   const row = {
@@ -105,6 +110,7 @@ export async function createEntry(
     excerpt: fields.excerpt ?? null,
     content: body ?? null,
     contentFormat,
+    styleCandidates,
     data: fields.data,
     authorId: columns.authorId ?? user.id,
     locale: data.locale ?? "en",
@@ -115,7 +121,12 @@ export async function createEntry(
   await assertSlugFree(ctx, row)
   let created: Entry | undefined
   try {
-    ;[created] = await ctx.platform.db.client.insert(entries).values(row).returning()
+    const items = [
+      db.insert(entries).values(row).returning(),
+      ...syncStyleRegistry(db, [], styleCandidates),
+    ]
+    const results = await (db as unknown as BatchClient).batch(items)
+    created = (results[0] as Entry[] | undefined)?.[0]
   } catch (error) {
     if (isUniqueViolation(error)) throw slugConflict()
     throw error
@@ -158,10 +169,17 @@ export async function updateEntry(
   validateData(collection.fields, fields.data, merged)
   const contentFormat = data.contentFormat ?? row.contentFormat
   const body = await checkContent(contentFormat, data.content)
+  const styleCandidates = await candidatesFor(
+    body !== undefined ? body : row.content,
+    contentFormat,
+    ctx.platform.db.client,
+  )
   if (data.slug && data.slug !== row.slug)
     await assertSlugFree(ctx, { ...row, slug: data.slug }, id)
   const columns = await columnChanges(ctx, data, row, row.collection)
   let saved: Entry
+  const revisionId = ulid()
+  const written = sql`exists (select 1 from ${revisions} where ${revisions.id} = ${revisionId})`
   try {
     saved = await writeEntryWithRevision(
       ctx,
@@ -173,10 +191,18 @@ export async function updateEntry(
         ...(fields.excerpt !== undefined ? { excerpt: fields.excerpt } : {}),
         ...(body !== undefined ? { content: body } : {}),
         ...(contentFormat !== row.contentFormat ? { contentFormat } : {}),
+        styleCandidates,
         ...(data.status && row.status !== "published" ? { status: data.status } : {}),
         data: merged,
       },
       options.kind ?? "manual",
+      revisionId,
+      syncStyleRegistry(
+        ctx.platform.db.client,
+        row.styleCandidates ?? [],
+        styleCandidates,
+        written,
+      ),
     )
   } catch (error) {
     if (isUniqueViolation(error)) throw slugConflict()

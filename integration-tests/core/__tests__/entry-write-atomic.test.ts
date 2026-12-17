@@ -9,7 +9,7 @@ import {
   type ServiceContext,
   updateEntry,
 } from "@wa/core"
-import { entries, migrate, redirects, revisions } from "@wa/db"
+import { entries, migrate, redirects, revisions, styleRegistry } from "@wa/db"
 import { eq } from "drizzle-orm"
 import { afterEach, expect, it } from "vitest"
 import { describeEachTarget, type TestDb, testPlatform } from "../../helpers"
@@ -64,6 +64,77 @@ await describeEachTarget("atomic entry write with revision", (open) => {
     await expect(updateEntry(admin, entry.id, { title: "After" })).rejects.toThrow()
     const rows = await client.select().from(revisions).where(eq(revisions.entryId, entry.id))
     expect(rows).toHaveLength(0)
+  })
+
+  it("does not touch style_registry on a lost update race", async () => {
+    db = await open()
+    await migrate(db.database)
+    const { platform } = testPlatform(db)
+    let arrived = 0
+    let enabled = false
+    let release: () => void = () => {}
+    const ready = new Promise<void>((resolve) => {
+      release = resolve
+    })
+    const hooks = new HookEngine({ warn() {}, error() {} })
+    hooks.register({
+      id: "barrier",
+      capabilities: ["content:write"],
+      hooks: {
+        "content:beforeSave": async () => {
+          if (!enabled) return
+          arrived++
+          if (arrived === 2) release()
+          await ready
+        },
+      },
+    })
+    const admin: ServiceContext = {
+      platform,
+      hooks,
+      providers: providerRegistryFor(platform).bind(platform).providers,
+      user: {
+        id: "admin",
+        role: "administrator",
+        capabilities: new Set(ROLE_CAPABILITIES.administrator),
+      },
+    }
+    await createCollection(admin, { slug: "posts", label: "Posts", labelSingular: "Post" })
+    const block = (className: string) => [
+      {
+        _type: "core/paragraph",
+        _key: "p1",
+        attrs: { text: { spans: [{ text: "Hi" }], markDefs: [] } },
+        className,
+      },
+    ]
+    const entry = await createEntry(admin, {
+      collection: "posts",
+      title: "Before",
+      slug: "before",
+      content: block("gap-2"),
+    })
+    enabled = true
+    const results = await Promise.allSettled([
+      updateEntry(admin, entry.id, {
+        version: entry.version,
+        content: block("p-[13px]"),
+      }),
+      updateEntry(admin, entry.id, {
+        version: entry.version,
+        content: block("gap-2 text-accent-1"),
+      }),
+    ])
+    const rejected = results.find((result) => result.status === "rejected")
+    expect(rejected).toMatchObject({ status: "rejected", reason: { status: 409 } })
+    const counts = Object.fromEntries(
+      (
+        await platform.db.client
+          .select({ candidate: styleRegistry.candidate, refCount: styleRegistry.refCount })
+          .from(styleRegistry)
+      ).map((row) => [row.candidate, row.refCount]),
+    )
+    expect(counts).toEqual({ "gap-2": 0, "p-[13px]": 1 })
   })
 
   it("links the publish revision and records an old-slug redirect for live entries", async () => {

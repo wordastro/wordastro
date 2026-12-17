@@ -18,6 +18,7 @@ import { loadActiveComponents } from "./components.ts"
 import { invalidate, requireCan, type ServiceContext, ServiceError } from "./context.ts"
 import { setOptions } from "./options.ts"
 import { HOME_DESIGN_PATTERN } from "./site-design-pattern.ts"
+import { candidatesFor, syncStyleRegistry } from "./style-registry.ts"
 
 export { HOME_DESIGN_PATTERN }
 
@@ -125,33 +126,37 @@ export async function saveSiteDesign(
   const id = row?.id ?? ulid()
   const revision = (row?.revision ?? 0) + 1
   const values = { content, status: "publish", revision, modified: now, modifiedBy: user.id }
-  if (row) {
-    await db
-      .update(themeTemplates)
-      .set({ ...values, updatedAt: now })
-      .where(eq(themeTemplates.id, id))
-  } else {
-    await db.insert(themeTemplates).values({
-      id,
-      theme: SITE_THEME,
-      slug: HOME_TEMPLATE_SLUG,
-      title: "Homepage",
-      source: "user",
-      ...values,
+  const before = row ? await candidatesFor(row.content, "blocks", db) : []
+  const after = await candidatesFor(content, "blocks", db)
+  const writes: unknown[] = [
+    row
+      ? db
+          .update(themeTemplates)
+          .set({ ...values, updatedAt: now })
+          .where(eq(themeTemplates.id, id))
+      : db.insert(themeTemplates).values({
+          id,
+          theme: SITE_THEME,
+          slug: HOME_TEMPLATE_SLUG,
+          title: "Homepage",
+          source: "user",
+          ...values,
+          createdAt: now,
+          updatedAt: now,
+        }),
+    db.insert(themeDocumentRevisions).values({
+      id: ulid(),
+      documentKind: "template",
+      documentId: id,
+      kind: input.launch ? "publish" : (input.kind ?? "manual"),
+      content,
+      authorId: user.id,
       createdAt: now,
       updatedAt: now,
-    })
-  }
-  await db.insert(themeDocumentRevisions).values({
-    id: ulid(),
-    documentKind: "template",
-    documentId: id,
-    kind: input.launch ? "publish" : (input.kind ?? "manual"),
-    content,
-    authorId: user.id,
-    createdAt: now,
-    updatedAt: now,
-  })
+    }),
+    ...syncStyleRegistry(db, before, after),
+  ]
+  await (db as unknown as { batch(items: readonly unknown[]): Promise<unknown[]> }).batch(writes)
   if (input.launch) await setOptions(ctx, { "site:blog_public": true })
   await db.delete(options).where(eq(options.key, DESIGN_AUTOSAVE_KEY))
   await invalidate(ctx, [DESIGN_CACHE_TAG])
